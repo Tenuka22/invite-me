@@ -85,7 +85,7 @@ export function NewInvitationDialog({ open, onOpenChange, signedIn }: { open: bo
               variant="primary"
               loading={create.isPending}
               disabled={!picked}
-              onClick={() => (signedIn ? picked && create.mutate({ preset: picked }) : void navigate({ to: "/login" }))}
+              onClick={() => (signedIn ? picked && create.mutate({ preset: picked }) : void navigate({ to: "/login", search: { next: `/invitations/new?preset=${picked}` } }))}
             >
               {signedIn ? "Use this design" : "Sign in to use this design"}
             </Button>

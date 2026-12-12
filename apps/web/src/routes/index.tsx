@@ -12,6 +12,7 @@ import { useMemo } from "react";
 import { HostShell } from "@/components/host-shell";
 import { InvitationCard } from "@/components/invitation-card";
 import { useCreateInvitation } from "@/components/invitation-tile";
+import { HomeHero, ResumeInvitation } from "@/components/home-sections";
 import { PageSkeleton } from "@/components/skeletons";
 import { Button, PageHeader, buttonStyles } from "@/components/ui";
 import { getSession } from "@/lib/auth-client";
@@ -28,13 +29,16 @@ export const Route = createFileRoute("/")({
   ssr: false,
   // Public page: anyone can look at every design. Only "Use this design" needs an account.
   beforeLoad: async () => {
+    let name: string | null = null;
     let signedIn = false;
     try {
-      signedIn = Boolean((await getSession()).data);
+      const session = (await getSession()).data;
+      signedIn = Boolean(session);
+      name = session?.user.name?.trim().split(/\s+/)[0] || null;
     } catch {
       // The account service is unreachable: browse as a visitor.
     }
-    return { signedIn };
+    return { signedIn, name };
   },
 });
 
@@ -42,20 +46,26 @@ const IDS = Object.keys(PRESETS) as PresetId[];
 
 /** Home is the showroom: your own invitations live on their own page. */
 function HomePage() {
-  const { signedIn } = Route.useRouteContext();
+  const { signedIn, name } = Route.useRouteContext();
   const create = useCreateInvitation();
   const designs = useMemo(() => IDS.map((id) => ({ id, card: sampleCard(id) })), []);
 
   return (
     <HostShell signedIn={signedIn}>
-      <PageHeader
-        title="Pick a design"
-        description="Four ways to say you're invited. Choose one, then make every word your own."
-      />
+      {signedIn ? (
+        <>
+          <PageHeader title={name ? `Welcome back, ${name}` : "Welcome back"} className="mb-8" />
+          <div className="mb-10">
+            <ResumeInvitation />
+          </div>
+        </>
+      ) : (
+        <HomeHero />
+      )}
 
-      <section aria-label="Designs" className="grid gap-4">
+      <section id="designs" aria-label="Designs" className="grid scroll-mt-[calc(var(--header-h)+1rem)] gap-4">
         <div className="flex items-baseline justify-between gap-4 border-b border-border pb-3">
-          <h2 className="text-section">Designs</h2>
+          <h2 className="text-section">{signedIn ? "Start another invitation" : "Pick a design"}</h2>
           <p className="text-label text-text-muted">{IDS.length} to choose from</p>
         </div>
 
@@ -93,7 +103,7 @@ function HomePage() {
                       Use this design
                     </Button>
                   ) : (
-                    <Link to="/login" className={buttonStyles({ variant: "primary", size: "md", className: "w-full" })}>
+                    <Link to="/login" search={{ next: `/invitations/new?preset=${id}` }} className={buttonStyles({ variant: "primary", size: "md", className: "w-full" })}>
                       Use this design
                     </Link>
                   )}

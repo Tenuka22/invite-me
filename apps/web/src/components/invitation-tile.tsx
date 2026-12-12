@@ -39,7 +39,7 @@ function titleCase(text: string) {
 }
 
 /** "Beach Resort, Weligama": only the parts that exist, joined with a comma and no stray space. */
-function venueLine(card: Card) {
+export function venueLine(card: Card) {
   return [card.venueName, card.city]
     .map((part) => titleCase(part.trim()))
     .filter(Boolean)
@@ -66,14 +66,14 @@ export function useCreateInvitation() {
  * What the host sees at a glance, worked out from the guest list:
  * no guests = Draft, guests but no replies = Shared, at least one reply = Replies in.
  */
-function useSummary(eventId: string) {
+export function useSummary(eventId: string) {
   const parties = useQuery(orpc.parties.list.queryOptions({ input: { eventId } }));
   if (!parties.data) return { loading: !parties.isError, total: 0, replied: 0 };
   const active = parties.data.filter((p) => p.status !== "revoked");
   return { loading: false, total: active.length, replied: active.filter((p) => p.status === "responded").length };
 }
 
-function StatusBadge({ loading, total, replied }: { loading: boolean; total: number; replied: number }) {
+export function StatusBadge({ loading, total, replied }: { loading: boolean; total: number; replied: number }) {
   if (loading) return null;
   if (total === 0) return <Badge tone="neutral" icon={Pencil}>Draft</Badge>;
   if (replied === 0) return <Badge tone="info" icon={Send}>Shared</Badge>;
