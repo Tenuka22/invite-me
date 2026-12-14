@@ -2,11 +2,11 @@ import { AGE_GROUPS, type AgeGroup, MAX_GROUP_SEATS } from "@invite-me/api/invit
 import type { PartyView } from "@invite-me/api/invites/store";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Check, Copy, Share2, UserPlus } from "lucide-react";
-import { type FormEvent, useState } from "react";
+import { type FormEvent, type RefObject, useState } from "react";
 
-import { AGE_LABELS, AgeFigure } from "@/components/age-figure";
+import { AGE_LABELS, GENDER_LABELS, AgeFigure } from "@/components/age-figure";
 import { canNativeShare, guestLink, useGuestShare, whatsappUrl } from "@/components/guest-share";
-import { toast } from "@/components/toaster";
+import { toast } from "@invite-me/ui/components/toast";
 import {
   Button,
   Collapsible,
@@ -19,7 +19,8 @@ import {
   RadioGroup,
   SegmentedControl,
   buttonStyles,
-} from "@/components/ui";
+} from "@invite-me/ui/components";
+import { guessGender, type Gender } from "@/lib/guess-gender";
 import { orpc } from "@/utils/orpc";
 
 type InvitedAs = "single" | "couple" | "group";
@@ -41,25 +42,45 @@ function fieldErrors(message: string): FieldErrors {
   return {};
 }
 
-/** Add a guest: a dialog (a sheet on phones). Closing unmounts the form, so it always opens empty. */
-export function AddGuestDialog({ eventId, open, onOpenChange }: { eventId: string; open: boolean; onOpenChange: (open: boolean) => void }) {
+/** Add a guest: a dialog (a sheet on phones). Each opening mounts a fresh form, so no field or success state carries over. */
+export function AddGuestDialog({
+  eventId,
+  open,
+  onOpenChange,
+  returnFocus,
+}: {
+  eventId: string;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  returnFocus: RefObject<HTMLElement | null>;
+}) {
+  const [session, setSession] = useState(0);
+  const [wasOpen, setWasOpen] = useState(open);
+  if (open !== wasOpen) {
+    setWasOpen(open);
+    if (open) setSession((n) => n + 1);
+  }
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <AddGuestContent eventId={eventId} />
+      <AddGuestContent key={session} eventId={eventId} returnFocus={returnFocus} />
     </Dialog>
   );
 }
 
-function AddGuestContent({ eventId }: { eventId: string }) {
+function AddGuestContent({ eventId, returnFocus }: { eventId: string; returnFocus: RefObject<HTMLElement | null> }) {
   const queryClient = useQueryClient();
   const [displayName, setDisplayName] = useState("");
   const [invitedAs, setInvitedAs] = useState<InvitedAs>("single");
   const [ageGroup, setAgeGroup] = useState<AgeGroup>("adult");
+  /** Null follows the name's suggestion; a pick from the host wins over it. */
+  const [gender, setGender] = useState<Gender | null>(null);
   const [groupSize, setGroupSize] = useState(3);
   const [seatLabel, setSeatLabel] = useState("");
   const [rules, setRules] = useState("");
   const [errors, setErrors] = useState<FieldErrors>({});
   const [created, setCreated] = useState<PartyView | null>(null);
+  const suggestedGender = guessGender(displayName);
+  const figure = gender ?? suggestedGender;
 
   const create = useMutation(
     orpc.parties.create.mutationOptions({
@@ -79,6 +100,7 @@ function AddGuestContent({ eventId }: { eventId: string }) {
     setDisplayName("");
     setInvitedAs("single");
     setAgeGroup("adult");
+    setGender(null);
     setGroupSize(3);
     setSeatLabel("");
     setRules("");
@@ -99,6 +121,7 @@ function AddGuestContent({ eventId }: { eventId: string }) {
       eventId,
       invitedAs,
       ageGroup,
+      gender: ageGroup === "family" ? null : figure,
       groupSize: invitedAs === "group" ? groupSize : undefined,
       seatLabel: seatLabel.trim() || null,
       rules: rules.trim() || null,
@@ -106,10 +129,11 @@ function AddGuestContent({ eventId }: { eventId: string }) {
     });
   }
 
-  if (created) return <Added eventId={eventId} party={created} onAddAnother={reset} />;
+  if (created) return <Added eventId={eventId} party={created} onAddAnother={reset} returnFocus={returnFocus} />;
 
   return (
     <DialogContent
+      finalFocus={returnFocus}
       size="lg"
       title="Add guest"
       description="Each guest gets their own private link."
@@ -166,10 +190,33 @@ function AddGuestContent({ eventId }: { eventId: string }) {
               value: group,
               label: AGE_LABELS[group],
               description: group === "elder" ? "Gets larger text" : undefined,
-              leading: <AgeFigure group={group} name={displayName} className="size-10 shrink-0 sm:size-14" />,
+              leading: <AgeFigure group={group} name={displayName} gender={gender} className="size-10 shrink-0 sm:size-14" />,
             }))}
           />
         </div>
+
+        {ageGroup === "family" ? null : (
+          <Field
+            label="Figure"
+            description={
+              gender
+                ? "Picked by you."
+                : suggestedGender
+                  ? "Suggested from the name — switch it if that is wrong."
+                  : "Pick one, or add a name and we will suggest it."
+            }
+          >
+            <SegmentedControl
+              aria-label="Figure"
+              value={figure ?? ""}
+              onValueChange={(v) => setGender(v as Gender)}
+              options={[
+                { value: "female", label: GENDER_LABELS.female },
+                { value: "male", label: GENDER_LABELS.male },
+              ]}
+            />
+          </Field>
+        )}
 
         <Collapsible label="More options">
           <Field label="Seat label" optional error={errors.label}>
@@ -184,11 +231,12 @@ function AddGuestContent({ eventId }: { eventId: string }) {
   );
 }
 
-function Added({ eventId, party, onAddAnother }: { eventId: string; party: PartyView; onAddAnother: () => void }) {
+function Added({ eventId, party, onAddAnother, returnFocus }: { eventId: string; party: PartyView; onAddAnother: () => void; returnFocus: RefObject<HTMLElement | null> }) {
   const { copy, share } = useGuestShare(eventId);
   const link = guestLink(party);
   return (
     <DialogContent
+      finalFocus={returnFocus}
       title="Guest added"
       footer={
         <>
@@ -204,7 +252,7 @@ function Added({ eventId, party, onAddAnother }: { eventId: string; party: Party
           <Check className="size-5 shrink-0" aria-hidden />
           <span className="min-w-0">{party.displayName} now has a private link.</span>
         </p>
-        <p className="break-all rounded-xl bg-muted px-4 py-3 text-label text-text-muted">{link}</p>
+        <p className="break-all rounded-md border border-border bg-surface-raised px-4 py-3 text-label text-text-muted">{link}</p>
         <div className="flex flex-wrap gap-2">
           <Button variant="secondary" icon={<Copy className="size-5" aria-hidden />} onClick={() => copy(party)}>
             Copy link

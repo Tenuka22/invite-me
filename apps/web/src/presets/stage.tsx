@@ -1,16 +1,14 @@
 import { type Card, cardDateParts, formatTime, tidyText, timeRange } from "@invite-me/api/invites/card";
-import { Button, ButtonLink } from "@invite-me/ui/components/motion/button/base";
-import { StatefulButton } from "@invite-me/ui/components/motion/button/stateful";
-import { AnimatedBadge } from "@invite-me/ui/components/motion/animated-badge";
-import { AnimatedNumber } from "@invite-me/ui/components/motion/animated-number";
-import { BottomSheet } from "@invite-me/ui/components/motion/bottom-sheet";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@invite-me/ui/components/motion/tabs";
-import { CalendarPlus, Compass, Info, MapPin, Minus, Phone, Plus, Share2 } from "lucide-react";
-import { type ReactNode, useCallback, useEffect, useState } from "react";
+import { Badge } from "@invite-me/ui/components/badge";
+import { AnimatedNumber } from "@invite-me/ui/components/animated-number";
+import { Sheet } from "@invite-me/ui/components/sheet";
+import { Tab, Tabs, TabsList, TabsPanel } from "@invite-me/ui/components/tabs";
+import { CalendarPlus, Check, Compass, Info, MapPin, Minus, Phone, Plus, Share2 } from "lucide-react";
+import { type ReactNode, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 
 import { downloadCalendar, mapsLinkFor } from "./calendar";
 import "./stage.css";
-import { Tour, type TourStep, useFirstVisit } from "./tour";
+import { Tour, useFirstVisit } from "./tour";
 import type { GuestPageProps, RsvpAnswer } from "./types";
 import { VenueMap } from "./venue-map";
 
@@ -53,10 +51,10 @@ const ANSWERS: { status: RsvpAnswer; label: string }[] = [
   { status: "no", label: "Can't make it" },
 ];
 
-const THANKS: Record<string, string> = {
-  yes: "Thank you. We can't wait to celebrate with you.",
-  maybe: "Thank you. Please tell us when you know.",
-  no: "You'll be missed. Thank you for letting us know.",
+const CONFIRMED: Record<string, { title: string; detail: string }> = {
+  yes: { title: "You're coming", detail: "We can't wait to celebrate with you." },
+  maybe: { title: "Maybe", detail: "Please tell us when you know." },
+  no: { title: "Not coming", detail: "You'll be missed. Thank you for letting us know." },
 };
 
 const CTA: Record<string, string> = {
@@ -97,13 +95,17 @@ export function GuestStage({
   children,
   infoExtra,
   corner,
+  answerError,
 }: StageProps) {
   const [rsvpOpen, setRsvpOpen] = useState(false);
   const [infoOpen, setInfoOpen] = useState(false);
   const [headCount, setHeadCount] = useState(party.seats);
   const first = useFirstVisit(!lite);
   const [touring, setTouring] = useState(false);
+  const [changing, setChanging] = useState(false);
+  const [savedHead, setSavedHead] = useState<number | null>(null);
   const date = cardDateParts(card.date);
+  const barRef = useRef<HTMLDivElement>(null);
 
   // The guide opens itself once for a new guest, after the card has drawn in.
   useEffect(() => {
@@ -117,23 +119,25 @@ export function GuestStage({
     first.markSeen();
   }, [first]);
 
-  const steps: TourStep[] = [
-    {
-      target: "card",
-      title: "Your invitation",
-      body: `This card was made for ${party.displayName}. It fits your screen. Turn your phone sideways and it rearranges itself.`,
-    },
-    {
-      target: "rsvp",
-      title: "Let the hosts know",
-      body: "Tap here to say if you are coming. You can change your answer any time.",
-    },
-    {
-      target: "more",
-      title: "Everything else",
-      body: "The date and time, a map, your seat, and a number to call are all in here.",
-    },
-  ];
+  // Publish the bar's height so the shared toaster sits above it, as the host shell does; the scrolling stage pads its bottom by the same height.
+  useLayoutEffect(() => {
+    const bar = barRef.current;
+    const stage = bar?.closest<HTMLElement>(".stage");
+    if (!bar || !stage) return;
+    const root = document.documentElement.style;
+    const publish = () => {
+      root.setProperty("--bar-small", `${bar.offsetHeight}px`);
+      stage.style.setProperty("--bar-measured", `${bar.offsetHeight}px`);
+    };
+    const ro = new ResizeObserver(publish);
+    ro.observe(bar);
+    publish();
+    return () => {
+      ro.disconnect();
+      root.removeProperty("--bar-small");
+      stage.style.removeProperty("--bar-measured");
+    };
+  }, []);
 
   return (
     <div className={`stage ${toneClass} ${lite ? "is-lite" : ""}`}>
@@ -142,68 +146,102 @@ export function GuestStage({
       </div>
       {corner}
 
-      <div className="stage-bar" hidden={lite}>
-        <Button className="stage-cta" data-tour="rsvp" onClick={() => setRsvpOpen(true)}>
+      <div className="stage-bar" hidden={lite} ref={barRef}>
+        {touring ? <Tour onDone={finishTour} /> : null}
+        <button type="button" className="stage-cta" data-tour="rsvp" onClick={() => setRsvpOpen(true)}>
           {CTA[answer] ?? CTA.pending}
-        </Button>
-        <Button className="stage-more" data-tour="more" aria-label="More information" onClick={() => setInfoOpen(true)}>
+        </button>
+        <button type="button" className="stage-more" data-tour="more" aria-label="More information" onClick={() => setInfoOpen(true)}>
           <Info className="size-6" aria-hidden />
-        </Button>
+        </button>
       </div>
 
-      <BottomSheet open={rsvpOpen} onOpenChange={setRsvpOpen} snapPoints={["auto"]} title="Will you attend?" className={`stage-sheet ${toneClass}`}>
+      <Sheet open={rsvpOpen} onOpenChange={setRsvpOpen} title="Will you attend?" className={`stage-sheet ${toneClass}`}>
         <div className="stage-sheet-body">
-          <p className="stage-muted">{THANKS[answer] ?? "Kindly let the hosts know."}</p>
-          {party.seats > 1 ? (
-            <div className="stage-count" role="group" aria-label="How many of you are coming">
-              <span className="stage-label">Coming</span>
-              <Button className="stage-round" aria-label="One fewer" disabled={headCount <= 1} onClick={() => setHeadCount((n) => Math.max(1, n - 1))}>
-                <Minus className="size-5" aria-hidden />
-              </Button>
-              <output key={headCount} aria-live="polite">
-                {headCount}
-              </output>
-              <Button className="stage-round" aria-label="One more" disabled={headCount >= party.seats} onClick={() => setHeadCount((n) => Math.min(party.seats, n + 1))}>
-                <Plus className="size-5" aria-hidden />
-              </Button>
-              <span className="stage-label">of {party.seats}</span>
+          <p role="status" aria-live="polite" className="sr-only">
+            {CONFIRMED[answer] ? `${CONFIRMED[answer].title}. ${CONFIRMED[answer].detail}` : ""}
+          </p>
+          {CONFIRMED[answer] ? (
+            <div className="stage-confirm">
+              <span className="stage-confirm-icon">
+                <Check className="size-6" aria-hidden />
+              </span>
+              <div>
+                <p className="stage-confirm-title">
+                  {CONFIRMED[answer].title}
+                  {answer === "yes" && savedHead !== null ? ` · ${savedHead} of ${party.seats}` : ""}
+                </p>
+                <p className="stage-confirm-detail">{CONFIRMED[answer].detail}</p>
+              </div>
             </div>
           ) : null}
-          <div className="stage-answers">
-            {ANSWERS.map(({ status, label }) => (
-              <StatefulButton
-                key={status}
-                className="stage-answer"
-                aria-pressed={answer === status}
-                state={pending === status ? "loading" : "idle"}
-                loadingText="Saving"
-                disabled={pending !== undefined}
-                onClick={() => onAnswer(status, headCount)}
-              >
-                {label}
-              </StatefulButton>
-            ))}
-          </div>
+          {answer === "pending" || changing || pending !== undefined ? (
+            <>
+              {party.seats > 1 ? (
+                <div className="stage-count" role="group" aria-label="How many of you are coming">
+                  <span className="stage-label">Coming</span>
+                  <button type="button" className="stage-round" aria-label="One fewer" disabled={headCount <= 1} onClick={() => setHeadCount((n) => Math.max(1, n - 1))}>
+                    <Minus className="size-5" aria-hidden />
+                  </button>
+                  <output key={headCount} aria-live="polite">
+                    {headCount}
+                  </output>
+                  <button type="button" className="stage-round" aria-label="One more" disabled={headCount >= party.seats} onClick={() => setHeadCount((n) => Math.min(party.seats, n + 1))}>
+                    <Plus className="size-5" aria-hidden />
+                  </button>
+                  <span className="stage-label">of {party.seats}</span>
+                </div>
+              ) : null}
+              <div className="stage-answers">
+                {ANSWERS.map(({ status, label }) => (
+                  <button
+                    key={status}
+                    type="button"
+                    className={status === "yes" && answer === "pending" ? "stage-answer is-primary" : "stage-answer"}
+                    aria-pressed={answer === status}
+                    aria-busy={pending === status || undefined}
+                    disabled={pending !== undefined}
+                    onClick={() => {
+                      setChanging(false);
+                      setSavedHead(headCount);
+                      onAnswer(status, headCount);
+                    }}
+                  >
+                    {pending === status ? "Saving" : label}
+                  </button>
+                ))}
+              </div>
+            </>
+          ) : (
+            <button type="button" className="stage-action" onClick={() => setChanging(true)}>
+              Change answer
+            </button>
+          )}
+          {answerError ? (
+            <p className="stage-error" role="alert">
+              {answerError}
+            </p>
+          ) : null}
         </div>
-      </BottomSheet>
+      </Sheet>
 
-      <BottomSheet open={infoOpen} onOpenChange={setInfoOpen} snapPoints={[0.7, 0.95]} title="The details" className={`stage-sheet ${toneClass}`}>
+      <Sheet open={infoOpen} onOpenChange={setInfoOpen} snapPoints={[0.7, 0.95]} title="The details" className={`stage-sheet ${toneClass}`}>
         <div className="stage-sheet-body">
           <header className="stage-head">
             <DaysToGo iso={card.date} />
-            <AnimatedBadge status={BADGE[answer]?.status ?? "neutral"} contentKey={answer}>
+            <Badge tone={BADGE[answer]?.status ?? "neutral"}>
               {BADGE[answer]?.label ?? "No reply yet"}
-            </AnimatedBadge>
+            </Badge>
           </header>
 
-          <Tabs variant="pill" defaultValue="details">
-            <TabsList aria-label="Invitation details" className="w-full [&_[role=tab]]:flex-1 [&_[role=tab]]:justify-center">
-              <TabsTrigger value="details">Details</TabsTrigger>
-              <TabsTrigger value="schedule">Schedule</TabsTrigger>
-              <TabsTrigger value="contact">Contact</TabsTrigger>
+          <Tabs defaultValue="details">
+            <TabsList variant="segmented" aria-label="Invitation details" className="w-full [&_[role=tab]]:flex-1 [&_[role=tab]]:justify-center">
+              <Tab value="details">Details</Tab>
+              <Tab value="schedule">Schedule</Tab>
+              <Tab value="contact">Contact</Tab>
             </TabsList>
 
-            <TabsContent value="details">
+            <TabsPanel value="details">
               <div className="stage-tab">
                 <section className="stage-block">
                   <p className="stage-label">When</p>
@@ -225,13 +263,13 @@ export function GuestStage({
                   ) : null}
                   <div className="stage-actions">
                     {mapsLinkFor(card) ? (
-                      <ButtonLink className="stage-action is-primary" href={mapsLinkFor(card)} target="_blank" rel="noopener noreferrer">
+                      <a className="stage-action is-primary" href={mapsLinkFor(card)} target="_blank" rel="noopener noreferrer">
                         <MapPin className="size-5" aria-hidden /> Open in Google Maps
-                      </ButtonLink>
+                      </a>
                     ) : null}
-                    <Button className="stage-action" onClick={() => downloadCalendar(card)}>
+                    <button type="button" className="stage-action" onClick={() => downloadCalendar(card)}>
                       <CalendarPlus className="size-5" aria-hidden /> Add to calendar
-                    </Button>
+                    </button>
                   </div>
                 </section>
                 {party.seatLabel || card.rules || party.rules ? (
@@ -248,9 +286,9 @@ export function GuestStage({
                   </section>
                 ) : null}
               </div>
-            </TabsContent>
+            </TabsPanel>
 
-            <TabsContent value="schedule">
+            <TabsPanel value="schedule">
               <ol className="stage-tab stage-timeline">
                 {card.subEvents.map((s, i) => (
                   <li key={i}>
@@ -271,27 +309,27 @@ export function GuestStage({
                   </li>
                 ) : null}
               </ol>
-            </TabsContent>
+            </TabsPanel>
 
-            <TabsContent value="contact">
+            <TabsPanel value="contact">
               <div className="stage-tab">
                 <section className="stage-block">
                   <p className="stage-label">Questions about the day</p>
                   <div className="stage-actions">
                     {card.rsvpContacts.map((c, i) => (
-                      <ButtonLink key={i} className="stage-action is-primary" href={`tel:${c.phone.replace(/\s/g, "")}`}>
+                      <a key={i} className="stage-action is-primary" href={`tel:${c.phone.replace(/\s/g, "")}`}>
                         <Phone className="size-5" aria-hidden /> Call {titleCase(c.name)}
-                      </ButtonLink>
+                      </a>
                     ))}
                   </div>
                 </section>
                 {lite ? null : (
                   <div className="stage-actions">
-                    <Button className="stage-action" onClick={() => void shareInvitation(card, party.displayName)}>
+                    <button type="button" className="stage-action" onClick={() => void shareInvitation(card, party.displayName)}>
                       <Share2 className="size-5" aria-hidden /> Share this invitation
-                    </Button>
+                    </button>
                     {infoExtra}
-                    <Button
+                    <button type="button"
                       className="stage-action"
                       onClick={() => {
                         setInfoOpen(false);
@@ -299,16 +337,14 @@ export function GuestStage({
                       }}
                     >
                       <Compass className="size-5" aria-hidden /> Show me around again
-                    </Button>
+                    </button>
                   </div>
                 )}
               </div>
-            </TabsContent>
+            </TabsPanel>
           </Tabs>
         </div>
-      </BottomSheet>
-
-      {touring ? <Tour steps={steps} toneClass={toneClass} onDone={finishTour} /> : null}
+      </Sheet>
     </div>
   );
 }

@@ -2,7 +2,6 @@ import "@fontsource/gloock/latin-400.css";
 import "@fontsource/hanken-grotesk/latin-400.css";
 import "@fontsource/hanken-grotesk/latin-600.css";
 import { cardDateParts, hostBlock, joinPlace, timeRange } from "@invite-me/api/invites/card";
-import { Button } from "@invite-me/ui/components/motion/button/base";
 import { Music2, VolumeX } from "lucide-react";
 import { type CSSProperties, useEffect, useRef, useState } from "react";
 
@@ -33,7 +32,7 @@ function MusicToggle() {
   const [on, setOn] = useState(false);
   useEffect(() => () => music.current?.stop(), []);
   return (
-    <Button
+    <button type="button"
       className="stage-action"
       aria-pressed={on}
       onClick={() => {
@@ -48,7 +47,7 @@ function MusicToggle() {
     >
       {on ? <VolumeX className="size-5" aria-hidden /> : <Music2 className="size-5" aria-hidden />}
       {on ? "Turn the music off" : "Play quiet music"}
-    </Button>
+    </button>
   );
 }
 
@@ -92,7 +91,7 @@ export function BeiraGuestPage(props: GuestPageProps) {
               {host.hosts[1] ? <span>{host.hosts[1]}</span> : null}
             </p>
           ) : null}
-          <p className="bd-request">
+          <p className="bd-request" data-fit-optional>
             {host.request} {host.occasion}
           </p>
         </div>

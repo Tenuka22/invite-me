@@ -64,6 +64,13 @@
 }
 
 /* ---- Stage ---- */
+/* Text floors at every viewport: presets read `--u-floor`, `--t-floor` (secondary, 14px) and `--b-floor` (body, 16px), which hold in px while the stage fits (see fit.ts). Nothing is set below 12px. */
+.stage {
+  --u-floor: 13px;
+  --t-floor: 14px;
+  --b-floor: 16px;
+}
+
 .stage {
   position: relative;
   width: 100%;
@@ -78,6 +85,38 @@
   inset: 0;
   /* leave room for the floating buttons */
   padding-bottom: calc(5.5rem + env(safe-area-inset-bottom));
+}
+
+/* Scroll mode: when the card still runs over at its text floors, the stage scrolls. The card grows with its text, the floating bar becomes solid with a fade above it while the page moves, and the bottom of the page is padded by the bar's height plus 12px so the last line clears it. */
+.stage[data-scroll] {
+  height: auto;
+  min-height: 100svh;
+  overflow: visible;
+}
+.stage[data-scroll] .stage-art {
+  position: relative;
+  inset: auto;
+  min-height: 100svh;
+  padding-bottom: calc(var(--bar-measured, 5.5rem) + 12px);
+}
+.stage[data-scroll] .stage-art > * {
+  position: relative;
+  inset: auto;
+  height: auto;
+  min-height: 100svh;
+}
+.stage[data-scroll] .stage-bar {
+  position: fixed;
+  background: var(--st-bg);
+}
+.stage[data-scroll] .stage-bar::before {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  bottom: 100%;
+  height: 12px;
+  background: linear-gradient(to top, var(--st-bg), transparent);
+  pointer-events: none;
 }
 
 /* ---- Floating buttons: large, always reachable ---- */
@@ -129,7 +168,7 @@
   color: var(--st-ink);
   background: var(--st-bg);
   border-color: var(--st-line);
-  font-family: "Hanken Grotesk", "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  font-family: var(--font-sans);
 }
 .stage-sheet-body {
   display: grid;
@@ -141,7 +180,7 @@
   line-height: 1.5;
 }
 .stage-label {
-  font-size: 0.78rem;
+  font-size: 0.875rem;
   font-weight: 700;
   letter-spacing: 0.18em;
   text-transform: uppercase;
@@ -230,6 +269,56 @@
   display: grid;
   gap: 0.7rem;
 }
+.stage-error {
+  margin: 0.75rem 0 0;
+  padding: 0.75rem 1rem;
+  border-radius: 0.75rem;
+  border: 1px solid currentColor;
+  color: var(--st-ink);
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+.stage-confirm {
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+  padding: 0.25rem 0;
+  animation: stage-spring 520ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+.stage-confirm-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 999px;
+  color: var(--st-on-accent);
+  background: var(--st-accent);
+}
+.stage-confirm-title {
+  font-family: var(--st-font);
+  font-size: 1.5rem;
+  line-height: 1.15;
+  color: var(--st-ink);
+}
+.stage-confirm-detail {
+  font-size: 1rem;
+  line-height: 1.4;
+  color: var(--st-muted);
+}
+@keyframes stage-spring {
+  from {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
 .stage-sheet .stage-answer {
   height: 3.75rem;
   border-radius: 999px;
@@ -282,56 +371,48 @@
   }
 }
 
-/* ---- First-visit guide ---- */
-.tour {
-  position: fixed;
-  inset: 0;
-  z-index: 60;
-}
-.tour-dim {
-  position: absolute;
-  inset: 0;
-  background: rgb(10 8 20 / 0.62);
-}
-.tour-spot {
-  position: absolute;
-  border-radius: 2rem;
-  box-shadow: 0 0 0 100vmax rgb(10 8 20 / 0.62), 0 0 0 3px var(--st-gold);
-  pointer-events: none;
-  transition: left 350ms ease, top 350ms ease, width 350ms ease, height 350ms ease;
-}
-.tour-note {
-  position: absolute;
-  display: grid;
-  gap: 0.6rem;
-  width: min(92vw, 24rem);
-  padding: 1.25rem;
-  border-radius: 1.5rem;
+/* ---- First-visit hint: one line in the floating bar, above "Will you attend?". It takes its own row in the bar, so the fit keeps the words clear of it. ---- */
+.stage-bar > .tour {
+  grid-column: 1 / -1;
+  grid-row: 1;
+  justify-self: center;
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  max-width: 100%;
+  height: 2.5rem;
+  margin-bottom: 0.625rem;
+  padding: 0 0.25rem 0 1rem;
+  border-radius: 999px;
+  border: 1px solid var(--st-line);
   color: var(--st-ink);
   background: var(--st-bg);
-  border: 1px solid var(--st-line);
-  box-shadow: 0 24px 60px -20px rgb(0 0 0 / 0.7);
-  font-family: "Hanken Grotesk", "Inter Variable", ui-sans-serif, system-ui, sans-serif;
-  font-size: 1.0625rem;
-  line-height: 1.45;
+  box-shadow: 0 10px 24px -14px rgb(0 0 0 / 0.55);
+  font-family: var(--font-sans);
+  font-size: 0.875rem;
+  font-weight: 500;
+  pointer-events: auto;
 }
-.tour-count {
-  font-size: 0.78rem;
-  font-weight: 700;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: var(--st-gold-text);
+.tour-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
-.tour-title {
-  font-family: var(--st-font);
-  font-size: 1.75rem;
-  line-height: 1.1;
+.tour-dismiss {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 999px;
+  color: inherit;
+  background: transparent;
+  cursor: pointer;
 }
-.tour-actions {
-  display: flex;
-  gap: 0.6rem;
-  justify-content: flex-end;
-  margin-top: 0.4rem;
+.tour-dismiss:focus-visible {
+  outline: 2px solid var(--st-gold);
+  outline-offset: 2px;
 }
 
 /* ---- Lite: previews paint immediately; no motion ---- */
@@ -349,19 +430,54 @@
     animation: none !important;
     transition-duration: 0ms !important;
   }
+  .stage-art > * {
+    animation: stage-fade 600ms ease-out both !important;
+  }
+  .stage-bar {
+    animation: stage-fade 300ms ease-out both !important;
+  }
 }
 
-/* ---- Info drawer: BEUI tabs, badge and number read the design's colours ---- */
+/* ---- Opening: the card rises in once, then the chrome follows. Lite and print skip this (see .stage.is-lite). ---- */
+.stage-art > * {
+  animation: stage-reveal 900ms cubic-bezier(0.22, 0.7, 0.2, 1) both;
+}
+.stage-bar {
+  animation: stage-fade 500ms 700ms ease-out both;
+}
+@keyframes stage-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes stage-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* ---- Sheets: the shared Sheet, Tabs and Badge read the design's colours through the app tokens ---- */
 .stage-sheet {
-  --foreground: var(--st-ink);
+  --text: var(--st-ink);
+  --text-muted: var(--st-muted);
   --background: var(--st-bg);
-  --card: color-mix(in oklab, var(--st-bg) 88%, var(--st-ink));
-  --muted: color-mix(in oklab, var(--st-bg) 85%, var(--st-ink));
-  --muted-foreground: var(--st-muted);
+  --surface: var(--st-bg);
+  --surface-raised: var(--st-bg);
+  --sunken: color-mix(in oklab, var(--st-bg) 88%, var(--st-ink));
   --border: var(--st-line);
+  --border-strong: var(--st-muted);
   --primary: var(--st-accent);
+  --primary-soft: color-mix(in oklab, var(--st-bg) 86%, var(--st-accent));
   --primary-foreground: var(--st-on-accent);
-  --ring: var(--st-gold);
+  --focus-ring: var(--st-accent);
 }
 .stage-head {
   display: flex;
@@ -464,6 +580,29 @@
     grid-column: 2;
   }
 }
+
+/* Short landscape screens: the hint sits beside the main button, not above it, so the card keeps its height. */
+@media (max-height: 30rem) {
+  .stage-bar {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 20rem) minmax(0, 1fr);
+  }
+  .stage-bar > .tour {
+    grid-column: 1;
+    justify-self: end;
+    margin-bottom: 0;
+    font-size: 0.875rem;
+  }
+  .stage-bar > .tour {
+    height: auto;
+    min-height: 2.5rem;
+    padding-block: 0.25rem;
+    border-radius: 1.25rem;
+  }
+  .tour-text {
+    white-space: normal;
+    text-wrap: balance;
+  }
+}
 .tone-golden-ivory .stage-bar,
 .tone-golden-rose .stage-bar,
 .tone-golden-midnight .stage-bar,
@@ -537,12 +676,12 @@
   align-items: baseline;
   gap: 0.2em 0.7em;
   margin-top: 0.6em;
-  font-size: inherit;
+  --invited-floor: var(--b-floor, 0px);
   letter-spacing: normal;
   text-transform: none;
 }
 .invited-label {
-  font-size: 0.78em;
+  font-size: max(calc(var(--invited-floor) / var(--fit, 1)), 0.78em);
   font-weight: 600;
   letter-spacing: 0.16em;
   text-transform: uppercase;
@@ -550,6 +689,7 @@
 }
 .invited-name {
   font-weight: 650;
+  font-size: max(calc(var(--invited-floor) / var(--fit, 1)), 1em);
 }
 .invited-detail {
   font-weight: 400;
@@ -580,4 +720,23 @@
 .stage-sheet .stage-option [role="radio"] {
   width: 1.5rem;
   height: 1.5rem;
+}
+
+/* ---- Guest pass: primary Yes, badge text, map controls on touch-sized targets ---- */
+.stage-sheet .stage-answer.is-primary {
+  color: var(--st-on-accent);
+  background: var(--st-accent);
+  border-color: var(--st-accent);
+}
+.stage-sheet .stage-head > :last-child {
+  color: var(--st-ink);
+}
+.stage-map .leaflet-control-zoom.leaflet-bar a {
+  width: 44px;
+  height: 44px;
+  line-height: 44px;
+  font-size: 1.25rem;
+}
+.stage-map .leaflet-control-attribution {
+  font-size: 0.75rem;
 }

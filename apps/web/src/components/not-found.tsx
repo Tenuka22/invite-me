@@ -1,7 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { SearchX } from "lucide-react";
 
-import { EmptyState, buttonStyles } from "@/components/ui";
+import { EmptyState, buttonStyles } from "@invite-me/ui/components";
 
 /** Fallback for unknown URLs. */
 export function NotFound({
@@ -15,7 +15,7 @@ export function NotFound({
   inline?: boolean;
 } = {}) {
   return (
-    <div className={`host-app grid place-items-center px-4 ${inline ? "py-10" : "min-h-svh py-10"}`}>
+    <div className={`grid place-items-center px-4 ${inline ? "py-10" : "min-h-svh py-10"}`}>
       <EmptyState
         icon={SearchX}
         title={title}

@@ -6,8 +6,8 @@ import { useEffect, useMemo, useState } from "react";
 import { BrandMark } from "@/components/brand";
 import { InvitationCard } from "@/components/invitation-card";
 import { LoginSkeleton } from "@/components/skeletons";
-import { toast } from "@/components/toaster";
-import { Button, EmptyState, Skeleton } from "@/components/ui";
+import { toast } from "@invite-me/ui/components/toast";
+import { Button, EmptyState, Skeleton } from "@invite-me/ui/components";
 import { ENV } from "@/env.public";
 import { authClient, getSession } from "@/lib/auth-client";
 import { PRESETS } from "@/presets";
@@ -89,15 +89,20 @@ function LoginPage() {
   }
 
   return (
-    <main className="host-app grid min-h-svh place-items-center px-6 py-12 md:py-16">
+    <main className="grid min-h-svh place-items-center px-6 py-12 md:py-16">
       <div className="grid w-full max-w-4xl items-center gap-10 md:grid-cols-[minmax(0,24rem)_1fr] md:gap-16">
       <div className="w-full max-w-sm">
-        <span className="flex items-center text-primary">
-          <BrandMark className="size-9" />
-          <span className="sr-only">Invite Me</span>
+        <span className="flex items-center gap-2.5 text-primary">
+          <BrandMark className="size-8" />
+          <span className="font-ceremony text-title text-text">Invite Me</span>
         </span>
+        <p className="mt-2 text-label text-text-muted">Personal invitations, one private link per family.</p>
 
-        <h1 className="mt-8 text-display">{design ? "Sign in to start your invitation" : "Sign in"}</h1>
+        <div className="mt-8 flex justify-center md:hidden" aria-hidden>
+          <InvitationCard card={preview} party={SAMPLE_PARTY} className="w-40 rounded-lg shadow-overlay" label="Design preview" />
+        </div>
+
+        <h1 className="mt-10 text-display">{design ? "Sign in to start your invitation" : "Sign in"}</h1>
         <p className="mt-3 text-pretty text-body text-text-muted">
           {design ? `${PRESETS[design].name} is ready for your names. ` : ""}Use your Google or GitHub account. We never see your password.
         </p>
@@ -105,13 +110,13 @@ function LoginPage() {
         <div className="mt-8 grid gap-3">
           {methods === null ? (
             <div role="status" aria-busy="true" aria-label="Checking sign-in options">
-              <Skeleton className="h-12 w-full rounded-pill" />
+              <Skeleton className="h-12 w-full rounded-md" />
             </div>
           ) : null}
-          {available.map((provider) => (
+          {available.map((provider, index) => (
             <Button
               key={provider}
-              variant="secondary"
+              variant={index === 0 ? "primary" : "secondary"}
               size="lg"
               className="w-full"
               disabled={busy !== undefined && busy !== provider}
@@ -142,7 +147,7 @@ function LoginPage() {
       </div>
 
       <div className="hidden justify-self-center md:block" aria-hidden>
-        <InvitationCard card={preview} party={SAMPLE_PARTY} className="w-60 rounded-3xl shadow-overlay lg:w-72" label="Design preview" />
+        <InvitationCard card={preview} party={SAMPLE_PARTY} className="w-60 rounded-lg shadow-overlay lg:w-72" label="Design preview" />
       </div>
       </div>
     </main>

@@ -3,7 +3,7 @@ import { useMutation } from "@tanstack/react-query";
 import { Plus, Trash2 } from "lucide-react";
 import { type ReactNode, useState } from "react";
 
-import { Button, Field, Input, Select } from "@/components/ui";
+import { Button, Field, Input, Select } from "@invite-me/ui/components";
 import { orpc } from "@/utils/orpc";
 
 /** A visible label, optional hint and inline error around one text input. */
@@ -218,7 +218,7 @@ export function ListEditor<T>({
   return (
     <div className="grid gap-3">
       {items.map((item, i) => (
-        <div key={i} className="grid gap-3 rounded-2xl border border-border bg-surface p-4">
+        <div key={i} className="grid gap-3 rounded-lg border border-border bg-surface p-4">
           {render(item, (next) => onChange(items.map((x, j) => (j === i ? next : x))), i)}
           {items.length > min ? (
             <Button variant="ghost" icon={<Trash2 className="size-5" aria-hidden />} className="justify-self-start" onClick={() => onChange(items.filter((_, j) => j !== i))}>

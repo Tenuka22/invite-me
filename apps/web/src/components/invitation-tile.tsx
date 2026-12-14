@@ -1,21 +1,13 @@
 import type { Card, PresetId } from "@invite-me/api/invites/card";
-import {
-  Card as UiCard,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "@invite-me/ui/components/motion/card";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
-import { CheckCircle2, Copy, MailOpen, MoreHorizontal, Pencil, Printer, Send, Settings2, TriangleAlert, Trash2, Users } from "lucide-react";
+import { CheckCircle2, Copy, MailOpen, MoreHorizontal, Pencil, Printer, Send, TriangleAlert, Trash2, Users } from "lucide-react";
 import { useState } from "react";
 
 import { InvitationCard, invitationDate, invitationTitle } from "@/components/invitation-card";
 import { TemplatePicker } from "@/components/new-invitation-dialog";
 import { ListSkeleton } from "@/components/skeletons";
-import { toast } from "@/components/toaster";
+import { toast } from "@invite-me/ui/components/toast";
 import {
   AlertDialog,
   AlertDialogContent,
@@ -29,7 +21,7 @@ import {
   MenuSeparator,
   MenuTrigger,
   PageHeader,
-} from "@/components/ui";
+} from "@invite-me/ui/components";
 import { orpc } from "@/utils/orpc";
 
 type Invitation = { id: string; card: Card };
@@ -76,9 +68,10 @@ export function useSummary(eventId: string) {
 export function StatusBadge({ loading, total, replied }: { loading: boolean; total: number; replied: number }) {
   if (loading) return null;
   if (total === 0) return <Badge tone="neutral" icon={Pencil}>Draft</Badge>;
-  if (replied === 0) return <Badge tone="info" icon={Send}>Shared</Badge>;
+  if (replied === 0) return <Badge tone="ceremony" icon={Send}>Shared</Badge>;
   return <Badge tone="success" icon={CheckCircle2}>Replies in</Badge>;
 }
+
 
 export function InvitationTile({ invitation }: { invitation: Invitation }) {
   const { id, card } = invitation;
@@ -87,6 +80,7 @@ export function InvitationTile({ invitation }: { invitation: Invitation }) {
   const [confirmDelete, setConfirmDelete] = useState(false);
   const title = invitationTitle(card);
   const venue = venueLine(card);
+  const repliedPercent = summary.total === 0 ? 0 : Math.round((summary.replied / summary.total) * 100);
 
   const remove = useMutation(
     orpc.invitations.remove.mutationOptions({
@@ -129,31 +123,42 @@ export function InvitationTile({ invitation }: { invitation: Invitation }) {
 
   return (
     <li className="flex">
-      <UiCard
-        size="compact"
-        className="w-full gap-0 rounded-3xl bg-surface-raised p-0 transition-[border-color,box-shadow] duration-(--duration-base) hover:border-border-strong hover:shadow-overlay"
-      >
-        <div className="relative p-3">
-          <Link
-            to="/invitations/$id"
-            params={{ id }}
-            aria-label={`Open ${title}`}
-            className="block overflow-hidden rounded-2xl outline-offset-4"
-          >
-            <InvitationCard card={card} className="mx-auto max-w-60 rounded-2xl sm:max-w-none" />
-          </Link>
+      <div className="flex w-full items-center gap-4 rounded-xl border border-border bg-surface-raised p-3 transition-[border-color] duration-(--duration-base) hover:border-border-strong sm:gap-6 sm:p-4">
+        <Link to="/invitations/$id" params={{ id }} aria-label={`Open ${title}`} className="block w-16 shrink-0 overflow-hidden rounded-md outline-offset-4 sm:w-24">
+          <InvitationCard card={card} className="rounded-md" />
+        </Link>
 
+        <div className="grid min-w-0 flex-1 gap-1.5">
+          <h2 className="min-w-0 text-title">
+            <Link to="/invitations/$id" params={{ id }} className="block truncate py-2.5 -my-2.5 outline-offset-4">
+              {title}
+            </Link>
+          </h2>
+          <div className="grid min-w-0 gap-0.5 text-label text-text-muted">
+            <p>{invitationDate(card)}</p>
+            {venue ? <p className="truncate">{venue}</p> : null}
+          </div>
+          <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-2 text-label">
+            <StatusBadge {...summary} />
+            <span className="flex items-center gap-2 text-text-muted">
+              <Users className="size-4 shrink-0" aria-hidden />
+              {summary.loading ? "Counting replies…" : summary.total === 0 ? "No guests yet" : `${summary.replied} of ${summary.total} replied`}
+              {summary.total > 0 ? (
+                <span aria-hidden className="hidden h-1.5 w-20 overflow-hidden rounded-sm bg-sunken sm:block">
+                  <span className="block h-full rounded-sm bg-success" style={{ width: `${repliedPercent}%` }} />
+                </span>
+              ) : null}
+            </span>
+          </div>
+        </div>
+
+        <div className="flex shrink-0 items-center gap-2">
+          <Link to="/invitations/$id" params={{ id }} className={buttonStyles({ variant: "secondary", className: "hidden sm:inline-flex" })}>
+            Manage
+          </Link>
           <Menu>
             <MenuTrigger
-              render={
-                <Button
-                  variant="secondary"
-                  size="icon"
-                  aria-label="More actions"
-                  className="absolute right-5 top-5 bg-surface-raised/95 shadow-overlay"
-                  disabled={duplicating}
-                />
-              }
+              render={<Button variant="secondary" size="icon" aria-label="More actions" disabled={duplicating} />}
             >
               <MoreHorizontal className="size-5" aria-hidden />
             </MenuTrigger>
@@ -174,36 +179,7 @@ export function InvitationTile({ invitation }: { invitation: Invitation }) {
             </MenuContent>
           </Menu>
         </div>
-
-        <CardHeader className="gap-1 px-4 pb-3">
-          <CardTitle as="h2" className="font-display text-section font-[450] text-text">
-            {title}
-          </CardTitle>
-          <CardDescription className="text-label text-text-muted">
-            {invitationDate(card)}
-            {venue ? ` · ${venue}` : ""}
-          </CardDescription>
-        </CardHeader>
-
-        <CardContent className="flex flex-wrap items-center gap-x-3 gap-y-2 px-4 pb-4 text-label">
-          <StatusBadge {...summary} />
-          <span className="flex items-center gap-1.5 text-label text-text-muted">
-            <Users className="size-4 shrink-0" aria-hidden />
-            {summary.loading ? "Counting replies…" : summary.total === 0 ? "No guests yet" : `${summary.replied} of ${summary.total} replied`}
-          </span>
-        </CardContent>
-
-        <CardFooter className="mt-auto px-4 pb-4">
-          <Link
-            to="/invitations/$id"
-            params={{ id }}
-            className={buttonStyles({ variant: "secondary", className: "w-full" })}
-          >
-            <Settings2 className="size-5" aria-hidden />
-            Configuration
-          </Link>
-        </CardFooter>
-      </UiCard>
+      </div>
 
       <AlertDialog open={confirmDelete} onOpenChange={setConfirmDelete}>
         <AlertDialogContent
@@ -246,7 +222,7 @@ export function InvitationList({ title }: { title: string }) {
   const empty = list.data?.length === 0;
   return (
     <>
-      <PageHeader title={title} description="Every card you have made. Open Configure to manage its guests and settings." />
+      <PageHeader title={title} description="Every card you have made. Open one to manage its guests and settings." />
       {list.isError ? (
         <EmptyState
           icon={TriangleAlert}
@@ -259,7 +235,7 @@ export function InvitationList({ title }: { title: string }) {
       ) : empty ? (
         <FirstInvitation />
       ) : (
-        <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        <ul className="grid gap-3">
           {list.data.map((inv) => (
             <InvitationTile key={inv.id} invitation={inv} />
           ))}

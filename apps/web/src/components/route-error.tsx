@@ -1,7 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { TriangleAlert } from "lucide-react";
 
-import { Button, EmptyState, buttonStyles } from "@/components/ui";
+import { Button, EmptyState, buttonStyles } from "@invite-me/ui/components";
 
 /** A request that never reached the server reads as jargon; say what the visitor can do instead. */
 function friendly(error: unknown) {
@@ -15,7 +15,7 @@ function friendly(error: unknown) {
 /** Route-level error boundary body: plain-language message plus a way out. */
 export function RouteError({ error, reset }: { error: unknown; reset: () => void }) {
   return (
-    <main className="host-app grid min-h-svh place-items-center p-6">
+    <main className="grid min-h-svh place-items-center p-6">
       <EmptyState
         icon={TriangleAlert}
         title="Something went wrong"

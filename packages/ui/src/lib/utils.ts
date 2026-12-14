@@ -1,12 +1,14 @@
 import { clsx, type ClassValue } from "clsx"
 import { extendTailwindMerge } from "tailwind-merge"
 
-// The host app's type scale (text-display, text-section, text-body, text-label) are font sizes.
-// Without this, tailwind-merge reads them as colours and drops the real text colour.
+// Teach tailwind-merge the design-system scales (globals.css). Without this it reads `text-caption`
+// or `text-title` as colours and drops either the size or the real text colour.
 const twMerge = extendTailwindMerge({
   extend: {
-    classGroups: {
-      "font-size": [{ text: ["display", "section", "body", "label"] }],
+    theme: {
+      text: ["caption", "label", "body", "lead", "title", "heading", "display", "display-lg"],
+      shadow: ["overlay", "sheet"],
+      radius: ["sm", "md", "lg", "xl"],
     },
   },
 })

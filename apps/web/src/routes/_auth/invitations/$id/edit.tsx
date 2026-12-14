@@ -1,4 +1,4 @@
-import { DatePicker } from "@invite-me/ui/components/motion/date-picker";
+import { DatePicker } from "@invite-me/ui/components/date-picker";
 import { type Card, cardSchema } from "@invite-me/api/invites/card";
 import { ORPCError } from "@orpc/client";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -11,8 +11,9 @@ import { CustomizeList } from "@/components/customize-dialogs";
 import { FlowBar } from "@/components/host-shell";
 import { InvitationCard } from "@/components/invitation-card";
 import { NotFound } from "@/components/not-found";
-import { toast } from "@/components/toaster";
-import { BackLink, Button, Dialog, DialogContent, DialogTrigger, EmptyState, PageHeader, Skeleton } from "@/components/ui";
+import { toast } from "@invite-me/ui/components/toast";
+import { Button, Dialog, DialogContent, DialogTrigger, EmptyState, Field, PageHeader, Skeleton, Textarea } from "@invite-me/ui/components";
+import { BackLink } from "@/components/back-link";
 import { client, orpc } from "@/utils/orpc";
 
 export const Route = createFileRoute("/_auth/invitations/$id/edit")({
@@ -54,13 +55,25 @@ function EditorSkeleton() {
           <Skeleton className="h-16 w-full" />
           <Skeleton className="h-16 w-full" />
         </div>
-        <Skeleton className="hidden aspect-[9/16] w-full max-w-[22rem] rounded-2xl lg:block" />
+        <Skeleton className="hidden aspect-[9/16] w-full max-w-[22rem] rounded-lg lg:block" />
       </div>
     </div>
   );
 }
 
 type Status = "saved" | "saving" | "invalid" | "failed";
+
+const RAIL = [
+  { id: "essentials", label: "Names" },
+  { id: "date-time", label: "Date & time" },
+  { id: "venue", label: "Venue" },
+  { id: "hosts", label: "Hosts" },
+  { id: "wording", label: "Wording" },
+  { id: "schedule", label: "Event schedule" },
+  { id: "greetings", label: "Greetings" },
+  { id: "design", label: "Design & look" },
+  { id: "rules", label: "Rules" },
+] as const;
 
 function Editor({ id, initial }: { id: string; initial: Card }) {
   const queryClient = useQueryClient();
@@ -148,47 +161,102 @@ function Editor({ id, initial }: { id: string; initial: Card }) {
     await navigate({ to: "/invitations/$id", params: { id } });
   }
 
+  const filled: Partial<Record<string, boolean>> = {
+    essentials: Boolean(draft.name1.trim() && draft.name2.trim()),
+    "date-time": Boolean(draft.date),
+    venue: Boolean(draft.venueName.trim()),
+  };
+  const names = [draft.name1, draft.name2].map((n) => n.trim()).filter(Boolean).join(" & ");
+
   return (
     <div>
-      <PageHeader title="Edit card" back={<BackLink to="/invitations/$id" params={{ id }} label="Back" />} />
+      <PageHeader title="Edit card" breadcrumbs={<BackLink to="/invitations/$id" params={{ id }} label="Back" />} />
 
-      <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,30rem)] lg:gap-12">
-        <div className="grid min-w-0 gap-8">
-          <section aria-label="Essentials" className="grid gap-5">
+      <div className="sticky top-[var(--header-h,4rem)] z-10 flex items-center gap-3 border-b border-border bg-background py-2 lg:hidden">
+        <div className="w-10 shrink-0">
+          <InvitationCard card={draft} mode="print" className="rounded-md border border-border" />
+        </div>
+        <p className="min-w-0 flex-1 truncate text-label text-text-muted">{names || "Your card"}</p>
+        <Dialog>
+          <DialogTrigger render={<Button variant="secondary" icon={<Eye className="size-5" aria-hidden />} />}>Enlarge</DialogTrigger>
+          <DialogContent title="Preview" hideTitle size="sm" className="max-md:h-dvh max-md:max-h-none max-md:rounded-none">
+            <div className="grid place-items-center">
+              <div className="w-[min(100%,calc((100dvh-9rem)*9/16))]">
+                <InvitationCard card={draft} mode="print" className="rounded-lg border border-border" />
+              </div>
+            </div>
+          </DialogContent>
+        </Dialog>
+      </div>
+
+      <div className="grid items-start gap-8 lg:grid-cols-[9rem_minmax(0,1fr)_minmax(0,20rem)] lg:gap-10 xl:grid-cols-[10rem_minmax(0,1fr)_minmax(0,24rem)]">
+        <nav aria-label="Sections" className="hidden lg:sticky lg:top-[calc(var(--header-h,4rem)+1.5rem)] lg:block">
+          <ol className="grid gap-0.5 text-label">
+            {RAIL.map((s) => (
+              <li key={s.id}>
+                <a href={`#${s.id}`} className="relative flex items-center justify-between gap-2 rounded-md px-2 py-1.5 text-text-muted transition-colors before:absolute before:inset-x-0 before:-inset-y-1.5 before:content-[''] hover:bg-primary-soft hover:text-text">
+                  {s.label}
+                  {filled[s.id] ? <Check className="size-4 shrink-0 text-success" aria-hidden /> : null}
+                </a>
+              </li>
+            ))}
+          </ol>
+        </nav>
+
+        <div className="grid min-w-0 gap-10">
+          <section id="essentials" aria-labelledby="essentials-title" className="grid scroll-mt-24 gap-4">
+            <h2 id="essentials-title" className="text-title">
+              Names
+            </h2>
             <div className="grid gap-4 sm:grid-cols-2">
               <TextField label="First name" placeholder="e.g. Binuri" value={draft.name1} max={40} error={errors.name1} onChange={(v) => set("name1", v)} />
               <TextField label="Second name" placeholder="e.g. Sameera" value={draft.name2} max={40} error={errors.name2} onChange={(v) => set("name2", v)} />
             </div>
+          </section>
 
-            <div className="grid gap-4">
-              <DatePicker label="Date" className="sm:max-w-72" error={errors.date} value={draft.date} onChange={(v) => set("date", v)} />
-              <div className="grid gap-4 sm:grid-cols-2">
-                <TextField label="Starts" placeholder="e.g. 9.30 AM" value={draft.timeFrom} max={20} onChange={(v) => set("timeFrom", v)} />
-                <TextField label="Ends" optional placeholder="e.g. 2.30 PM" value={draft.timeTo} max={20} onChange={(v) => set("timeTo", v)} />
-              </div>
-            </div>
-
-            <div className="grid gap-4">
-              <div className="grid gap-4 sm:grid-cols-2">
-                <TextField label="Venue" placeholder="e.g. The Kingsbury" value={draft.venueName} max={80} onChange={(v) => set("venueName", v)} />
-                <TextField label="City" placeholder="e.g. Colombo" value={draft.city} max={60} onChange={(v) => set("city", v)} />
-              </div>
-              <MapsLinkField url={draft.mapsUrl} geo={draft.venueGeo} onChange={(mapsUrl, venueGeo) => patch({ mapsUrl, venueGeo })} />
+          <section id="date-time" aria-labelledby="date-time-title" className="grid scroll-mt-24 gap-4">
+            <h2 id="date-time-title" className="text-title">
+              {"Date & time"}
+            </h2>
+            <DatePicker label="Date" className="sm:max-w-72" error={errors.date} value={draft.date} onChange={(v) => set("date", v)} />
+            <div className="grid gap-4 sm:grid-cols-2">
+              <TextField label="Starts" placeholder="e.g. 9.30 AM" value={draft.timeFrom} max={20} onChange={(v) => set("timeFrom", v)} />
+              <TextField label="Ends" optional placeholder="e.g. 2.30 PM" value={draft.timeTo} max={20} onChange={(v) => set("timeTo", v)} />
             </div>
           </section>
 
+          <section id="venue" aria-labelledby="venue-title" className="grid scroll-mt-24 gap-4">
+            <h2 id="venue-title" className="text-title">
+              Venue
+            </h2>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <TextField label="Venue" placeholder="e.g. The Kingsbury" value={draft.venueName} max={80} onChange={(v) => set("venueName", v)} />
+              <TextField label="City" placeholder="e.g. Colombo" value={draft.city} max={60} onChange={(v) => set("city", v)} />
+            </div>
+            <MapsLinkField url={draft.mapsUrl} geo={draft.venueGeo} onChange={(mapsUrl, venueGeo) => patch({ mapsUrl, venueGeo })} />
+          </section>
+
           <section aria-labelledby="customize-title" className="grid gap-3">
-            <h2 id="customize-title" className="text-section">
+            <h2 id="customize-title" className="text-title">
               Customize
             </h2>
             <CustomizeList draft={draft} set={set} patch={patch} />
+          </section>
+
+          <section id="rules" aria-labelledby="rules-title" className="grid scroll-mt-24 gap-4">
+            <h2 id="rules-title" className="text-title">
+              Rules
+            </h2>
+            <Field label="Note for every guest" optional description="Dress code or anything else.">
+              <Textarea placeholder="e.g. No whites, please" maxLength={400} value={draft.rules} onChange={(e) => set("rules", e.target.value)} />
+            </Field>
           </section>
         </div>
 
         <aside aria-label="Live preview" className="hidden lg:sticky lg:top-[calc(var(--header-h,4rem)+1.5rem)] lg:block">
           {/* Fits the space above the action bar, so the whole card is always in view and never cut. */}
           <div className="mx-auto w-full" style={{ maxWidth: "min(100%, calc((100dvh - 12rem) * 0.5625))" }}>
-            <InvitationCard card={draft} mode="print" className="rounded-2xl border border-border shadow-raised" />
+            <InvitationCard card={draft} mode="print" className="rounded-lg border border-border" />
           </div>
         </aside>
       </div>
@@ -197,21 +265,6 @@ function Editor({ id, initial }: { id: string; initial: Card }) {
         <div className="mx-auto flex w-full max-w-6xl items-center gap-2 px-4 py-3 sm:gap-3">
           <SaveIndicator status={status} onRetry={() => setFailedKey(null)} />
           <div className="ml-auto flex items-center gap-2">
-            <Dialog>
-              <DialogTrigger render={<Button variant="secondary" icon={<Eye className="size-5" aria-hidden />} className="lg:hidden" />}>Preview</DialogTrigger>
-              <DialogContent
-                title="Preview"
-                hideTitle
-                size="sm"
-                className="max-md:h-dvh max-md:max-h-none max-md:rounded-none"
-              >
-                <div className="grid place-items-center">
-                  <div className="w-[min(100%,calc((100dvh-9rem)*9/16))]">
-                    <InvitationCard card={draft} mode="print" className="rounded-2xl border border-border shadow-raised" />
-                  </div>
-                </div>
-              </DialogContent>
-            </Dialog>
             <Button variant="primary" loading={save.isPending} onClick={onDone}>
               Done
             </Button>

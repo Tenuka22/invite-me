@@ -6,8 +6,8 @@
   "exports": {
     "./globals.css": "./src/styles/globals.css",
     "./lib/*": "./src/lib/*.ts",
+    "./components": "./src/components/index.ts",
     "./components/*": "./src/components/*.tsx",
-    "./hooks/*": "./src/hooks/*.ts",
     "./postcss.config": "./postcss.config.mjs"
   },
   "scripts": {
@@ -15,6 +15,9 @@
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
+    "@fontsource-variable/noto-sans-tamil": "^5.3.1",
+    "@fontsource-variable/yaldevi": "^5.3.1",
+    "@fontsource/abhaya-libre": "^5.3.1",
     "@shadcn/react": "^0.3.1",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",

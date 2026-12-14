@@ -1,12 +1,13 @@
 import { cn } from "@invite-me/ui/lib/utils";
 import { Link, useRouterState } from "@tanstack/react-router";
 import { Home, Mail, Plus, User } from "lucide-react";
-import { type CSSProperties, type ReactNode, createContext, useContext, useEffect, useMemo, useState } from "react";
+import { type ReactNode, createContext, useContext, useEffect, useLayoutEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
+import { MotionConfig } from "motion/react";
 
 import { Brand } from "@/components/brand";
 import { NewInvitationDialog } from "@/components/new-invitation-dialog";
-import { TooltipProvider, buttonStyles } from "@/components/ui";
+import { TooltipProvider, buttonStyles } from "@invite-me/ui/components";
 
 type Tab = "home" | "invitations" | "profile";
 
@@ -64,14 +65,24 @@ export function HostShell({ children, signedIn = true }: { children: ReactNode; 
   const bottom = flowOn ? ACTION_BAR : showTabs ? TAB_BAR : "0px";
   const shell = useMemo(() => ({ openNew: () => setNewOpen(true), setFlowOn, slot }), [slot]);
 
+  useLayoutEffect(() => {
+    const root = document.documentElement.style;
+    root.setProperty("--bar-small", bottom);
+    root.setProperty("--bar-wide", flowOn ? ACTION_BAR : "0px");
+    return () => {
+      root.removeProperty("--bar-small");
+      root.removeProperty("--bar-wide");
+    };
+  }, [bottom, flowOn]);
+
   return (
     <ShellContext.Provider value={shell}>
+      <MotionConfig reducedMotion="user">
       <TooltipProvider>
         <div
-          className="host-app flex min-h-dvh flex-col [--bottom-bar-h:var(--bar-small)] md:[--bottom-bar-h:var(--bar-wide)]"
-          style={{ ["--bar-small" as string]: bottom, ["--bar-wide" as string]: flowOn ? ACTION_BAR : "0px" } as CSSProperties}
+          className="flex min-h-dvh flex-col"
         >
-          <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[70] focus:rounded-pill focus:bg-surface-raised focus:px-4 focus:py-3 focus:shadow-overlay">
+          <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[70] focus:rounded-md focus:bg-surface-raised focus:px-4 focus:py-3 focus:shadow-overlay">
             Skip to content
           </a>
           <header className="fixed inset-x-0 top-0 z-30 border-b border-border bg-surface/95 backdrop-blur-sm print:hidden" style={{ height: "var(--header-h)" }}>
@@ -84,7 +95,7 @@ export function HostShell({ children, signedIn = true }: { children: ReactNode; 
                       key={tab}
                       to={to}
                       aria-current={active === tab ? "page" : undefined}
-                      className={cn("inline-flex min-h-11 items-center rounded-pill px-4 font-medium", active === tab ? "bg-primary-soft text-text" : "text-text-muted hover:text-text")}
+                      className={cn("inline-flex min-h-11 items-center rounded-md px-4 font-medium", active === tab ? "bg-success-soft text-success" : "text-text-muted hover:text-text")}
                     >
                       {label}
                     </Link>
@@ -119,13 +130,13 @@ export function HostShell({ children, signedIn = true }: { children: ReactNode; 
 
           {showTabs ? (
             <nav aria-label="Main" className="pointer-events-none fixed inset-x-0 bottom-0 z-30 px-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] md:hidden print:hidden">
-              <ul className="pointer-events-auto mx-auto grid h-16 max-w-md grid-cols-3 rounded-pill border border-border bg-surface-raised/95 p-1 shadow-overlay backdrop-blur-sm">
+              <ul className="pointer-events-auto mx-auto grid h-16 max-w-md grid-cols-3 rounded-lg border border-border bg-surface-raised/95 p-1 shadow-overlay backdrop-blur-sm">
                 {NAV.map(({ tab, to, label, Icon }) => (
                   <li key={tab}>
                     <Link
                       to={to}
                       aria-current={active === tab ? "page" : undefined}
-                      className={cn("grid h-full place-content-center justify-items-center gap-0.5 rounded-pill text-label font-medium", active === tab ? "bg-primary-soft text-primary" : "text-text-muted")}
+                      className={cn("grid h-full place-content-center justify-items-center gap-0.5 rounded-md text-label font-medium", active === tab ? "bg-success-soft text-success" : "text-text-muted")}
                     >
                       <Icon className="size-6" strokeWidth={active === tab ? 2.2 : 1.8} aria-hidden />
                       {label}
@@ -144,6 +155,7 @@ export function HostShell({ children, signedIn = true }: { children: ReactNode; 
         </div>
         <NewInvitationDialog open={newOpen} onOpenChange={setNewOpen} signedIn={signedIn} />
       </TooltipProvider>
+      </MotionConfig>
     </ShellContext.Provider>
   );
 }

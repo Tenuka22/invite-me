@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
-import { Copy, MoreHorizontal, Pencil, Printer, RotateCw, Trash2, UserPlus } from "lucide-react";
-import { useState } from "react";
+import { Copy, Eye, MoreHorizontal, Pencil, Printer, RotateCw, Trash2, UserPlus } from "lucide-react";
+import { useRef, useState } from "react";
 
 import { AddGuestDialog } from "@/components/add-guest-dialog";
 import { GuestList } from "@/components/guest-manager";
@@ -9,15 +9,13 @@ import { HostMeter } from "@/components/host-meter";
 import { InvitationCard, invitationDate, invitationTitle } from "@/components/invitation-card";
 import { NotFound } from "@/components/not-found";
 import { PrintDialog } from "@/components/print-dialog";
-import { toast } from "@/components/toaster";
+import { toast } from "@invite-me/ui/components/toast";
 import {
   AlertDialog,
   AlertDialogContent,
-  BackLink,
   Button,
   Dialog,
   DialogContent,
-  DialogTrigger,
   Menu,
   MenuContent,
   MenuItem,
@@ -26,7 +24,8 @@ import {
   PageHeader,
   Skeleton,
   buttonStyles,
-} from "@/components/ui";
+} from "@invite-me/ui/components";
+import { BackLink } from "@/components/back-link";
 import { orpc } from "@/utils/orpc";
 
 export const Route = createFileRoute("/_auth/invitations/$id/")({
@@ -43,7 +42,9 @@ function InvitationPage() {
   const queryClient = useQueryClient();
   const invitation = useQuery(orpc.invitations.get.queryOptions({ input: { id } }));
   const [adding, setAdding] = useState(false);
+  const addGuestButton = useRef<HTMLButtonElement>(null);
   const [printing, setPrinting] = useState(false);
+  const [previewing, setPreviewing] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
 
   const remove = useMutation(
@@ -99,8 +100,8 @@ function InvitationPage() {
     return (
       <div className="grid gap-4">
         <BackLink to="/invitations" label="Invitations" />
-        <div className="rounded-2xl border border-dashed border-border-strong px-6 py-10 text-center">
-          <h1 className="text-section">Couldn't load this invitation</h1>
+        <div className="rounded-lg border border-dashed border-border-strong px-6 py-10 text-center">
+          <h1 className="text-title">Couldn't load this invitation</h1>
           <p className="mt-2 text-text-muted">Check your connection and try again.</p>
           <Button className="mt-4" variant="secondary" icon={<RotateCw className="size-5" aria-hidden />} onClick={() => invitation.refetch()}>
             Retry
@@ -112,10 +113,10 @@ function InvitationPage() {
   if (!invitation.data) {
     return (
       <div className="grid gap-4" aria-busy>
-        <Skeleton className="h-10 w-64 rounded-xl" />
-        <Skeleton className="h-28 w-full rounded-2xl" />
-        <Skeleton className="h-20 w-full rounded-2xl" />
-        <Skeleton className="h-20 w-full rounded-2xl" />
+        <Skeleton className="h-10 w-64 rounded-md" />
+        <Skeleton className="h-28 w-full rounded-lg" />
+        <Skeleton className="h-20 w-full rounded-lg" />
+        <Skeleton className="h-20 w-full rounded-lg" />
       </div>
     );
   }
@@ -125,19 +126,22 @@ function InvitationPage() {
   return (
     <div>
       <PageHeader
-        back={<BackLink to="/invitations" label="Invitations" />}
+        breadcrumbs={<BackLink to="/invitations" label="Invitations" />}
         title={invitationTitle(card)}
         description={[invitationDate(card), place].filter(Boolean).join(" · ")}
         actions={
-          <>
-            <Button variant="primary" icon={<UserPlus className="size-5" aria-hidden />} onClick={() => setAdding(true)}>
+          <div className="grid w-full grid-cols-3 gap-2 md:contents">
+            <Button ref={addGuestButton} variant="primary" className="max-md:col-span-3 max-md:w-full" icon={<UserPlus className="size-5" aria-hidden />} onClick={() => setAdding(true)}>
               Add guest
             </Button>
-            <Link to="/invitations/$id/edit" params={{ id }} className={buttonStyles({ variant: "secondary" })}>
-              <Pencil className="size-5" aria-hidden /> Edit card
+            <Link to="/invitations/$id/edit" params={{ id }} className={buttonStyles({ variant: "secondary", className: "max-md:w-full max-md:gap-1.5 max-md:px-2 whitespace-nowrap" })}>
+              <Pencil className="size-5 max-[24rem]:hidden" aria-hidden /> Edit card
             </Link>
+            <Button variant="secondary" className="whitespace-nowrap max-md:w-full max-md:gap-1.5 max-md:px-2 lg:hidden" icon={<Eye className="size-5 max-[24rem]:hidden" strokeWidth={1.5} aria-hidden />} onClick={() => setPreviewing(true)}>
+              Preview
+            </Button>
             <Menu>
-              <MenuTrigger className={buttonStyles({ variant: "secondary", size: "icon" })} aria-label="More actions">
+              <MenuTrigger className={buttonStyles({ variant: "secondary", size: "icon", className: "max-md:w-full" })} aria-label="More actions">
                 <MoreHorizontal className="size-5" aria-hidden />
               </MenuTrigger>
               <MenuContent>
@@ -153,37 +157,45 @@ function InvitationPage() {
                 </MenuItem>
               </MenuContent>
             </Menu>
-          </>
+          </div>
         }
       />
 
-      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,16rem)_minmax(0,1fr)] lg:gap-10">
-        <Dialog>
-          <DialogTrigger
-            aria-label="Open full preview"
-            className="block w-full max-w-[9rem] overflow-hidden rounded-2xl shadow-raised outline-none transition-transform duration-(--duration-fast) active:scale-[0.98] sm:max-w-[11rem] lg:max-w-none"
-          >
-            <InvitationCard card={card} />
-          </DialogTrigger>
-          <DialogContent title="Preview" size="lg">
-            <div className="mx-auto w-full max-w-sm overflow-hidden rounded-2xl shadow-raised">
-              <InvitationCard card={card} />
-            </div>
-          </DialogContent>
-        </Dialog>
-
-        <div className="grid min-w-0 gap-8">
+      <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_17rem] lg:gap-10">
+        <div className="grid min-w-0 gap-6">
           <HostMeter eventId={id} />
           <section aria-labelledby="guests" className="grid gap-3">
-            <h2 id="guests" className="text-section">
+            <h2 id="guests" className="font-sans text-title font-semibold">
               Guests
             </h2>
             <GuestList eventId={id} onAddFirst={() => setAdding(true)} />
           </section>
         </div>
+
+        <aside aria-label="Card preview" className="hidden gap-3 lg:sticky lg:top-[calc(var(--header-h)+1.5rem)] lg:grid">
+          <button
+            type="button"
+            aria-label="Open full preview"
+            onClick={() => setPreviewing(true)}
+            className="block w-full overflow-hidden rounded-lg border border-border outline-none transition-transform duration-(--duration-fast) active:scale-[0.99]"
+          >
+            <InvitationCard card={card} />
+          </button>
+          <Button variant="secondary" icon={<Printer className="size-5" strokeWidth={1.5} aria-hidden />} onClick={() => setPrinting(true)}>
+            Print or PDF
+          </Button>
+        </aside>
       </div>
 
-      <AddGuestDialog eventId={id} open={adding} onOpenChange={setAdding} />
+      <Dialog open={previewing} onOpenChange={setPreviewing}>
+        <DialogContent title="Preview" size="lg">
+          <div className="mx-auto w-full max-w-sm overflow-hidden rounded-lg">
+            <InvitationCard card={card} />
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      <AddGuestDialog eventId={id} open={adding} onOpenChange={setAdding} returnFocus={addGuestButton} />
       <PrintDialog invitationId={id} open={printing} onOpenChange={setPrinting} />
       <AlertDialog open={confirmDelete} onOpenChange={setConfirmDelete}>
         <AlertDialogContent

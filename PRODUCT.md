@@ -27,7 +27,10 @@ Links travel through WhatsApp. Guests read on small phones, often outdoors or in
 
 - Presets live in `apps/web/src/presets/<preset>/`; each preset owns its guest page, its look options, and its editor fields. Golden Caller stays; new presets are added beside it.
 - Venue location: the host pastes a Google Maps link; the guest page shows a map from it and an "Open in Google Maps" action. Map tiles are free OpenStreetMap tiles via Leaflet (as in the school-admissions project).
-- English + Sinhala are planned; v1 copy is English.
+- Languages: English and Sinhala are in scope now (fonts, line height and layouts are tested with Sinhala strings). Tamil is ready in the font stack but the UI is not translated yet.
+- Email sign-in (one-time code) is designed but stays behind a feature flag that is off until the email sender is wired. Social sign-in is the default.
+- Co-hosts (a bride or groom sharing an invitation) have a schema table but no API; the IA reserves a slot for them and no UI ships until the API exists.
+- Dark mode is for hosts only. Guest pages never go dark.
 - No pictures on the guest page: no photos or picture illustrations. Geometry, pattern and type only.
 - Calm, quiet background music per preset is allowed; it must never autoplay with sound before the guest chooses it.
 - Guest pages carry no InviteMe branding except a small footer (InviteMe, "Built by Tenu22").
@@ -35,6 +38,21 @@ Links travel through WhatsApp. Guests read on small phones, often outdoors or in
 ## Brand Commitments
 
 Sri Lankan heritage references the user chose for the new invitation: the moonstone (sandakada pahana), Gangaramaya temple at dusk, the Geoffrey Bawa trail poster (laterite red, lime-washed white, tropical green, editorial serif), and the red-and-white Kolam/Raksha dance costume.
+
+- **Tone:** warm, calm, traditional-but-premium. The host app should feel like a finished consumer app, not a form-heavy tool.
+- **Anti-references:** wizard-heavy forms, and cold admin panels. The host app may use dashboard structure (sidebar, top bar, command palette, dense tables) on tablet and desktop, but its tokens, copy and ornament must still feel like an invitation product. This rule covers the host app only; guest pages stay ceremonial.
+- **Locked visual identity (host app):** warm lime-wash ground, laterite (terracotta) primary, dark-brown ink, brass (gold) as the ceremonial accent, the moonstone as the single ornament, a Sinhala-capable UI sans (Yaldevi) with a ceremonial serif (Abhaya Libre) for couple names only, and the cartoon guest avatars. Inter is not used.
+- **Locked visual identity (guest pages):** each preset keeps its artwork, fonts and serif display. Existing card artwork (Golden Caller, Beira Dusk, Mandala and the other presets) stays as it is.
+
+### Changes in v3 (2026-12-14)
+
+| Rule | Was | Now | Why | Status |
+|---|---|---|---|---|
+| Anti-reference | "Dashboard-style admin UIs" were not acceptable | Dashboard structure is allowed in the host app on tablet and desktop | A host tracking many guest families needs a sidebar, dense tables and a command palette. Warmth now comes from tokens, copy and ornament instead of layout. | Approved by owner |
+| Type pairing | Serif display paired with Inter | Yaldevi (UI, Latin + Sinhala) + Abhaya Libre (couple names only) in the host app | Inter has no Sinhala glyphs, so Sinhala names fall back to a different system font. Inter is also the default face of generated UIs. | Approved by owner |
+| Ground | Warm ivory | Warm lime-wash (a slightly greyer ivory) | Keeps the warmth and separates the app from the ivory invitation cards it frames. | Proposed, Phase 1 |
+| Gold | "Gold card accents" | Brass `ceremony` token, only on things that belong to the invitation | Gives the ceremonial accent one job, distinct from the laterite app accent. | Proposed, Phase 1 |
+| Scope | One identity for everything | Host and guest identities are listed separately | The owner asked that guest pages stay untouched in spirit. | Approved by owner |
 
 ## Evidence on Hand
 

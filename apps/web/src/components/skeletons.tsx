@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import { Skeleton } from "@/components/ui";
+import { Skeleton } from "@invite-me/ui/components";
 
 export { Skeleton };
 
@@ -16,13 +16,13 @@ const TILES = "grid gap-5 sm:grid-cols-2 lg:grid-cols-3";
 
 function TileSkeleton() {
   return (
-    <div className="grid grid-cols-[6rem_1fr] gap-4 rounded-2xl border border-border bg-surface-raised p-3">
+    <div className="grid grid-cols-[6rem_1fr] gap-4 rounded-lg border border-border bg-surface-raised p-3">
       <Skeleton className="aspect-[9/16] w-full" />
       <div className="grid content-start gap-3 py-1">
         <Skeleton className="h-6 w-3/4" />
         <Skeleton className="h-5 w-1/2" />
         <Skeleton className="h-5 w-2/3" />
-        <Skeleton className="h-7 w-24 rounded-pill" />
+        <Skeleton className="h-7 w-24 rounded-md" />
       </div>
     </div>
   );
@@ -93,7 +93,7 @@ export function EditorSkeleton() {
 /** Stands in for a guest card while the invitation loads: a full screen with the floating buttons. */
 export function GuestSkeleton() {
   return (
-    <div role="status" aria-busy="true" aria-label="Loading your invitation" className="host-app relative grid h-svh place-items-center overflow-hidden">
+    <div role="status" aria-busy="true" aria-label="Loading your invitation" className="relative grid h-svh place-items-center overflow-hidden">
       <div className="grid w-full max-w-md justify-items-center gap-5 px-8">
         <Skeleton className="h-6 w-44" />
         <Skeleton className="h-5 w-64 max-w-full" />
@@ -103,8 +103,8 @@ export function GuestSkeleton() {
         <Skeleton className="mt-8 h-8 w-56 max-w-full" />
       </div>
       <div className="absolute inset-x-0 bottom-0 flex justify-center gap-3 px-4 pb-4">
-        <Skeleton className="h-[3.75rem] w-full max-w-[26rem] rounded-pill" />
-        <Skeleton className="size-[3.75rem] shrink-0 rounded-pill" />
+        <Skeleton className="h-[3.75rem] w-full max-w-[26rem] rounded-md" />
+        <Skeleton className="size-[3.75rem] shrink-0 rounded-full" />
       </div>
     </div>
   );
@@ -113,13 +113,13 @@ export function GuestSkeleton() {
 /** Stands in for the sign-in page while it checks your session. */
 export function LoginSkeleton() {
   return (
-    <div className="host-app grid min-h-svh place-items-center px-6 py-16">
+    <div className="grid min-h-svh place-items-center px-6 py-16">
       <Busy label="Loading sign in" className="grid w-full max-w-sm gap-4">
         <Skeleton className="size-9" />
         <Skeleton className="mt-4 h-12 w-48" />
         <Skeleton className="h-6 w-72 max-w-full" />
-        <Skeleton className="mt-4 h-12 w-full rounded-pill" />
-        <Skeleton className="h-12 w-full rounded-pill" />
+        <Skeleton className="mt-4 h-12 w-full rounded-md" />
+        <Skeleton className="h-12 w-full rounded-md" />
       </Busy>
     </div>
   );

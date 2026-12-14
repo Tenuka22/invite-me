@@ -26,7 +26,15 @@ function limits(el: HTMLElement) {
   const r = el.getBoundingClientRect();
   const band = el.querySelector(".cp-band")?.getBoundingClientRect();
   const pad = 12;
-  return { left: r.left + pad, right: r.right - pad, top: r.top + pad, bottom: (band?.top ?? r.bottom) - 4 };
+  // The band closes a portrait page along the bottom; in landscape it is a side panel the words run beside.
+  const across = band !== undefined && band.width > band.height;
+  const beside = band !== undefined && band.height >= band.width;
+  return {
+    left: r.left + pad,
+    right: beside ? band.left - 4 : r.right - pad,
+    top: r.top + pad,
+    bottom: across ? band.top - 4 : r.bottom - pad,
+  };
 }
 
 function longestWord(...names: string[]) {
@@ -86,7 +94,7 @@ export function CeylonGuestPage(props: GuestPageProps) {
                 {host.hosts[1] ? <span>{host.hosts[1]}</span> : null}
               </p>
             ) : null}
-            <p className="cp-request">
+            <p className="cp-request" data-fit-optional>
               {host.request} {host.occasion}
             </p>
           </header>

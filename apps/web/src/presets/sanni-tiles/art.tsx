@@ -24,17 +24,16 @@ function salutation(name: string, age: string | null) {
 }
 
 function limits(el: HTMLElement) {
-  const r = el.getBoundingClientRect();
+  const r = (el.querySelector(".st-card") ?? el).getBoundingClientRect();
   const grid = el.querySelector(".st-grid")?.getBoundingClientRect();
-  const credits = el.querySelector(".st-credits")?.getBoundingClientRect();
   const portrait = Boolean(grid && grid.top > r.top + r.height * 0.2);
   const pad = 12;
-  return {
-    left: r.left + pad,
-    right: (portrait ? r.right : (grid?.left ?? r.right)) - pad,
-    top: r.top + pad,
-    bottom: (portrait ? grid?.top : credits?.top) ?? r.bottom,
-  };
+  const left = r.left + pad;
+  const top = r.top + pad;
+  // Portrait: the tiles sit between the head and the credits, so the head keeps clear of them and the
+  // credits run down to the card's foot. Landscape: the tiles are beside the text, not between.
+  if (portrait) return { left, right: r.right - pad, top, bottom: r.bottom - pad, avoid: grid ? [grid] : [] };
+  return { left, right: (grid?.left ?? r.right) - pad, top, bottom: r.bottom - pad };
 }
 
 function longestWord(...names: string[]) {
@@ -52,7 +51,7 @@ export function SanniGuestPage(props: GuestPageProps) {
   const date = cardDateParts(card.date);
   const host = hostBlock(card);
   const root = useRef<HTMLElement>(null);
-  useFit(root, ".st-head", limits, [card, party.displayName, lite]);
+  useFit(root, ".st-head, .st-credits", limits, [card, party.displayName, lite]);
   const place = joinPlace(titleCase(card.venueName), titleCase(card.city));
 
   return (
@@ -72,9 +71,9 @@ export function SanniGuestPage(props: GuestPageProps) {
               <span>&amp; {card.name2}</span>
             </h1>
             {host.hosts.length ? (
-              <p className="st-hosts">{[host.hosts[0], host.connector, host.hosts[1]].filter(Boolean).join(" ")}</p>
+              <p className="st-hosts">{[host.hosts[0], host.connector, host.hosts[1]].filter(Boolean).join(" ").replace(/&\s/g, "&\u00a0")}</p>
             ) : null}
-            <p className="st-sub">
+            <p className="st-sub" data-fit-optional>
               {host.request} {host.occasion}
             </p>
           </header>

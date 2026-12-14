@@ -1,12 +1,25 @@
 import { type RefObject, useLayoutEffect } from "react";
 
-type Limits = { top: number; bottom: number; left: number; right: number; avoid?: DOMRect };
+type Limits = { top: number; bottom: number; left: number; right: number; avoid?: DOMRect[] };
+
+/** The smallest scale a large screen may shrink the card to; below it the stage scrolls instead. */
+const MIN_FIT = 0.5;
+/** Clear space kept between card text and the floating bar (its hint line and button). */
+const GAP = 12;
+
+/** The rectangle the text of a leaf actually fills: a stretched grid cell is wider than its words. */
+function inkRect(node: HTMLElement): DOMRect {
+  const range = document.createRange();
+  range.selectNodeContents(node);
+  return range.getBoundingClientRect();
+}
 
 /**
- * Keeps long content on the one screen. A design lists the text blocks that may shrink and the
- * box they must stay inside (plus an optional rectangle to keep clear of, like the floating
- * buttons); when any line pokes out, `--fit` (a zoom on those blocks) is reduced in small steps
- * until it all fits. Short content is left at full size.
+ * Keeps long content on the one screen. A design lists the text blocks and the box they must stay
+ * inside (plus an optional rectangle to keep clear of, like the floating buttons). Optional lines
+ * (`data-fit-optional`, schedule details say) are hidden first; then the card is scaled down to
+ * `MIN_FIT` (its text floors are divided by the scale, so they still hold); if that is not enough
+ * the stage scrolls (`data-scroll`) instead of shrinking further.
  */
 export function useFit(
   root: RefObject<HTMLElement | null>,
@@ -17,30 +30,55 @@ export function useFit(
   useLayoutEffect(() => {
     const el = root.current;
     if (!el) return;
+    const stage = el.closest<HTMLElement>(".stage");
+    // The floating button bar of this stage (not drawn in previews or print): its box is kept clear too.
+    const floating = stage?.querySelector<HTMLElement>(".stage-bar");
     const run = () => {
+      stage?.removeAttribute("data-scroll");
+      el.style.setProperty("--fit", "1");
+      // How far the card runs under the floating bar: a design can reserve it as padding (`--bar-h`).
+      const bar = floating?.getBoundingClientRect();
+      el.style.setProperty("--bar-h", `${bar && bar.height > 0 ? Math.max(0, el.getBoundingClientRect().bottom - bar.top) : 0}px`);
       const lines = Array.from(el.querySelectorAll<HTMLElement>(blocks)).flatMap((b) =>
         Array.from(b.querySelectorAll<HTMLElement>("*")).filter((n) => n.childElementCount === 0),
       );
-      let k = 1;
-      el.style.setProperty("--fit", "1");
-      for (let i = 0; i < 12; i++) {
+      const optional = Array.from(el.querySelectorAll<HTMLElement>("[data-fit-optional]"));
+      const overflows = () => {
         const box = limits(el);
-        const out = lines.some((n) => {
-          const r = n.getBoundingClientRect();
+        const barRect = floating?.getBoundingClientRect();
+        const avoid = [...(box.avoid ?? []), ...(barRect && barRect.height > 0 ? [barRect] : [])];
+        return lines.some((n) => {
+          const r = inkRect(n);
           if (!r.width || !r.height) return false;
-          const hits = box.avoid && r.bottom > box.avoid.top && r.top < box.avoid.bottom && r.right > box.avoid.left && r.left < box.avoid.right;
+          const hits = avoid.some((a) => r.bottom > a.top - GAP && r.top < a.bottom + GAP && r.right > a.left - GAP && r.left < a.right + GAP);
           return hits || r.top < box.top - 1 || r.bottom > box.bottom + 1 || r.left < box.left - 1 || r.right > box.right + 1;
         });
-        if (!out || k <= 0.55) break;
-        k = Math.max(0.55, k * 0.94);
-        el.style.setProperty("--fit", String(k));
+      };
+      const showOptional = (show: boolean) => {
+        for (const n of optional) n.style.display = show ? "" : "none";
+      };
+
+      showOptional(true);
+      if (!overflows()) return;
+      showOptional(false);
+      if (!overflows()) return;
+      for (let s = 0.98; s >= MIN_FIT - 1e-6; s -= 0.02) {
+        el.style.setProperty("--fit", s.toFixed(2));
+        if (!overflows()) return;
       }
+      el.style.setProperty("--fit", "1");
+      stage?.setAttribute("data-scroll", "");
     };
     run();
+    // Only the bar's own size and the viewport can change the fit: observing the card would loop, since scrolling changes its height.
     const ro = new ResizeObserver(run);
-    ro.observe(el);
+    if (floating) ro.observe(floating);
+    window.addEventListener("resize", run);
     void document.fonts?.ready.then(run);
-    return () => ro.disconnect();
+    return () => {
+      ro.disconnect();
+      window.removeEventListener("resize", run);
+    };
     // biome-ignore lint/correctness/useExhaustiveDependencies: re-fit when the card text changes
   }, deps);
 }

@@ -1,6 +1,6 @@
 import { AGE_GROUPS, type AgeGroup } from "@invite-me/api/invites/party";
 import { DEFAULT_CARD, PRESETS as PRESET_IDS, type PresetId } from "@invite-me/api/invites/card";
-import { Button } from "@invite-me/ui/components/motion/button/base";
+import { Button } from "@invite-me/ui/components/button";
 import { createFileRoute, notFound } from "@tanstack/react-router";
 import { useState } from "react";
 
@@ -40,15 +40,15 @@ function Prototype() {
         onAnswer={(status) => setAnswer(status)}
       />
       <div className="fixed top-3 left-3 z-50 grid max-w-[min(92vw,360px)] justify-items-start gap-2">
-        <Button size="sm" variant="secondary" onClick={() => setPanel((v) => !v)}>
+        <Button variant="secondary" onClick={() => setPanel((v) => !v)}>
           {panel ? "Close" : "Prototype controls"}
         </Button>
         {panel ? (
-          <div className="grid gap-4 rounded-2xl border bg-background p-4 text-foreground shadow-lg">
+          <div className="grid gap-4 rounded-lg border bg-background p-4 text-text shadow-overlay">
             <LookPicker options={preset.lookOptions} look={look} onChange={setLook} />
             <div className="flex flex-wrap gap-2">
               {AGE_GROUPS.map((a) => (
-                <Button key={a} size="sm" variant={a === age ? "primary" : "outline"} onClick={() => setAge(a)}>
+                <Button key={a} variant={a === age ? "primary" : "secondary"} onClick={() => setAge(a)}>
                   {a}
                 </Button>
               ))}

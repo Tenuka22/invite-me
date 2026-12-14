@@ -1,4 +1,4 @@
-import { Fieldset, RadioGroup } from "@/components/ui";
+import { Fieldset, RadioGroup } from "@invite-me/ui/components";
 
 import { type Look, type LookOption, resolveLook } from "./look";
 

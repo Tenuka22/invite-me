@@ -7,7 +7,7 @@
   --st-ink: #1f3033;
   --st-soft: #46585a;
   --st-outline: #2a2420;
-  --u: min(1.4svh, 3vw);
+  --u: max(calc(var(--u-floor, 0px) / var(--fit, 1)), min(1.4svh, 3vw));
   --bar: calc(6rem + env(safe-area-inset-bottom));
   position: absolute;
   inset: 0;
@@ -27,15 +27,22 @@
   position: absolute;
   inset: calc(var(--u) * 1.6) calc(var(--u) * 1.6) var(--bar);
   display: grid;
-  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-rows: auto auto auto;
   gap: calc(var(--u) * 2.2);
   padding: calc(var(--u) * 3);
+  padding-bottom: calc(var(--u) * 3 + var(--bar-h, 0px));
   overflow: hidden;
   color: var(--st-ink);
   background: var(--st-paper);
   border-radius: calc(var(--u) * 2.2);
   box-shadow: 0 calc(var(--u) * 1.4) calc(var(--u) * 3) calc(var(--u) * -1) rgb(0 0 0 / 0.55);
   isolation: isolate;
+}
+/* Scroll mode: the card grows with its text; the stage pads the bottom by the bar instead. */
+.stage[data-scroll] .st-card {
+  position: relative;
+  inset: auto;
+  padding-bottom: calc(var(--u) * 3);
 }
 /* Paper grain: one small tile, no filters. */
 .st-card::before {
@@ -57,7 +64,7 @@
   zoom: var(--fit, 1);
 }
 .st-hello {
-  font-size: calc(var(--u) * 1.7);
+  font-size: max(calc(var(--b-floor, 0px) / var(--fit, 1)), calc(var(--u) * 1.7));
   font-weight: 600;
   color: var(--st-soft);
 }
@@ -91,10 +98,10 @@
 .st-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  grid-template-rows: repeat(3, minmax(0, 1fr));
+  grid-template-rows: repeat(3, auto);
   gap: calc(var(--u) * 1);
-  min-height: 0;
-  align-self: center;
+  align-self: start;
+  zoom: var(--fit, 1);
 }
 .st-tile {
   display: grid;
@@ -118,6 +125,7 @@
   padding-top: calc(var(--u) * 1.6);
   border-top: 2px solid var(--st-ink);
   font-size: calc(var(--u) * 1.7);
+  zoom: var(--fit, 1);
 }
 .st-day {
   display: flex;
@@ -142,7 +150,7 @@
 /* Landscape: words on the left, tiles on the right. */
 @media (orientation: landscape) and (min-aspect-ratio: 5/4) {
   .st {
-    --u: min(1.9svh, 1.1vw);
+    --u: max(calc(var(--u-floor, 0px) / var(--fit, 1)), min(1.9svh, 1.1vw));
   }
   .st-card {
     --gw: calc((100svh - var(--bar) - var(--u) * 1.6 - var(--u) * 6) * 0.75);
@@ -180,12 +188,12 @@
 }
 
 .st[data-age="elder"] {
-  --u: min(1.55svh, 3.3vw);
+  --u: max(calc(var(--u-floor, 0px) / var(--fit, 1)), min(1.55svh, 3.3vw));
 }
 
 /* Thumbnail: the same card shrunk into the list. */
 .st-thumb {
-  --u: 2.2cqw;
+  --u: max(calc(var(--u-floor, 0px) / var(--fit, 1)), 2.2cqw);
   position: relative;
   inset: auto;
 }
@@ -226,6 +234,6 @@
 /* Desktop and tablet landscape read small at the phone-first scale. */
 @media (orientation: landscape) and (min-aspect-ratio: 5/4) {
   .st {
-    --u: min(1.9svh, 1.3vw);
+    --u: max(calc(var(--u-floor, 0px) / var(--fit, 1)), min(1.9svh, 1.3vw));
   }
 }

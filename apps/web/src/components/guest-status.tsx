@@ -1,7 +1,7 @@
 import type { PartyView } from "@invite-me/api/invites/store";
 import { CheckCircle2, Eye, HelpCircle, Info, Link2Off, Mail, Send, XCircle, type LucideIcon } from "lucide-react";
 
-import { Badge, type BadgeTone, Popover, PopoverContent, PopoverTrigger } from "@/components/ui";
+import { Badge, type BadgeTone, Popover, PopoverContent, PopoverTrigger } from "@invite-me/ui/components";
 
 /**
  * One status per guest party, mutually exclusive, derived from what the API tracks:
@@ -16,7 +16,7 @@ export const STATUS: Record<GuestStatus, { label: string; tone: BadgeTone; icon:
   confirmed: { label: "Confirmed", tone: "success", icon: CheckCircle2, meaning: "They replied yes and told you how many are coming." },
   maybe: { label: "Maybe", tone: "warning", icon: HelpCircle, meaning: "They replied that they might come." },
   declined: { label: "Declined", tone: "danger", icon: XCircle, meaning: "They replied that they can't come." },
-  awaiting: { label: "Awaiting reply", tone: "info", icon: Eye, meaning: "They opened the invitation but have not answered yet." },
+  awaiting: { label: "Awaiting reply", tone: "ceremony", icon: Eye, meaning: "They opened the invitation but have not answered yet." },
   "not-opened": { label: "Not opened", tone: "neutral", icon: Mail, meaning: "You shared the link, but they have not opened it yet." },
   "not-shared": { label: "Not shared", tone: "neutral", icon: Send, meaning: "You have not copied or shared their link yet, and it has not been opened." },
   revoked: { label: "Link revoked", tone: "danger", icon: Link2Off, meaning: "Their link no longer works." },
@@ -34,7 +34,7 @@ export function guestStatus(party: PartyView): GuestStatus {
 export function StatusBadge({ status }: { status: GuestStatus }) {
   const s = STATUS[status];
   return (
-    <Badge tone={s.tone} icon={s.icon}>
+    <Badge tone={s.tone} icon={s.icon} className="whitespace-nowrap">
       {s.label}
     </Badge>
   );
@@ -44,7 +44,7 @@ export function StatusBadge({ status }: { status: GuestStatus }) {
 export function StatusHelp() {
   return (
     <Popover>
-      <PopoverTrigger className="inline-flex min-h-11 items-center gap-2 rounded-pill px-2 font-medium text-text-muted outline-none hover:text-text">
+      <PopoverTrigger className="inline-flex min-h-11 items-center gap-2 rounded-full px-2 font-medium text-text-muted outline-none hover:text-text">
         <Info className="size-5" aria-hidden />
         What do these mean?
       </PopoverTrigger>

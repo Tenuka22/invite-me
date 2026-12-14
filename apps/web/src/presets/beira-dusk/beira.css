@@ -11,7 +11,7 @@
   --sil: #4a1d2c;
   --w0: #8e4458;
   --w1: #3d2340;
-  --u: min(1.5svh, 3vw);
+  --u: max(calc(var(--u-floor, 0px) / var(--fit, 1)), min(1.5svh, 3vw));
   position: absolute;
   inset: 0;
   display: grid;
@@ -39,7 +39,7 @@
   padding: calc(var(--u) * 3) calc(var(--u) * 2) 0;
 }
 .bd-hello {
-  font-size: calc(var(--u) * 1.9);
+  font-size: max(calc(var(--b-floor, 0px) / var(--fit, 1)), calc(var(--u) * 1.9));
   font-weight: 600;
 }
 .bd-hosts {
@@ -79,7 +79,7 @@
 .bd-amp {
   margin: 0.12em 0 0.18em;
   font-family: "Hanken Grotesk", sans-serif;
-  font-size: 0.17em;
+  font-size: max(calc(var(--t-floor, 0px) / var(--fit, 1)), 0.17em);
   font-weight: 600;
   letter-spacing: 0.4em;
   text-transform: uppercase;
@@ -89,7 +89,7 @@
   display: grid;
   gap: 2px;
   padding: calc(var(--u) * 1.4) calc(var(--u) * 2) calc(var(--u) * 0.6);
-  font-size: calc(var(--u) * 1.5);
+  font-size: max(calc(var(--b-floor, 0px) / var(--fit, 1)), calc(var(--u) * 1.5));
   font-weight: 600;
 }
 .bd-date {
@@ -122,13 +122,13 @@
   background: linear-gradient(180deg, var(--w0), var(--w1));
 }
 .bd[data-age="elder"] {
-  --u: min(1.65svh, 3.3vw);
+  --u: max(calc(var(--u-floor, 0px) / var(--fit, 1)), min(1.65svh, 3.3vw));
 }
 
 /* Landscape: words on the left, names on the right, horizon across the bottom. */
 @media (orientation: landscape) and (min-aspect-ratio: 5/4) {
   .bd {
-    --u: min(1.5svh, 0.95vw);
+    --u: max(calc(var(--u-floor, 0px) / var(--fit, 1)), min(1.5svh, 0.95vw));
     grid-template-columns: 1fr 1fr;
     grid-template-rows: 1fr auto auto;
     grid-template-areas:
@@ -185,7 +185,7 @@
   }
 }
 
-/* Sky glow and small circles behind the words: gradients only. */
+/* Small cream rings and dots behind the words: crisp shapes, no soft colour clouds. */
 .bd {
   isolation: isolate;
 }
@@ -194,19 +194,6 @@
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  background:
-    radial-gradient(60% 36% at 78% 62%, color-mix(in srgb, var(--sun) 55%, transparent), transparent 70%),
-    radial-gradient(46% 30% at 12% 20%, rgb(255 244 214 / 0.5), transparent 72%),
-    radial-gradient(50% 34% at 92% 30%, rgb(223 122 95 / 0.35), transparent 72%),
-    radial-gradient(circle at 14% 46%, rgb(255 244 214 / 0.7) 0 0.3rem, transparent calc(0.3rem + 1px)),
-    radial-gradient(circle at 88% 16%, rgb(255 244 214 / 0.6) 0 0.45rem, transparent calc(0.45rem + 1px)),
-    radial-gradient(circle at 72% 40%, transparent 0 0.8rem, rgb(255 244 214 / 0.7) calc(0.8rem + 1px) calc(0.8rem + 2px), transparent calc(0.8rem + 3px)),
-    radial-gradient(circle at 6% 70%, transparent 0 1.1rem, rgb(255 244 214 / 0.55) calc(1.1rem + 1px) calc(1.1rem + 2px), transparent calc(1.1rem + 3px)),
-    radial-gradient(circle at 36% 8%, rgb(255 244 214 / 0.65) 0 0.22rem, transparent calc(0.22rem + 1px)),
-    radial-gradient(circle at 94% 52%, rgb(255 244 214 / 0.6) 0 0.26rem, transparent calc(0.26rem + 1px));
-}
-/* Printed and thumbnail cards keep the small circles but drop the soft colour clouds. */
-.is-lite .bd-glow {
   background:
     radial-gradient(circle at 14% 46%, rgb(255 244 214 / 0.7) 0 0.3rem, transparent calc(0.3rem + 1px)),
     radial-gradient(circle at 88% 16%, rgb(255 244 214 / 0.6) 0 0.45rem, transparent calc(0.45rem + 1px)),
@@ -242,6 +229,6 @@
 /* Desktop and tablet landscape read small at the phone-first scale. */
 @media (orientation: landscape) and (min-aspect-ratio: 5/4) {
   .bd {
-    --u: min(2svh, 1.3vw);
+    --u: max(calc(var(--u-floor, 0px) / var(--fit, 1)), min(2.2svh, 1.3vw));
   }
 }

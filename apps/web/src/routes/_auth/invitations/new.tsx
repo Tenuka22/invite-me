@@ -6,7 +6,8 @@ import { z } from "zod";
 import { FlowBar } from "@/components/host-shell";
 import { useCreateInvitation } from "@/components/invitation-tile";
 import { TemplatePicker } from "@/components/new-invitation-dialog";
-import { BackLink, Button, PageHeader } from "@/components/ui";
+import { Button, PageHeader } from "@invite-me/ui/components";
+import { BackLink } from "@/components/back-link";
 
 export const Route = createFileRoute("/_auth/invitations/new")({
   validateSearch: z.object({ preset: z.enum(PRESET_IDS).optional() }),
@@ -20,7 +21,7 @@ function NewInvitation() {
   return (
     <>
       <PageHeader
-        back={<BackLink to="/invitations" label="Invitations" />}
+        breadcrumbs={<BackLink to="/invitations" label="Invitations" />}
         title="New invitation"
         description="Pick a design. You can change every word on it afterwards."
       />

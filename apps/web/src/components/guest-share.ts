@@ -1,7 +1,7 @@
 import type { PartyView } from "@invite-me/api/invites/store";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 
-import { toast } from "@/components/toaster";
+import { toast } from "@invite-me/ui/components/toast";
 import { orpc } from "@/utils/orpc";
 
 export function guestLink(party: Pick<PartyView, "guestPath">) {

@@ -2,8 +2,8 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { LogOut } from "lucide-react";
 import { useState } from "react";
 
-import { toast } from "@/components/toaster";
-import { Button, PageHeader } from "@/components/ui";
+import { toast } from "@invite-me/ui/components/toast";
+import { Button, PageHeader } from "@invite-me/ui/components";
 import { authClient, clearSession } from "@/lib/auth-client";
 
 export const Route = createFileRoute("/_auth/profile")({
@@ -31,7 +31,7 @@ function ProfileComponent() {
   return (
     <div className="max-w-xl">
       <PageHeader title="Profile" description="Your account details." />
-      <div className="grid gap-6 rounded-2xl border border-border bg-surface-raised p-5 shadow-raised">
+      <div className="grid gap-6 rounded-lg border border-border bg-surface-raised p-5">
         <dl className="grid gap-4">
           <div>
             <dt className="text-label text-text-muted">Name</dt>

@@ -46,9 +46,7 @@
       "dependencies": {
         "@base-ui/react": "^1.9.0",
         "@better-auth/passkey": "1.7.22",
-        "@fontsource-variable/dm-sans": "^5.3.0",
         "@fontsource-variable/fraunces": "^5.3.0",
-        "@fontsource-variable/geist-mono": "^5.3.0",
         "@fontsource-variable/inter": "^5.3.0",
         "@fontsource/cormorant-garamond": "^5.3.0",
         "@fontsource/gloock": "^5.3.0",
@@ -165,6 +163,9 @@
       "version": "0.0.0",
       "dependencies": {
         "@base-ui/react": "^1.9.0",
+        "@fontsource-variable/noto-sans-tamil": "^5.3.1",
+        "@fontsource-variable/yaldevi": "^5.3.1",
+        "@fontsource/abhaya-libre": "^5.3.1",
         "@shadcn/react": "^0.3.1",
         "class-variance-authority": "^0.7.1",
         "clsx": "^2.1.1",
@@ -373,13 +374,15 @@
 
     "@floating-ui/utils": ["@floating-ui/utils@0.2.12", "", {}, "sha512-HpCo8tmWzLVad5s2d19EhAz5zqrrQ6s69qd6moPMQvkOuSwDT1YgRfWSVuc4ennqrgv3OHppiOGMQ7oC13yIww=="],
 
-    "@fontsource-variable/dm-sans": ["@fontsource-variable/dm-sans@5.3.0", "", {}, "sha512-BpUG5bqePiDFMBM4ZtLSlPdAIOM990uB1dlXzIf4aw21yQR7BmykedLXXXMqGWsR18aMLOsbWccwJNh3ztTQaA=="],
-
     "@fontsource-variable/fraunces": ["@fontsource-variable/fraunces@5.3.0", "", {}, "sha512-9BYGySn4AHEJdgp9Z28tQ3X+laJMEOITXkQarZXeloWQZDq5oOvXJ3kDA8c7MGIfpogIaZfjrQBqmda8POOCKA=="],
 
-    "@fontsource-variable/geist-mono": ["@fontsource-variable/geist-mono@5.3.0", "", {}, "sha512-vBbuwDEo9AkrqADMXOrlAR3DFcJi4/JxeuU43FoiQERnNwsfXNnvxvReZG02cQKmyk4DZkZdBZX3oTDvy2zBAw=="],
-
     "@fontsource-variable/inter": ["@fontsource-variable/inter@5.3.0", "", {}, "sha512-OupL48va4JNofb97w6NYeF9S7W/kHNKM0Er8Dem5nqi4jeOLrVJDoE8tZEpnMJmtkvNbB1EIPPwHcdkF6b1oUA=="],
+
+    "@fontsource-variable/noto-sans-tamil": ["@fontsource-variable/noto-sans-tamil@5.3.1", "", {}, "sha512-IShW2ZlFrjBB8vKvfre6Y/kQigbTJDy8r5xVb5UNIhzcH1DqSlBmzjvhoPB/ORcisVeDk6hdUGBsyypqnUsftg=="],
+
+    "@fontsource-variable/yaldevi": ["@fontsource-variable/yaldevi@5.3.1", "", {}, "sha512-DAyJv2C9CNqjKnRJIEGqHlb+7AhAV4WIDSO/KILL879cYZXUNlxRSLN0UCIJx7wSGQ21etwoFEAc+JLKzPMocw=="],
+
+    "@fontsource/abhaya-libre": ["@fontsource/abhaya-libre@5.3.1", "", {}, "sha512-/7ZzvmQ4waQasX69SaTWvn/exCZUrRSr9w19lJgA2m0J6ojgKpLRx1Sa14gCQA59fdY8du2a21Fzol5gHaGfVg=="],
 
     "@fontsource/cormorant-garamond": ["@fontsource/cormorant-garamond@5.3.0", "", {}, "sha512-weuGsCirGVWBWqpt6YUp0yLThTe4G8YO45noq8wxeJCRvEpq5lFrxNMFSTxcyOyV5k5otzJ8guDzYegdYlcLMQ=="],
 

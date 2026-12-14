@@ -2,7 +2,7 @@
    screen's height and width, so the card always fits without scrolling. */
 
 .ga {
-  --u: min(1.45svh, 2.9vw);
+  --u: max(calc(var(--u-floor, 0px) / var(--fit, 1)), min(1.45svh, 2.9vw));
   --gold: var(--st-gold);
   position: absolute;
   inset: 0;
@@ -15,8 +15,7 @@
   overflow: hidden;
   font-family: var(--st-font);
   color: var(--st-ink);
-  background:
-    radial-gradient(120% 80% at 50% 0%, color-mix(in oklab, var(--st-bg) 85%, white) 0%, var(--st-bg) 70%);
+  background: linear-gradient(180deg, color-mix(in oklab, var(--st-bg) 85%, white) 0%, var(--st-bg) 70%);
 }
 .ga-frame {
   position: absolute;
@@ -52,6 +51,10 @@
 .ga-soft {
   color: var(--st-muted);
 }
+/* The small connector and occasion lines never print below 11px, however far the fit shrinks the card. */
+.ga-hosts .ga-soft {
+  font-size: max(calc(var(--t-floor, 0px) / var(--fit, 1)), calc(var(--u) * 1.5));
+}
 .ga-hosts {
   display: grid;
   gap: calc(var(--u) * 0.25);
@@ -60,7 +63,7 @@
 }
 .ga-for {
   margin-bottom: calc(var(--u) * 0.6);
-  font-size: calc(var(--u) * 1.15);
+  font-size: max(calc(var(--b-floor, 0px) / var(--fit, 1)), calc(var(--u) * 1.15));
   letter-spacing: 0.3em;
   color: var(--st-gold-text);
 }
@@ -82,7 +85,7 @@
 }
 .ga-and {
   margin: calc(var(--u) * 0.5) 0;
-  font-size: calc(var(--u) * 1.5);
+  font-size: max(calc(var(--b-floor, 0px) / var(--fit, 1)), calc(var(--u) * 1.5));
   letter-spacing: 0.4em;
   text-transform: uppercase;
   color: var(--st-ink);
@@ -90,7 +93,7 @@
 .ga-when {
   display: grid;
   gap: calc(var(--u) * 0.2);
-  font-size: calc(var(--u) * 1.45);
+  font-size: max(calc(var(--b-floor, 0px) / var(--fit, 1)), calc(var(--u) * 1.45));
 }
 .ga-date {
   display: grid;
@@ -99,7 +102,7 @@
   gap: calc(var(--u) * 1.6);
   min-width: calc(var(--u) * 30);
   color: var(--st-gold-text);
-  font-size: calc(var(--u) * 1.6);
+  font-size: max(calc(var(--b-floor, 0px) / var(--fit, 1)), calc(var(--u) * 1.6));
 }
 .ga-date b {
   font-size: calc(var(--u) * 7.4);
@@ -109,7 +112,7 @@
 }
 .ga-venue {
   margin-top: calc(var(--u) * 0.6);
-  font-size: calc(var(--u) * 2.1);
+  font-size: max(calc(var(--b-floor, 0px) / var(--fit, 1)), calc(var(--u) * 2.1));
   color: var(--st-gold-text);
 }
 
@@ -118,7 +121,7 @@
 /* ---- Landscape: left, centre, right ---- */
 @media (orientation: landscape) and (min-aspect-ratio: 5/4) {
   .ga {
-    --u: min(1.5svh, 1.05vw);
+    --u: max(calc(var(--u-floor, 0px) / var(--fit, 1)), min(1.5svh, 1.05vw));
     grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
     grid-template-areas: "hosts names when";
     align-content: center;
@@ -161,7 +164,7 @@
 
 /* ---- Fit: nothing may touch the edge, the frame or the floating buttons ---- */
 .ga {
-  --u: min(1.3svh, 2.5vw);
+  --u: max(calc(var(--u-floor, 0px) / var(--fit, 1)), min(1.3svh, 2.5vw));
   gap: calc(var(--u) * 1.2);
   padding-bottom: calc(var(--u) * 1 + 5.5rem + env(safe-area-inset-bottom));
 }
@@ -189,7 +192,7 @@
 }
 @media (orientation: landscape) and (min-aspect-ratio: 5/4) {
   .ga {
-    --u: min(1.5svh, 0.95vw);
+    --u: max(calc(var(--u-floor, 0px) / var(--fit, 1)), min(1.5svh, 0.95vw));
     padding-bottom: calc(var(--u) * 6);
   }
   .ga-when {
@@ -234,7 +237,7 @@
 /* ---- Landscape, final: three balanced columns sized to the screen, centred below the mandala ---- */
 @media (orientation: landscape) and (min-aspect-ratio: 5/4) {
   .ga {
-    --u: min(2svh, 1.18vw);
+    --u: max(calc(var(--u-floor, 0px) / var(--fit, 1)), min(2svh, 1.18vw));
     grid-template-columns: minmax(0, 1fr) minmax(0, auto) minmax(0, 1fr);
     align-content: center;
     align-items: center;
@@ -250,7 +253,7 @@
     gap: calc(var(--u) * 0.4);
   }
   .ga-for {
-    font-size: calc(var(--u) * 1.2);
+    font-size: max(calc(var(--t-floor, 0px) / var(--fit, 1)), calc(var(--u) * 1.2));
   }
   .ga-occasion {
     font-size: calc(var(--u) * 1.25);
@@ -281,7 +284,7 @@
 /* Landscape, tuned: the middle column gets a fixed share, the date stacks beside its day number */
 @media (orientation: landscape) and (min-aspect-ratio: 5/4) {
   .ga {
-    --u: min(1.75svh, 1.02vw);
+    --u: max(calc(var(--u-floor, 0px) / var(--fit, 1)), min(1.75svh, 1.02vw));
     grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr) minmax(0, 1fr);
     gap: calc(var(--u) * 3);
     padding: calc(var(--u) * 14) calc(var(--u) * 6) calc(var(--u) * 9);
@@ -320,7 +323,7 @@
   }
 }
 
-/* Soft colour fields and small circles behind the text. Gradients only, so they cost nothing to paint. */
+/* Small gold and accent rings and dots behind the text: crisp shapes, no soft colour clouds. */
 .ga {
   isolation: isolate;
 }
@@ -331,19 +334,6 @@
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  background:
-    radial-gradient(46% 34% at 10% 24%, color-mix(in oklab, var(--st-gold) 26%, transparent), transparent 72%),
-    radial-gradient(44% 32% at 92% 68%, color-mix(in oklab, var(--st-accent) 18%, transparent), transparent 72%),
-    radial-gradient(34% 26% at 72% 10%, color-mix(in oklab, var(--st-gold) 18%, transparent), transparent 72%),
-    radial-gradient(circle at 5% 52%, var(--g) 0 0.3rem, transparent calc(0.3rem + 1px)),
-    radial-gradient(circle at 84% 34%, var(--g) 0 0.45rem, transparent calc(0.45rem + 1px)),
-    radial-gradient(circle at 93% 22%, var(--a) 0 0.25rem, transparent calc(0.25rem + 1px)),
-    radial-gradient(circle at 60% 90%, var(--g) 0 0.2rem, transparent calc(0.2rem + 1px)),
-    radial-gradient(circle at 94% 14%, transparent 0 0.6rem, var(--g) calc(0.6rem + 1px) calc(0.6rem + 2px), transparent calc(0.6rem + 3px));
-}
-/* Printed and thumbnail cards keep the small circles but drop the soft colour clouds: they print as dirty smudges. */
-.ga.is-print .ga-glow,
-.is-lite .ga-glow {
   background:
     radial-gradient(circle at 5% 52%, var(--g) 0 0.3rem, transparent calc(0.3rem + 1px)),
     radial-gradient(circle at 84% 34%, var(--g) 0 0.45rem, transparent calc(0.45rem + 1px)),
@@ -359,7 +349,11 @@
 .ga-when {
   zoom: var(--fit, 1);
 }
-.ga-names span,
+.ga-names span {
+  max-width: 100%;
+  overflow-wrap: normal;
+  word-break: normal;
+}
 .ga-when p,
 .ga-hosts p {
   max-width: 100%;
@@ -384,6 +378,6 @@
 /* Desktop reads small at the designed scale: grow the whole unit; the fit hook still keeps it on one screen. */
 @media (orientation: landscape) and (min-aspect-ratio: 5/4) {
   .ga {
-    --u: min(2.45svh, 1.45vw);
+    --u: max(calc(var(--u-floor, 0px) / var(--fit, 1)), min(2.45svh, 1.45vw));
   }
 }

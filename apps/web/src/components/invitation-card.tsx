@@ -1,9 +1,8 @@
 import type { Card } from "@invite-me/api/invites/card";
-import { cardDateParts } from "@invite-me/api/invites/card";
+import { cardDateParts, type PresetId } from "@invite-me/api/invites/card";
 import { cn } from "@invite-me/ui/lib/utils";
 import { useEffect, useRef, useState } from "react";
 
-import { Skeleton } from "@/components/ui";
 import type { GuestPartyView } from "@/presets/types";
 
 /** Title the host sees for an invitation: the couple's names. */
@@ -24,6 +23,14 @@ export function invitationDate(card: Card) {
 const REFERENCE_WIDTH = 390;
 /** Width over height of the standard card: a tall phone screen. Print uses the paper's own ratio. */
 export const CARD_ASPECT = 9 / 16;
+
+/** Static tone behind each design until its artwork has booted, so the card never shows as a grey box. */
+const TONE: Record<PresetId, string> = {
+  "traditional-golden-caller": "oklch(0.95 0.03 88)",
+  "beira-dusk": "oklch(0.8 0.08 50)",
+  "ceylon-block-print": "oklch(0.93 0.025 75)",
+  "sanni-tiles": "oklch(0.78 0.07 190)",
+};
 
 /**
  * THE invitation card. Thumbnails, the edit preview, the print preview and the full-preview dialog
@@ -92,10 +99,10 @@ export function InvitationCard({
       ref={box}
       role="img"
       aria-label={label ?? `Invitation card for ${invitationTitle(card)}`}
-      className={cn("relative w-full overflow-hidden bg-muted", className)}
+      className={cn("relative w-full overflow-hidden bg-sunken", className)}
       style={{ aspectRatio: String(aspect) }}
     >
-      {ready ? null : <Skeleton className="absolute inset-0 rounded-none" />}
+      <div aria-hidden className={cn("absolute inset-0 transition-opacity duration-(--duration-base)", ready ? "opacity-0" : "opacity-100")} style={{ background: TONE[card.preset] }} />
       {near ? (
         <iframe
           ref={frame}

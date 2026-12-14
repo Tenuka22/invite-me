@@ -47,6 +47,18 @@ export function PrintStyle({ pageW, pageH }: { pageW: number; pageH: number }) {
   );
 }
 
+/** Horizontal padding and border of an element: what its box takes from the room it sits in. */
+function insetX(el: Element) {
+  const s = getComputedStyle(el);
+  return parseFloat(s.paddingLeft) + parseFloat(s.paddingRight) + parseFloat(s.borderLeftWidth) + parseFloat(s.borderRightWidth);
+}
+
+/** Vertical padding and border of an element. */
+function insetY(el: Element) {
+  const s = getComputedStyle(el);
+  return parseFloat(s.paddingTop) + parseFloat(s.paddingBottom) + parseFloat(s.borderTopWidth) + parseFloat(s.borderBottomWidth);
+}
+
 /**
  * The real sheet, scaled down to sit inside a panel. This is the same component the browser prints,
  * so the preview cannot disagree with the paper: it shows the page, the artwork and the crop marks.
@@ -76,14 +88,16 @@ export function SheetPreview({
   const height = pageH * PX_PER_MM;
 
   useEffect(() => {
-    // The column around the panel is the room: the panel hugs the paper, so its own width would
-    // depend on the size it is measuring.
-    const host = studio.current?.parentElement;
-    if (!host) return;
+    // The room is the column around the panel, less that column's padding, and less the panel's own
+    // padding and border. The panel hugs the paper, so its width must never come from the paper.
+    const frame = studio.current;
+    const host = frame?.parentElement;
+    if (!frame || !host) return;
     const measure = () => {
-      // p-4 and the panel's border are not room for the paper, and the dialog's height caps it.
-      const width = host.clientWidth - 34;
-      const height = Math.min(280, window.innerHeight * 0.3);
+      const hostStyle = getComputedStyle(host);
+      const width = host.clientWidth - parseFloat(hostStyle.paddingLeft) - parseFloat(hostStyle.paddingRight) - insetX(frame);
+      // The dialog's height caps the paper; the panel's own padding comes out of that cap.
+      const height = Math.min(560, window.innerHeight * 0.6) - insetY(frame);
       setRoom((prev) => (prev.width === width && prev.height === height ? prev : { width, height }));
     };
     measure();
@@ -100,7 +114,7 @@ export function SheetPreview({
   const scale = room.width > 0 ? Math.min(room.width / width, room.height / height, 1) : 0;
 
   return (
-    <div ref={studio} className="mx-auto grid w-fit min-w-0 justify-items-center rounded-2xl border border-border bg-surface p-4">
+    <div ref={studio} className="mx-auto grid w-fit min-w-0 justify-items-center rounded-lg border border-border bg-surface p-4">
       <div className="relative" style={{ width: width * scale, height: height * scale }}>
         <div className="absolute left-0 top-0 origin-top-left" style={{ width, height, transform: `scale(${scale})` }}>
           {scale > 0 ? (
@@ -148,10 +162,10 @@ export function Sheet({
   }, [card, party, artW, artH]);
   const preset = card.preset;
   const mm = (n: number) => `${n}mm`;
-  const tick = "absolute bg-black";
+  const tick = "absolute bg-crop";
   return (
     <div
-      className={`print-sheet relative mx-auto mb-6 bg-white print:mb-0 ${last ? "" : "print:break-after-page"} shadow-[0_10px_30px_-12px_rgb(0_0_0/0.35)]`}
+      className={`print-sheet relative mx-auto mb-6 bg-paper print:mb-0 ${last ? "" : "print:break-after-page"} shadow-[0_10px_30px_-12px_rgb(0_0_0/0.35)]`}
       style={{ width: mm(pageW), height: mm(pageH), zoom: fit }}
     >
       <iframe

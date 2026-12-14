@@ -48,9 +48,9 @@ export type Card = z.infer<typeof cardSchema>;
 /** Template copy from `docs/invite-v1-01.png`, used until the host edits. */
 export const DEFAULT_CARD: Card = {
   hostMode: "families",
-  hostLine1: "MR. XXX & MRS. XXXX",
+  hostLine1: "MR. KUMARA & MRS. SITHA PERERA",
   connector: "TOGETHER WITH",
-  hostLine2: "MR. & MRS. XXXX",
+  hostLine2: "MR. SUNIL & MRS. NIMALI SILVA",
   requestLine: "WARMLY REQUEST THE HONOR OF YOUR PRESENCE",
   occasionLine: "ON THE OCCASION OF THE MARRIAGE OF THEIR CHILDREN",
   name1: "BINURI",

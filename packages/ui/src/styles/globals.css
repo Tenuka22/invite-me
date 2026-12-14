@@ -1,203 +1,362 @@
+/*
+ * invite-me design tokens: the single source. Direction "Lime-wash" (see DESIGN.md).
+ *
+ * Bawa's lime-washed walls are a quiet frame for a loud garden. The host app is the wall; the
+ * invitation artwork is the garden. So the app stays near-white, warm and flat, and colour is
+ * spent on three jobs only: laterite for what the host can do, brass for what belongs to the
+ * invitation, and the three status hues for what guests answered.
+ *
+ * Scope: tokens live on :root so every route, portal and popup reads them without wrapper
+ * classes. Guest invitation pages are isolated by their own `.stage` tone class (preset `--st-*`
+ * variables), not by scoping these. Dark mode is the `.dark` class, which only the host shell
+ * sets; guest pages never go dark.
+ */
 @import "tailwindcss";
-@import "tw-animate-css";
-@import "shadcn/tailwind.css";
-@source "../../../apps/**/*.{ts,tsx}";
+@import "@fontsource-variable/yaldevi";
+@import "@fontsource/abhaya-libre/500.css";
+@import "@fontsource/abhaya-libre/700.css";
+@import "@fontsource-variable/noto-sans-tamil";
+@source "../../../../apps/web/src/**/*.{ts,tsx}";
 @source "../**/*.{ts,tsx}";
 
-@custom-variant dark (&:is(.dark *));
+@custom-variant dark (&:where(.dark, .dark *));
 
+/* ---------------------------------------------------------------- colour roles: light */
 :root {
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.1450 0 0);
-  --card: oklch(0.9950 0 0);
-  --card-foreground: oklch(0.1450 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.1450 0 0);
-  --primary: oklch(0.2050 0 0);
-  --primary-foreground: oklch(0.9850 0 0);
-  --secondary: oklch(0.8700 0 0);
-  --secondary-foreground: oklch(0.1450 0 0);
-  --muted: oklch(0.9500 0 0);
-  --muted-foreground: oklch(0.5560 0 0);
-  --accent: oklch(0.9500 0 0);
-  --accent-foreground: oklch(0.2050 0 0);
-  --destructive: oklch(0.5770 0.2450 27.3250);
-  --border: oklch(0.9000 0 0);
-  --input: oklch(0.9700 0 0);
-  --ring: oklch(0.7080 0 0);
-  --chart-1: oklch(0.8100 0.1000 252);
-  --chart-2: oklch(0.6200 0.1900 260);
-  --chart-3: oklch(0.5500 0.2200 263);
-  --chart-4: oklch(0.4900 0.2200 264);
-  --chart-5: oklch(0.4200 0.1800 266);
-  --radius: 1rem;
-  --sidebar: oklch(0.9850 0 0);
-  --sidebar-foreground: oklch(0.1450 0 0);
-  --sidebar-primary: oklch(0.2050 0 0);
-  --sidebar-primary-foreground: oklch(0.9850 0 0);
-  --sidebar-accent: oklch(0.9700 0 0);
-  --sidebar-accent-foreground: oklch(0.2050 0 0);
-  --sidebar-border: oklch(0.9220 0 0);
-  --sidebar-ring: oklch(0.7080 0 0);
-  --destructive-foreground: oklch(1 0 0);
-  --font-sans: DM Sans, ui-sans-serif, sans-serif, system-ui;
-  --font-serif: ui-serif, Georgia, Cambria, "Times New Roman", Times, serif;
-  --font-mono: ui-monospace, monospace;
-  --shadow-color: oklch(0 0 0);
-  --shadow-opacity: 0.1;
-  --shadow-blur: 3px;
-  --shadow-spread: 0px;
-  --shadow-offset-x: 0;
-  --shadow-offset-y: 1px;
-  --letter-spacing: 0em;
-  --spacing: 0.25rem;
-  --shadow-2xs: 0 1px 3px 0px hsl(0 0% 0% / 0.05);
-  --shadow-xs: 0 1px 3px 0px hsl(0 0% 0% / 0.05);
-  --shadow-sm: 0 1px 3px 0px hsl(0 0% 0% / 0.10), 0 1px 2px -1px hsl(0 0% 0% / 0.10);
-  --shadow: 0 1px 3px 0px hsl(0 0% 0% / 0.10), 0 1px 2px -1px hsl(0 0% 0% / 0.10);
-  --shadow-md: 0 1px 3px 0px hsl(0 0% 0% / 0.10), 0 2px 4px -1px hsl(0 0% 0% / 0.10);
-  --shadow-lg: 0 1px 3px 0px hsl(0 0% 0% / 0.10), 0 4px 6px -1px hsl(0 0% 0% / 0.10);
-  --shadow-xl: 0 1px 3px 0px hsl(0 0% 0% / 0.10), 0 8px 10px -1px hsl(0 0% 0% / 0.10);
-  --shadow-2xl: 0 1px 3px 0px hsl(0 0% 0% / 0.25);
-  --tracking-normal: 0em;
+  color-scheme: light;
+
+  /* Ground and planes. Background is the lime-wash wall; surface is a card or panel on it;
+     raised is a popup over it; sunken is the second neutral for sidebars, table heads and tracks. */
+  --background: oklch(0.972 0.006 95);
+  --surface: oklch(0.993 0.003 95);
+  --surface-raised: oklch(0.998 0.002 95);
+  --sunken: oklch(0.948 0.008 95);
+
+  /* Lines. Border separates; border-strong outlines a control at rest (3:1 on every plane). */
+  --border: oklch(0.9 0.008 95);
+  --border-strong: oklch(0.6 0.012 95);
+
+  /* Ink. Ebony text, never pure black; muted and placeholder still pass 4.5:1 on every plane. */
+  --text: oklch(0.21 0.012 70);
+  --text-muted: oklch(0.45 0.012 70);
+  --text-placeholder: oklch(0.5 0.012 70);
+
+  /* App UI accent: laterite. Primary actions, current place, links, focus. */
+  --primary: oklch(0.5 0.14 38);
+  --primary-hover: oklch(0.45 0.14 38);
+  --primary-soft: oklch(0.95 0.03 40);
+  --primary-foreground: oklch(0.985 0.004 95);
+
+  /* Ceremonial accent: moonstone brass. Only on things that belong to the invitation itself
+     (thumbnail frames, the send moment, the RSVP flourish, the moonstone ornament).
+     `--ceremony` is a hairline colour and never carries text; text uses `--ceremony-text`. */
+  --ceremony: oklch(0.74 0.11 82);
+  --ceremony-text: oklch(0.48 0.09 75);
+  --ceremony-soft: oklch(0.95 0.04 85);
+
+  /* Status. Three hues, always paired with an icon and a word. */
+  --success: oklch(0.45 0.09 158);
+  --success-soft: oklch(0.945 0.035 158);
+  --warning: oklch(0.53 0.12 62);
+  --warning-soft: oklch(0.95 0.045 75);
+  --danger: oklch(0.5 0.17 22);
+  --danger-soft: oklch(0.95 0.03 22);
+
+  --focus-ring: var(--primary);
+  --overlay: oklch(0.2 0.02 60 / 0.45);
+  --shadow-tint: oklch(0.25 0.02 60);
+
+  /* Layout. The shell owns every fixed bar and publishes its height. */
+  --header-h: 3.5rem;
+  --tabbar-h: calc(4rem + env(safe-area-inset-bottom));
+  --bottom-bar-h: 0px;
+  --sidebar-w: 15rem;
+  --rail-w: 4.5rem;
+  --content-max: 76rem;
+  --gutter: 1rem;
+
+  /* Stacking order. */
+  --z-sticky: 10;
+  --z-header: 20;
+  --z-nav: 30;
+  --z-overlay: 40;
+  --z-modal: 50;
+  --z-popover: 60;
+  --z-toast: 70;
+  --z-tooltip: 80;
 }
 
-.dark {
-  --background: oklch(0.2050 0 0);
-  --foreground: oklch(0.9850 0 0);
-  --card: oklch(0.1650 0 0);
-  --card-foreground: oklch(0.9850 0 0);
-  --popover: oklch(0.2050 0 0);
-  --popover-foreground: oklch(0.9850 0 0);
-  --primary: oklch(0.9220 0 0);
-  --primary-foreground: oklch(0.2050 0 0);
-  --secondary: oklch(0.2690 0 0);
-  --secondary-foreground: oklch(0.9850 0 0);
-  --muted: oklch(0.2690 0 0);
-  --muted-foreground: oklch(0.7080 0 0);
-  --accent: oklch(0.3710 0 0);
-  --accent-foreground: oklch(0.9850 0 0);
-  --destructive: oklch(0.7040 0.1910 22.2160);
-  --border: oklch(0.2690 0 0);
-  --input: oklch(0.2690 0 0);
-  --ring: oklch(0.5560 0 0);
-  --chart-1: oklch(0.8100 0.1000 252);
-  --chart-2: oklch(0.6200 0.1900 260);
-  --chart-3: oklch(0.5500 0.2200 263);
-  --chart-4: oklch(0.4900 0.2200 264);
-  --chart-5: oklch(0.4200 0.1800 266);
-  --sidebar: oklch(0.2690 0 0);
-  --sidebar-foreground: oklch(0.9850 0 0);
-  --sidebar-primary: oklch(0.4880 0.2430 264.3760);
-  --sidebar-primary-foreground: oklch(0.9850 0 0);
-  --sidebar-accent: oklch(0.2690 0 0);
-  --sidebar-accent-foreground: oklch(0.9850 0 0);
-  --sidebar-border: oklch(0.2750 0 0);
-  --sidebar-ring: oklch(0.4390 0 0);
-  --destructive-foreground: oklch(0.9850 0 0);
-  --radius: 1rem;
-  --font-sans: DM Sans, ui-sans-serif, sans-serif, system-ui;
-  --font-serif: ui-serif, Georgia, Cambria, "Times New Roman", Times, serif;
-  --font-mono: ui-monospace, monospace;
-  --shadow-color: oklch(0 0 0);
-  --shadow-opacity: 0.1;
-  --shadow-blur: 3px;
-  --shadow-spread: 0px;
-  --shadow-offset-x: 0;
-  --shadow-offset-y: 1px;
-  --letter-spacing: 0em;
-  --spacing: 0.25rem;
-  --shadow-2xs: 0 1px 3px 0px hsl(0 0% 0% / 0.05);
-  --shadow-xs: 0 1px 3px 0px hsl(0 0% 0% / 0.05);
-  --shadow-sm: 0 1px 3px 0px hsl(0 0% 0% / 0.10), 0 1px 2px -1px hsl(0 0% 0% / 0.10);
-  --shadow: 0 1px 3px 0px hsl(0 0% 0% / 0.10), 0 1px 2px -1px hsl(0 0% 0% / 0.10);
-  --shadow-md: 0 1px 3px 0px hsl(0 0% 0% / 0.10), 0 2px 4px -1px hsl(0 0% 0% / 0.10);
-  --shadow-lg: 0 1px 3px 0px hsl(0 0% 0% / 0.10), 0 4px 6px -1px hsl(0 0% 0% / 0.10);
-  --shadow-xl: 0 1px 3px 0px hsl(0 0% 0% / 0.10), 0 8px 10px -1px hsl(0 0% 0% / 0.10);
-  --shadow-2xl: 0 1px 3px 0px hsl(0 0% 0% / 0.25);
-}
-
-@theme inline {
-  --font-sans: DM Sans, ui-sans-serif, sans-serif, system-ui;
-  --color-sidebar-ring: var(--sidebar-ring);
-  --color-sidebar-border: var(--sidebar-border);
-  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-  --color-sidebar-accent: var(--sidebar-accent);
-  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-  --color-sidebar-primary: var(--sidebar-primary);
-  --color-sidebar-foreground: var(--sidebar-foreground);
-  --color-sidebar: var(--sidebar);
-  --color-chart-5: var(--chart-5);
-  --color-chart-4: var(--chart-4);
-  --color-chart-3: var(--chart-3);
-  --color-chart-2: var(--chart-2);
-  --color-chart-1: var(--chart-1);
-  --color-ring: var(--ring);
-  --color-input: var(--input);
-  --color-border: var(--border);
-  --color-destructive: var(--destructive);
-  --color-accent-foreground: var(--accent-foreground);
-  --color-accent: var(--accent);
-  --color-muted-foreground: var(--muted-foreground);
-  --color-muted: var(--muted);
-  --color-secondary-foreground: var(--secondary-foreground);
-  --color-secondary: var(--secondary);
-  --color-primary-foreground: var(--primary-foreground);
-  --color-primary: var(--primary);
-  --color-popover-foreground: var(--popover-foreground);
-  --color-popover: var(--popover);
-  --color-card-foreground: var(--card-foreground);
-  --color-card: var(--card);
-  --color-foreground: var(--foreground);
-  --color-background: var(--background);
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
-  --radius-2xl: calc(var(--radius) + 8px);
-  --radius-3xl: calc(var(--radius) + 12px);
-  --radius-4xl: calc(var(--radius) + 16px);
-  --font-mono: ui-monospace, monospace;
-  --font-serif: ui-serif, Georgia, Cambria, "Times New Roman", Times, serif;
-  --radius: 1rem;
-  --tracking-tighter: calc(var(--tracking-normal) - 0.05em);
-  --tracking-tight: calc(var(--tracking-normal) - 0.025em);
-  --tracking-wide: calc(var(--tracking-normal) + 0.025em);
-  --tracking-wider: calc(var(--tracking-normal) + 0.05em);
-  --tracking-widest: calc(var(--tracking-normal) + 0.1em);
-  --tracking-normal: var(--tracking-normal);
-  --shadow-2xl: var(--shadow-2xl);
-  --shadow-xl: var(--shadow-xl);
-  --shadow-lg: var(--shadow-lg);
-  --shadow-md: var(--shadow-md);
-  --shadow: var(--shadow);
-  --shadow-sm: var(--shadow-sm);
-  --shadow-xs: var(--shadow-xs);
-  --shadow-2xs: var(--shadow-2xs);
-  --spacing: var(--spacing);
-  --letter-spacing: var(--letter-spacing);
-  --shadow-offset-y: var(--shadow-offset-y);
-  --shadow-offset-x: var(--shadow-offset-x);
-  --shadow-spread: var(--shadow-spread);
-  --shadow-blur: var(--shadow-blur);
-  --shadow-opacity: var(--shadow-opacity);
-  --color-shadow-color: var(--shadow-color);
-  --color-destructive-foreground: var(--destructive-foreground);
-  --color-success: oklch(0.6200 0.1700 150);
-  --color-warning: oklch(0.7500 0.1600 75);
-  --color-error: var(--destructive);
-  --color-border-strong: oklch(0.7500 0 0);
-}
-
-@layer base {
-  * {
-    @apply border-border outline-ring/50;
+@media (min-width: 48rem) {
+  :root {
+    --gutter: 1.5rem;
   }
-  body {
-    @apply font-sans bg-background text-foreground;
-    letter-spacing: var(--tracking-normal);
+}
+@media (min-width: 64rem) {
+  :root {
+    --gutter: 2rem;
+  }
+}
+
+/* ---------------------------------------------------------------- colour roles: dark (hosts only) */
+/* Lime-wash at night: warm charcoal, not tinted black. Laterite and brass lighten to keep 4.5:1. */
+.dark {
+  color-scheme: dark;
+  --background: oklch(0.19 0.008 70);
+  --surface: oklch(0.22 0.009 70);
+  --surface-raised: oklch(0.25 0.01 70);
+  --sunken: oklch(0.165 0.008 70);
+  --border: oklch(0.32 0.01 70);
+  --border-strong: oklch(0.55 0.012 70);
+  --text: oklch(0.94 0.008 90);
+  --text-muted: oklch(0.74 0.012 80);
+  --text-placeholder: oklch(0.68 0.012 80);
+  --primary: oklch(0.72 0.13 42);
+  --primary-hover: oklch(0.77 0.12 42);
+  --primary-soft: oklch(0.3 0.05 40);
+  --primary-foreground: oklch(0.18 0.01 60);
+  --ceremony: oklch(0.78 0.1 82);
+  --ceremony-text: oklch(0.82 0.09 82);
+  --ceremony-soft: oklch(0.3 0.04 82);
+  --success: oklch(0.76 0.1 158);
+  --success-soft: oklch(0.29 0.04 158);
+  --warning: oklch(0.8 0.11 70);
+  --warning-soft: oklch(0.31 0.05 70);
+  --danger: oklch(0.74 0.14 25);
+  --danger-soft: oklch(0.31 0.06 25);
+  --overlay: oklch(0 0 0 / 0.6);
+  --shadow-tint: oklch(0 0 0);
+}
+
+/* ---------------------------------------------------------------- Tailwind theme */
+@theme inline {
+  --color-*: initial;
+  --color-transparent: transparent;
+  --color-current: currentColor;
+  /* Print sheets only: real paper white and crop-mark black. */
+  --color-paper: oklch(1 0 0);
+  --color-crop: oklch(0 0 0);
+
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-surface-raised: var(--surface-raised);
+  --color-sunken: var(--sunken);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-text: var(--text);
+  --color-text-muted: var(--text-muted);
+  --color-text-placeholder: var(--text-placeholder);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-soft: var(--primary-soft);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-ceremony: var(--ceremony);
+  --color-ceremony-text: var(--ceremony-text);
+  --color-ceremony-soft: var(--ceremony-soft);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-focus-ring: var(--focus-ring);
+  --color-overlay: var(--overlay);
+}
+
+@theme {
+  /* Type. Yaldevi (Mooniak, Colombo) is one sans drawn for Latin and Sinhala together, so a guest
+     list mixing "Nirmala" and "නිර්මලා" keeps one weight and baseline. Abhaya Libre (also
+     Mooniak) is the ceremonial voice: couple names and invitation titles only, never UI.
+     Tamil is ready in the stack (Noto Sans Tamil); it downloads only when Tamil text appears. */
+  --font-*: initial;
+  --font-sans: "Yaldevi Variable", Yaldevi, "Noto Sans Tamil Variable", "Noto Sans Sinhala", "Iskoola Pota", ui-sans-serif, system-ui, sans-serif;
+  --font-ceremony: "Abhaya Libre", "Noto Serif Sinhala", "Noto Serif Tamil", Georgia, serif;
+
+  /* Fixed rem scale, ratio ~1.2. Nothing ships below caption (12px). */
+  --text-*: initial;
+  --text-caption: 0.75rem;
+  --text-caption--line-height: 1.4;
+  --text-label: 0.875rem;
+  --text-label--line-height: 1.45;
+  --text-body: 1rem;
+  --text-body--line-height: 1.55;
+  --text-lead: 1.125rem;
+  --text-lead--line-height: 1.5;
+  --text-title: 1.25rem;
+  --text-title--line-height: 1.35;
+  --text-heading: 1.5rem;
+  --text-heading--line-height: 1.25;
+  --text-heading--letter-spacing: -0.01em;
+  --text-display: 2rem;
+  --text-display--line-height: 1.15;
+  --text-display-lg: 2.5rem;
+  --text-display-lg--line-height: 1.1;
+
+  --font-weight-*: initial;
+  --font-weight-normal: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+
+  /* One radius scale. sm: badges, kbd, bar tracks. md: buttons, inputs, rows, menu items.
+     lg: cards, tables, menus, popovers. xl: dialogs and sheets. full: round things only
+     (avatars, switch, filter chips, the guest CTA). */
+  --radius-*: initial;
+  --radius-sm: 0.25rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.75rem;
+  --radius-xl: 1rem;
+
+  /* Elevation: flat by default (borders separate). Overlay lifts menus, popovers, toasts and
+     the command palette; sheet lifts bottom sheets. Nothing else casts a shadow. */
+  --shadow-*: initial;
+  --inset-shadow-*: initial;
+  --drop-shadow-*: initial;
+  --shadow-overlay: 0 12px 32px -12px color-mix(in oklab, var(--shadow-tint) 30%, transparent), 0 2px 6px -2px color-mix(in oklab, var(--shadow-tint) 12%, transparent);
+  --shadow-sheet: 0 -12px 32px -12px color-mix(in oklab, var(--shadow-tint) 30%, transparent);
+
+  /* Motion. State changes only. Out for entering, in-out for moving, sheet for drawers. */
+  --ease-*: initial;
+  --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-sheet: cubic-bezier(0.32, 0.72, 0, 1);
+  --duration-fast: 120ms;
+  --duration-base: 200ms;
+  --duration-slow: 280ms;
+  --duration-sheet: 420ms;
+
+  --animate-*: initial;
+  --animate-spin: spin 0.9s linear infinite;
+
+  /* Breakpoints: mobile < 48rem (768), tablet 48-64rem, desktop >= 64rem (1024). */
+  --breakpoint-sm: 40rem;
+  --breakpoint-md: 48rem;
+  --breakpoint-lg: 64rem;
+  --breakpoint-xl: 80rem;
+  --breakpoint-2xl: 96rem;
+}
+
+/* Sinhala sits taller (vowel signs above and below the line): every step gets more leading. */
+:lang(si) {
+  --text-caption--line-height: 1.6;
+  --text-label--line-height: 1.65;
+  --text-body--line-height: 1.75;
+  --text-lead--line-height: 1.7;
+  --text-title--line-height: 1.55;
+  --text-heading--line-height: 1.45;
+  --text-display--line-height: 1.35;
+  --text-display-lg--line-height: 1.3;
+}
+
+/* ---------------------------------------------------------------- base */
+@layer base {
+  *,
+  ::before,
+  ::after {
+    border-color: var(--border);
   }
   html {
-    @apply font-sans;
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+  }
+  body {
+    background: var(--background);
+    color: var(--text);
+    font-family: var(--font-sans);
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
+    font-optical-sizing: auto;
+    overflow-wrap: break-word;
+    caret-color: var(--primary);
+    accent-color: var(--primary);
+    scrollbar-color: var(--border-strong) transparent;
+  }
+  :lang(si) body,
+  body:lang(si) {
+    line-height: var(--text-body--line-height);
+  }
+  h1,
+  h2,
+  h3,
+  h4 {
+    text-wrap: balance;
+    font-weight: 600;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  table,
+  time,
+  output,
+  [data-numeric] {
+    font-variant-numeric: tabular-nums;
+  }
+  a {
+    text-underline-offset: 0.2em;
+    text-decoration-thickness: 1px;
+  }
+  ::selection {
+    background: color-mix(in oklab, var(--primary) 22%, transparent);
+    color: inherit;
+  }
+  :focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+  }
+  ::placeholder {
+    color: var(--text-placeholder);
+    opacity: 1;
+  }
+}
+
+/* Loading skeleton: a slow shimmer on the compositor, over the sunken plane. */
+@layer components {
+  .sk {
+    position: relative;
+    overflow: hidden;
+    background: var(--sunken);
+  }
+  .sk::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(100deg, transparent 30%, color-mix(in oklab, var(--surface-raised) 70%, transparent) 50%, transparent 70%);
+    transform: translate3d(-100%, 0, 0);
+    animation: sk-shimmer 1.6s ease-in-out infinite;
+  }
+}
+@keyframes sk-shimmer {
+  to {
+    transform: translate3d(100%, 0, 0);
+  }
+}
+/* The one delight: moonstone rings trace in once when a link is sent or an RSVP arrives. */
+.moonstone-draw {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: moonstone-draw 700ms var(--ease-out) forwards;
+}
+@keyframes moonstone-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Reduced motion: no transforms or springs; state changes cross-fade in at most 150ms. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .sk::after {
+    animation: none;
   }
 }

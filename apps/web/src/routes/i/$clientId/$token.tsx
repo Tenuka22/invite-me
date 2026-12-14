@@ -5,7 +5,6 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 
-import { toast } from "@/components/toaster";
 import { presetFor } from "@/presets";
 import type { GuestPartyView } from "@/presets/types";
 import { orpc } from "@/utils/orpc";
@@ -68,11 +67,7 @@ function Open({ input, party, card }: { input: LinkInput; party: GuestPartyView 
   const [answer, setAnswer] = useState(party.rsvp);
   const rsvp = useMutation(
     orpc.invite.rsvp.mutationOptions({
-      onSuccess: (_data, vars) => {
-        setAnswer(vars.status);
-        toast.success("Thank you, your response is recorded");
-      },
-      onError: (error) => toast.error("Could not record response", { description: error.message }),
+      onSuccess: (_data, vars) => setAnswer(vars.status),
     }),
   );
 
@@ -93,14 +88,26 @@ function Open({ input, party, card }: { input: LinkInput; party: GuestPartyView 
       onAnswer={(status, headCount) =>
         rsvp.mutate(status === "yes" ? { ...input, status, headCount } : { ...input, status })
       }
+      answerError={rsvp.error?.message ?? null}
     />
   );
 }
 
+/** The house frame for a link that does not open: a revoked, mistyped or expired link looks the same. */
 function Closed() {
   return (
-    <main className="grid min-h-dvh place-items-center p-6 text-center">
-      <p className="text-sm text-muted-foreground">This invitation is not available.</p>
+    <main className="grid min-h-dvh grid-rows-[1fr_auto] bg-background px-6 py-8 text-center text-text">
+      <div className="grid place-content-center justify-items-center gap-5">
+        <svg viewBox="0 0 64 64" className="size-14 text-ceremony" fill="none" stroke="currentColor" strokeWidth="1" aria-hidden>
+          <circle cx="32" cy="32" r="30" />
+          <circle cx="32" cy="32" r="23" />
+          <circle cx="32" cy="32" r="16" />
+          <circle cx="32" cy="32" r="9" />
+        </svg>
+        <h1 className="max-w-[18ch] font-ceremony text-display font-medium md:text-display-lg">This invitation link isn&apos;t available.</h1>
+        <p className="max-w-[34ch] text-lead text-text-muted">Please ask the host for a fresh link.</p>
+      </div>
+      <p className="text-label text-text-muted">InviteMe · Built by Tenu22</p>
     </main>
   );
 }

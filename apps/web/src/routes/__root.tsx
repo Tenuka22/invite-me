@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
-import "@fontsource-variable/dm-sans";
-import { Toaster } from "@/components/toaster";
+import { Toaster } from "@invite-me/ui/components/toast";
 import type { QueryClient } from "@tanstack/react-query";
 import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
 import { HeadContent, Outlet, Scripts, createRootRouteWithContext } from "@tanstack/react-router";
@@ -36,7 +35,7 @@ export const Route = createRootRouteWithContext<RouterAppContext>()({
 
 function RootDocument() {
   return (
-    <html lang="en" className="light">
+    <html lang="en">
       <head>
         <HeadContent />
       </head>

@@ -6,8 +6,8 @@ import { Check } from "lucide-react";
 import { useMemo, useState } from "react";
 
 import { InvitationCard } from "@/components/invitation-card";
-import { toast } from "@/components/toaster";
-import { Button, Dialog, DialogContent } from "@/components/ui";
+import { toast } from "@invite-me/ui/components/toast";
+import { Button, Dialog, DialogContent } from "@invite-me/ui/components";
 import { PRESETS } from "@/presets";
 import { SAMPLE_PARTY, sampleCard } from "@/presets/sample";
 import { orpc } from "@/utils/orpc";
@@ -15,32 +15,39 @@ import { orpc } from "@/utils/orpc";
 /** The designs are bundled with the app, so listing them needs no request. */
 const IDS = Object.keys(PRESETS) as PresetId[];
 
-/** Large previews of every design, drawn with sample content. Pick one. */
+
+/** Large previews of every design, drawn with sample content. Pick one. On phones, one at a time, swipe to the next. */
 export function TemplatePicker({ value, onChange, className }: { value: PresetId | null; onChange: (id: PresetId) => void; className?: string }) {
   const cards = useMemo(() => IDS.map((id) => ({ id, card: sampleCard(id) })), []);
   return (
-    <ul role="radiogroup" aria-label="Design" className={cn("grid grid-cols-2 gap-4 lg:grid-cols-4", className)}>
+    <ul
+      role="radiogroup"
+      aria-label="Design"
+      className={cn("-mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-2 sm:mx-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:p-0 lg:grid-cols-4", className)}
+    >
       {cards.map(({ id, card }) => {
         const chosen = value === id;
         return (
-          <li key={id}>
+          <li key={id} className="w-[78%] shrink-0 snap-center sm:w-auto">
             <button
               type="button"
               role="radio"
               aria-checked={chosen}
               onClick={() => onChange(id)}
               className={cn(
-                "group relative grid w-full gap-2 rounded-2xl border-2 bg-surface-raised p-2 text-left transition-colors duration-(--duration-fast)",
-                chosen ? "border-primary bg-primary-soft" : "border-transparent hover:border-border-strong",
+                "relative grid h-full w-full gap-3 rounded-xl border-2 bg-surface-raised p-3 text-left transition-colors duration-(--duration-fast)",
+                chosen ? "border-primary bg-primary-soft" : "border-border hover:border-border-strong",
               )}
             >
-              <InvitationCard card={card} party={SAMPLE_PARTY} className="rounded-xl" label={`${PRESETS[id].name} preview`} />
-              <span className="flex min-h-11 items-center justify-between gap-2 px-1">
-                <span className="grid">
-                  <span className="font-semibold">{PRESETS[id].name}</span>
-                  <span className="text-label text-text-muted">{PRESETS[id].blurb}</span>
+              <InvitationCard card={card} party={SAMPLE_PARTY} className="rounded-lg" label={`${PRESETS[id].name} preview`} />
+              {chosen ? (
+                <span aria-hidden className="absolute right-5 top-5 grid size-8 place-items-center rounded-full bg-primary text-primary-foreground shadow-overlay">
+                  <Check className="size-5" />
                 </span>
-                {chosen ? <Check className="size-5 shrink-0 text-primary" aria-hidden /> : null}
+              ) : null}
+              <span className="grid gap-0.5 px-1 pb-1">
+                <span className="font-semibold">{PRESETS[id].name}</span>
+                <span className="text-label text-text-muted">{PRESETS[id].blurb}</span>
               </span>
             </button>
           </li>
