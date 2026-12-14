@@ -26,7 +26,7 @@ import { orpc } from "@/utils/orpc";
 type InvitedAs = "single" | "couple" | "group";
 
 const SEAT_OPTIONS = [
-  { value: "single", label: "Single" },
+  { value: "single", label: "One person" },
   { value: "couple", label: "Couple" },
   { value: "group", label: "Group" },
 ] as const;
@@ -134,9 +134,9 @@ function AddGuestContent({ eventId, returnFocus }: { eventId: string; returnFocu
   return (
     <DialogContent
       finalFocus={returnFocus}
-      size="lg"
-      title="Add guest"
-      description="Each guest gets their own private link."
+      size="md"
+      title="Add a guest"
+      description="Each family or person gets their own private link."
       footer={
         <>
           <DialogClose render={<Button variant="secondary" />}>Cancel</DialogClose>
@@ -147,7 +147,9 @@ function AddGuestContent({ eventId, returnFocus }: { eventId: string; returnFocu
       }
     >
       <form id="add-guest-form" onSubmit={onSubmit} noValidate className="grid gap-5">
-        <Field label="Name" error={errors.name}>
+        <div className="flex items-end gap-3">
+          <AgeFigure group={ageGroup} name={displayName} gender={figure} className="size-12 shrink-0 rounded-full bg-primary-soft" />
+          <Field label="Name" error={errors.name} className="min-w-0 flex-1">
           <Input
             placeholder="e.g. Nimal Perera"
             autoComplete="off"
@@ -159,22 +161,23 @@ function AddGuestContent({ eventId, returnFocus }: { eventId: string; returnFocu
               if (errors.name) setErrors((prev) => ({ ...prev, name: undefined }));
             }}
           />
-        </Field>
+          </Field>
+        </div>
 
         <div className="grid gap-2">
           <p className="text-label font-medium" id="seats-label">
-            Seats
+            Invited as
           </p>
-          <SegmentedControl aria-label="Seats" value={invitedAs} onValueChange={(v) => setInvitedAs(v as InvitedAs)} options={SEAT_OPTIONS} />
-          <p className="text-label text-text-muted">
-            {invitedAs === "single" ? "1 seat" : invitedAs === "couple" ? "2 seats" : "Choose how many seats"}
-          </p>
+          <SegmentedControl aria-label="Invited as" value={invitedAs} onValueChange={(v) => setInvitedAs(v as InvitedAs)} options={SEAT_OPTIONS} />
           {invitedAs === "group" ? (
-            <div className="grid gap-1">
-              <NumberField label="Group size" value={groupSize} onValueChange={setGroupSize} min={1} max={MAX_GROUP_SEATS} />
-              {errors.group ? <p className="text-label font-medium text-danger">{errors.group}</p> : null}
+            <div className="flex flex-wrap items-center gap-3">
+              <NumberField label="Seats" value={groupSize} onValueChange={setGroupSize} min={1} max={MAX_GROUP_SEATS} />
+              <span className="text-label text-text-muted">seats for this group</span>
+              {errors.group ? <p className="w-full text-label font-medium text-danger">{errors.group}</p> : null}
             </div>
-          ) : null}
+          ) : (
+            <p className="text-label text-text-muted">{invitedAs === "single" ? "1 seat" : "2 seats"}</p>
+          )}
         </div>
 
         <div className="grid gap-2">
@@ -189,28 +192,23 @@ function AddGuestContent({ eventId, returnFocus }: { eventId: string; returnFocu
             options={AGE_GROUPS.map((group) => ({
               value: group,
               label: AGE_LABELS[group],
-              description: group === "elder" ? "Gets larger text" : undefined,
-              leading: <AgeFigure group={group} name={displayName} gender={gender} className="size-10 shrink-0 sm:size-14" />,
+              leading: <AgeFigure group={group} name={displayName} gender={figure} className="size-9 shrink-0 sm:size-10" />,
             }))}
           />
+          <p className="text-label text-text-muted">Their avatar on your list. Elders get larger text on their card.</p>
         </div>
 
         {ageGroup === "family" ? null : (
           <Field
-            label="Figure"
-            description={
-              gender
-                ? "Picked by you."
-                : suggestedGender
-                  ? "Suggested from the name — switch it if that is wrong."
-                  : "Pick one, or add a name and we will suggest it."
-            }
+            label="Avatar"
+            description={gender ? undefined : suggestedGender ? `Guessed from the name: ${GENDER_LABELS[suggestedGender].toLowerCase()}.` : "Add a name and we'll guess it, or pick one."}
           >
             <SegmentedControl
               aria-label="Figure"
-              value={figure ?? ""}
-              onValueChange={(v) => setGender(v as Gender)}
+              value={gender ?? "auto"}
+              onValueChange={(v) => setGender(v === "auto" ? null : (v as Gender))}
               options={[
+                { value: "auto", label: "From name" },
                 { value: "female", label: GENDER_LABELS.female },
                 { value: "male", label: GENDER_LABELS.male },
               ]}

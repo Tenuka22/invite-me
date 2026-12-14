@@ -1,8 +1,8 @@
 import type { Card } from "@invite-me/api/invites/card";
-import { Badge, Button, EmptyState, PageHeader, Skeleton, buttonStyles } from "@invite-me/ui/components";
+import { Button, EmptyState, PageHeader, Skeleton, buttonStyles } from "@invite-me/ui/components";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { ArrowDown, CalendarHeart, Pencil, Plus, Users } from "lucide-react";
+import { ArrowDown, Pencil, Plus, Users } from "lucide-react";
 import { useMemo } from "react";
 
 import { HostMeter } from "@/components/host-meter";
@@ -107,26 +107,21 @@ export function HostHome({ name }: { name: string | null }) {
 /** The one invitation that matters most right now: its card, its countdown, who is coming. */
 function NextUp({ invitation: { id, card } }: { invitation: Invitation }) {
   const venue = venueLine(card);
+  const days = daysUntil(card.date);
   return (
-    <section aria-labelledby="next-up" className="grid gap-5 rounded-xl border border-border bg-surface p-4 md:grid-cols-[auto_minmax(0,1fr)] md:gap-8 md:p-6">
-      <Link to="/invitations/$id" params={{ id }} aria-label={`Open ${invitationTitle(card)}`} className="justify-self-center rounded-lg md:justify-self-start">
-        <InvitationThumb card={card} size="md" className="md:w-48" />
+    <section aria-labelledby="next-up" className="grid gap-6 rounded-xl border border-border bg-surface p-4 md:grid-cols-[auto_minmax(0,1fr)] md:p-6 xl:grid-cols-[auto_minmax(0,1fr)_minmax(18rem,22rem)] xl:gap-8">
+      <Link to="/invitations/$id" params={{ id }} aria-label={`Open ${invitationTitle(card)}`} className="justify-self-center rounded-md md:row-span-2 md:justify-self-start xl:row-span-1">
+        <InvitationThumb card={card} size="md" className="md:w-44" />
       </Link>
       <div className="grid min-w-0 content-center gap-5">
-        <div className="grid gap-1">
+        <div className="grid gap-2">
           <h2 id="next-up" className="font-ceremony text-display font-medium">
             {invitationTitle(card)}
           </h2>
-          <p className="text-text-muted">
-            {invitationDate(card)}
-            {venue ? ` · ${venue}` : ""}
-          </p>
-          <Badge tone="ceremony" icon={CalendarHeart} className="mt-2 w-fit">
-            {daysLabel(card.date)}
-          </Badge>
+          <p className="text-lead text-text-muted">{invitationDate(card)}</p>
+          {venue ? <p className="text-text-muted">{venue}</p> : null}
         </div>
-        <HostMeter eventId={id} framed={false} />
-        <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
+        <div className="flex flex-wrap gap-2">
           <Link to="/invitations/$id" params={{ id }} className={buttonStyles({ variant: "primary" })}>
             <Users className="size-5" strokeWidth={1.75} aria-hidden /> Guests
           </Link>
@@ -135,6 +130,14 @@ function NextUp({ invitation: { id, card } }: { invitation: Invitation }) {
           </Link>
         </div>
       </div>
+      <div className="grid content-start gap-4 rounded-lg bg-sunken p-4 md:col-start-2 xl:col-start-auto">
+        <p className="flex items-baseline gap-2">
+          <span className="font-ceremony text-display-lg font-medium tabular-nums text-ceremony-text">{days > 1 ? days : daysLabel(card.date)}</span>
+          {days > 1 ? <span className="text-text-muted">days to go</span> : null}
+        </p>
+        <HostMeter eventId={id} framed={false} />
+      </div>
     </section>
   );
 }
+

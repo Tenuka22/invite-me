@@ -4,11 +4,11 @@ import "@fontsource/hanken-grotesk/latin-600.css";
 import { type NameFace, thumbText, type ThumbArtProps } from "../thumb-text";
 import { resolveLook } from "./config";
 
-type Tone = { back: string; paper: string; ink: string; text: string; leaf: string; dark: string };
+type Tone = { paper: string; ink: string; text: string; leaf: string; dark: string };
 
 const TONES: Record<string, Tone> = {
-  crimson: { back: "#2b1519", paper: "#e8e1d3", ink: "#a50f2b", text: "#7a0d20", leaf: "#a50f2b", dark: "#7a0d20" },
-  coral: { back: "#17203d", paper: "#d86a5e", ink: "#1c2748", text: "#1c2748", leaf: "#55764f", dark: "#1c2748" },
+  crimson: { paper: "#e8e1d3", ink: "#a50f2b", text: "#7a0d20", leaf: "#a50f2b", dark: "#7a0d20" },
+  coral: { paper: "#d86a5e", ink: "#1c2748", text: "#1c2748", leaf: "#55764f", dark: "#1c2748" },
 };
 
 const FACE: NameFace = { em: 0.66, boxCqw: 80, lineHeight: 1.05, zone: [0.17, 0.53], padCqw: 6 };
@@ -19,8 +19,8 @@ export function CeylonThumb({ card, size }: ThumbArtProps) {
   const t = TONES[resolveLook(card.look).palette]!;
   const { name1, name2, date, nameStyle } = thumbText(card, size, FACE);
   return (
-    <div className="absolute inset-0 overflow-hidden" style={{ background: t.back }}>
-      <div className="absolute" style={{ inset: "6%", background: t.paper, borderRadius: "2.5cqw", color: t.text }}>
+    <div className="absolute inset-0 overflow-hidden">
+      <div className="absolute" style={{ inset: 0, background: t.paper, color: t.text }}>
         <svg viewBox="0 0 90 160" className="absolute inset-0 size-full" aria-hidden>
           <rect x="3.6" y="3.6" width="82.8" height="152.8" fill="none" stroke={t.ink} strokeWidth="0.5" />
           <rect x="5.2" y="5.2" width="79.6" height="149.6" fill="none" stroke={t.ink} strokeWidth="0.2" />

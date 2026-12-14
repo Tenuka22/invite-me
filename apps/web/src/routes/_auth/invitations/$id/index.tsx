@@ -6,8 +6,9 @@ import { useRef, useState } from "react";
 import { AddGuestDialog } from "@/components/add-guest-dialog";
 import { GuestList } from "@/components/guest-manager";
 import { HostMeter } from "@/components/host-meter";
-import { InvitationCard, invitationDate, invitationTitle } from "@/components/invitation-card";
+import { invitationDate, invitationTitle } from "@/components/invitation-card";
 import { InvitationThumb } from "@/components/invitation-thumb";
+import { CardPreview } from "@/components/card-preview";
 import { NotFound } from "@/components/not-found";
 import { PrintDialog } from "@/components/print-dialog";
 import { toast } from "@invite-me/ui/components/toast";
@@ -16,8 +17,6 @@ import {
   AlertDialog,
   AlertDialogContent,
   Button,
-  Dialog,
-  DialogContent,
   Menu,
   MenuContent,
   MenuItem,
@@ -188,13 +187,7 @@ function InvitationPage() {
         </aside>
       </div>
 
-      <Dialog open={previewing} onOpenChange={setPreviewing}>
-        <DialogContent title="Preview" size="lg">
-          <div className="mx-auto w-full max-w-sm overflow-hidden rounded-lg">
-            <InvitationCard card={card} />
-          </div>
-        </DialogContent>
-      </Dialog>
+      <CardPreview card={card} open={previewing} onOpenChange={setPreviewing} />
 
       <ActionBar className="md:hidden">
         <Button size="lg" icon={<UserPlus className="size-5" strokeWidth={1.75} aria-hidden />} onClick={() => setAdding(true)}>

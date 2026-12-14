@@ -5,11 +5,11 @@ import "@fontsource/hanken-grotesk/latin-800.css";
 import { type NameFace, thumbText, type ThumbArtProps } from "../thumb-text";
 import { resolveLook } from "./config";
 
-type Tone = { back: string; paper: string; tile: string; ink: string; soft: string };
+type Tone = { paper: string; tile: string; ink: string; soft: string };
 
 const TONES: Record<string, Tone> = {
-  teal: { back: "#16282b", paper: "#dcd8c0", tile: "#86a9ab", ink: "#1f3033", soft: "#46585a" },
-  clay: { back: "#2e1a15", paper: "#ead9c3", tile: "#cf8a70", ink: "#3a1f17", soft: "#6b4638" },
+  teal: { paper: "#dcd8c0", tile: "#86a9ab", ink: "#1f3033", soft: "#46585a" },
+  clay: { paper: "#ead9c3", tile: "#cf8a70", ink: "#3a1f17", soft: "#6b4638" },
 };
 
 /** Capitals are wide, so the face is set wider than lowercase. */
@@ -72,13 +72,12 @@ export function SanniThumb({ card, size }: ThumbArtProps) {
   const t = TONES[resolveLook(card.look).palette]!;
   const { name1, name2, date, nameStyle } = thumbText(card, size, FACE);
   return (
-    <div className="absolute inset-0 overflow-hidden" style={{ background: t.back }}>
+    <div className="absolute inset-0 overflow-hidden">
       <div
         className="absolute"
         style={{
-          inset: "6%",
+          inset: 0,
           background: t.paper,
-          borderRadius: "2.5cqw",
           color: t.ink,
           fontFamily: '"Hanken Grotesk", ui-sans-serif, system-ui, sans-serif',
         }}

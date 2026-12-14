@@ -53,18 +53,18 @@ export function Meter({
         )}
       </div>
       <ul className="flex flex-wrap gap-x-5 gap-y-2 text-label">
-        {segments.map((s) => (
+        {segments.filter((s, i) => i === 0 || s.value > 0).map((s) => (
           <li key={s.label} className="inline-flex items-center gap-2">
             <span className={cn("size-2.5 shrink-0 rounded-sm", FILL[s.tone])} aria-hidden />
             <span className="inline-block text-text-muted first-letter:uppercase">{s.label}</span>
             <span className="font-medium tabular-nums text-text">{s.value}</span>
           </li>
         ))}
-        <li className="inline-flex items-center gap-2">
+        {unanswered > 0 ? <li className="inline-flex items-center gap-2">
           <span className="size-2.5 shrink-0 rounded-sm bg-sunken ring-1 ring-border-strong ring-inset" aria-hidden />
           <span className="text-text-muted">Not answered</span>
           <span className="font-medium tabular-nums text-text">{unanswered}</span>
-        </li>
+        </li> : null}
       </ul>
     </div>
   );

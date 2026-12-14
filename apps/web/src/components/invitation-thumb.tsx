@@ -20,7 +20,7 @@ export function InvitationThumb({ card, size = "md", className }: { card: Card; 
       role="img"
       lang="en"
       aria-label={`Invitation for ${name1} and ${name2}, ${PRESETS[card.preset].name} design`}
-      className={cn("relative @container aspect-[9/16] overflow-hidden ring-1 ring-ceremony", WIDTH[size], RADIUS[size], className)}
+      className={cn("relative @container aspect-[9/16] overflow-hidden ring-1 ring-border", WIDTH[size], RADIUS[size], className)}
     >
       <Art card={card} size={size} />
     </div>
