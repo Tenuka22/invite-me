@@ -64,6 +64,7 @@ function LoginPage() {
   const { next: returnTo = "/invitations" } = Route.useSearch();
   const design = pickedDesign(returnTo);
   const preview = useMemo(() => sampleCard(design ?? "beira-dusk"), [design]);
+  const behind = useMemo(() => sampleCard(design === "traditional-golden-caller" ? "beira-dusk" : "traditional-golden-caller"), [design]);
   const [methods, setMethods] = useState<Methods | null>(null);
   useEffect(() => {
     void fetchMethods().then(setMethods);
@@ -136,8 +137,10 @@ function LoginPage() {
           ) : null}
         </div>
 
-        <div className="justify-self-center rounded-xl bg-sunken p-6 md:p-8">
-          <InvitationThumb card={preview} size="lg" className="w-40 md:w-64" />
+        {/* Two invitations on the table: the chosen design in front, another behind it. Decorative. */}
+        <div aria-hidden className="relative hidden justify-self-center md:block">
+          <InvitationThumb card={behind} size="lg" className="absolute left-0 top-0 w-64 -translate-x-16 -rotate-6 opacity-90 shadow-overlay" />
+          <InvitationThumb card={preview} size="lg" className="relative w-64 translate-x-6 rotate-2 shadow-overlay" />
         </div>
       </div>
     </main>

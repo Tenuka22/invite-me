@@ -7,6 +7,7 @@ import { guestLink, useGuestShare } from "@/components/guest-share";
 import { GuestRow, GuestTableRow } from "@/components/guest-row";
 import { guestStatus, STATUS, STATUS_ORDER, type GuestStatus } from "@/components/guest-status";
 import { POLL_MS } from "@/components/host-meter";
+import { PeopleGroup } from "@/components/person-avatar";
 import { PrintDialog } from "@/components/print-dialog";
 import { toast } from "@invite-me/ui/components/toast";
 import {
@@ -87,7 +88,7 @@ export function GuestList({ eventId, onAddFirst }: { eventId: string; onAddFirst
   if (parties.data.length === 0) {
     return (
       <EmptyState
-        moonstone
+        art={<PeopleGroup names={["Silva family", "Perera family", "Aunty Nimala", "Kasun & Dilini"]} size={48} />}
         title="No guests yet"
         description="Add the first family and we'll make their private link, ready for WhatsApp."
         action={

@@ -4,6 +4,7 @@ import { Link } from "@tanstack/react-router";
 
 import { GuestRow, type GuestActions } from "@/components/guest-row";
 import { InvitationCard } from "@/components/invitation-card";
+import { PeopleGroup } from "@/components/person-avatar";
 import { buttonStyles } from "@invite-me/ui/components";
 import { SAMPLE_PARTY, sampleCard } from "@/presets/sample";
 
@@ -204,7 +205,8 @@ export function PrintingSample() {
 export function StartBand() {
   return (
     <section aria-labelledby="start-title" className="grid gap-5 rounded-xl border border-border bg-surface-raised p-6 sm:flex sm:items-center sm:justify-between sm:gap-8 sm:p-8">
-      <div className="grid max-w-[50ch] gap-2">
+      <div className="grid max-w-[50ch] gap-3">
+        <PeopleGroup names={["Silva family", "Perera family", "Aunty Nimala", "Kasun & Dilini", "Ravindu", "Fernando family"]} size={40} max={6} />
         <h2 id="start-title" className="font-ceremony text-display text-text">
           Your first invitation takes a few minutes.
         </h2>

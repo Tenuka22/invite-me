@@ -130,7 +130,7 @@ function NextUp({ invitation: { id, card } }: { invitation: Invitation }) {
           </Link>
         </div>
       </div>
-      <div className="grid content-start gap-4 rounded-lg bg-sunken p-4 md:col-start-2 xl:col-start-auto">
+      <div className="grid content-center gap-5 rounded-lg bg-sunken p-5 md:col-start-2 xl:col-start-auto">
         <p className="flex items-baseline gap-2">
           <span className="font-ceremony text-display-lg font-medium tabular-nums text-ceremony-text">{days > 1 ? days : daysLabel(card.date)}</span>
           {days > 1 ? <span className="text-text-muted">days to go</span> : null}

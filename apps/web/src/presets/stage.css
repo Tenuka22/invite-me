@@ -99,12 +99,12 @@
    backdrop in its own tone, with the buttons inside its bottom edge. Short landscape phones keep the
    full-screen landscape layout; previews and print are never boxed. */
 @media (orientation: landscape) and (min-aspect-ratio: 5/4) and (min-height: 37.5rem) {
-  .stage:not(.is-lite):not([data-scroll]) {
+  .stage:not(.is-lite) {
     --card-h: calc(100svh - 3rem);
     --card-w: min(calc(var(--card-h) * 9 / 16), calc(100vw - 3rem));
     background: color-mix(in oklab, var(--st-bg) 18%, #120e0c);
   }
-  .stage:not(.is-lite):not([data-scroll]) .stage-art {
+  .stage:not(.is-lite) .stage-art {
     inset: auto;
     top: 1.5rem;
     left: 50%;
@@ -116,7 +116,7 @@
     box-shadow: 0 40px 90px -40px rgb(0 0 0 / 0.7);
     transform: translateX(-50%);
   }
-  .stage:not(.is-lite):not([data-scroll]) .stage-bar {
+  .stage:not(.is-lite) .stage-bar {
     inset-inline: auto;
     left: 50%;
     bottom: 1.5rem;
@@ -124,11 +124,33 @@
     transform: translateX(-50%);
     grid-template-columns: minmax(0, 1fr) auto;
   }
-  .stage:not(.is-lite):not([data-scroll]) .stage-cta {
+  .stage:not(.is-lite) .stage-cta {
     grid-column: 1;
   }
-  .stage:not(.is-lite):not([data-scroll]) .stage-more {
+  .stage:not(.is-lite) .stage-more {
     grid-column: 2;
+  }
+  /* Still too long at the smallest fit: the card scrolls inside its box, the page does not. */
+  .stage:not(.is-lite)[data-scroll] {
+    height: 100svh;
+    min-height: 0;
+    overflow: hidden;
+  }
+  .stage:not(.is-lite)[data-scroll] .stage-art {
+    position: absolute;
+    top: 1.5rem;
+    left: 50%;
+    padding-bottom: calc(var(--bar-measured, 5.5rem) + 12px);
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .stage:not(.is-lite)[data-scroll] .stage-art > * {
+    min-height: 100%;
+  }
+  .stage:not(.is-lite)[data-scroll] .stage-bar {
+    position: absolute;
+    border-radius: 0 0 1rem 1rem;
   }
 }
 
@@ -263,7 +285,11 @@
 .stage-sheet .stage-action,
 .stage .stage-action,
 .tour .stage-action {
+  display: flex;
+  align-items: center;
+  justify-content: center;
   height: 3.5rem;
+  text-decoration: none;
   gap: 0.5rem;
   padding: 0 1.5rem;
   border-radius: 999px;

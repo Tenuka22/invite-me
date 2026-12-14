@@ -5,12 +5,14 @@ import { Moonstone } from "./moonstone";
 
 /**
  * Nothing here yet, or something went wrong: say what happened and offer the next step.
- * `moonstone` replaces the icon with the ceremonial ornament (at most one per screen).
+ * `moonstone` replaces the icon with the ceremonial ornament (at most one per screen); `art`
+ * takes any other decorative picture instead.
  * `align="start"` left-aligns it inside wide desktop panels.
  */
 export function EmptyState({
   icon: Icon,
   moonstone,
+  art,
   title,
   description,
   action,
@@ -20,6 +22,7 @@ export function EmptyState({
 }: {
   icon?: LucideIcon;
   moonstone?: boolean;
+  art?: ReactNode;
   title: string;
   description?: ReactNode;
   action?: ReactNode;
@@ -35,7 +38,7 @@ export function EmptyState({
         className,
       )}
     >
-      {moonstone ? <Moonstone size={112} /> : Icon ? <Icon className="size-8 text-text-muted" strokeWidth={1.75} aria-hidden /> : null}
+      {art ?? (moonstone ? <Moonstone size={112} /> : Icon ? <Icon className="size-8 text-text-muted" strokeWidth={1.75} aria-hidden /> : null)}
       <h2 className="text-title font-semibold text-text">{title}</h2>
       {description ? <p className="max-w-[52ch] text-body text-text-muted">{description}</p> : null}
       {action || secondaryAction ? (

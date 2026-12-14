@@ -5,6 +5,7 @@ import { useState } from "react";
 import { toast } from "@invite-me/ui/components/toast";
 import { Button, PageHeader, SegmentedControl } from "@invite-me/ui/components";
 import { authClient, clearSession } from "@/lib/auth-client";
+import { PersonAvatar } from "@/components/person-avatar";
 import { type Theme, applyTheme, getTheme, setTheme } from "@/lib/theme";
 
 const REPO = "https://github.com/Tenuka22/invite-me";
@@ -18,13 +19,6 @@ const THEME_OPTIONS: { value: Theme; label: string }[] = [
   { value: "dark", label: "Dark" },
   { value: "system", label: "Match device" },
 ];
-
-function initialsOf(name: string | null | undefined, email: string | undefined) {
-  const source = name?.trim() || email?.split("@")[0] || "?";
-  const parts = source.split(/\s+/).filter(Boolean);
-  const letters = parts.length > 1 ? (parts[0]?.[0] ?? "") + (parts[parts.length - 1]?.[0] ?? "") : source.slice(0, 2);
-  return letters.toUpperCase();
-}
 
 function ProfileComponent() {
   const { session } = Route.useRouteContext();
@@ -57,9 +51,7 @@ function ProfileComponent() {
 
       <section aria-labelledby="account-heading" className="grid gap-5 rounded-xl border border-border bg-surface-raised p-5 sm:flex sm:items-center sm:justify-between">
         <div className="flex min-w-0 items-center gap-4">
-          <span aria-hidden className="grid size-14 shrink-0 place-items-center rounded-full bg-primary-soft font-ceremony text-title text-primary">
-            {initialsOf(user?.name, user?.email)}
-          </span>
+          <PersonAvatar name={user?.email || user?.name || "host"} src={user?.image} size={56} className="shrink-0" />
           <div className="min-w-0">
             <h2 id="account-heading" className="break-words text-title font-ceremony text-text">
               {user?.name || "No name set"}
