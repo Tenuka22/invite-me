@@ -11,6 +11,8 @@ export class InviteError extends Error {
 export type InvitedAs = "single" | "couple" | "group";
 export const AGE_GROUPS = ["teen", "adult", "forties", "elder", "family"] as const;
 export type AgeGroup = (typeof AGE_GROUPS)[number];
+export const GENDERS = ["female", "male"] as const;
+export type Gender = (typeof GENDERS)[number];
 export type RsvpStatus = "pending" | "yes" | "maybe" | "no";
 export type PartyStatus = "created" | "shared" | "opened" | "responded" | "revoked";
 
@@ -22,6 +24,8 @@ export type Party = {
   invitedAs: InvitedAs;
   /** Who the host is inviting, so the guest page can address them suitably (larger type for elders). */
   ageGroup: AgeGroup | null;
+  /** The host's figure choice. Null means guess one from the name, or show the neutral drawing. */
+  gender: Gender | null;
   seats: number;
   seatLabel: string | null;
   rules: string | null;
@@ -41,6 +45,7 @@ export type CreatePartyInput = {
   displayName: string;
   invitedAs: InvitedAs;
   ageGroup?: AgeGroup | null;
+  gender?: Gender | null;
   /** Required for `group`; ignored otherwise. */
   groupSize?: number;
   seatLabel?: string | null;
@@ -82,6 +87,7 @@ export function createParty(input: CreatePartyInput): Party {
     displayName,
     invitedAs: input.invitedAs,
     ageGroup: input.ageGroup ?? null,
+    gender: input.gender ?? null,
     seats: seatsFor(input.invitedAs, input.groupSize),
     seatLabel: trimmedOrNull(input.seatLabel, MAX_LABEL, "Seat label"),
     rules: trimmedOrNull(input.rules, MAX_RULES, "Rules"),

@@ -35,7 +35,7 @@ function limits(el: HTMLElement) {
   const barBox = bar?.getBoundingClientRect();
   const barTop = barBox && barBox.height > 0 ? barBox.top : r.bottom;
   if (window.matchMedia(LANDSCAPE).matches)
-    return { ...sides, top: r.top + pad, bottom: r.bottom - pad, avoid: barTop < r.bottom ? barBox : undefined };
+    return { ...sides, top: r.top + pad, bottom: r.bottom - pad };
   const mandala = el.querySelector(".ga-top")?.getBoundingClientRect();
   return { ...sides, top: (mandala?.bottom ?? r.top) - 6, bottom: barTop - 6 };
 }
@@ -91,11 +91,11 @@ export function GoldenGuestPage(props: GuestPageProps) {
             <TimeRange card={card} lead={date.year} />
           </p>
           {card.subEvents.slice(0, CARD_EVENTS).map((s, i) => (
-            <p key={i} className="ga-soft">
+            <p key={i} className="ga-soft" data-fit-optional>
               {[s.label, formatTime(s.time)].filter(Boolean).join(" at ")}
             </p>
           ))}
-          {card.subEvents.length > CARD_EVENTS ? <p className="ga-soft">+ {card.subEvents.length - CARD_EVENTS} more in the schedule</p> : null}
+          {card.subEvents.length > CARD_EVENTS ? <p className="ga-soft" data-fit-optional>+ {card.subEvents.length - CARD_EVENTS} more in the schedule</p> : null}
           {tidyText(card.venueName) ? <p className="ga-venue">{tidyText(card.venueName)}</p> : null}
           {tidyText(card.city) ? <p className="ga-soft">{tidyText(card.city)}</p> : null}
           <Invited party={party} print={props.print} />

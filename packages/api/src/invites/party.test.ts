@@ -71,6 +71,11 @@ describe("party lifecycle", () => {
     expect(() => markShared(p)).toThrow(InviteError);
   });
 
+  test("gender is kept when the host picks one and stays empty otherwise", () => {
+    expect(createParty({ ...base, invitedAs: "single" }).gender).toBeNull();
+    expect(createParty({ ...base, invitedAs: "couple", gender: "female" }).gender).toBe("female");
+  });
+
   test("name is trimmed and required", () => {
     expect(createParty({ ...base, displayName: "  Ann  ", invitedAs: "single" }).displayName).toBe("Ann");
     expect(() => createParty({ ...base, displayName: "   ", invitedAs: "single" })).toThrow(InviteError);

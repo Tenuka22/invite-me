@@ -14,7 +14,12 @@ export function Invited({ party, print }: { party: GuestPartyView; print?: boole
       {name ? (
         <span className="invited-name">
           {name}
-          {detail ? <span className="invited-detail"> · {detail}</span> : null}
+          {detail ? (
+            <>
+              {"\u00a0·"}
+              <span className="invited-detail"> {detail}</span>
+            </>
+          ) : null}
         </span>
       ) : (
         <span className="invited-blank" />

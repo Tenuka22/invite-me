@@ -47,6 +47,8 @@ export const party = sqliteTable(
     invitedAs: text("invited_as").notNull(),
     /** teen | adult | forties | elder | family; null when the host did not pick one. */
     ageGroup: text("age_group"),
+    /** female | male; the host's figure pick. Null falls back to a guess from the name. */
+    gender: text("gender"),
     seats: integer("seats").notNull(),
     seatLabel: text("seat_label"),
     rules: text("rules"),

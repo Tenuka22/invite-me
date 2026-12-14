@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { AGE_GROUPS } from "../invites/party";
+import { AGE_GROUPS, GENDERS } from "../invites/party";
 import { createPartyFor, ensureClient, listParties, markPartyShared, revokeParty } from "../invites/store";
 import { protectedProcedure } from "../base";
 import { guard } from "./errors";
@@ -10,6 +10,7 @@ const partyInput = z.object({
   displayName: z.string().min(1),
   invitedAs: z.enum(["single", "couple", "group"]),
   ageGroup: z.enum(AGE_GROUPS).nullable().optional(),
+  gender: z.enum(GENDERS).nullable().optional(),
   groupSize: z.number().int().optional(),
   seatLabel: z.string().nullable().optional(),
   rules: z.string().nullable().optional(),

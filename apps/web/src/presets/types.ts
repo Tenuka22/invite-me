@@ -30,6 +30,8 @@ export type GuestPageProps = {
   lite?: boolean;
   /** Printed copy: no buttons, and an empty "Invited" line when no guest is chosen. */
   print?: boolean;
+  /** The last reply's error message (for example a rate limit), shown in the RSVP sheet. */
+  answerError?: string | null;
 };
 
 export type Preset = {

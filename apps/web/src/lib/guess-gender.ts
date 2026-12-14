@@ -1,4 +1,6 @@
-export type Gender = "female" | "male";
+import type { Gender } from "@invite-me/api/invites/party";
+
+export type { Gender };
 
 const FEMALE_TITLES = /^(mrs|miss|ms|madam|aunty|auntie|aunt|sister|akka|nangi|amma|lady|mother|grandma)\b/i;
 const MALE_TITLES = /^(mr|mister|sir|uncle|master|brother|aiya|malli|thaththa|father|grandpa|dr\.? ?mr)\b/i;
