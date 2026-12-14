@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security problem
+    url: https://github.com/Tenuka22/invite-me/security/advisories/new
+    about: Report vulnerabilities privately. Do not open a public issue for them.
+  - name: Questions and setup help
+    url: https://github.com/Tenuka22/invite-me/blob/master/docs/getting-started.md
+    about: Read the getting started guide before asking for setup help.

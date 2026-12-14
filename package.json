@@ -1,5 +1,6 @@
 {
   "name": "invite-me",
+  "license": "AGPL-3.0-or-later",
   "private": true,
   "workspaces": {
     "packages": [
@@ -33,7 +34,6 @@
     "build": "nx run-many -t build",
     "check-types": "nx run-many -t check-types",
     "dev:web": "nx run-many -t dev:bare --projects=web",
-    "dev:server": "nx run-many -t dev:bare --projects=hono",
     "db:generate": "nx run-many -t db:generate --projects=@invite-me/db",
     "deploy": "nx run-many -t deploy --projects=@invite-me/infra",
     "destroy": "nx run-many -t destroy --projects=@invite-me/infra",
@@ -54,5 +54,9 @@
     "typescript": "catalog:",
     "varlock": "catalog:"
   },
-  "packageManager": "bun@1.4.4"
+  "packageManager": "bun@1.4.4",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Tenuka22/invite-me.git"
+  }
 }

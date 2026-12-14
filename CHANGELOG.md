@@ -1,26 +1,55 @@
 # Changelog
 
-## Host app redesign
+All notable changes to invite-me are listed here. The project has no tagged releases yet, so
+entries are grouped by the period they describe. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
+[Conventional Commits](CONTRIBUTING.md#commit-messages).
 
-### Design system
-- Tokens (colour roles, radii pill/xl/2xl/3xl, shadows, type scale, motion) in `apps/web/src/styles/tokens.css`; values are the app's existing ivory / terracotta / brown / gold, named by role. Primary is 0.02 darker and muted, placeholder and gold-text roles were added for WCAG AA.
-- Base UI primitives in `apps/web/src/components/ui/` (Dialog/sheet, AlertDialog, Menu, Popover, Tooltip, Tabs, Select, RadioGroup, SegmentedControl, FilterChips, Switch, Checkbox, NumberField, Field/Fieldset, Collapsible, Accordion, Progress, Avatar, Toast, Button, Badge, EmptyState, Skeleton, PageHeader). Showcase at `/design`.
-- `cn` knows the custom type scale so `text-body` no longer drops text colours.
+## Unreleased
 
-### Moved
-| Was | Now |
-|---|---|
-| Floating dock + "+" FAB, `pt-24`/`pb-44` page hacks | One shell: top bar, tab bar below md, `FlowBar` for focused tasks; pages never pad |
-| Home as template catalogue | Home shows your invitations (names, date, venue, replies, status, menu); templates are in the New invitation dialog; empty state shows templates |
-| Contradictory stats | One headline ("2 of 8 seats confirmed") + progress, one status set with definitions |
-| Raw URL in every guest row | Copy and Share icon buttons; link in a dialog from the row menu |
-| Long add-guest form | Dialog/sheet: name, seats, who they are; "More options"; success state with link |
-| 5-step edit wizard | One preview-first screen, Customize rows opening dialogs, hosts as a Select with concrete roles, autosave |
-| Print page of radio cards | Print dialog (size, direction, marks, preview at paper ratio) with Download PDF (server) and Print |
-| Four different card renderings | One `InvitationCard` (real artwork, scaled) everywhere; per-design thumbnail components removed |
-| Guests could change the design | Only the owner changes the design |
-| Card copy bugs | Shared helpers: possessives, one time format ("9:28 PM to 1:28 AM"), year kept with the date, no stray spaces before commas; deterministic, clipped decoration; soft blobs removed in print and previews |
+### Added
+
+- Documentation rewritten for contributors: README, getting started, architecture, deployment and presets guides.
+- Contribution guide, code of conduct, security policy, issue and pull request templates.
+- GNU Affero General Public License v3.0 or later (`AGPL-3.0-or-later`). See [LICENSE](LICENSE).
+- Four guest designs: Traditional Golden Caller, Beira Dusk, Ceylon Block Print and Sanni Tiles.
+
+### Changed
+
+- Repository docs for the old scaffold were replaced. `HANDOVER.md` was removed. The original product spec
+  and app flow notes moved to `docs/history/`.
+
+## Earlier work
+
+These are the capabilities the app has today, described by area rather than by date.
+
+### Hosts
+
+- Sign in with Google or GitHub. A provider appears only when its credentials are set.
+- Create and edit a card: names, date, times, venue (with a map link), host lines, RSVP contacts and house rules.
+  The card has a live preview.
+- Choose one of the four designs, with look options per design.
+- Add guest parties with seat counts. Revoke a party's link.
+- See totals for allotted, confirmed, maybe, declined and not-yet-opened seats.
+- Print cards on A4, A5 or A6 sheets, in portrait or landscape, with optional cut marks, or download a PDF.
+- Choose whether guests may switch to another design on their own page (`allowGuestDesign`).
+
+### Guests
+
+- Open a private link (`/i/<clientId>/<partyId>.<secret>`) to see their own card.
+- Reply yes, maybe or no, with a head count. Replies are rate limited.
+- Bad or revoked links show a generic "not available" page.
+- Add the event to a calendar and open the venue from the card.
+
+### Platform
+
+- API on a Cloudflare Worker (Hono and oRPC), data in Cloudflare D1 through Drizzle, infrastructure with Alchemy.
+- Deploys from GitHub Actions on pushes to `master`, after type checks and API tests.
+- Design tokens and a shared component library in `packages/ui`, with a style guide at `/design-system`.
 
 ### Known gaps
-- Guests cannot be edited or removed individually: the API only has revoke. Revoke (with confirmation) is the only removal.
-- Authenticated screens were checked against a mock API at 390 and 1280px, not against the live backend.
+
+- Co-hosts are not built. The database table exists, and the screen says "coming soon".
+- Email one-time codes are not wired to sign-in. The sender exists behind a flag that is off.
+- Guests cannot be edited or removed one by one. A party can only be revoked.
+- Presets have no automated visual tests. Check them by hand.

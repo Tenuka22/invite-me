@@ -1,0 +1,65 @@
+name: Bug report
+description: Something does not work the way the docs or the design say it should.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Security problems are not bugs for this form. Report them privately, see SECURITY.md.
+        Do not paste secrets, guest links or personal data.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: What you did, what you expected, and what happened instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Go to ...
+        2. Click ...
+        3. See ...
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Host app (cards, editor, guests)
+        - Guest page (link, RSVP)
+        - Print or PDF
+        - Sign in
+        - Design system or a preset
+        - Docs or setup
+        - Other
+    validations:
+      required: true
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where did you see it?
+      options:
+        - Local development (bun run dev or bun run dev:web)
+        - Production deployment
+        - Another deployment (give details below)
+    validations:
+      required: true
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and device
+      placeholder: "for example Chrome 130 on Windows 11, or Safari 18 on iPhone 15"
+  - type: input
+    id: commit
+    attributes:
+      label: Commit or version
+      description: Output of `git rev-parse --short HEAD`, if you know it.
+  - type: textarea
+    id: extra
+    attributes:
+      label: Screenshots, logs or other details
+      description: Remove anything personal, including names, phone numbers and link secrets, before you attach it.

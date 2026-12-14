@@ -1,129 +1,102 @@
 # invite-me
 
-This project was created with [Better-T-Stack](https://github.com/AmanVarshney01/create-better-t-stack), a modern TypeScript stack that combines React, TanStack Start, Hono, ORPC, and more.
+[![License: AGPL-3.0-or-later](https://img.shields.io/badge/license-AGPL--3.0--or--later-blue.svg)](LICENSE)
+[![CI](https://github.com/Tenuka22/invite-me/actions/workflows/deploy.yml/badge.svg)](https://github.com/Tenuka22/invite-me/actions/workflows/deploy.yml)
 
-## Features
+invite-me is a web app for wedding invitations. A host makes a card from one of
+four designs, adds guests, and shares a private link with each party. Guests open
+their link, see their own invitation, and reply yes, maybe or no. Hosts can print
+the cards or download a PDF.
 
-- **TypeScript** - For type safety and improved developer experience
-- **TanStack Start** - SSR framework with TanStack Router
-- **TailwindCSS** - Utility-first CSS for rapid UI development
-- **Shared UI package** - shadcn/ui primitives live in `packages/ui`
-- **Hono** - Lightweight, performant server framework
-- **oRPC** - End-to-end type-safe APIs with OpenAPI integration
-- **workers** - Runtime environment
-- **Drizzle** - TypeScript-first ORM
-- **Cloudflare D1** - SQLite database engine
-- **Authentication** - Better-Auth
-- **Nx** - Smart monorepo task orchestration and caching
-- **Oxlint** - Oxlint + Oxfmt (linting & formatting)
+You can run invite-me on your own Cloudflare account, or use a public deployment if the
+person running it has one.
 
-## Getting Started
+## What it does
 
-First, install the dependencies:
+- **Cards.** Names, date, times, venue, host lines, RSVP contacts and house rules, with
+  a live preview. Maps links are resolved to coordinates so guests can open the venue.
+- **Four designs (presets).** Traditional Golden Caller, Beira Dusk, Ceylon Block Print
+  and Sanni Tiles, each with a few look options. Guests fit on one screen.
+- **Guests.** Add parties with seat counts, revoke a link, and see a running total of
+  allotted, confirmed, maybe and declined seats.
+- **Guest links.** Each link is `/i/<clientId>/<partyId>.<secret>`. Links are not stored
+  in the database; they are derived from a server key. See [docs/architecture.md](docs/architecture.md#guest-links).
+- **Replies.** Guests answer yes, maybe or no and give a head count. Requests are rate limited.
+- **Print and PDF.** Print sheets in A4, A5 or A6, portrait or landscape, with optional
+  cut marks. The server can render the same sheets to a PDF.
+- **Sign in** with Google or GitHub. A provider appears only when its credentials are set.
 
-```bash
+Not built yet: co-hosts (the table exists, the UI shows "coming soon"), and email
+one-time codes (the sender exists behind a feature flag that is off). See [PRODUCT.md](PRODUCT.md).
+
+## Stack
+
+| Part | Technology |
+|---|---|
+| Web app | TanStack Start and TanStack Router, React, Tailwind CSS v4, Base UI |
+| API | oRPC on Hono, running on a Cloudflare Worker |
+| Data | Drizzle ORM on Cloudflare D1 (SQLite) |
+| Auth | Better-Auth |
+| Infra | Alchemy (infrastructure as code) |
+| Tooling | Bun, Nx, oxlint, oxfmt |
+
+## Repository layout
+
+```
+apps/
+  web/        TanStack Start web app (host screens, guest pages, print sheets, presets)
+  server/     Hono Worker: /rpc (oRPC), /api/auth (Better-Auth), /api/print-pdf
+packages/
+  api/        oRPC routers and invitation logic (card, parties, guest links, rate limits)
+  auth/       Better-Auth configuration
+  db/         Drizzle schema and D1 migrations
+  ui/         Design tokens and the shared component library
+  infra/      Alchemy stack: Worker, D1, browser binding, CI secrets helper
+docs/         Guides, design system, audits, and history
+```
+
+## Getting started
+
+Follow [docs/getting-started.md](docs/getting-started.md). In short:
+
+```sh
 bun install
+bun run dev        # API on http://localhost:4000, web on http://localhost:4001
 ```
 
-## Database Setup
+Local dev needs a Cloudflare account and the Alchemy profile described in that guide.
 
-Alchemy provisions a Cloudflare D1 database and binds it to the server Worker as `DB`. No database URL or credentials are needed in the app environment.
+## Documentation
 
-Generate and commit migration SQL with `bun run db:generate`. `alchemy dev` and `alchemy deploy` apply the checked-in migrations to D1 automatically.
+- [docs/README.md](docs/README.md): index of all docs
+- [docs/getting-started.md](docs/getting-started.md): set up a dev environment
+- [docs/architecture.md](docs/architecture.md): how the parts fit together
+- [docs/deployment.md](docs/deployment.md): CI, production secrets, and deploys
+- [docs/presets.md](docs/presets.md): how designs are built and how to add one
+- [DESIGN.md](DESIGN.md) and [docs/design-system/](docs/design-system/): the visual system
+- [CONTRIBUTING.md](CONTRIBUTING.md): how to contribute
+- [CHANGELOG.md](CHANGELOG.md): what changed
 
-Then, run the development server:
+## Contributing and security
 
-```bash
-bun run dev
-```
+Read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request. Please follow the
+[Code of Conduct](CODE_OF_CONDUCT.md). To report a security problem, follow [SECURITY.md](SECURITY.md) and
+do not open a public issue.
 
-Open [http://localhost:4001](http://localhost:4001) in your browser to see the web application.
-The API is running at [http://localhost:4000](http://localhost:4000).
+## Licence
 
-## UI Customization
+invite-me is free software, licensed under the
+[GNU Affero General Public License v3.0 or later](LICENSE) (AGPL-3.0-or-later).
 
-React web apps in this stack share shadcn/ui primitives through `packages/ui`.
+In plain terms:
 
-- Change design tokens and global styles in `packages/ui/src/styles/globals.css`
-- Update shared primitives in `packages/ui/src/components/*`
-- Adjust shadcn aliases or style config in `packages/ui/components.json` and `apps/web/components.json`
+- You can use, study, change and share the code, including for commercial purposes.
+- If you distribute a modified version, you must share its source under the same licence.
+- If you run a modified version as a network service that other people use, you must
+  offer those users the source of your modified version. This is the part that differs
+  from the plain GPL.
+- The software comes with no warranty.
 
-### Add more shared components
+This summary is not legal advice. The licence text in [LICENSE](LICENSE) is what applies.
 
-Run this from the project root to add more primitives to the shared UI package:
-
-```bash
-npx shadcn@latest add accordion dialog popover sheet table -c packages/ui
-```
-
-Import shared components like this:
-
-```tsx
-import { Button } from "@invite-me/ui/components/button";
-```
-
-### Add app-specific blocks
-
-If you want to add app-specific blocks instead of shared primitives, run the shadcn CLI from `apps/web`.
-
-## Environment Configuration
-
-Each app owns its environment schema in `.env.schema`. Varlock generates `src/env.ts` during installation; run `bun run env:generate` after changing a schema. Commit schemas, and keep secrets in ignored env files or your deployment platform.
-
-Import the generated `ENV` accessor in application code. Shared database and auth packages receive configuration or initialized clients from the application. See [Varlock's monorepo guide](https://varlock.dev/guides/monorepos/).
-
-For Cloudflare, Alchemy loads and validates deployment inputs with `varlock/auto-load` in its Node/Bun deployment process. Worker code reads native bindings; web clients use the framework's public env API through `src/env.public.ts` where needed. Alchemy supplies resource URLs and managed database credentials. In-Worker Varlock protections are deferred until an official Alchemy integration is available; see [the non-Wrangler deployment guidance](https://varlock.dev/integrations/cloudflare/#non-wrangler-deploy-tools-alchemy-sst-pulumi).
-
-Bun's automatic env loading is disabled in `bunfig.toml`; the framework integration or server bootstrap loads Varlock. Node deployments must include Varlock and its dependencies alongside the app schema.
-
-Run standalone Node/Bun tools that use Varlock from the owning app directory so they load that app's schema and env files. `env:generate` only generates TypeScript files; it does not initialize environment values in a subsequent command.
-
-## Deployment
-
-### Alchemy
-
-- Target: web on Cloudflare + server on Cloudflare
-- Configure provider accounts: `cd packages/infra && bunx alchemy profile edit`
-- Dev: bun run dev
-- Deploy: bun run deploy
-- Destroy: bun run destroy
-
-`alchemy profile edit` stores the selected provider profiles (Cloudflare for this app) under `~/.alchemy`; no provider-specific setup command is required by this scaffold.
-
-Deploys are staged and default to a personal `dev_<username>` stage. For production, run the deploy with an explicit stage from `packages/infra`:
-
-```bash
-cd packages/infra && bunx alchemy deploy --stage production
-```
-
-### Production origins
-
-- Required after the first deploy: set `CORS_ORIGIN` in `apps/server/.env` to the exact deployed web origin, such as `https://app.example.com`, then deploy the server again.
-
-## Git Hooks and Formatting
-
-- Run checks: `bun run check`
-
-## Project Structure
-
-```
-invite-me/
-├── apps/
-│   ├── web/         # Frontend application (React + TanStack Start)
-│   └── server/      # Backend API (Hono, ORPC)
-├── packages/
-│   ├── ui/          # Shared shadcn/ui components and styles
-│   ├── api/         # API layer / business logic
-│   ├── auth/        # Authentication configuration & logic
-│   └── db/          # Database schema & queries
-```
-
-## Available Scripts
-
-- `bun run dev`: Start all applications in development mode
-- `bun run build`: Build all applications
-- `bun run dev:web`: Start only the web application
-- `bun run dev:server`: Start only the server
-- `bun run check-types`: Check TypeScript types across all apps
-- `bun run db:generate`: Generate SQL migrations from the Drizzle schema
-- `bun run check`: Run Oxlint and Oxfmt
+Copyright (C) 2026 Tenuka (Tenu22)
