@@ -22,8 +22,6 @@ function useDrawn(lite: boolean) {
   return drawn || lite;
 }
 const CARD_EVENTS = 2;
-const LANDSCAPE = "(orientation: landscape) and (min-aspect-ratio: 5/4)";
-
 function limits(el: HTMLElement) {
   const r = el.getBoundingClientRect();
   const pad = 16;
@@ -34,7 +32,8 @@ function limits(el: HTMLElement) {
   const bar = document.querySelector(".stage-bar");
   const barBox = bar?.getBoundingClientRect();
   const barTop = barBox && barBox.height > 0 ? barBox.top : r.bottom;
-  if (window.matchMedia(LANDSCAPE).matches)
+  // Same switch as the @container stage (min-aspect-ratio: 5/4) layout in art.css.
+  if (r.width / r.height >= 5 / 4)
     return { ...sides, top: r.top + pad, bottom: r.bottom - pad };
   const mandala = el.querySelector(".ga-top")?.getBoundingClientRect();
   return { ...sides, top: (mandala?.bottom ?? r.top) - 6, bottom: barTop - 6 };

@@ -5,7 +5,7 @@ import { useMemo } from "react";
 import { HostShell } from "@/components/host-shell";
 import { InvitationThumb } from "@/components/invitation-thumb";
 import { HomeHero, HostHome } from "@/components/home-sections";
-import { GuestExperience, GuestListSample, HowItWorks, PrintingSample, StartBand } from "@/components/landing-sections";
+import { GuestExperience, GuestListSample, HowItWorks, PrintingSample, SiteFooter, StartBand } from "@/components/landing-sections";
 import { PageSkeleton } from "@/components/skeletons";
 import { buttonStyles } from "@invite-me/ui/components";
 import { getSession } from "@/lib/auth-client";
@@ -52,7 +52,7 @@ function HomePage() {
           <HomeHero />
           <HowItWorks />
           <section id="designs" aria-labelledby="designs-title" className="grid scroll-mt-[calc(var(--header-h)+1rem)] gap-2">
-            <h2 id="designs-title" className="border-b border-border pb-3 text-title">
+            <h2 id="designs-title" className="border-b border-border pb-3 font-ceremony text-title text-text">
               Four designs to choose from
             </h2>
             <ul className="divide-y divide-border">
@@ -60,7 +60,7 @@ function HomePage() {
                 <li key={id} className="grid grid-cols-[6rem_minmax(0,1fr)] items-center gap-x-4 gap-y-4 py-5 sm:grid-cols-[6rem_minmax(0,1fr)_auto] sm:gap-6">
                   <InvitationThumb card={card} size="sm" />
                   <div className="grid min-w-0 gap-1">
-                    <h3 className="text-title">{PRESETS[id].name}</h3>
+                    <h3 className="font-ceremony text-title text-text">{PRESETS[id].name}</h3>
                     <p className="max-w-[60ch] text-pretty text-label text-text-muted sm:text-body">{PRESETS[id].blurb}</p>
                   </div>
                   <Link to="/login" search={{ next: `/invitations/new?preset=${id}` }} className={buttonStyles({ variant: "secondary", className: "col-span-2 justify-self-start sm:col-span-1 sm:justify-self-end" })}>
@@ -74,6 +74,7 @@ function HomePage() {
           <GuestListSample />
           <PrintingSample />
           <StartBand />
+          <SiteFooter />
         </div>
       )}
     </HostShell>

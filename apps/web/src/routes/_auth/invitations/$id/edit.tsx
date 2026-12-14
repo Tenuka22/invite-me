@@ -1,5 +1,5 @@
 import { DatePicker } from "@invite-me/ui/components/date-picker";
-import { type Card, cardSchema } from "@invite-me/api/invites/card";
+import { type Card, cardSchema, DEFAULT_CARD } from "@invite-me/api/invites/card";
 import { ORPCError } from "@orpc/client";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
@@ -80,7 +80,7 @@ const RAIL = [
 function Editor({ id, initial }: { id: string; initial: Card }) {
   const queryClient = useQueryClient();
   const navigate = useNavigate();
-  const [draft, setDraft] = useState<Card>(initial);
+  const [draft, setDraft] = useState<Card>(() => withContactName(initial, initial.name1));
   const [savedKey, setSavedKey] = useState(() => JSON.stringify(cardSchema.safeParse(initial).data ?? initial));
   const [failedKey, setFailedKey] = useState<string | null>(null);
 
@@ -100,7 +100,10 @@ function Editor({ id, initial }: { id: string; initial: Card }) {
   const key = parsed.success ? JSON.stringify(parsed.data) : null;
 
   function patch(changes: Partial<Card>) {
-    setDraft((prev) => ({ ...prev, ...changes }));
+    setDraft((prev) => {
+      const next = { ...prev, ...changes };
+      return changes.name1 !== undefined ? withContactName(next, changes.name1, prev.name1) : next;
+    });
   }
   function set<K extends keyof Card>(k: K, value: Card[K]) {
     patch({ [k]: value } as Partial<Card>);
@@ -224,7 +227,7 @@ function Editor({ id, initial }: { id: string; initial: Card }) {
             <h2 id="date-time-title" className="text-title font-semibold">
               {"Date & time"}
             </h2>
-            <DatePicker label="Date" className="sm:max-w-72" error={errors.date} value={draft.date} onChange={(v) => set("date", v)} />
+            <DatePicker label="Date" error={errors.date} value={draft.date} onChange={(v) => set("date", v)} />
             <div className="grid gap-4 sm:grid-cols-2">
               <TimeField label="Starts" value={draft.timeFrom} onChange={(v) => set("timeFrom", v)} />
               <TimeField label="Ends (optional)" placeholder="2.30 PM" value={draft.timeTo} onChange={(v) => set("timeTo", v)} />
@@ -344,4 +347,17 @@ function useActiveSection() {
     return () => window.removeEventListener("scroll", update);
   }, []);
   return active;
+}
+
+/**
+ * The first contact guests can call defaults to the first name on the card. It follows that name while
+ * the host has not typed a different one (empty, the sample "BINURI", or the previous first name).
+ */
+function withContactName(card: Card, name1: string, previous = name1): Card {
+  const [first, ...rest] = card.rsvpContacts;
+  if (!first) return card;
+  const current = first.name.trim().toUpperCase();
+  const follows = current === "" || current === DEFAULT_CARD.rsvpContacts[0]?.name.toUpperCase() || current === previous.trim().toUpperCase();
+  if (!follows || first.name === name1) return card;
+  return { ...card, rsvpContacts: [{ ...first, name: name1 }, ...rest] };
 }

@@ -7,7 +7,7 @@
   --st-ink: #1f3033;
   --st-soft: #46585a;
   --st-outline: #2a2420;
-  --u: max(calc(var(--u-floor, 0px) / var(--fit, 1)), min(1.4svh, 3vw));
+  --u: min(1.4cqh, 3cqw);
   --bar: calc(6rem + env(safe-area-inset-bottom));
   position: absolute;
   inset: 0;
@@ -72,12 +72,12 @@
   display: grid;
   gap: calc(var(--u) * 0.2);
   font-weight: 800;
-  font-size: min(calc(var(--u) * 5), calc(76vw / var(--len, 8) * 1.25));
+  font-size: min(calc(var(--u) * 5), calc(76cqw / var(--len, 8) * 1.25));
   line-height: 1;
   text-transform: uppercase;
 }
 .st-hosts {
-  font-size: calc(var(--u) * 1.5);
+  font-size: max(calc(var(--t-floor, 0px) / var(--fit, 1)), calc(var(--u) * 1.5));
   font-weight: 600;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -85,7 +85,7 @@
 }
 .st-sub {
   max-width: 36ch;
-  font-size: calc(var(--u) * 1.6);
+  font-size: max(calc(var(--t-floor, 0px) / var(--fit, 1)), calc(var(--u) * 1.6));
   line-height: 1.5;
   color: var(--st-soft);
   text-transform: lowercase;
@@ -124,7 +124,7 @@
   gap: calc(var(--u) * 0.5);
   padding-top: calc(var(--u) * 1.6);
   border-top: 2px solid var(--st-ink);
-  font-size: calc(var(--u) * 1.7);
+  font-size: max(calc(var(--t-floor, 0px) / var(--fit, 1)), calc(var(--u) * 1.7));
   zoom: var(--fit, 1);
 }
 .st-day {
@@ -139,7 +139,7 @@
   line-height: 0.9;
 }
 .st-day span {
-  font-size: calc(var(--u) * 2);
+  font-size: max(calc(var(--t-floor, 0px) / var(--fit, 1)), calc(var(--u) * 2));
   font-weight: 800;
   text-transform: uppercase;
 }
@@ -148,15 +148,15 @@
 }
 
 /* Landscape: words on the left, tiles on the right. */
-@media (orientation: landscape) and (min-aspect-ratio: 5/4) {
+@container stage (min-aspect-ratio: 5/4) {
   .st {
-    --u: max(calc(var(--u-floor, 0px) / var(--fit, 1)), min(1.9svh, 1.1vw));
+    --u: min(1.9cqh, 1.1cqw);
   }
   .st-card {
-    --gw: calc((100svh - var(--bar) - var(--u) * 1.6 - var(--u) * 6) * 0.75);
+    --gw: calc((100cqh - var(--bar) - var(--u) * 1.6 - var(--u) * 6) * 0.75);
     inset: calc(var(--u) * 1.6) 0 var(--bar);
     margin-inline: auto;
-    width: min(calc(100% - var(--u) * 3.2), calc((100svh - var(--bar) - var(--u) * 1.6) * 1.6));
+    width: min(calc(100% - var(--u) * 3.2), calc((100cqh - var(--bar) - var(--u) * 1.6) * 1.6));
     grid-template-columns: minmax(0, 1fr) var(--gw);
     grid-template-rows: minmax(0, 1fr) auto;
     grid-template-areas:
@@ -183,17 +183,17 @@
     aspect-ratio: auto;
   }
   .st-names {
-    font-size: min(calc(var(--u) * 5.8), calc(30vw / var(--len, 8) * 1.25));
+    font-size: min(calc(var(--u) * 5.8), calc(30cqw / var(--len, 8) * 1.25));
   }
 }
 
 .st[data-age="elder"] {
-  --u: max(calc(var(--u-floor, 0px) / var(--fit, 1)), min(1.55svh, 3.3vw));
+  --u: min(1.55cqh, 3.3cqw);
 }
 
 /* Thumbnail: the same card shrunk into the list. */
 .st-thumb {
-  --u: max(calc(var(--u-floor, 0px) / var(--fit, 1)), 2.2cqw);
+  --u: 2.2cqw;
   position: relative;
   inset: auto;
 }
@@ -232,8 +232,8 @@
 }
 
 /* Desktop and tablet landscape read small at the phone-first scale. */
-@media (orientation: landscape) and (min-aspect-ratio: 5/4) {
+@container stage (min-aspect-ratio: 5/4) {
   .st {
-    --u: max(calc(var(--u-floor, 0px) / var(--fit, 1)), min(1.9svh, 1.3vw));
+    --u: min(1.9cqh, 1.3cqw);
   }
 }

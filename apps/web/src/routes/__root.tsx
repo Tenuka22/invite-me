@@ -33,11 +33,18 @@ export const Route = createRootRouteWithContext<RouterAppContext>()({
   component: RootDocument,
 });
 
+const THEME_BOOT = `try{var p=location.pathname;if(!/^\\/(i|print-sheet|preview|prototype)(\\/|$)/.test(p)){var t=localStorage.getItem("invite.theme");if(t==="dark"||(t==="system"&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("dark")}}catch(e){}`;
+
 function RootDocument() {
   return (
     <html lang="en">
       <head>
         <HeadContent />
+        {/* Paint the host's chosen theme before first paint (no light flash). Guest, print and preview pages stay light. */}
+        <script
+          // biome-ignore lint/security/noDangerouslySetInnerHtml: static inline script, no user input
+          dangerouslySetInnerHTML={{ __html: THEME_BOOT }}
+        />
       </head>
       <body>
         <Outlet />

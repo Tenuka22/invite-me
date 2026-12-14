@@ -10,7 +10,7 @@
   --cp-soft: #8a4650;
   --cp-leaf: #a50f2b;
   --cp-dark: #7a0d20;
-  --u: max(calc(var(--u-floor, 0px) / var(--fit, 1)), min(1.4svh, 3vw));
+  --u: min(1.4cqh, 3cqw);
   --bar: calc(6rem + env(safe-area-inset-bottom));
   position: absolute;
   inset: 0;
@@ -41,7 +41,7 @@
   box-shadow: 0 calc(var(--u) * 1.4) calc(var(--u) * 3) calc(var(--u) * -1) rgb(0 0 0 / 0.55);
 }
 /* Scroll mode, portrait layout only: the card grows with its text. Words and band flow in its two rows, keeping the same insets; the stage pads the bottom by the bar. The landscape side panel is left as it is. */
-@media (orientation: portrait), (max-aspect-ratio: 5/4) {
+@container stage (max-aspect-ratio: 5/4) {
   .stage[data-scroll] .cp-card {
     position: relative;
     inset: auto;
@@ -60,15 +60,15 @@
   }
 }
 /* Scroll mode, landscape side panel: words and band flow as a row so nothing sits under the bar. */
-@media (orientation: landscape) and (min-aspect-ratio: 5/4) and (max-height: 30rem) {
+@container stage (min-aspect-ratio: 5/4) and (max-height: 30rem) {
   .stage[data-scroll] .cp-card {
     position: relative;
     inset: auto;
     display: flex;
     align-items: stretch;
     margin: calc(var(--u) * 1.6) auto 0;
-    width: min(calc(100% - var(--u) * 3.2), calc((100svh - var(--bar-measured, 5.5rem) - var(--u) * 1.6) * 1.55));
-    min-height: calc(100svh - var(--bar-measured, 5.5rem) - var(--u) * 1.6);
+    width: min(calc(100% - var(--u) * 3.2), calc((100cqh - var(--bar-measured, 5.5rem) - var(--u) * 1.6) * 1.55));
+    min-height: calc(100cqh - var(--bar-measured, 5.5rem) - var(--u) * 1.6);
   }
   .stage[data-scroll] .cp-text {
     position: relative;
@@ -142,7 +142,7 @@
 .cp-hosts {
   display: grid;
   gap: 2px;
-  font-size: calc(var(--u) * 1.45);
+  font-size: max(calc(var(--t-floor, 0px) / var(--fit, 1)), calc(var(--u) * 1.45));
   font-weight: 600;
   letter-spacing: 0.14em;
   text-transform: uppercase;
@@ -153,7 +153,7 @@
 }
 .cp-request {
   max-width: 30ch;
-  font-size: calc(var(--u) * 1.5);
+  font-size: max(calc(var(--t-floor, 0px) / var(--fit, 1)), calc(var(--u) * 1.5));
   line-height: 1.45;
   color: var(--cp-soft);
   text-transform: lowercase;
@@ -169,7 +169,7 @@
   border-block: 1px solid var(--cp-ink);
   font-family: "Fraunces Variable", Fraunces, Georgia, serif;
   font-weight: 600;
-  font-size: min(calc(var(--u) * 5.6), calc(74vw / var(--len, 8) * 1.5));
+  font-size: min(calc(var(--u) * 5.6), calc(74cqw / var(--len, 8) * 1.5));
   line-height: 1;
   letter-spacing: -0.01em;
   color: var(--cp-ink);
@@ -201,7 +201,7 @@
   color: var(--cp-ink);
 }
 .cp-day span {
-  font-size: calc(var(--u) * 2);
+  font-size: max(calc(var(--t-floor, 0px) / var(--fit, 1)), calc(var(--u) * 2));
   font-weight: 600;
 }
 .cp-line {
@@ -242,14 +242,14 @@
 }
 
 /* Landscape: a wide card. Words fill the left half, a tiled panel the right, both the full height of the frame. */
-@media (orientation: landscape) and (min-aspect-ratio: 5/4) {
+@container stage (min-aspect-ratio: 5/4) {
   .cp {
-    --u: max(calc(var(--u-floor, 0px) / var(--fit, 1)), min(1.9svh, 1.1vw));
+    --u: min(1.9cqh, 1.1cqw);
   }
   .cp-card {
     inset: calc(var(--u) * 1.6) 0 var(--bar);
     margin-inline: auto;
-    width: min(calc(100% - var(--u) * 3.2), calc((100svh - var(--bar) - var(--u) * 1.6) * 1.55));
+    width: min(calc(100% - var(--u) * 3.2), calc((100cqh - var(--bar) - var(--u) * 1.6) * 1.55));
   }
   .cp-text {
     inset: calc(var(--u) * 6) auto calc(var(--u) * 6) calc(var(--u) * 6);
@@ -258,21 +258,21 @@
     gap: calc(var(--u) * 2);
   }
   .cp-hello {
-    font-size: calc(var(--u) * 2);
+    font-size: max(calc(var(--t-floor, 0px) / var(--fit, 1)), calc(var(--u) * 2));
   }
   .cp-hosts {
-    font-size: calc(var(--u) * 1.65);
+    font-size: max(calc(var(--t-floor, 0px) / var(--fit, 1)), calc(var(--u) * 1.65));
   }
   .cp-request {
-    font-size: calc(var(--u) * 1.8);
+    font-size: max(calc(var(--t-floor, 0px) / var(--fit, 1)), calc(var(--u) * 1.8));
     max-width: 34ch;
   }
   .cp-names {
-    font-size: min(calc(var(--u) * 7.2), calc(40vw / var(--len, 8) * 1.5));
+    font-size: min(calc(var(--u) * 7.2), calc(40cqw / var(--len, 8) * 1.5));
     padding-block: calc(var(--u) * 1.8);
   }
   .cp-when {
-    font-size: calc(var(--u) * 1.9);
+    font-size: max(calc(var(--t-floor, 0px) / var(--fit, 1)), calc(var(--u) * 1.9));
   }
   .cp-day b {
     font-size: calc(var(--u) * 7);
@@ -308,7 +308,7 @@
   }
 }
 .cp[data-age="elder"] {
-  --u: max(calc(var(--u-floor, 0px) / var(--fit, 1)), min(1.55svh, 3.3vw));
+  --u: min(1.55cqh, 3.3cqw);
 }
 
 /* The thumbnail is the same card, shrunk into its square of the list. */
@@ -335,8 +335,8 @@
 }
 
 /* Desktop and tablet landscape read small at the phone-first scale. */
-@media (orientation: landscape) and (min-aspect-ratio: 5/4) {
+@container stage (min-aspect-ratio: 5/4) {
   .cp {
-    --u: max(calc(var(--u-floor, 0px) / var(--fit, 1)), min(1.9svh, 1.3vw));
+    --u: min(1.9cqh, 1.3cqw);
   }
 }

@@ -11,7 +11,7 @@
   --sil: #4a1d2c;
   --w0: #8e4458;
   --w1: #3d2340;
-  --u: max(calc(var(--u-floor, 0px) / var(--fit, 1)), min(1.5svh, 3vw));
+  --u: min(1.5cqh, 3cqw);
   position: absolute;
   inset: 0;
   display: grid;
@@ -45,7 +45,7 @@
 .bd-hosts {
   display: grid;
   gap: 2px;
-  font-size: calc(var(--u) * 1.45);
+  font-size: max(calc(var(--t-floor, 0px) / var(--fit, 1)), calc(var(--u) * 1.45));
   font-weight: 600;
   letter-spacing: 0.16em;
   line-height: 1.5;
@@ -57,7 +57,7 @@
 }
 .bd-request {
   max-width: 28ch;
-  font-size: calc(var(--u) * 1.55);
+  font-size: max(calc(var(--t-floor, 0px) / var(--fit, 1)), calc(var(--u) * 1.55));
   line-height: 1.45;
   text-transform: lowercase;
   color: var(--ink-soft);
@@ -122,13 +122,13 @@
   background: linear-gradient(180deg, var(--w0), var(--w1));
 }
 .bd[data-age="elder"] {
-  --u: max(calc(var(--u-floor, 0px) / var(--fit, 1)), min(1.65svh, 3.3vw));
+  --u: min(1.65cqh, 3.3cqw);
 }
 
 /* Landscape: words on the left, names on the right, horizon across the bottom. */
-@media (orientation: landscape) and (min-aspect-ratio: 5/4) {
+@container stage (min-aspect-ratio: 5/4) {
   .bd {
-    --u: max(calc(var(--u-floor, 0px) / var(--fit, 1)), min(1.5svh, 0.95vw));
+    --u: min(1.5cqh, 0.95cqw);
     grid-template-columns: 1fr 1fr;
     grid-template-rows: 1fr auto auto;
     grid-template-areas:
@@ -174,12 +174,12 @@
   max-width: 100%;
 }
 .bd-names {
-  font-size: min(calc(var(--u) * 7.4), 15.5vw);
+  font-size: min(calc(var(--u) * 7.4), 15.5cqw);
 }
 .bd-when {
-  font-size: calc(var(--u) * 1.4);
+  font-size: max(calc(var(--t-floor, 0px) / var(--fit, 1)), calc(var(--u) * 1.4));
 }
-@media (orientation: landscape) and (min-aspect-ratio: 5/4) {
+@container stage (min-aspect-ratio: 5/4) {
   .bd > .bd-names {
     font-size: calc(var(--u) * 9);
   }
@@ -218,17 +218,17 @@
   text-wrap: balance;
 }
 .bd-names {
-  font-size: min(calc(var(--u) * 7.4), calc(94vw / var(--len, 8)));
+  font-size: min(calc(var(--u) * 7.4), calc(94cqw / var(--len, 8)));
 }
-@media (orientation: landscape) and (min-aspect-ratio: 5/4) {
+@container stage (min-aspect-ratio: 5/4) {
   .bd > .bd-names {
-    font-size: min(calc(var(--u) * 9), calc(42vw / var(--len, 8)));
+    font-size: min(calc(var(--u) * 9), calc(42cqw / var(--len, 8)));
   }
 }
 
 /* Desktop and tablet landscape read small at the phone-first scale. */
-@media (orientation: landscape) and (min-aspect-ratio: 5/4) {
+@container stage (min-aspect-ratio: 5/4) {
   .bd {
-    --u: max(calc(var(--u-floor, 0px) / var(--fit, 1)), min(2.2svh, 1.3vw));
+    --u: min(2.2cqh, 1.3cqw);
   }
 }

@@ -12,7 +12,11 @@ export function BrandMark({ className = "size-7" }: { className?: string }) {
 
 export function Brand({ withName = true, size = "text-lead" }: { withName?: boolean; size?: string }) {
   return (
-    <Link to="/" aria-label="Invite Me home" className="inline-flex min-h-11 items-center gap-2.5 text-text">
+    <Link
+      to="/"
+      aria-label="Invite Me home"
+      className="inline-flex min-h-11 items-center gap-2.5 rounded-md text-text focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-focus-ring"
+    >
       <BrandMark />
       {withName ? <span className={`font-ceremony ${size}`}>Invite Me</span> : null}
     </Link>

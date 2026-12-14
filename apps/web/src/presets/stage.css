@@ -91,6 +91,45 @@
   inset: 0;
   /* leave room for the floating buttons */
   padding-bottom: calc(5.5rem + env(safe-area-inset-bottom));
+  /* Designs size and lay out against the card box (cqw/cqh, @container stage), not the window. */
+  container: stage / size;
+}
+
+/* Desktop and tablet landscape: the card is a card. A portrait invitation stands centred on a dark
+   backdrop in its own tone, with the buttons inside its bottom edge. Short landscape phones keep the
+   full-screen landscape layout; previews and print are never boxed. */
+@media (orientation: landscape) and (min-aspect-ratio: 5/4) and (min-height: 37.5rem) {
+  .stage:not(.is-lite):not([data-scroll]) {
+    --card-h: calc(100svh - 3rem);
+    --card-w: min(calc(var(--card-h) * 9 / 16), calc(100vw - 3rem));
+    background: color-mix(in oklab, var(--st-bg) 18%, #120e0c);
+  }
+  .stage:not(.is-lite):not([data-scroll]) .stage-art {
+    inset: auto;
+    top: 1.5rem;
+    left: 50%;
+    width: var(--card-w);
+    height: var(--card-h);
+    overflow: hidden;
+    border-radius: 1rem;
+    background: var(--st-bg);
+    box-shadow: 0 40px 90px -40px rgb(0 0 0 / 0.7);
+    transform: translateX(-50%);
+  }
+  .stage:not(.is-lite):not([data-scroll]) .stage-bar {
+    inset-inline: auto;
+    left: 50%;
+    bottom: 1.5rem;
+    width: var(--card-w);
+    transform: translateX(-50%);
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .stage:not(.is-lite):not([data-scroll]) .stage-cta {
+    grid-column: 1;
+  }
+  .stage:not(.is-lite):not([data-scroll]) .stage-more {
+    grid-column: 2;
+  }
 }
 
 /* Scroll mode: when the card still runs over at its text floors, the stage scrolls. The card grows with its text, the floating bar becomes solid with a fade above it while the page moves, and the bottom of the page is padded by the bar's height plus 12px so the last line clears it. */
@@ -100,6 +139,8 @@
   overflow: visible;
 }
 .stage[data-scroll] .stage-art {
+  /* The card grows with its words here, so only its width can be a container size. */
+  container-type: inline-size;
   position: relative;
   inset: auto;
   min-height: 100svh;
@@ -159,6 +200,8 @@
   flex: 0 0 3.75rem;
   width: 3.75rem;
   padding: 0;
+  display: grid;
+  place-items: center;
   color: var(--st-ink);
   background: color-mix(in oklab, var(--st-bg) 82%, transparent);
   border: 1.5px solid color-mix(in oklab, var(--st-ink) 40%, transparent);
@@ -326,14 +369,25 @@
 }
 
 .stage-sheet .stage-answer {
-  height: 3.75rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.625rem;
+  height: 3.5rem;
   border-radius: 999px;
   font-family: inherit;
   font-size: 1.125rem;
   font-weight: 650;
   color: var(--st-ink);
-  background: transparent;
-  border: 1.5px solid color-mix(in oklab, var(--st-ink) 45%, transparent);
+  background: color-mix(in oklab, var(--st-ink) 4%, transparent);
+  border: 1.5px solid color-mix(in oklab, var(--st-ink) 30%, transparent);
+  transition: background-color 150ms ease, border-color 150ms ease;
+}
+.stage-sheet .stage-answer:not(:disabled):hover {
+  border-color: color-mix(in oklab, var(--st-ink) 55%, transparent);
+}
+.stage-sheet .stage-answer:disabled {
+  opacity: 0.6;
 }
 .stage-sheet .stage-answer[aria-pressed="true"] {
   color: var(--st-on-accent);
@@ -613,7 +667,7 @@
 .tone-golden-rose .stage-bar,
 .tone-golden-midnight .stage-bar,
 .tone-golden-emerald .stage-bar {
-  padding-bottom: calc(2.2rem + env(safe-area-inset-bottom));
+  padding-bottom: calc(max(2.2rem, 6vh) + env(safe-area-inset-bottom));
 }
 
 /* Printing: keep every gradient and colour exactly as drawn. */

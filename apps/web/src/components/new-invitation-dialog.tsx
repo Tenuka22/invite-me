@@ -2,58 +2,158 @@ import type { PresetId } from "@invite-me/api/invites/card";
 import { cn } from "@invite-me/ui/lib/utils";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
-import { Check } from "lucide-react";
-import { useMemo, useState } from "react";
+import { Check, Search } from "lucide-react";
+import { type KeyboardEvent, useMemo, useRef, useState } from "react";
 
-import { InvitationCard } from "@/components/invitation-card";
-import { toast } from "@invite-me/ui/components/toast";
-import { Button, Dialog, DialogContent } from "@invite-me/ui/components";
+import { InvitationThumb } from "@/components/invitation-thumb";
 import { PRESETS } from "@/presets";
-import { SAMPLE_PARTY, sampleCard } from "@/presets/sample";
+import { SWATCHES } from "@/presets/thumbs";
+import { sampleCard } from "@/presets/sample";
 import { orpc } from "@/utils/orpc";
+import { Button, Dialog, DialogContent, EmptyState, SearchField } from "@invite-me/ui/components";
+import { toast } from "@invite-me/ui/components/toast";
 
 /** The designs are bundled with the app, so listing them needs no request. */
 const IDS = Object.keys(PRESETS) as PresetId[];
 
 
-/** Large previews of every design, drawn with sample content. Pick one. On phones, one at a time, swipe to the next. */
-export function TemplatePicker({ value, onChange, className }: { value: PresetId | null; onChange: (id: PresetId) => void; className?: string }) {
+/** Lower-case text a search matches against: the name, the blurb and every look choice. */
+const INDEX = Object.fromEntries(
+  IDS.map((id) => {
+    const preset = PRESETS[id];
+    const looks = preset.lookOptions.flatMap((o) => o.choices.flatMap((c) => [c.value, c.label]));
+    return [id, [preset.name, preset.blurb, ...looks].join(" ").toLowerCase()];
+  }),
+) as Record<PresetId, string>;
+
+/**
+ * Every design, drawn with sample content, in a searchable grid. Arrow keys move the selection
+ * (radio group); Enter or a double click uses the design when `onUse` is given.
+ */
+export function TemplatePicker({
+  value,
+  onChange,
+  onUse,
+  className,
+}: {
+  value: PresetId | null;
+  onChange: (id: PresetId) => void;
+  onUse?: (id: PresetId) => void;
+  className?: string;
+}) {
+  const [query, setQuery] = useState("");
   const cards = useMemo(() => IDS.map((id) => ({ id, card: sampleCard(id) })), []);
+  const terms = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  const visible = IDS.filter((id) => terms.every((term) => INDEX[id].includes(term)));
+  const buttons = useRef(new Map<PresetId, HTMLButtonElement>());
+  // The selected design takes the tab stop; with none visible, the first one does.
+  const tabStop = value && visible.includes(value) ? value : visible[0];
+
+  function step(from: number, delta: number) {
+    const next = visible[(from + delta + visible.length) % visible.length];
+    if (!next) return;
+    onChange(next);
+    buttons.current.get(next)?.focus();
+  }
+
+  function onKeyDown(event: KeyboardEvent<HTMLButtonElement>, id: PresetId, index: number) {
+    if (event.key === "ArrowRight" || event.key === "ArrowDown") {
+      event.preventDefault();
+      step(index, 1);
+    } else if (event.key === "ArrowLeft" || event.key === "ArrowUp") {
+      event.preventDefault();
+      step(index, -1);
+    } else if (event.key === "Enter" && onUse) {
+      event.preventDefault();
+      onChange(id);
+      onUse(id);
+    }
+  }
+
   return (
-    <ul
-      role="radiogroup"
-      aria-label="Design"
-      className={cn("-mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-2 sm:mx-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:p-0 lg:grid-cols-4", className)}
-    >
-      {cards.map(({ id, card }) => {
-        const chosen = value === id;
-        return (
-          <li key={id} className="w-[78%] shrink-0 snap-center sm:w-auto">
-            <button
-              type="button"
-              role="radio"
-              aria-checked={chosen}
-              onClick={() => onChange(id)}
-              className={cn(
-                "relative grid h-full w-full gap-3 rounded-xl border-2 bg-surface-raised p-3 text-left transition-colors duration-(--duration-fast)",
-                chosen ? "border-primary bg-primary-soft" : "border-border hover:border-border-strong",
-              )}
-            >
-              <InvitationCard card={card} party={SAMPLE_PARTY} className="rounded-lg" label={`${PRESETS[id].name} preview`} />
-              {chosen ? (
-                <span aria-hidden className="absolute right-5 top-5 grid size-8 place-items-center rounded-full bg-primary text-primary-foreground shadow-overlay">
-                  <Check className="size-5" />
-                </span>
-              ) : null}
-              <span className="grid gap-0.5 px-1 pb-1">
-                <span className="font-semibold">{PRESETS[id].name}</span>
-                <span className="text-label text-text-muted">{PRESETS[id].blurb}</span>
-              </span>
-            </button>
-          </li>
-        );
-      })}
-    </ul>
+    <div className={cn("grid gap-6", className)}>
+      <SearchField
+        label="Find a design"
+        value={query}
+        onValueChange={setQuery}
+        placeholder="Try a colour, like ivory or teal"
+        count={visible.length}
+        countText={(n) => (n === 1 ? "1 design" : `${n} designs`)}
+      />
+
+      {visible.length === 0 ? (
+        <EmptyState
+          icon={Search}
+          title={`No design matches "${query.trim()}"`}
+          description="Try a colour, a word from a design's name, or clear the search to see all of them."
+          action={
+            <Button variant="secondary" onClick={() => setQuery("")}>
+              Clear search
+            </Button>
+          }
+        />
+      ) : (
+        <div role="radiogroup" aria-label="Design" className="grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-4 md:gap-x-5">
+          {cards
+            .filter(({ id }) => visible.includes(id))
+            .map(({ id, card }, index) => {
+              const chosen = value === id;
+              const preset = PRESETS[id];
+              return (
+                <button
+                  key={id}
+                  ref={(el) => {
+                    if (el) buttons.current.set(id, el);
+                    else buttons.current.delete(id);
+                  }}
+                  type="button"
+                  role="radio"
+                  aria-checked={chosen}
+                  aria-label={preset.name}
+                  tabIndex={id === tabStop ? 0 : -1}
+                  onClick={() => onChange(id)}
+                  onDoubleClick={() => onUse?.(id)}
+                  onKeyDown={(event) => onKeyDown(event, id, index)}
+                  className="group grid content-start gap-3 rounded-lg text-left outline-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-focus-ring"
+                >
+                  <span
+                    className={cn(
+                      "relative block rounded-lg transition-shadow duration-(--duration-fast)",
+                      chosen && "ring-2 ring-primary ring-offset-2 ring-offset-surface-raised",
+                    )}
+                  >
+                    <InvitationThumb card={card} size="lg" className="w-full group-hover:ring-border-strong" />
+                    {chosen ? (
+                      <span aria-hidden className="absolute right-2 top-2 grid size-8 place-items-center rounded-full bg-primary text-primary-foreground shadow-overlay">
+                        <Check className="size-5" strokeWidth={2} />
+                      </span>
+                    ) : null}
+                  </span>
+                  <span className="grid gap-1">
+                    <span className="font-ceremony text-title text-text">{preset.name}</span>
+                    <span className="text-label text-text-muted">{preset.blurb}</span>
+                    <span className="mt-1 flex flex-wrap gap-3" aria-hidden>
+                      {preset.lookOptions.flatMap((option) =>
+                        option.choices.map((choice) => {
+                          const colours = SWATCHES[id][choice.value];
+                          if (!colours) return null;
+                          return (
+                            <span key={`${option.key}-${choice.value}`} title={choice.label} className="flex items-center gap-1">
+                              {colours.map((colour) => (
+                                <span key={colour} className="size-3.5 rounded-full ring-1 ring-border-strong" style={{ backgroundColor: colour }} />
+                              ))}
+                            </span>
+                          );
+                        }),
+                      )}
+                    </span>
+                  </span>
+                </button>
+              );
+            })}
+        </div>
+      )}
+    </div>
   );
 }
 
@@ -77,6 +177,14 @@ export function NewInvitationDialog({ open, onOpenChange, signedIn }: { open: bo
     }),
   );
 
+  function use(id: PresetId) {
+    if (signedIn) {
+      create.mutate({ preset: id });
+      return;
+    }
+    void navigate({ to: "/login", search: { next: `/invitations/new?preset=${id}` } });
+  }
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
@@ -88,18 +196,13 @@ export function NewInvitationDialog({ open, onOpenChange, signedIn }: { open: bo
             <Button variant="ghost" onClick={() => onOpenChange(false)}>
               Cancel
             </Button>
-            <Button
-              variant="primary"
-              loading={create.isPending}
-              disabled={!picked}
-              onClick={() => (signedIn ? picked && create.mutate({ preset: picked }) : void navigate({ to: "/login", search: { next: `/invitations/new?preset=${picked}` } }))}
-            >
+            <Button variant="primary" loading={create.isPending} disabled={!picked} onClick={() => picked && use(picked)}>
               {signedIn ? "Use this design" : "Sign in to use this design"}
             </Button>
           </>
         }
       >
-        <TemplatePicker value={picked} onChange={setPicked} />
+        <TemplatePicker value={picked} onChange={setPicked} onUse={use} />
       </DialogContent>
     </Dialog>
   );

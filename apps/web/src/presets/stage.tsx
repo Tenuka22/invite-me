@@ -3,7 +3,7 @@ import { Badge } from "@invite-me/ui/components/badge";
 import { AnimatedNumber } from "@invite-me/ui/components/animated-number";
 import { Sheet } from "@invite-me/ui/components/sheet";
 import { Tab, Tabs, TabsList, TabsPanel } from "@invite-me/ui/components/tabs";
-import { CalendarPlus, Check, Compass, Info, MapPin, Minus, Phone, Plus, Share2 } from "lucide-react";
+import { CalendarPlus, Check, CircleHelp, Compass, Info, MapPin, Minus, Phone, Plus, Share2, X } from "lucide-react";
 import { type ReactNode, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 
 import { downloadCalendar, mapsLinkFor } from "./calendar";
@@ -45,10 +45,10 @@ async function shareInvitation(card: Card, name: string) {
   }
 }
 
-const ANSWERS: { status: RsvpAnswer; label: string }[] = [
-  { status: "yes", label: "Yes, we'll come" },
-  { status: "maybe", label: "Not sure yet" },
-  { status: "no", label: "Can't make it" },
+const ANSWERS: { status: RsvpAnswer; label: string; icon: typeof Check }[] = [
+  { status: "yes", label: "Yes, we'll come", icon: Check },
+  { status: "maybe", label: "Not sure yet", icon: CircleHelp },
+  { status: "no", label: "Can't make it", icon: X },
 ];
 
 const CONFIRMED: Record<string, { title: string; detail: string }> = {
@@ -193,7 +193,7 @@ export function GuestStage({
                 </div>
               ) : null}
               <div className="stage-answers">
-                {ANSWERS.map(({ status, label }) => (
+                {ANSWERS.map(({ status, label, icon: Icon }) => (
                   <button
                     key={status}
                     type="button"
@@ -207,7 +207,7 @@ export function GuestStage({
                       onAnswer(status, headCount);
                     }}
                   >
-                    {pending === status ? "Saving" : label}
+                    {pending === status ? "Saving" : <><Icon className="size-5" strokeWidth={1.75} aria-hidden />{label}</>}
                   </button>
                 ))}
               </div>

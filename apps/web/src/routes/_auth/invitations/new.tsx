@@ -3,11 +3,11 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { z } from "zod";
 
+import { BackLink } from "@/components/back-link";
 import { FlowBar } from "@/components/host-shell";
 import { useCreateInvitation } from "@/components/invitation-tile";
 import { TemplatePicker } from "@/components/new-invitation-dialog";
 import { Button, PageHeader } from "@invite-me/ui/components";
-import { BackLink } from "@/components/back-link";
 
 export const Route = createFileRoute("/_auth/invitations/new")({
   validateSearch: z.object({ preset: z.enum(PRESET_IDS).optional() }),
@@ -25,7 +25,7 @@ function NewInvitation() {
         title="New invitation"
         description="Pick a design. You can change every word on it afterwards."
       />
-      <TemplatePicker value={picked} onChange={setPicked} />
+      <TemplatePicker value={picked} onChange={setPicked} onUse={(id) => create.mutate({ preset: id })} />
       <FlowBar>
         <Button size="lg" loading={create.isPending} onClick={() => create.mutate({ preset: picked })}>
           Use this design

@@ -122,13 +122,11 @@ export function CustomizeList({ draft, set, patch }: { draft: Card; set: Set; pa
       <CustomizeRow
         id="greetings"
         icon={Users}
-        title="Guest greetings"
+        title="Contacts"
         summary={contacts.length ? `${contacts.length} ${contacts.length === 1 ? "contact" : "contacts"}` : "No contacts"}
-        description="Who guests can call."
+        description="Who guests can call with questions. They show in the card's Contact tab."
       >
-        <section aria-label="Who can guests ask?" className="grid gap-3">
-          <h3 className="text-label font-medium">Who can guests ask?</h3>
-          <p className="-mt-2 text-label text-text-muted">They appear in the card's Contact tab.</p>
+        <section aria-label="Contacts" className="grid gap-3">
           <ListEditor
             addLabel="Add a contact"
             removeLabel="Remove contact"
@@ -139,7 +137,7 @@ export function CustomizeList({ draft, set, patch }: { draft: Card; set: Set; pa
             onChange={(items) => set("rsvpContacts", items)}
             render={(item, update) => (
               <>
-                <TextField label="Name" placeholder="e.g. Nimal" value={item.name} max={40} onChange={(v) => update({ ...item, name: v })} />
+                <TextField label="Name" placeholder={draft.name1 ? `e.g. ${sentence(draft.name1)}` : "e.g. Nimal"} value={item.name} max={40} onChange={(v) => update({ ...item, name: v })} />
                 <TextField label="Phone" type="tel" inputMode="tel" placeholder="e.g. 077 123 4567" value={item.phone} max={24} onChange={(v) => update({ ...item, phone: v })} />
               </>
             )}

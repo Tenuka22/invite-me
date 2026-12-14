@@ -45,8 +45,9 @@ export function useFit(
       const optional = Array.from(el.querySelectorAll<HTMLElement>("[data-fit-optional]"));
       const overflows = () => {
         const box = limits(el);
-        const barRect = floating?.getBoundingClientRect();
-        const avoid = [...(box.avoid ?? []), ...(barRect && barRect.height > 0 ? [barRect] : [])];
+        // Keep clear of the buttons themselves, not the full-width bar: side columns may run down beside them.
+        const buttons = floating ? Array.from(floating.children, (c) => c.getBoundingClientRect()).filter((r) => r.width > 0 && r.height > 0) : [];
+        const avoid = [...(box.avoid ?? []), ...buttons];
         return lines.some((n) => {
           const r = inkRect(n);
           if (!r.width || !r.height) return false;

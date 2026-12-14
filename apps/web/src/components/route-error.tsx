@@ -1,7 +1,6 @@
 import { Link } from "@tanstack/react-router";
-import { TriangleAlert } from "lucide-react";
 
-import { Button, EmptyState, buttonStyles } from "@invite-me/ui/components";
+import { Button, buttonStyles } from "@invite-me/ui/components";
 
 /** A request that never reached the server reads as jargon; say what the visitor can do instead. */
 function friendly(error: unknown) {
@@ -15,23 +14,23 @@ function friendly(error: unknown) {
 /** Route-level error boundary body: plain-language message plus a way out. */
 export function RouteError({ error, reset }: { error: unknown; reset: () => void }) {
   return (
-    <main className="grid min-h-svh place-items-center p-6">
-      <EmptyState
-        icon={TriangleAlert}
-        title="Something went wrong"
-        description={friendly(error)}
-        className="w-full max-w-md"
-        action={
-          <div className="flex flex-wrap items-center justify-center gap-2">
-            <Button variant="primary" size="lg" onClick={reset}>
-              Try again
-            </Button>
-            <Link to="/" className={buttonStyles({ variant: "secondary", size: "lg" })}>
-              Go home
-            </Link>
-          </div>
-        }
-      />
+    <main className="grid min-h-svh place-items-center px-6 py-16 text-center">
+      <div className="grid w-full max-w-md justify-items-center gap-6">
+        <div className="grid gap-3">
+          <h1 className="text-display font-ceremony text-text">Something went wrong</h1>
+          <p role="alert" className="text-pretty text-body text-text-muted">
+            {friendly(error)}
+          </p>
+        </div>
+        <div className="flex flex-wrap items-center justify-center gap-2">
+          <Button variant="primary" size="lg" onClick={reset}>
+            Try again
+          </Button>
+          <Link to="/" className={buttonStyles({ variant: "secondary", size: "lg" })}>
+            Go home
+          </Link>
+        </div>
+      </div>
     </main>
   );
 }

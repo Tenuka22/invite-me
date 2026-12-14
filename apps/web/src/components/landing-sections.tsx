@@ -64,7 +64,7 @@ const STAGE = "grid min-w-0 place-items-center rounded-xl border border-border b
 
 function SectionTitle({ id, children }: { id: string; children: string }) {
   return (
-    <h2 id={id} className="border-b border-border pb-3 text-title">
+    <h2 id={id} className="border-b border-border pb-3 text-title font-ceremony text-text">
       {children}
     </h2>
   );
@@ -79,7 +79,7 @@ const STEPS = [
 export function HowItWorks() {
   return (
     <section aria-labelledby="how-title" className="grid gap-6">
-      <h2 id="how-title" className="text-title">
+      <h2 id="how-title" className="text-title font-ceremony text-text">
         How it works
       </h2>
       <ol className="grid gap-6 md:grid-cols-3 md:gap-8">
@@ -205,7 +205,7 @@ export function StartBand() {
   return (
     <section aria-labelledby="start-title" className="grid gap-5 rounded-xl border border-border bg-surface-raised p-6 sm:flex sm:items-center sm:justify-between sm:gap-8 sm:p-8">
       <div className="grid max-w-[50ch] gap-2">
-        <h2 id="start-title" className="text-display">
+        <h2 id="start-title" className="font-ceremony text-display text-text">
           Your first invitation takes a few minutes.
         </h2>
         <p className="text-pretty text-body text-text-muted">Sign in, choose a design and add your first family.</p>
@@ -214,5 +214,20 @@ export function StartBand() {
         Start an invitation
       </Link>
     </section>
+  );
+}
+
+/** The site's footer: the product name, who built it and where the code is. */
+export function SiteFooter() {
+  return (
+    <footer className="flex flex-wrap items-center gap-x-3 gap-y-2 border-t border-border pt-6 text-label text-text-muted">
+      <span className="font-ceremony text-body text-text">InviteMe</span>
+      <span aria-hidden>·</span>
+      <span>Built by Tenu22</span>
+      <span aria-hidden>·</span>
+      <a className="rounded-sm text-primary underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring" href="https://github.com/Tenuka22/invite-me" target="_blank" rel="noreferrer">
+        Source code
+      </a>
+    </footer>
   );
 }

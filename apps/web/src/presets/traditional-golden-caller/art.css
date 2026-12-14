@@ -2,7 +2,7 @@
    screen's height and width, so the card always fits without scrolling. */
 
 .ga {
-  --u: max(calc(var(--u-floor, 0px) / var(--fit, 1)), min(1.45svh, 2.9vw));
+  --u: min(1.45cqh, 2.9cqw);
   --gold: var(--st-gold);
   position: absolute;
   inset: 0;
@@ -59,7 +59,7 @@
   display: grid;
   gap: calc(var(--u) * 0.25);
   margin-top: calc(var(--u) * 11);
-  font-size: calc(var(--u) * 1.5);
+  font-size: max(calc(var(--t-floor, 0px) / var(--fit, 1)), calc(var(--u) * 1.5));
 }
 .ga-for {
   margin-bottom: calc(var(--u) * 0.6);
@@ -72,7 +72,7 @@
   color: var(--st-gold-text);
 }
 .ga-occasion {
-  font-size: calc(var(--u) * 1.2);
+  font-size: max(calc(var(--t-floor, 0px) / var(--fit, 1)), calc(var(--u) * 1.2));
 }
 .ga-names {
   display: grid;
@@ -119,9 +119,9 @@
 /* The mandala draws in; the .is-in class is set after first paint (and straight away in previews). */
 
 /* ---- Landscape: left, centre, right ---- */
-@media (orientation: landscape) and (min-aspect-ratio: 5/4) {
+@container stage (min-aspect-ratio: 5/4) {
   .ga {
-    --u: max(calc(var(--u-floor, 0px) / var(--fit, 1)), min(1.5svh, 1.05vw));
+    --u: min(1.5cqh, 1.05cqw);
     grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
     grid-template-areas: "hosts names when";
     align-content: center;
@@ -137,7 +137,7 @@
     margin-top: 0;
     justify-items: end;
     text-align: right;
-    font-size: calc(var(--u) * 1.5);
+    font-size: max(calc(var(--t-floor, 0px) / var(--fit, 1)), calc(var(--u) * 1.5));
   }
   .ga-names {
     grid-area: names;
@@ -164,7 +164,7 @@
 
 /* ---- Fit: nothing may touch the edge, the frame or the floating buttons ---- */
 .ga {
-  --u: max(calc(var(--u-floor, 0px) / var(--fit, 1)), min(1.3svh, 2.5vw));
+  --u: min(1.3cqh, 2.5cqw);
   gap: calc(var(--u) * 1.2);
   padding-bottom: calc(var(--u) * 1 + 5.5rem + env(safe-area-inset-bottom));
 }
@@ -176,12 +176,12 @@
   letter-spacing: 0.1em;
 }
 .ga-names {
-  font-size: min(calc(var(--u) * 6.4), 12.5vw);
+  font-size: min(calc(var(--u) * 6.4), 12.5cqw);
 }
 .ga-date {
   min-width: 0;
   width: 100%;
-  font-size: calc(var(--u) * 1.5);
+  font-size: max(calc(var(--t-floor, 0px) / var(--fit, 1)), calc(var(--u) * 1.5));
 }
 .ga-date b {
   font-size: calc(var(--u) * 6.4);
@@ -190,9 +190,9 @@
 .ga-hosts {
   margin-top: calc(var(--u) * 11);
 }
-@media (orientation: landscape) and (min-aspect-ratio: 5/4) {
+@container stage (min-aspect-ratio: 5/4) {
   .ga {
-    --u: max(calc(var(--u-floor, 0px) / var(--fit, 1)), min(1.5svh, 0.95vw));
+    --u: min(1.5cqh, 0.95cqw);
     padding-bottom: calc(var(--u) * 6);
   }
   .ga-when {
@@ -207,7 +207,7 @@
 }
 
 /* Landscape fit: three columns that share the width and wrap, never run off the screen */
-@media (orientation: landscape) and (min-aspect-ratio: 5/4) {
+@container stage (min-aspect-ratio: 5/4) {
   .ga {
     padding-inline: calc(var(--u) * 4);
     gap: calc(var(--u) * 2);
@@ -217,7 +217,7 @@
     letter-spacing: 0.06em;
   }
   .ga-hosts {
-    font-size: calc(var(--u) * 1.25);
+    font-size: max(calc(var(--t-floor, 0px) / var(--fit, 1)), calc(var(--u) * 1.25));
   }
   .ga-names {
     font-size: calc(var(--u) * 5.2);
@@ -235,9 +235,9 @@
 }
 
 /* ---- Landscape, final: three balanced columns sized to the screen, centred below the mandala ---- */
-@media (orientation: landscape) and (min-aspect-ratio: 5/4) {
+@container stage (min-aspect-ratio: 5/4) {
   .ga {
-    --u: max(calc(var(--u-floor, 0px) / var(--fit, 1)), min(2svh, 1.18vw));
+    --u: min(2cqh, 1.18cqw);
     grid-template-columns: minmax(0, 1fr) minmax(0, auto) minmax(0, 1fr);
     align-content: center;
     align-items: center;
@@ -249,28 +249,28 @@
   }
   .ga-hosts {
     margin-top: 0;
-    font-size: calc(var(--u) * 1.5);
+    font-size: max(calc(var(--t-floor, 0px) / var(--fit, 1)), calc(var(--u) * 1.5));
     gap: calc(var(--u) * 0.4);
   }
   .ga-for {
     font-size: max(calc(var(--t-floor, 0px) / var(--fit, 1)), calc(var(--u) * 1.2));
   }
   .ga-occasion {
-    font-size: calc(var(--u) * 1.25);
+    font-size: max(calc(var(--t-floor, 0px) / var(--fit, 1)), calc(var(--u) * 1.25));
   }
   .ga-names {
     margin-top: 0;
-    font-size: min(calc(var(--u) * 8), 7.5vw);
+    font-size: min(calc(var(--u) * 8), 7.5cqw);
   }
   .ga-and {
-    font-size: calc(var(--u) * 1.6);
+    font-size: max(calc(var(--t-floor, 0px) / var(--fit, 1)), calc(var(--u) * 1.6));
   }
   .ga-when {
     gap: calc(var(--u) * 0.8);
-    font-size: calc(var(--u) * 1.6);
+    font-size: max(calc(var(--t-floor, 0px) / var(--fit, 1)), calc(var(--u) * 1.6));
   }
   .ga-date {
-    font-size: calc(var(--u) * 1.9);
+    font-size: max(calc(var(--t-floor, 0px) / var(--fit, 1)), calc(var(--u) * 1.9));
     gap: calc(var(--u) * 1.6);
   }
   .ga-date b {
@@ -282,9 +282,9 @@
 }
 
 /* Landscape, tuned: the middle column gets a fixed share, the date stacks beside its day number */
-@media (orientation: landscape) and (min-aspect-ratio: 5/4) {
+@container stage (min-aspect-ratio: 5/4) {
   .ga {
-    --u: max(calc(var(--u-floor, 0px) / var(--fit, 1)), min(1.75svh, 1.02vw));
+    --u: min(1.75cqh, 1.02cqw);
     grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr) minmax(0, 1fr);
     gap: calc(var(--u) * 3);
     padding: calc(var(--u) * 14) calc(var(--u) * 6) calc(var(--u) * 9);
@@ -296,7 +296,7 @@
     font-size: calc(var(--u) * 6.2);
   }
   .ga-hosts {
-    font-size: calc(var(--u) * 1.4);
+    font-size: max(calc(var(--t-floor, 0px) / var(--fit, 1)), calc(var(--u) * 1.4));
   }
   .ga-date {
     grid-template-columns: auto 1fr;
@@ -304,7 +304,7 @@
     column-gap: calc(var(--u) * 1.4);
     row-gap: 0;
     min-width: 0;
-    font-size: calc(var(--u) * 1.7);
+    font-size: max(calc(var(--t-floor, 0px) / var(--fit, 1)), calc(var(--u) * 1.7));
   }
   .ga-date > :first-child {
     grid-area: month;
@@ -319,7 +319,7 @@
     align-self: start;
   }
   .ga-venue {
-    font-size: calc(var(--u) * 2.2);
+    font-size: max(calc(var(--t-floor, 0px) / var(--fit, 1)), calc(var(--u) * 2.2));
   }
 }
 
@@ -361,11 +361,11 @@
   text-wrap: balance;
 }
 .ga-names {
-  font-size: min(calc(var(--u) * 6.4), calc(105vw / var(--len, 8)));
+  font-size: min(calc(var(--u) * 6.4), calc(105cqw / var(--len, 8)));
 }
-@media (orientation: landscape) and (min-aspect-ratio: 5/4) {
+@container stage (min-aspect-ratio: 5/4) {
   .ga-names {
-    font-size: min(calc(var(--u) * 6.2), calc(40vw / var(--len, 8)));
+    font-size: min(calc(var(--u) * 6.2), calc(40cqw / var(--len, 8)));
   }
 }
 
@@ -376,8 +376,33 @@
 }
 
 /* Desktop reads small at the designed scale: grow the whole unit; the fit hook still keeps it on one screen. */
-@media (orientation: landscape) and (min-aspect-ratio: 5/4) {
+@container stage (min-aspect-ratio: 5/4) {
   .ga {
-    --u: max(calc(var(--u-floor, 0px) / var(--fit, 1)), min(2.45svh, 1.45vw));
+    --u: min(2.45cqh, 1.45cqw);
+  }
+}
+
+/* Floors belong on the words, not on the unit: flooring --u kept the names, the mandala and every gap
+   at full size however far the fit shrank, so phones scrolled. The unit now shrinks freely and each
+   small line holds its own floor (secondary 14px, body 16px). */
+.ga {
+  --u: min(1.45cqh, 2.9cqw);
+}
+.ga-hosts,
+.ga-occasion {
+  font-size: max(calc(var(--t-floor, 0px) / var(--fit, 1)), calc(var(--u) * 1.5));
+}
+.ga-occasion {
+  font-size: max(calc(var(--t-floor, 0px) / var(--fit, 1)), calc(var(--u) * 1.2));
+}
+@container stage (min-aspect-ratio: 5/4) {
+  .ga {
+    --u: min(2.45cqh, 1.45cqw);
+  }
+  .ga-hosts {
+    font-size: max(calc(var(--t-floor, 0px) / var(--fit, 1)), calc(var(--u) * 1.4));
+  }
+  .ga-occasion {
+    font-size: max(calc(var(--t-floor, 0px) / var(--fit, 1)), calc(var(--u) * 1.25));
   }
 }

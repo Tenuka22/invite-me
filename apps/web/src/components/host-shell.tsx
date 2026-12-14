@@ -18,6 +18,7 @@ import { type ReactNode, createContext, useContext, useEffect, useLayoutEffect, 
 import { createPortal } from "react-dom";
 
 import { Brand, BrandMark } from "@/components/brand";
+import { applyTheme, getTheme } from "@/lib/theme";
 import { NewInvitationDialog } from "@/components/new-invitation-dialog";
 
 type Tab = "home" | "invitations" | "profile";
@@ -70,6 +71,7 @@ export function HostShell({ children, signedIn = true }: { children: ReactNode; 
   const [flowOn, setFlowOn] = useState(false);
   const [slot, setSlot] = useState<HTMLElement | null>(null);
   const shell = useMemo(() => ({ openNew: () => setNewOpen(true), setFlowOn, slot }), [slot]);
+  useEffect(() => applyTheme(getTheme()), []);
 
   useLayoutEffect(() => {
     const root = document.documentElement.style;
