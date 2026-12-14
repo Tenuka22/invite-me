@@ -1,13 +1,24 @@
-import { cn } from "@invite-me/ui/lib/utils";
+import {
+  BottomTabBar,
+  Sidebar,
+  SidebarFooter,
+  SidebarGroup,
+  SidebarHeader,
+  SidebarItem,
+  TabBarAction,
+  TabBarItem,
+  TooltipProvider,
+  TopBar,
+  buttonStyles,
+} from "@invite-me/ui/components";
 import { Link, useRouterState } from "@tanstack/react-router";
-import { Home, Mail, Plus, User } from "lucide-react";
+import { Home, Mail, Plus, User, UserPlus } from "lucide-react";
+import { MotionConfig } from "motion/react";
 import { type ReactNode, createContext, useContext, useEffect, useLayoutEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
-import { MotionConfig } from "motion/react";
 
-import { Brand } from "@/components/brand";
+import { Brand, BrandMark } from "@/components/brand";
 import { NewInvitationDialog } from "@/components/new-invitation-dialog";
-import { TooltipProvider, buttonStyles } from "@invite-me/ui/components";
 
 type Tab = "home" | "invitations" | "profile";
 
@@ -21,7 +32,6 @@ function activeTab(pathname: string): Tab | null {
 const NAV = [
   { tab: "home", to: "/", label: "Home", Icon: Home },
   { tab: "invitations", to: "/invitations", label: "Invitations", Icon: Mail },
-  { tab: "profile", to: "/profile", label: "Profile", Icon: User },
 ] as const;
 
 type Shell = { openNew: () => void; setFlowOn: (on: boolean) => void; slot: HTMLElement | null };
@@ -32,8 +42,8 @@ export function useNewInvitation() {
 }
 
 /**
- * Actions for a focused task (edit card, add guest, print). Rendering this hides the tab bar and
- * shows a sticky action bar at the bottom on every screen size; the shell pads the page to match.
+ * Actions for a focused task (edit card, new invitation). Rendering this hides the phone tab bar and
+ * docks the actions at the bottom on every size; the shell pads the page to match.
  */
 export function FlowBar({ children }: { children: ReactNode }) {
   const { setFlowOn, slot } = useContext(ShellContext);
@@ -44,16 +54,14 @@ export function FlowBar({ children }: { children: ReactNode }) {
   return slot ? createPortal(children, slot) : null;
 }
 
-const TAB_BAR = "calc(5.5rem + env(safe-area-inset-bottom))";
 const ACTION_BAR = "calc(4.5rem + env(safe-area-inset-bottom))";
 
 /**
- * The one layout shell. It owns every fixed bar and publishes their heights as `--header-h` and
- * `--bottom-bar-h`; the page body pads itself with them, so nothing is ever covered.
- *
- * - below md: a top bar (brand, New invitation) and a bottom tab bar.
- * - md and up: a top bar with the nav links and one New invitation button.
- * - `flow`: focused tasks (edit, add guest, print) hide the tab bar and show their own action bar.
+ * The one layout shell, three layouts from one IA:
+ * - phones: top bar with the brand, a bottom tab bar with a centred Create;
+ * - tablets: an icon rail and a top bar;
+ * - desktops: the full sidebar and a top bar with the primary "New invitation".
+ * It owns every fixed bar and publishes `--bottom-bar-h` so toasts and pages clear them.
  */
 export function HostShell({ children, signedIn = true }: { children: ReactNode; signedIn?: boolean }) {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
@@ -61,100 +69,116 @@ export function HostShell({ children, signedIn = true }: { children: ReactNode; 
   const [newOpen, setNewOpen] = useState(false);
   const [flowOn, setFlowOn] = useState(false);
   const [slot, setSlot] = useState<HTMLElement | null>(null);
-  const showTabs = signedIn && !flowOn;
-  const bottom = flowOn ? ACTION_BAR : showTabs ? TAB_BAR : "0px";
   const shell = useMemo(() => ({ openNew: () => setNewOpen(true), setFlowOn, slot }), [slot]);
 
   useLayoutEffect(() => {
     const root = document.documentElement.style;
-    root.setProperty("--bar-small", bottom);
-    root.setProperty("--bar-wide", flowOn ? ACTION_BAR : "0px");
+    root.setProperty("--bottom-bar-h", flowOn ? ACTION_BAR : "0px");
     return () => {
-      root.removeProperty("--bar-small");
-      root.removeProperty("--bar-wide");
+      root.removeProperty("--bottom-bar-h");
     };
-  }, [bottom, flowOn]);
+  }, [flowOn]);
+
+  const skip = (
+    <a
+      href="#main"
+      className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-(--z-toast) focus:rounded-md focus:bg-surface-raised focus:px-4 focus:py-3 focus:shadow-overlay"
+    >
+      Skip to content
+    </a>
+  );
+
+  if (!signedIn) {
+    return (
+      <MotionConfig reducedMotion="user">
+        <TooltipProvider>
+          <div className="flex min-h-dvh flex-col">
+            {skip}
+            <TopBar
+              start={<Brand />}
+              end={
+                <Link to="/login" className={buttonStyles({ variant: "primary" })}>
+                  Sign in
+                </Link>
+              }
+            />
+            <main id="main" tabIndex={-1} className="mx-auto w-full max-w-(--content-max) flex-1 px-(--gutter) pt-6 pb-16 outline-none md:pt-10">
+              {children}
+            </main>
+          </div>
+        </TooltipProvider>
+      </MotionConfig>
+    );
+  }
+
+  const nav = (rail: boolean) => (
+    <Sidebar collapsed={rail} density={rail ? "default" : "compact"} className={rail ? "hidden md:flex lg:hidden print:hidden" : "hidden lg:flex print:hidden"}>
+      <SidebarHeader>{rail ? <Link to="/" aria-label="Invite Me home" className="grid size-11 place-items-center text-text"><BrandMark /></Link> : <Brand />}</SidebarHeader>
+      <SidebarGroup>
+        {NAV.map(({ tab, to, label, Icon }) => (
+          <SidebarItem key={tab} icon={Icon} label={label} active={active === tab} render={<Link to={to} />} />
+        ))}
+      </SidebarGroup>
+      <SidebarGroup label="Coming next">
+        <SidebarItem icon={UserPlus} label="Co-hosts" description="Coming soon" disabled />
+      </SidebarGroup>
+      <SidebarFooter>
+        <SidebarItem icon={User} label="Profile" active={active === "profile"} render={<Link to="/profile" />} />
+      </SidebarFooter>
+    </Sidebar>
+  );
 
   return (
     <ShellContext.Provider value={shell}>
       <MotionConfig reducedMotion="user">
-      <TooltipProvider>
-        <div
-          className="flex min-h-dvh flex-col"
-        >
-          <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[70] focus:rounded-md focus:bg-surface-raised focus:px-4 focus:py-3 focus:shadow-overlay">
-            Skip to content
-          </a>
-          <header className="fixed inset-x-0 top-0 z-30 border-b border-border bg-surface/95 backdrop-blur-sm print:hidden" style={{ height: "var(--header-h)" }}>
-            <div className="mx-auto flex h-full w-full max-w-6xl items-center justify-between gap-4 px-(--page-gutter)">
-              <Brand />
-              {signedIn ? (
-                <nav aria-label="Main" className="hidden items-center gap-1 md:flex">
-                  {NAV.map(({ tab, to, label }) => (
-                    <Link
-                      key={tab}
-                      to={to}
-                      aria-current={active === tab ? "page" : undefined}
-                      className={cn("inline-flex min-h-11 items-center rounded-md px-4 font-medium", active === tab ? "bg-success-soft text-success" : "text-text-muted hover:text-text")}
-                    >
-                      {label}
-                    </Link>
-                  ))}
-                </nav>
-              ) : null}
-              {signedIn ? (
-                <>
-                  <button type="button" onClick={() => setNewOpen(true)} className={buttonStyles({ variant: "secondary", size: "icon", className: "md:hidden" })} aria-label="New invitation">
-                    <Plus className="size-6" aria-hidden />
+        <TooltipProvider>
+          <div className="flex min-h-dvh">
+            {skip}
+            {nav(true)}
+            {nav(false)}
+            <div className="flex min-w-0 flex-1 flex-col">
+              <TopBar
+                className="print:hidden"
+                start={
+                  <span className="md:hidden">
+                    <Brand />
+                  </span>
+                }
+                end={
+                  <button type="button" onClick={() => setNewOpen(true)} className={buttonStyles({ variant: "primary", className: "hidden md:inline-flex" })}>
+                    <Plus className="size-5" strokeWidth={1.75} aria-hidden /> New invitation
                   </button>
-                  <button type="button" onClick={() => setNewOpen(true)} className={buttonStyles({ variant: "secondary", className: "hidden md:inline-flex" })}>
-                    <Plus className="size-5" aria-hidden /> New invitation
-                  </button>
-                </>
-              ) : (
-                <Link to="/login" className={buttonStyles({ variant: "primary" })}>
-                  Sign in
-                </Link>
-              )}
+                }
+              />
+              <main
+                id="main"
+                tabIndex={-1}
+                className={
+                  "mx-auto w-full max-w-(--content-max) flex-1 px-(--gutter) pt-5 outline-none md:pt-8 print:max-w-none print:p-0 " +
+                  (flowOn ? "pb-[calc(var(--bottom-bar-h)+2rem)]" : "pb-[calc(var(--tabbar-h)+2rem)] md:pb-12")
+                }
+              >
+                {children}
+              </main>
             </div>
-          </header>
+          </div>
 
-          <main
-            id="main"
-            tabIndex={-1}
-            className="mx-auto w-full max-w-6xl flex-1 px-(--page-gutter) pt-[calc(var(--header-h)+1.5rem)] outline-none print:max-w-none print:p-0"
-            style={{ paddingBottom: "calc(var(--bottom-bar-h) + 2rem)" }}
-          >
-            {children}
-          </main>
-
-          {showTabs ? (
-            <nav aria-label="Main" className="pointer-events-none fixed inset-x-0 bottom-0 z-30 px-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] md:hidden print:hidden">
-              <ul className="pointer-events-auto mx-auto grid h-16 max-w-md grid-cols-3 rounded-lg border border-border bg-surface-raised/95 p-1 shadow-overlay backdrop-blur-sm">
-                {NAV.map(({ tab, to, label, Icon }) => (
-                  <li key={tab}>
-                    <Link
-                      to={to}
-                      aria-current={active === tab ? "page" : undefined}
-                      className={cn("grid h-full place-content-center justify-items-center gap-0.5 rounded-md text-label font-medium", active === tab ? "bg-success-soft text-success" : "text-text-muted")}
-                    >
-                      <Icon className="size-6" strokeWidth={active === tab ? 2.2 : 1.8} aria-hidden />
-                      {label}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </nav>
-          ) : null}
+          {flowOn ? null : (
+            <BottomTabBar label="Main" className="print:hidden">
+              <TabBarItem icon={Home} label="Home" active={active === "home"} render={<Link to="/" />} />
+              <TabBarItem icon={Mail} label="Invitations" active={active === "invitations"} render={<Link to="/invitations" />} />
+              <TabBarAction icon={Plus} label="Create" onClick={() => setNewOpen(true)} />
+              <TabBarItem icon={User} label="Profile" active={active === "profile"} render={<Link to="/profile" />} />
+            </BottomTabBar>
+          )}
 
           {flowOn ? (
-            <div className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-surface-raised/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-sm print:hidden">
-              <div ref={setSlot} className="mx-auto flex h-[4.5rem] w-full max-w-6xl items-center justify-between gap-3 px-(--page-gutter)" />
+            <div className="fixed inset-x-0 bottom-0 z-(--z-nav) border-t border-border bg-surface pb-[env(safe-area-inset-bottom)] md:left-(--rail-w) lg:left-(--sidebar-w) print:hidden">
+              <div ref={setSlot} className="mx-auto flex h-[4.5rem] w-full max-w-(--content-max) items-center justify-between gap-3 px-(--gutter)" />
             </div>
           ) : null}
-        </div>
-        <NewInvitationDialog open={newOpen} onOpenChange={setNewOpen} signedIn={signedIn} />
-      </TooltipProvider>
+          <NewInvitationDialog open={newOpen} onOpenChange={setNewOpen} signedIn={signedIn} />
+        </TooltipProvider>
       </MotionConfig>
     </ShellContext.Provider>
   );

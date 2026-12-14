@@ -1,10 +1,11 @@
 import type { Card, PresetId } from "@invite-me/api/invites/card";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
-import { CheckCircle2, Copy, MailOpen, MoreHorizontal, Pencil, Printer, Send, TriangleAlert, Trash2, Users } from "lucide-react";
+import { CheckCircle2, Copy, MailOpen, MoreHorizontal, Pencil, Printer, Send, TriangleAlert, Trash2 } from "lucide-react";
 import { useState } from "react";
 
-import { InvitationCard, invitationDate, invitationTitle } from "@/components/invitation-card";
+import { invitationDate, invitationTitle } from "@/components/invitation-card";
+import { InvitationThumb } from "@/components/invitation-thumb";
 import { TemplatePicker } from "@/components/new-invitation-dialog";
 import { ListSkeleton } from "@/components/skeletons";
 import { toast } from "@invite-me/ui/components/toast";
@@ -12,7 +13,6 @@ import {
   AlertDialog,
   AlertDialogContent,
   Badge,
-  buttonStyles,
   Button,
   EmptyState,
   Menu,
@@ -25,6 +25,21 @@ import {
 import { orpc } from "@/utils/orpc";
 
 type Invitation = { id: string; card: Card };
+
+/** Whole days from today (host's local date) to a YYYY-MM-DD card date; both read as UTC so DST cannot shift it. */
+export function daysUntil(date: string, now = new Date()) {
+  const [y, m, d] = date.split("-").map(Number);
+  return Math.round((Date.UTC(y!, m! - 1, d!) - Date.UTC(now.getFullYear(), now.getMonth(), now.getDate())) / 86_400_000);
+}
+
+/** "Today", "Tomorrow", "In 12 days", "Took place 3 days ago". */
+export function daysLabel(date: string) {
+  const days = daysUntil(date);
+  if (days === 0) return "Today";
+  if (days === 1) return "Tomorrow";
+  if (days > 1) return `In ${days} days`;
+  return days === -1 ? "Took place yesterday" : `Took place ${-days} days ago`;
+}
 
 function titleCase(text: string) {
   return text.toLowerCase().replace(/(^|\s)\S/g, (c) => c.toUpperCase());
@@ -80,7 +95,6 @@ export function InvitationTile({ invitation }: { invitation: Invitation }) {
   const [confirmDelete, setConfirmDelete] = useState(false);
   const title = invitationTitle(card);
   const venue = venueLine(card);
-  const repliedPercent = summary.total === 0 ? 0 : Math.round((summary.replied / summary.total) * 100);
 
   const remove = useMutation(
     orpc.invitations.remove.mutationOptions({
@@ -121,65 +135,51 @@ export function InvitationTile({ invitation }: { invitation: Invitation }) {
     }
   }
 
+  const replies = summary.loading ? "Counting replies…" : summary.total === 0 ? "No guests yet" : `${summary.replied} of ${summary.total} replied`;
   return (
-    <li className="flex">
-      <div className="flex w-full items-center gap-4 rounded-xl border border-border bg-surface-raised p-3 transition-[border-color] duration-(--duration-base) hover:border-border-strong sm:gap-6 sm:p-4">
-        <Link to="/invitations/$id" params={{ id }} aria-label={`Open ${title}`} className="block w-16 shrink-0 overflow-hidden rounded-md outline-offset-4 sm:w-24">
-          <InvitationCard card={card} className="rounded-md" />
-        </Link>
-
-        <div className="grid min-w-0 flex-1 gap-1.5">
-          <h2 className="min-w-0 text-title">
-            <Link to="/invitations/$id" params={{ id }} className="block truncate py-2.5 -my-2.5 outline-offset-4">
-              {title}
-            </Link>
-          </h2>
-          <div className="grid min-w-0 gap-0.5 text-label text-text-muted">
-            <p>{invitationDate(card)}</p>
-            {venue ? <p className="truncate">{venue}</p> : null}
-          </div>
-          <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-2 text-label">
-            <StatusBadge {...summary} />
-            <span className="flex items-center gap-2 text-text-muted">
-              <Users className="size-4 shrink-0" aria-hidden />
-              {summary.loading ? "Counting replies…" : summary.total === 0 ? "No guests yet" : `${summary.replied} of ${summary.total} replied`}
-              {summary.total > 0 ? (
-                <span aria-hidden className="hidden h-1.5 w-20 overflow-hidden rounded-sm bg-sunken sm:block">
-                  <span className="block h-full rounded-sm bg-success" style={{ width: `${repliedPercent}%` }} />
-                </span>
-              ) : null}
-            </span>
-          </div>
-        </div>
-
-        <div className="flex shrink-0 items-center gap-2">
-          <Link to="/invitations/$id" params={{ id }} className={buttonStyles({ variant: "secondary", className: "hidden sm:inline-flex" })}>
-            Manage
+    <li className="relative flex gap-4 rounded-lg border border-border bg-surface p-3 transition-[border-color] duration-(--duration-fast) hover:border-border-strong has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-2 has-[a:focus-visible]:outline-focus-ring">
+      <InvitationThumb card={card} size="sm" className="shrink-0" />
+      <div className="flex min-w-0 flex-1 flex-col gap-1 py-1">
+        <h2 className="font-ceremony text-title font-medium leading-tight">
+          {/* The link covers the whole tile; the menu sits above it. */}
+          <Link to="/invitations/$id" params={{ id }} className="outline-none after:absolute after:inset-0 after:rounded-lg">
+            {title}
           </Link>
-          <Menu>
-            <MenuTrigger
-              render={<Button variant="secondary" size="icon" aria-label="More actions" disabled={duplicating} />}
-            >
-              <MoreHorizontal className="size-5" aria-hidden />
-            </MenuTrigger>
-            <MenuContent>
-              <MenuItem render={<Link to="/invitations/$id/print" params={{ id }} />}>
-                <Printer className="size-5" aria-hidden />
-                Print or PDF
-              </MenuItem>
-              <MenuItem onClick={() => void duplicate()}>
-                <Copy className="size-5" aria-hidden />
-                Duplicate
-              </MenuItem>
-              <MenuSeparator />
-              <MenuItem danger onClick={() => setConfirmDelete(true)}>
-                <Trash2 className="size-5" aria-hidden />
-                Delete
-              </MenuItem>
-            </MenuContent>
-          </Menu>
+        </h2>
+        <p className="text-label text-text-muted">{invitationDate(card)}</p>
+        {venue ? <p className="truncate text-label text-text-muted">{venue}</p> : null}
+        <p className="text-label font-medium text-ceremony-text">{daysLabel(card.date)}</p>
+        <div className="mt-auto flex flex-wrap items-center gap-x-3 gap-y-1 pt-2 text-label">
+          <StatusBadge {...summary} />
+          <span className="text-text-muted">{replies}</span>
         </div>
       </div>
+      <Menu>
+        <MenuTrigger
+          render={<Button variant="ghost" size="icon" aria-label={`More actions for ${title}`} disabled={duplicating} className="relative z-(--z-sticky) -mr-1 -mt-1 shrink-0" />}
+        >
+          <MoreHorizontal className="size-5" strokeWidth={1.75} aria-hidden />
+        </MenuTrigger>
+        <MenuContent>
+          <MenuItem render={<Link to="/invitations/$id/edit" params={{ id }} />}>
+            <Pencil className="size-5" strokeWidth={1.75} aria-hidden />
+            Edit card
+          </MenuItem>
+          <MenuItem render={<Link to="/invitations/$id/print" params={{ id }} />}>
+            <Printer className="size-5" strokeWidth={1.75} aria-hidden />
+            Print or PDF
+          </MenuItem>
+          <MenuItem onClick={() => void duplicate()}>
+            <Copy className="size-5" strokeWidth={1.75} aria-hidden />
+            Duplicate
+          </MenuItem>
+          <MenuSeparator />
+          <MenuItem danger onClick={() => setConfirmDelete(true)}>
+            <Trash2 className="size-5" strokeWidth={1.75} aria-hidden />
+            Delete
+          </MenuItem>
+        </MenuContent>
+      </Menu>
 
       <AlertDialog open={confirmDelete} onOpenChange={setConfirmDelete}>
         <AlertDialogContent
@@ -235,7 +235,7 @@ export function InvitationList({ title }: { title: string }) {
       ) : empty ? (
         <FirstInvitation />
       ) : (
-        <ul className="grid gap-3">
+        <ul className="grid gap-3 md:grid-cols-2 2xl:grid-cols-3">
           {list.data.map((inv) => (
             <InvitationTile key={inv.id} invitation={inv} />
           ))}

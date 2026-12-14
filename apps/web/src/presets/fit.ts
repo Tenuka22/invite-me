@@ -66,6 +66,8 @@ export function useFit(
         el.style.setProperty("--fit", s.toFixed(2));
         if (!overflows()) return;
       }
+      // A preview or a printed sheet is a fixed picture: keep the smallest fit rather than scroll.
+      if (stage?.classList.contains("is-lite")) return;
       el.style.setProperty("--fit", "1");
       stage?.setAttribute("data-scroll", "");
     };

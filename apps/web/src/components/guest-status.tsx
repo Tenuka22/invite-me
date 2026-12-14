@@ -13,13 +13,13 @@ export type GuestStatus = "confirmed" | "maybe" | "declined" | "awaiting" | "not
 export const STATUS_ORDER: readonly GuestStatus[] = ["confirmed", "maybe", "declined", "awaiting", "not-opened", "not-shared"];
 
 export const STATUS: Record<GuestStatus, { label: string; tone: BadgeTone; icon: LucideIcon; meaning: string }> = {
-  confirmed: { label: "Confirmed", tone: "success", icon: CheckCircle2, meaning: "They replied yes and told you how many are coming." },
+  confirmed: { label: "Coming", tone: "success", icon: CheckCircle2, meaning: "They replied yes and told you how many are coming." },
   maybe: { label: "Maybe", tone: "warning", icon: HelpCircle, meaning: "They replied that they might come." },
-  declined: { label: "Declined", tone: "danger", icon: XCircle, meaning: "They replied that they can't come." },
-  awaiting: { label: "Awaiting reply", tone: "ceremony", icon: Eye, meaning: "They opened the invitation but have not answered yet." },
+  declined: { label: "Can't come", tone: "neutral", icon: XCircle, meaning: "They replied that they can't come." },
+  awaiting: { label: "Opened, no reply", tone: "neutral", icon: Eye, meaning: "They opened the invitation but have not answered yet." },
   "not-opened": { label: "Not opened", tone: "neutral", icon: Mail, meaning: "You shared the link, but they have not opened it yet." },
-  "not-shared": { label: "Not shared", tone: "neutral", icon: Send, meaning: "You have not copied or shared their link yet, and it has not been opened." },
-  revoked: { label: "Link revoked", tone: "danger", icon: Link2Off, meaning: "Their link no longer works." },
+  "not-shared": { label: "Not sent", tone: "neutral", icon: Send, meaning: "You have not copied or shared their link yet, and it has not been opened." },
+  revoked: { label: "Link turned off", tone: "danger", icon: Link2Off, meaning: "Their link no longer works." },
 };
 
 export function guestStatus(party: PartyView): GuestStatus {

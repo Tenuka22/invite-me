@@ -7,10 +7,12 @@ import { AddGuestDialog } from "@/components/add-guest-dialog";
 import { GuestList } from "@/components/guest-manager";
 import { HostMeter } from "@/components/host-meter";
 import { InvitationCard, invitationDate, invitationTitle } from "@/components/invitation-card";
+import { InvitationThumb } from "@/components/invitation-thumb";
 import { NotFound } from "@/components/not-found";
 import { PrintDialog } from "@/components/print-dialog";
 import { toast } from "@invite-me/ui/components/toast";
 import {
+  ActionBar,
   AlertDialog,
   AlertDialogContent,
   Button,
@@ -126,22 +128,23 @@ function InvitationPage() {
   return (
     <div>
       <PageHeader
+        ceremony
         breadcrumbs={<BackLink to="/invitations" label="Invitations" />}
         title={invitationTitle(card)}
         description={[invitationDate(card), place].filter(Boolean).join(" · ")}
         actions={
-          <div className="grid w-full grid-cols-3 gap-2 md:contents">
-            <Button ref={addGuestButton} variant="primary" className="max-md:col-span-3 max-md:w-full" icon={<UserPlus className="size-5" aria-hidden />} onClick={() => setAdding(true)}>
+          <div className="flex flex-wrap gap-2">
+            <Button ref={addGuestButton} variant="primary" className="max-md:hidden" icon={<UserPlus className="size-5" strokeWidth={1.75} aria-hidden />} onClick={() => setAdding(true)}>
               Add guest
             </Button>
-            <Link to="/invitations/$id/edit" params={{ id }} className={buttonStyles({ variant: "secondary", className: "max-md:w-full max-md:gap-1.5 max-md:px-2 whitespace-nowrap" })}>
-              <Pencil className="size-5 max-[24rem]:hidden" aria-hidden /> Edit card
+            <Link to="/invitations/$id/edit" params={{ id }} className={buttonStyles({ variant: "secondary" })}>
+              <Pencil className="size-5" strokeWidth={1.75} aria-hidden /> Edit card
             </Link>
-            <Button variant="secondary" className="whitespace-nowrap max-md:w-full max-md:gap-1.5 max-md:px-2 lg:hidden" icon={<Eye className="size-5 max-[24rem]:hidden" strokeWidth={1.5} aria-hidden />} onClick={() => setPreviewing(true)}>
+            <Button variant="secondary" className="2xl:hidden" icon={<Eye className="size-5" strokeWidth={1.75} aria-hidden />} onClick={() => setPreviewing(true)}>
               Preview
             </Button>
             <Menu>
-              <MenuTrigger className={buttonStyles({ variant: "secondary", size: "icon", className: "max-md:w-full" })} aria-label="More actions">
+              <MenuTrigger className={buttonStyles({ variant: "secondary", size: "icon" })} aria-label="More actions">
                 <MoreHorizontal className="size-5" aria-hidden />
               </MenuTrigger>
               <MenuContent>
@@ -161,27 +164,25 @@ function InvitationPage() {
         }
       />
 
-      <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_17rem] lg:gap-10">
-        <div className="grid min-w-0 gap-6">
+      <div className="grid items-start gap-8 max-md:pb-20 2xl:grid-cols-[minmax(0,1fr)_16rem] 2xl:gap-10">
+        <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-6">
           <HostMeter eventId={id} />
-          <section aria-labelledby="guests" className="grid gap-3">
-            <h2 id="guests" className="font-sans text-title font-semibold">
+          <section aria-labelledby="guests" className="grid grid-cols-[minmax(0,1fr)] gap-3">
+            <h2 id="guests" className="text-title font-semibold">
               Guests
             </h2>
             <GuestList eventId={id} onAddFirst={() => setAdding(true)} />
           </section>
         </div>
 
-        <aside aria-label="Card preview" className="hidden gap-3 lg:sticky lg:top-[calc(var(--header-h)+1.5rem)] lg:grid">
-          <button
-            type="button"
-            aria-label="Open full preview"
-            onClick={() => setPreviewing(true)}
-            className="block w-full overflow-hidden rounded-lg border border-border outline-none transition-transform duration-(--duration-fast) active:scale-[0.99]"
-          >
-            <InvitationCard card={card} />
+        <aside aria-label="Card preview" className="hidden gap-3 2xl:sticky 2xl:top-[calc(var(--header-h)+2rem)] 2xl:grid">
+          <button type="button" aria-label="Open full preview" onClick={() => setPreviewing(true)} className="justify-self-center rounded-lg outline-none transition-transform duration-(--duration-fast) active:scale-[0.99]">
+            <InvitationThumb card={card} size="lg" />
           </button>
-          <Button variant="secondary" icon={<Printer className="size-5" strokeWidth={1.5} aria-hidden />} onClick={() => setPrinting(true)}>
+          <Button variant="secondary" icon={<Eye className="size-5" strokeWidth={1.75} aria-hidden />} onClick={() => setPreviewing(true)}>
+            Full preview
+          </Button>
+          <Button variant="secondary" icon={<Printer className="size-5" strokeWidth={1.75} aria-hidden />} onClick={() => setPrinting(true)}>
             Print or PDF
           </Button>
         </aside>
@@ -194,6 +195,12 @@ function InvitationPage() {
           </div>
         </DialogContent>
       </Dialog>
+
+      <ActionBar className="md:hidden">
+        <Button size="lg" icon={<UserPlus className="size-5" strokeWidth={1.75} aria-hidden />} onClick={() => setAdding(true)}>
+          Add guest
+        </Button>
+      </ActionBar>
 
       <AddGuestDialog eventId={id} open={adding} onOpenChange={setAdding} returnFocus={addGuestButton} />
       <PrintDialog invitationId={id} open={printing} onOpenChange={setPrinting} />

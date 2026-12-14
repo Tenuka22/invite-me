@@ -1,10 +1,10 @@
 import type { PartyView } from "@invite-me/api/invites/store";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Copy, RotateCw, Search, UserPlus, Users } from "lucide-react";
-import { useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { Copy, RotateCw, UserPlus } from "lucide-react";
+import { useMemo, useState } from "react";
 
 import { guestLink, useGuestShare } from "@/components/guest-share";
-import { GuestRow } from "@/components/guest-row";
+import { GuestRow, GuestTableRow } from "@/components/guest-row";
 import { guestStatus, STATUS, STATUS_ORDER, type GuestStatus } from "@/components/guest-status";
 import { POLL_MS } from "@/components/host-meter";
 import { PrintDialog } from "@/components/print-dialog";
@@ -18,41 +18,17 @@ import {
   DialogContent,
   EmptyState,
   FilterChips,
-  Input,
+  SearchField,
   Skeleton,
+  Table,
+  TableBody,
+  TableHead,
+  TableHeader,
+  TableRow,
 } from "@invite-me/ui/components";
 import { orpc } from "@/utils/orpc";
 
 type Filter = "all" | GuestStatus;
-
-/** A horizontally scrolling strip that fades where more content is hidden, so clipping reads as scrollable. */
-function ScrollFade({ children }: { children: ReactNode }) {
-  const box = useRef<HTMLDivElement>(null);
-  const [edge, setEdge] = useState({ start: false, end: false });
-  const measure = () => {
-    const el = box.current?.firstElementChild as HTMLElement | null | undefined;
-    if (!el) return;
-    const start = el.scrollLeft > 4;
-    const end = el.scrollLeft + el.clientWidth < el.scrollWidth - 4;
-    setEdge((prev) => (prev.start === start && prev.end === end ? prev : { start, end }));
-  };
-  useLayoutEffect(() => {
-    measure();
-    const el = box.current?.firstElementChild;
-    if (!el) return;
-    const ro = new ResizeObserver(measure);
-    ro.observe(el);
-    for (const child of Array.from(el.children)) ro.observe(child);
-    void document.fonts?.ready.then(measure);
-    return () => ro.disconnect();
-  });
-  const mask = `linear-gradient(to right, ${edge.start ? "transparent, black 3rem" : "black, black"}, ${edge.end ? "black calc(100% - 3rem), transparent" : "black, black"})`;
-  return (
-    <div ref={box} className="min-w-0" onScrollCapture={measure} style={{ maskImage: mask, WebkitMaskImage: mask }}>
-      {children}
-    </div>
-  );
-}
 
 export function GuestList({ eventId, onAddFirst }: { eventId: string; onAddFirst: () => void }) {
   const queryClient = useQueryClient();
@@ -64,11 +40,11 @@ export function GuestList({ eventId, onAddFirst }: { eventId: string; onAddFirst
   const revoke = useMutation(
     orpc.parties.revoke.mutationOptions({
       onSuccess: async () => {
-        toast.success("Link revoked", { description: "That guest can no longer open the invitation." });
+        toast.success("Link turned off", { description: "That family can no longer open the invitation." });
         setRevoking(null);
         await queryClient.invalidateQueries({ queryKey: orpc.parties.list.queryKey({ input: { eventId } }) });
       },
-      onError: (error) => toast.error("Could not revoke the link", { description: error.message }),
+      onError: (error) => toast.error("Couldn't turn off the link", { description: error.message }),
     }),
   );
   const [query, setQuery] = useState("");
@@ -111,9 +87,9 @@ export function GuestList({ eventId, onAddFirst }: { eventId: string; onAddFirst
   if (parties.data.length === 0) {
     return (
       <EmptyState
-        icon={Users}
+        moonstone
         title="No guests yet"
-        description="Add your first guest to get a private invitation link."
+        description="Add the first family and we'll make their private link, ready for WhatsApp."
         action={
           <Button icon={<UserPlus className="size-5" aria-hidden />} onClick={onAddFirst}>
             Add guest
@@ -123,45 +99,22 @@ export function GuestList({ eventId, onAddFirst }: { eventId: string; onAddFirst
     );
   }
 
+  const actions = { copy: share.copy, share: share.share, whatsapp: share.openWhatsapp, showLink: setLinkOf, print: setPrinting, revoke: setRevoking };
   const needle = query.trim().toLowerCase();
   const visible = [...parties.data]
     .sort((a, b) => b.createdAt - a.createdAt)
     .filter((p) => (filter === "all" || guestStatus(p) === filter) && (!needle || p.displayName.toLowerCase().includes(needle) || (p.seatLabel ?? "").toLowerCase().includes(needle)));
 
   const chips = [
-    { value: "all", label: `All ${parties.data.length}` },
-    ...[...STATUS_ORDER, "revoked" as const]
-      .filter((s) => counts[s])
-      .map((s) => {
-        const Icon = STATUS[s].icon;
-        return { value: s, label: `${STATUS[s].label} ${counts[s]}`, icon: <Icon className="size-4" strokeWidth={1.5} aria-hidden /> };
-      }),
+    { value: "all", label: "All", count: parties.data.length },
+    ...[...STATUS_ORDER, "revoked" as const].filter((s) => counts[s]).map((s) => ({ value: s, label: STATUS[s].label, count: counts[s] })),
   ];
 
   return (
-    <div className="grid gap-4">
-      <div className="grid gap-3 max-md:sticky max-md:top-[var(--header-h)] max-md:z-20 max-md:-mx-(--page-gutter) max-md:bg-background max-md:px-(--page-gutter) max-md:py-2">
-      <div className="relative">
-        <Search className="pointer-events-none absolute left-4 top-1/2 size-5 -translate-y-1/2 text-text-muted" aria-hidden />
-        <Input
-          type="search"
-          aria-label="Search guests"
-          placeholder="e.g. Nimal"
-          autoComplete="off"
-          className="pl-12"
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-        />
-      </div>
-      <ScrollFade>
-        <FilterChips
-          aria-label="Filter guests by status"
-          value={filter}
-          onValueChange={(v) => setFilter(v as Filter)}
-          options={chips}
-          className="snap-x snap-proximity scroll-px-2 [&>*]:snap-start"
-        />
-      </ScrollFade>
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-4">
+      <div className="grid gap-3 lg:grid-cols-[minmax(0,20rem)_minmax(0,1fr)] lg:items-end">
+        <SearchField label="Find a guest" value={query} onValueChange={setQuery} placeholder="Name, family or table" count={needle ? visible.length : undefined} countText={(n) => `${n} ${n === 1 ? "guest matches" : "guests match"}`} />
+        <FilterChips aria-label="Show guests" value={filter} onValueChange={(v) => setFilter(v as Filter)} options={chips} className="lg:justify-end" />
       </div>
 
       {visible.length === 0 ? (
@@ -181,29 +134,41 @@ export function GuestList({ eventId, onAddFirst }: { eventId: string; onAddFirst
           }
         />
       ) : (
-        <ul className="divide-y divide-border overflow-hidden rounded-lg border border-border bg-surface">
-          {visible.map((party) => (
-            <GuestRow
-              key={party.id}
-              party={party}
-              actions={{
-                copy: share.copy,
-                share: share.share,
-                whatsapp: share.openWhatsapp,
-                showLink: setLinkOf,
-                print: setPrinting,
-                revoke: setRevoking,
-              }}
-            />
-          ))}
-        </ul>
+        <>
+          <ul className="divide-y divide-border rounded-lg border border-border bg-surface px-1 lg:hidden">
+            {visible.map((party) => (
+              <GuestRow key={party.id} party={party} actions={actions} />
+            ))}
+          </ul>
+          <div className="hidden lg:block">
+            <Table density="compact">
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Guest</TableHead>
+                  <TableHead>Answer</TableHead>
+                  <TableHead numeric>Seats</TableHead>
+                  <TableHead numeric>Coming</TableHead>
+                  <TableHead>Last activity</TableHead>
+                  <TableHead>
+                    <span className="sr-only">Actions</span>
+                  </TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {visible.map((party) => (
+                  <GuestTableRow key={party.id} party={party} actions={actions} />
+                ))}
+              </TableBody>
+            </Table>
+          </div>
+        </>
       )}
 
       <AlertDialog open={revoking !== null} onOpenChange={(open) => !open && setRevoking(null)}>
         <AlertDialogContent
-          title={`Revoke ${revoking?.displayName ?? "this"} link?`}
-          description="That guest will no longer be able to open the invitation. This can't be undone."
-          confirmLabel="Revoke link"
+          title={`Turn off ${revoking?.displayName ?? "this guest"}'s link?`}
+          description="They won't be able to open the invitation any more. This can't be undone."
+          confirmLabel="Turn off link"
           loading={revoke.isPending}
           onConfirm={() => revoking && revoke.mutate({ id: revoking.id })}
         />

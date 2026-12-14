@@ -1,9 +1,8 @@
 import { useQuery } from "@tanstack/react-query";
 import { Download, Printer, RectangleHorizontal, RectangleVertical } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
-import { createPortal } from "react-dom";
+import { useEffect, useMemo, useRef, useState } from "react";
 
-import { PrintStyle, SIZES, Sheet, SheetPreview, layoutFor, type PrintPayload, type SizeId } from "@/components/print-sheet";
+import { PX_PER_MM, SIZES, SheetPreview, encodePrintJob, layoutFor, type PrintPayload, type SizeId } from "@/components/print-sheet";
 import { toast } from "@invite-me/ui/components/toast";
 import { Button, Dialog, DialogContent, EmptyState, Field, SegmentedControl, Select, Skeleton, Switch } from "@invite-me/ui/components";
 import { ENV } from "@/env.public";
@@ -15,6 +14,56 @@ const DIRECTION_OPTIONS = [
   { value: "portrait", label: "Portrait", icon: <RectangleVertical className="size-5" aria-hidden /> },
   { value: "landscape", label: "Landscape", icon: <RectangleHorizontal className="size-5" aria-hidden /> },
 ];
+
+/**
+ * Prints the job through a hidden copy of `/print-sheet`, the page the server's PDF is made from.
+ * The print starts only once that page has drawn every card (`body[data-ready]`), so the artwork
+ * and fonts are in place before the browser takes its snapshot of the page.
+ */
+function printJob(job: PrintPayload, signal: AbortSignal): Promise<void> {
+  const { pageW, pageH } = layoutFor(job);
+  const { promise, resolve, reject } = Promise.withResolvers<void>();
+  const frame = document.createElement("iframe");
+  frame.title = "Print job";
+  frame.setAttribute("aria-hidden", "true");
+  frame.tabIndex = -1;
+  frame.style.cssText = `position:fixed;left:-10000px;top:0;border:0;width:${pageW * PX_PER_MM}px;height:${pageH * PX_PER_MM}px`;
+
+  const started = Date.now();
+  let poll = 0;
+  const cleanup = () => {
+    window.clearInterval(poll);
+    signal.removeEventListener("abort", onAbort);
+    frame.remove();
+  };
+  const onAbort = () => {
+    cleanup();
+    reject(new DOMException("Printing was cancelled", "AbortError"));
+  };
+  poll = window.setInterval(() => {
+    const win = frame.contentWindow;
+    if (win && frame.contentDocument?.body?.hasAttribute("data-ready")) {
+      window.clearInterval(poll);
+      win.addEventListener(
+        "afterprint",
+        () => {
+          cleanup();
+          resolve();
+        },
+        { once: true },
+      );
+      win.focus();
+      win.print();
+    } else if (Date.now() - started > 45_000) {
+      cleanup();
+      reject(new Error("The card took too long to draw. Try Download PDF instead."));
+    }
+  }, 150);
+  signal.addEventListener("abort", onAbort, { once: true });
+  document.body.append(frame);
+  frame.src = `/print-sheet#${encodePrintJob(job)}`;
+  return promise;
+}
 
 /** Print or save the invitation as a PDF. Preview on the left, the paper and whose card on the right. */
 export function PrintDialog({
@@ -51,10 +100,14 @@ export function PrintStudio({ invitationId, guestId, active = true }: { invitati
   const [who, setWho] = useState<string>(guestId ?? "blank");
   const [busy, setBusy] = useState(false);
   const [printing, setPrinting] = useState(false);
+  const printCancel = useRef<AbortController | null>(null);
 
   useEffect(() => {
     if (active) setWho(guestId ?? "blank");
   }, [active, guestId]);
+
+  // Leaving the page (or closing the dialog) cancels a print that is still drawing.
+  useEffect(() => () => printCancel.current?.abort(), []);
 
   const card = invitation.data?.card;
   const people = guests.data;
@@ -100,17 +153,21 @@ export function PrintStudio({ invitationId, guestId, active = true }: { invitati
     }
   }
 
-  // Browser printing: mount the real-size sheets, let the artwork draw, print, then remove them.
-  function printHere() {
+  async function printHere() {
+    if (!card) return;
+    const controller = new AbortController();
+    printCancel.current = controller;
     setPrinting(true);
-    window.setTimeout(() => window.print(), 1800);
+    try {
+      await printJob({ size, landscape, marks, card, parties: sheets }, controller.signal);
+    } catch (error) {
+      if (!controller.signal.aborted) {
+        toast.error("Could not print", { description: error instanceof Error ? error.message : "Try Download PDF instead." });
+      }
+    } finally {
+      setPrinting(false);
+    }
   }
-  useEffect(() => {
-    if (!printing) return;
-    const done = () => setPrinting(false);
-    window.addEventListener("afterprint", done);
-    return () => window.removeEventListener("afterprint", done);
-  }, [printing]);
 
   const ready = Boolean(card);
 
@@ -119,16 +176,20 @@ export function PrintStudio({ invitationId, guestId, active = true }: { invitati
       {invitation.isError ? (
         <EmptyState title="We can't open that invitation" description="It may have been deleted." action={<Button variant="secondary" onClick={() => void invitation.refetch()}>Retry</Button>} />
       ) : !card ? (
-        <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,22rem)]">
+        <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(22rem,24rem)]">
           <Skeleton className="aspect-[3/4] w-full" />
           <Skeleton className="h-96 w-full" />
         </div>
       ) : (
-        <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,22rem)] lg:gap-10">
+        <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(22rem,24rem)] lg:gap-10">
           <div className="grid min-w-0 gap-3">
-            <div className="grid min-w-0 place-items-center rounded-lg border border-border bg-surface-raised p-4 md:p-6">
-              <SheetPreview card={card} party={sheets[0] ?? null} {...layout} marks={marks} />
-            </div>
+            <SheetPreview
+              card={card}
+              party={sheets[0] ?? null}
+              {...layout}
+              marks={marks}
+              className="h-[min(60vh,40rem)] lg:h-[min(72vh,52rem)]"
+            />
             <p className="text-center text-label text-text-muted">
               {SIZES[size].label} · {landscape ? "Landscape" : "Portrait"} · {SIZES[size].w} × {SIZES[size].h} mm
             </p>
@@ -163,12 +224,12 @@ export function PrintStudio({ invitationId, guestId, active = true }: { invitati
               <ol className="grid list-decimal gap-1.5 pl-5 text-label text-text-muted">
                 <li>Paper: {SIZES[size].label}, {landscape ? "landscape" : "portrait"}.</li>
                 <li>Scale: 100%. Do not fit to page.</li>
-                <li>Margins: none. Turn on background graphics.</li>
+                <li>Margins: none. Colours print as drawn.</li>
               </ol>
             </section>
 
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-1">
-              <Button variant="secondary" disabled={!ready || printing} loading={printing} onClick={printHere} icon={<Printer className="size-5" aria-hidden />}>
+              <Button variant="secondary" disabled={!ready || printing} loading={printing} onClick={() => void printHere()} icon={<Printer className="size-5" aria-hidden />}>
                 Print
               </Button>
               <Button loading={busy} disabled={!ready} onClick={() => void download()} icon={<Download className="size-5" aria-hidden />}>
@@ -178,18 +239,6 @@ export function PrintStudio({ invitationId, guestId, active = true }: { invitati
           </div>
         </div>
       )}
-      {printing && card
-        ? createPortal(
-            <div data-print-root className="hidden print:block">
-              <PrintStyle pageW={layout.pageW} pageH={layout.pageH} />
-              <style>{`@media print { body > *:not([data-print-root]) { display: none !important; } }`}</style>
-              {sheets.map((party, i) => (
-                <Sheet key={party?.displayName ?? `blank-${i}`} card={card} party={party} last={i === sheets.length - 1} {...layout} marks={marks} fit={1} />
-              ))}
-            </div>,
-            document.body,
-          )
-        : null}
     </>
   );
 }

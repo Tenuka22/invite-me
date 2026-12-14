@@ -1,5 +1,5 @@
 import type { Card } from "@invite-me/api/invites/card";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 
 import type { GuestPartyView } from "@/presets/types";
 
@@ -18,6 +18,24 @@ export const PX_PER_MM = 96 / 25.4;
 /** Everything the print page and the server's PDF render need to agree on. */
 export type PrintSpec = { size: SizeId; landscape: boolean; marks: boolean };
 export type PrintPayload = PrintSpec & { card: Card; parties: (GuestPartyView | null)[] };
+
+/** A print job as the `/print-sheet` URL fragment: base64url of its JSON. */
+export function encodePrintJob(job: PrintPayload): string {
+  let binary = "";
+  for (const byte of new TextEncoder().encode(JSON.stringify(job))) binary += String.fromCharCode(byte);
+  return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+
+/** The job in a `/print-sheet` fragment, or null when the fragment is not one. */
+export function decodePrintJob(hash: string): PrintPayload | null {
+  try {
+    const b64 = hash.replace(/^#/, "").replace(/-/g, "+").replace(/_/g, "/");
+    const bytes = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
+    return JSON.parse(new TextDecoder().decode(bytes)) as PrintPayload;
+  } catch {
+    return null;
+  }
+}
 
 /** Page, artwork and crop-mark geometry in millimetres. */
 export function layoutFor({ size, landscape, marks }: PrintSpec) {
@@ -40,28 +58,19 @@ export function PrintStyle({ pageW, pageH }: { pageW: number; pageH: number }) {
     <style>{`
       @page { size: ${pageW}mm ${pageH}mm; margin: 0; }
       @media print {
-        html, body { margin: 0 !important; background: #fff !important; }
+        html, body { margin: 0 !important; background: var(--color-paper) !important; }
+        /* Colours print as drawn, whether or not the visitor ticks "Background graphics". */
+        html, body, body * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
         .print-sheet { zoom: 1 !important; box-shadow: none !important; margin: 0 !important; }
       }
     `}</style>
   );
 }
 
-/** Horizontal padding and border of an element: what its box takes from the room it sits in. */
-function insetX(el: Element) {
-  const s = getComputedStyle(el);
-  return parseFloat(s.paddingLeft) + parseFloat(s.paddingRight) + parseFloat(s.borderLeftWidth) + parseFloat(s.borderRightWidth);
-}
-
-/** Vertical padding and border of an element. */
-function insetY(el: Element) {
-  const s = getComputedStyle(el);
-  return parseFloat(s.paddingTop) + parseFloat(s.paddingBottom) + parseFloat(s.borderTopWidth) + parseFloat(s.borderBottomWidth);
-}
-
 /**
- * The real sheet, scaled down to sit inside a panel. This is the same component the browser prints,
- * so the preview cannot disagree with the paper: it shows the page, the artwork and the crop marks.
+ * The real sheet, fitted inside a stage. The stage is the only surface: the paper is centred in it
+ * at the largest scale that fits both its width and its height. It is the same component the browser
+ * prints, so the preview cannot disagree with the paper.
  */
 export function SheetPreview({
   card,
@@ -72,6 +81,7 @@ export function SheetPreview({
   artH,
   inset,
   marks,
+  className = "",
 }: {
   card: Card;
   party: GuestPartyView | null;
@@ -81,47 +91,43 @@ export function SheetPreview({
   artH: number;
   inset: number;
   marks: boolean;
+  className?: string;
 }) {
-  const studio = useRef<HTMLDivElement>(null);
-  const [room, setRoom] = useState({ width: 0, height: 0 });
-  const width = pageW * PX_PER_MM;
-  const height = pageH * PX_PER_MM;
+  const stage = useRef<HTMLDivElement>(null);
+  const [scale, setScale] = useState(0);
+  const paperW = pageW * PX_PER_MM;
+  const paperH = pageH * PX_PER_MM;
 
-  useEffect(() => {
-    // The room is the column around the panel, less that column's padding, and less the panel's own
-    // padding and border. The panel hugs the paper, so its width must never come from the paper.
-    const frame = studio.current;
-    const host = frame?.parentElement;
-    if (!frame || !host) return;
+  useLayoutEffect(() => {
+    const el = stage.current;
+    if (!el) return;
     const measure = () => {
-      const hostStyle = getComputedStyle(host);
-      const width = host.clientWidth - parseFloat(hostStyle.paddingLeft) - parseFloat(hostStyle.paddingRight) - insetX(frame);
-      // The dialog's height caps the paper; the panel's own padding comes out of that cap.
-      const height = Math.min(560, window.innerHeight * 0.6) - insetY(frame);
-      setRoom((prev) => (prev.width === width && prev.height === height ? prev : { width, height }));
+      const style = getComputedStyle(el);
+      const width = el.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+      const height = el.clientHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom);
+      setScale(Math.max(0, Math.min(width / paperW, height / paperH)));
     };
     measure();
     const observer = new ResizeObserver(measure);
-    observer.observe(host);
-    window.addEventListener("resize", measure);
-    return () => {
-      observer.disconnect();
-      window.removeEventListener("resize", measure);
-    };
-  }, []);
-
-  // The fit is a pure function of the room, so the paper can never spill outside the preview.
-  const scale = room.width > 0 ? Math.min(room.width / width, room.height / height, 1) : 0;
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [paperW, paperH]);
 
   return (
-    <div ref={studio} className="mx-auto grid w-fit min-w-0 justify-items-center rounded-lg border border-border bg-surface p-4">
-      <div className="relative" style={{ width: width * scale, height: height * scale }}>
-        <div className="absolute left-0 top-0 origin-top-left" style={{ width, height, transform: `scale(${scale})` }}>
-          {scale > 0 ? (
+    <div
+      ref={stage}
+      className={`relative grid min-w-0 place-items-center overflow-hidden rounded-lg bg-sunken p-4 md:p-6 ${className}`}
+    >
+      {scale > 0 ? (
+        <div className="relative" style={{ width: paperW * scale, height: paperH * scale }}>
+          <div
+            className="absolute left-0 top-0 origin-top-left [&_.print-sheet]:m-0"
+            style={{ width: paperW, height: paperH, transform: `scale(${scale})` }}
+          >
             <Sheet card={card} party={party} last pageW={pageW} pageH={pageH} artW={artW} artH={artH} inset={inset} marks={marks} fit={1} />
-          ) : null}
+          </div>
         </div>
-      </div>
+      ) : null}
     </div>
   );
 }

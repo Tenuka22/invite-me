@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 
-import { type PrintPayload, PrintStyle, Sheet, layoutFor } from "@/components/print-sheet";
+import { type PrintPayload, PrintStyle, Sheet, decodePrintJob, layoutFor } from "@/components/print-sheet";
 
 /**
  * The sheets exactly as they print, with the job in the URL fragment (`#<base64url json>`). The
@@ -14,19 +14,9 @@ export const Route = createFileRoute("/print-sheet")({
   component: PrintSheet,
 });
 
-function decode(hash: string): PrintPayload | null {
-  try {
-    const b64 = hash.replace(/^#/, "").replace(/-/g, "+").replace(/_/g, "/");
-    const bytes = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
-    return JSON.parse(new TextDecoder().decode(bytes)) as PrintPayload;
-  } catch {
-    return null;
-  }
-}
-
 function PrintSheet() {
   const [job, setJob] = useState<PrintPayload | null>(null);
-  useEffect(() => setJob(decode(window.location.hash)), []);
+  useEffect(() => setJob(decodePrintJob(window.location.hash)), []);
 
   const count = job?.parties.length ?? 0;
   useEffect(() => {

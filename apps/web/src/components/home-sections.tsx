@@ -1,12 +1,15 @@
 import type { Card } from "@invite-me/api/invites/card";
+import { Badge, Button, EmptyState, PageHeader, Skeleton, buttonStyles } from "@invite-me/ui/components";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { ArrowDown, Plus } from "lucide-react";
+import { ArrowDown, CalendarHeart, Pencil, Plus, Users } from "lucide-react";
 import { useMemo } from "react";
 
+import { HostMeter } from "@/components/host-meter";
 import { InvitationCard, invitationDate, invitationTitle } from "@/components/invitation-card";
-import { StatusBadge, useSummary, venueLine } from "@/components/invitation-tile";
-import { Skeleton, buttonStyles } from "@invite-me/ui/components";
+import { InvitationThumb } from "@/components/invitation-thumb";
+import { InvitationTile, daysLabel, daysUntil, venueLine } from "@/components/invitation-tile";
+import { useNewInvitation } from "@/components/host-shell";
 import { SAMPLE_PARTY, sampleCard } from "@/presets/sample";
 import { orpc } from "@/utils/orpc";
 
@@ -16,157 +19,122 @@ export function HomeHero() {
   return (
     <section aria-labelledby="hero-title" className="grid items-center gap-10 pt-4 md:grid-cols-[minmax(0,1fr)_minmax(0,22rem)] md:gap-16 md:pt-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,26rem)]">
       <div className="grid max-w-xl gap-6">
-        <h1 id="hero-title" className="text-balance text-[clamp(2.75rem,1.4rem+3.4vw,4.5rem)] leading-[1.02] tracking-[-0.02em]">
+        <h1 id="hero-title" className="font-ceremony text-display-lg font-medium md:text-[3.5rem] md:leading-[1.05]">
           One invitation, a private link for every family
         </h1>
-        <p className="max-w-[60ch] text-pretty text-body text-text-muted">
+        <p className="max-w-[60ch] text-lead text-text-muted">
           Make a design your own, add each family as a guest and send them a link only they can open. See who has opened it and who is coming. Print or save a PDF when you want paper.
         </p>
         <div>
           <a href="#designs" className={buttonStyles({ variant: "primary", size: "lg" })}>
             Pick a design
-            <ArrowDown className="size-5" aria-hidden />
+            <ArrowDown className="size-5" strokeWidth={1.75} aria-hidden />
           </a>
         </div>
       </div>
-      <div className="relative w-full">
-        <span aria-hidden className="pointer-events-none absolute -inset-6 hidden rounded-full border border-[var(--ceremony)] md:block" />
-        <div className="relative rounded-xl border border-border bg-surface p-5 md:p-6">
-          <InvitationCard card={card} party={SAMPLE_PARTY} className="rounded-lg shadow-overlay" label="Beira Dusk preview" />
-        </div>
+      <div className="relative w-full rounded-xl border border-border bg-surface p-5 md:p-6">
+        <InvitationCard card={card} party={SAMPLE_PARTY} className="rounded-lg shadow-overlay" label="Beira Dusk preview" />
       </div>
     </section>
   );
 }
 
-/** Your invitation in progress: the one card to pick up where you left off. */
-export function ResumeInvitation() {
+type Invitation = { id: string; card: Card };
+
+/** Signed-in home: the next wedding up front with its replies, then every other invitation. */
+export function HostHome({ name }: { name: string | null }) {
+  const openNew = useNewInvitation();
   const list = useQuery(orpc.invitations.list.queryOptions());
-  const latest = list.data?.[0];
+  const { next, rest } = useMemo(() => {
+    const all = list.data ?? [];
+    // Next up: the soonest wedding that hasn't happened; if all are past, the newest one.
+    const upcoming = all.filter((i) => daysUntil(i.card.date) >= 0).sort((a, b) => a.card.date.localeCompare(b.card.date));
+    const first: Invitation | undefined = upcoming[0] ?? all[0];
+    return { next: first, rest: all.filter((i) => i.id !== first?.id) };
+  }, [list.data]);
+
+  const greeting = name ? `Welcome back, ${name}` : "Welcome back";
+  const summary = list.data
+    ? list.data.length === 0
+      ? "Let's make your first invitation."
+      : `${list.data.length} ${list.data.length === 1 ? "invitation" : "invitations"}${next ? ` · next is ${invitationTitle(next.card)}, ${daysLabel(next.card.date).toLowerCase()}` : ""}`
+    : undefined;
+
   return (
-    <section aria-labelledby="resume-title" className="grid gap-3">
-      <h2 id="resume-title" className="text-title">
-        Continue where you left off
-      </h2>
-      {list.isPending ? (
-        <Skeleton className="h-40 w-full rounded-xl" />
-      ) : latest ? (
-        <Resume id={latest.id} card={latest.card} />
-      ) : null}
-    </section>
+    <div className="grid gap-8 md:gap-10">
+      <PageHeader title={greeting} description={summary} className="mb-0" />
+      {list.isError ? (
+        <EmptyState title="We couldn't load your invitations" description="Check your connection and try again." action={<Button onClick={() => void list.refetch()}>Try again</Button>} />
+      ) : !list.data ? (
+        <Skeleton className="h-72 w-full rounded-lg" />
+      ) : !next ? (
+        <EmptyState
+          moonstone
+          title="No invitations yet"
+          description="Pick a design, add your names and date, then send each family their own link."
+          action={
+            <Button size="lg" icon={<Plus className="size-5" strokeWidth={1.75} aria-hidden />} onClick={openNew}>
+              Create an invitation
+            </Button>
+          }
+        />
+      ) : (
+        <>
+          <NextUp invitation={next} />
+          {rest.length > 0 ? (
+            <section aria-labelledby="others" className="grid gap-4">
+              <div className="flex items-end justify-between gap-3">
+                <h2 id="others" className="text-title font-semibold">
+                  Your other invitations
+                </h2>
+                <Link to="/invitations" className={buttonStyles({ variant: "link", className: "text-label" })}>
+                  See all
+                </Link>
+              </div>
+              <ul className="grid gap-3 md:grid-cols-2 2xl:grid-cols-3">
+                {rest.slice(0, 6).map((inv) => (
+                  <InvitationTile key={inv.id} invitation={inv} />
+                ))}
+              </ul>
+            </section>
+          ) : null}
+        </>
+      )}
+    </div>
   );
 }
 
-function Resume({ id, card }: { id: string; card: Card }) {
-  const summary = useSummary(id);
+/** The one invitation that matters most right now: its card, its countdown, who is coming. */
+function NextUp({ invitation: { id, card } }: { invitation: Invitation }) {
   const venue = venueLine(card);
   return (
-    <div className="grid w-full gap-5 rounded-xl border border-border bg-surface-raised p-4 sm:grid-cols-[auto_1fr] sm:items-center sm:gap-6 sm:p-5">
-      <div className="mx-auto w-40 shrink-0 overflow-hidden rounded-md sm:mx-0 sm:w-36">
-        <InvitationCard card={card} className="rounded-md" />
-      </div>
-      <div className="grid min-w-0 gap-3">
+    <section aria-labelledby="next-up" className="grid gap-5 rounded-xl border border-border bg-surface p-4 md:grid-cols-[auto_minmax(0,1fr)] md:gap-8 md:p-6">
+      <Link to="/invitations/$id" params={{ id }} aria-label={`Open ${invitationTitle(card)}`} className="justify-self-center rounded-lg md:justify-self-start">
+        <InvitationThumb card={card} size="md" className="md:w-48" />
+      </Link>
+      <div className="grid min-w-0 content-center gap-5">
         <div className="grid gap-1">
-          <p className="text-title font-semibold">{invitationTitle(card)}</p>
-          <p className="text-label text-text-muted">
+          <h2 id="next-up" className="font-ceremony text-display font-medium">
+            {invitationTitle(card)}
+          </h2>
+          <p className="text-text-muted">
             {invitationDate(card)}
             {venue ? ` · ${venue}` : ""}
           </p>
+          <Badge tone="ceremony" icon={CalendarHeart} className="mt-2 w-fit">
+            {daysLabel(card.date)}
+          </Badge>
         </div>
-        <div className="flex flex-wrap items-center gap-3 text-label">
-          <StatusBadge {...summary} />
-          <span className="text-text-muted">{summary.loading ? "Counting replies…" : summary.total === 0 ? "No guests yet" : `${summary.replied} of ${summary.total} replied`}</span>
-        </div>
-        <div className="flex flex-wrap gap-3">
+        <HostMeter eventId={id} framed={false} />
+        <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
           <Link to="/invitations/$id" params={{ id }} className={buttonStyles({ variant: "primary" })}>
-            Open guests
+            <Users className="size-5" strokeWidth={1.75} aria-hidden /> Guests
           </Link>
           <Link to="/invitations/$id/edit" params={{ id }} className={buttonStyles({ variant: "secondary" })}>
-            Edit card
+            <Pencil className="size-5" strokeWidth={1.75} aria-hidden /> Edit card
           </Link>
         </div>
       </div>
-    </div>
-  );
-}
-
-/** Your other upcoming events, soonest first, each with its replies and days to go. The one resumed above is left out. */
-export function UpcomingEvents() {
-  const list = useQuery(orpc.invitations.list.queryOptions());
-  if (!list.data) return null;
-  const today = localDate(new Date());
-  const resumedId = list.data[0]?.id;
-  const upcoming = list.data
-    .filter((inv) => inv.id !== resumedId && inv.card.date >= today)
-    .sort((a, b) => a.card.date.localeCompare(b.card.date))
-    .slice(0, 4);
-  return (
-    <section aria-labelledby="upcoming-title" className="grid gap-3">
-      <h2 id="upcoming-title" className="text-title">
-        Upcoming
-      </h2>
-      {upcoming.length === 0 ? (
-        <p className="text-body text-text-muted">No other upcoming events. Past ones stay in Invitations.</p>
-      ) : (
-        <ul className="grid divide-y divide-border rounded-xl border border-border bg-surface-raised">
-          {upcoming.map((inv) => (
-            <UpcomingRow key={inv.id} id={inv.id} card={inv.card} today={today} />
-          ))}
-        </ul>
-      )}
     </section>
-  );
-}
-
-function UpcomingRow({ id, card, today }: { id: string; card: Card; today: string }) {
-  const summary = useSummary(id);
-  const venue = venueLine(card);
-  const days = daysUntil(card.date, today);
-  const replies = summary.loading ? "Counting replies…" : summary.total === 0 ? "No guests yet" : `${summary.replied} of ${summary.total} replied`;
-  return (
-    <li>
-      <Link to="/invitations/$id" params={{ id }} className="flex items-center gap-4 rounded-xl px-4 py-3 transition-colors duration-(--duration-fast) hover:bg-sunken">
-        <span className="grid min-w-0 flex-1 gap-1.5">
-          <span className="truncate font-semibold">{invitationTitle(card)}</span>
-          <span className="text-label text-text-muted">{invitationDate(card)}</span>
-          {venue ? <span className="truncate text-label text-text-muted">{venue}</span> : null}
-          <span className="flex flex-wrap items-center gap-x-3 gap-y-1 text-label">
-            <StatusBadge {...summary} />
-            <span className="text-text-muted">{replies}</span>
-          </span>
-        </span>
-        <span className="shrink-0 text-right">
-          <span className="block text-title font-semibold tabular-nums">{days === 0 ? "Today" : days}</span>
-          {days === 0 ? null : <span className="block text-label text-text-muted">{days === 1 ? "day to go" : "days to go"}</span>}
-        </span>
-      </Link>
-    </li>
-  );
-}
-
-/** Today's date as YYYY-MM-DD in the host's local time, the format card dates are stored in. */
-function localDate(now: Date) {
-  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
-}
-
-/** Whole days from `today` to a YYYY-MM-DD date. Both are read as UTC so DST cannot shift the count. */
-function daysUntil(date: string, today: string) {
-  const [y, m, d] = date.split("-").map(Number);
-  const [ty, tm, td] = today.split("-").map(Number);
-  return Math.round((Date.UTC(y, m - 1, d) - Date.UTC(ty, tm - 1, td)) / 86_400_000);
-}
-
-/** Secondary routes for a signed-in host, kept off the one-primary home screen. */
-export function QuickActions() {
-  return (
-    <div className="flex flex-wrap gap-3">
-      <Link to="/invitations/new" className={buttonStyles({ variant: "secondary" })}>
-        <Plus className="size-5" aria-hidden />
-        New invitation
-      </Link>
-      <Link to="/invitations" className={buttonStyles({ variant: "ghost" })}>
-        All invitations
-      </Link>
-    </div>
   );
 }

@@ -70,6 +70,12 @@
   --t-floor: 14px;
   --b-floor: 16px;
 }
+/* Previews, thumbnails and print are a scaled picture of the card, not text a guest reads at this size: no floors, never scroll. */
+.stage.is-lite {
+  --u-floor: 0px;
+  --t-floor: 0px;
+  --b-floor: 0px;
+}
 
 .stage {
   position: relative;
