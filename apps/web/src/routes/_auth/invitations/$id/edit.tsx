@@ -72,7 +72,7 @@ const RAIL = [
   { id: "hosts", label: "Hosts" },
   { id: "wording", label: "Wording" },
   { id: "schedule", label: "Event schedule" },
-  { id: "greetings", label: "Greetings" },
+  { id: "greetings", label: "Contacts" },
   { id: "design", label: "Design & look" },
   { id: "rules", label: "Rules" },
 ] as const;

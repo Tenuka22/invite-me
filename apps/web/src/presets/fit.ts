@@ -78,8 +78,17 @@ export function useFit(
     if (floating) ro.observe(floating);
     window.addEventListener("resize", run);
     void document.fonts?.ready.then(run);
+    // Entrance animations scale and move the words; measure again once they settle.
+    let settle = 0;
+    const afterMotion = () => {
+      cancelAnimationFrame(settle);
+      settle = requestAnimationFrame(run);
+    };
+    el.addEventListener("animationend", afterMotion);
     return () => {
       ro.disconnect();
+      cancelAnimationFrame(settle);
+      el.removeEventListener("animationend", afterMotion);
       window.removeEventListener("resize", run);
     };
     // biome-ignore lint/correctness/useExhaustiveDependencies: re-fit when the card text changes

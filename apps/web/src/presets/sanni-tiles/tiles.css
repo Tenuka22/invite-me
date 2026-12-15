@@ -237,3 +237,25 @@
     --u: min(1.9cqh, 1.3cqw);
   }
 }
+
+/* Boxed on desktop (see stage.css): the box is already the card on a dark table, so the paper fills it. */
+@media (orientation: landscape) and (min-aspect-ratio: 5/4) and (min-height: 37.5rem) {
+  .stage:not(.is-lite) .st {
+    background: var(--st-paper);
+  }
+}
+
+/* Portrait: the tiles give way before the words do. On short screens the grid narrows with the
+   height, so the names keep their size instead of the fit shrinking everything. */
+@container stage (max-aspect-ratio: 5/4) {
+  .st-grid {
+    width: min(100%, 52cqh);
+  }
+}
+@media (orientation: landscape) and (min-aspect-ratio: 5/4) and (min-height: 37.5rem) {
+  .stage:not(.is-lite) .st-card {
+    inset: 0 0 var(--bar);
+    border-radius: 0;
+    box-shadow: none;
+  }
+}

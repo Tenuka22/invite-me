@@ -340,3 +340,15 @@
     --u: min(1.9cqh, 1.3cqw);
   }
 }
+
+/* Boxed on desktop (see stage.css): the box is already the card on a dark table, so the paper fills it. */
+@media (orientation: landscape) and (min-aspect-ratio: 5/4) and (min-height: 37.5rem) {
+  .stage:not(.is-lite) .cp {
+    background: var(--cp-paper);
+  }
+  .stage:not(.is-lite) .cp-card {
+    inset: 0 0 var(--bar);
+    border-radius: 0;
+    box-shadow: none;
+  }
+}
