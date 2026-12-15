@@ -340,6 +340,38 @@
   }
 }
 
+/* Colour blocks keep their hue in dark mode, so everything inside them reads with the light palette
+   (dark ink on yellow, lilac, coral and sky), whatever the host theme is. */
+.bg-sun,
+.bg-lilac,
+.bg-coral,
+.bg-sky {
+  color-scheme: light;
+  --background: #fbf5ea;
+  --surface: #fffcf6;
+  --surface-raised: #ffffff;
+  --sunken: #f1e7d3;
+  --border: #ddd0ea;
+  --border-strong: #62508f;
+  --text: #26104f;
+  --text-muted: #55467a;
+  --text-placeholder: #6b5d8e;
+  --primary: #3b1d8a;
+  --primary-hover: #2c1470;
+  --primary-soft: #e7dafb;
+  --primary-foreground: #ffffff;
+  --ceremony-text: #a63a10;
+  --ceremony-soft: #ffe3d2;
+  --success: #1b6b3a;
+  --success-soft: #dff0e2;
+  --warning: #7a5a00;
+  --warning-soft: #fbf0b8;
+  --danger: #b42318;
+  --danger-soft: #ffdcd2;
+  --focus-ring: #3b1d8a;
+  color: var(--text);
+}
+
 /* Marquee band: the tomato ticker repeats its line; reduced motion parks it. */
 @keyframes marquee {
   to {
