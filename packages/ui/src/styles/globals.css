@@ -409,3 +409,13 @@
     animation: none;
   }
 }
+
+/* Height of the phone tab bar; the shell points --tabbar-h at it while the bar shows. */
+:root {
+  --tabbar-on: calc(5rem + env(safe-area-inset-bottom));
+}
+@media (min-width: 48rem) {
+  :root {
+    --tabbar-on: 0px;
+  }
+}

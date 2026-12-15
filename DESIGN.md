@@ -39,7 +39,7 @@ Tokens live in one file: `packages/ui/src/styles/globals.css`. Primitives live i
 
 **Joy.** Cream paper, deep-violet ink, and flat colour fields: tomato, lilac, sun yellow, coral. Headlines are a heavy high-contrast serif (Gloock) tracked tight; small labels and every button are DM Mono capitals; buttons are outlined pills, often paired with a round arrow button that fills together on hover. Shapes are flat blobs and clouds, plus Trazo crayon stickers; avatars come from Winkfold. Cards stand on a hard violet or lilac shelf on marketing pages only.
 
-**Navigation is one centred pill** (`NavBar`: brand, destinations, one primary action) on every size. There is no sidebar, rail or tab bar.
+**Navigation is one centred pill** (`NavBar`: brand, destinations, one primary action) on every size. Below 768px the same destinations become a floating dark bottom tab bar (`BottomNav`: Home, Invites, round Create, Profile). There is no sidebar or rail.
 
 Invitation previews are the artwork alone: no dark table, no outline, no forced rounding. Each preset draws its own edges.
 

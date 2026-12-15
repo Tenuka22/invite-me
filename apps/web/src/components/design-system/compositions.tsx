@@ -1,6 +1,5 @@
 import { sampleCard } from "@/presets/sample";
 import {
-  ActionBar,
   Badge,
   Breadcrumbs,
   Button,
@@ -14,6 +13,9 @@ import {
   PageHeader,
   SearchField,
   SearchTrigger,
+  BottomNav,
+  BottomNavAction,
+  BottomNavItem,
   NavAction,
   NavBar,
   NavLink,
@@ -105,9 +107,14 @@ function CompositionNav() {
 export function MobileComposition() {
   const { query, setQuery, filter, setFilter, rows } = useGuests();
   return (
-    <div className="min-h-dvh bg-background pb-24">
-      <CompositionNav />
-      <main className="grid gap-5 px-(--gutter) pt-[calc(var(--header-h)+0.5rem)]">
+    <div className="min-h-dvh bg-background pb-40">
+      <BottomNav>
+        <BottomNavItem label="Home" icon={Home} href="#" />
+        <BottomNavItem label="Invites" icon={Mail} active href="#" />
+        <BottomNavAction label="New invitation" icon={Plus} />
+        <BottomNavItem label="Profile" icon={User} href="#" />
+      </BottomNav>
+      <main className="grid gap-5 px-(--gutter) pt-6">
         <div className="flex items-center gap-4">
           <InvitationThumb card={sampleCard("traditional-golden-caller")} size="sm" />
           <div className="min-w-0">
@@ -137,11 +144,11 @@ export function MobileComposition() {
           ))}
         </ul>
       </main>
-      <ActionBar>
+      <div className="fixed inset-x-0 bottom-24 z-(--z-nav) flex justify-center px-4 md:hidden">
         <Button size="lg" icon={<UserPlus className="size-5" strokeWidth={1.75} aria-hidden />}>
           Add guest
         </Button>
-      </ActionBar>
+      </div>
     </div>
   );
 }

@@ -155,10 +155,10 @@ function InvitationPage() {
             <Link to="/invitations/$id/edit" params={{ id }} className={buttonStyles({ variant: "secondary" })}>
               <Pencil className="size-5" strokeWidth={1.75} aria-hidden /> Edit card
             </Link>
-            <Button variant="secondary" icon={<Eye className="size-5" strokeWidth={1.75} aria-hidden />} onClick={() => setPreviewing(true)}>
+            <Button variant="secondary" className="max-md:hidden" icon={<Eye className="size-5" strokeWidth={1.75} aria-hidden />} onClick={() => setPreviewing(true)}>
               Preview
             </Button>
-            <Button variant="secondary" icon={<Printer className="size-5" strokeWidth={1.75} aria-hidden />} onClick={() => setPrinting(true)}>
+            <Button variant="secondary" className="max-md:hidden" icon={<Printer className="size-5" strokeWidth={1.75} aria-hidden />} onClick={() => setPrinting(true)}>
               Print or PDF
             </Button>
             <Menu>
@@ -166,6 +166,12 @@ function InvitationPage() {
                 <MoreHorizontal className="size-5" aria-hidden />
               </MenuTrigger>
               <MenuContent>
+                <MenuItem className="md:hidden" onClick={() => setPreviewing(true)}>
+                  <Eye className="size-5" aria-hidden /> Preview
+                </MenuItem>
+                <MenuItem className="md:hidden" onClick={() => setPrinting(true)}>
+                  <Printer className="size-5" aria-hidden /> Print or PDF
+                </MenuItem>
                 <MenuItem disabled={duplicating} onClick={() => void duplicate()}>
                   <Copy className="size-5" aria-hidden /> Duplicate
                 </MenuItem>
@@ -209,6 +215,7 @@ function InvitationPage() {
 
       <CardPreview card={card} open={previewing} onOpenChange={setPreviewing} />
 
+      <div className="h-24 md:hidden" aria-hidden />
       <ActionBar className="md:hidden">
         <Button size="lg" icon={<UserPlus className="size-5" strokeWidth={1.75} aria-hidden />} onClick={() => setAdding(true)}>
           Add guest
@@ -252,7 +259,7 @@ function NeedsNudge({ parties, eventId, onSend }: { parties: PartyView[]; eventI
             <li key={party.id} className="flex items-center gap-3 rounded-lg border border-border bg-surface-raised p-3">
               <AgeAvatar group={party.ageGroup ?? "adult"} name={party.displayName} gender={party.gender} couple={party.invitedAs === "couple"} className="size-12" />
               <div className="grid min-w-0 flex-1 justify-items-start gap-1">
-                <p className="truncate font-semibold">{party.displayName}</p>
+                <p className="max-w-full truncate font-semibold">{party.displayName}</p>
                 <StatusBadge status={guestStatus(party)} />
               </div>
               <Button variant="secondary" size="icon" aria-label={`Send ${party.displayName} their link`} onClick={() => onSend(party)}>

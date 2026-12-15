@@ -1,4 +1,4 @@
-import { NavAction, NavBar, NavLink, TooltipProvider } from "@invite-me/ui/components";
+import { BottomNav, BottomNavAction, BottomNavItem, NavAction, NavBar, NavLink, TooltipProvider } from "@invite-me/ui/components";
 import { Link, useRouterState } from "@tanstack/react-router";
 import { Home, LogIn, Mail, Palette, Plus, User, Users } from "lucide-react";
 import { MotionConfig } from "motion/react";
@@ -76,10 +76,12 @@ export function HostShell({ children, signedIn = true, bleed = false }: { childr
   useLayoutEffect(() => {
     const root = document.documentElement.style;
     root.setProperty("--bottom-bar-h", flowOn ? ACTION_BAR : "0px");
+    if (signedIn && !flowOn) root.setProperty("--tabbar-h", "var(--tabbar-on)");
     return () => {
       root.removeProperty("--bottom-bar-h");
+      root.removeProperty("--tabbar-h");
     };
-  }, [flowOn]);
+  }, [flowOn, signedIn]);
 
   const main = (
     <main
@@ -89,7 +91,8 @@ export function HostShell({ children, signedIn = true, bleed = false }: { childr
         bleed
           ? "w-full flex-1 outline-none"
           : "mx-auto w-full max-w-(--content-max) flex-1 px-(--gutter) pt-[calc(var(--header-h)+0.5rem)] outline-none print:max-w-none print:p-0 " +
-            (flowOn ? "pb-[calc(var(--bottom-bar-h)+2rem)]" : "pb-16")
+            (signedIn ? "max-md:pt-6 " : "") +
+            (flowOn ? "pb-[calc(var(--bottom-bar-h)+2rem)]" : signedIn ? "pb-16 max-md:pb-[calc(6rem+env(safe-area-inset-bottom))]" : "pb-16")
       }
     >
       {children}
@@ -125,7 +128,7 @@ export function HostShell({ children, signedIn = true, bleed = false }: { childr
         <TooltipProvider>
           <div className="flex min-h-dvh flex-col">
             {SKIP}
-            <NavBar>
+            <NavBar className="max-md:hidden">
               <NavBrand />
               <NavLink label="Home" icon={Home} active={active === "home"} render={<Link to="/" />} />
               <NavLink label="Invitations" icon={Mail} active={active === "invitations"} render={<Link to="/invitations" />} />
@@ -135,6 +138,14 @@ export function HostShell({ children, signedIn = true, bleed = false }: { childr
             {main}
           </div>
 
+          {flowOn ? null : (
+            <BottomNav>
+              <BottomNavItem label="Home" icon={Home} active={active === "home"} render={<Link to="/" />} />
+              <BottomNavItem label="Invites" icon={Mail} active={active === "invitations"} render={<Link to="/invitations" />} />
+              <BottomNavAction label="New invitation" icon={Plus} onClick={() => setNewOpen(true)} />
+              <BottomNavItem label="Profile" icon={User} active={active === "profile"} render={<Link to="/profile" />} />
+            </BottomNav>
+          )}
           {flowOn ? (
             <div className="fixed inset-x-0 bottom-0 z-(--z-nav) border-t border-border bg-surface pb-[env(safe-area-inset-bottom)] print:hidden">
               <div ref={setSlot} className="mx-auto flex h-[4.5rem] w-full max-w-(--content-max) items-center justify-between gap-3 px-(--gutter)" />
