@@ -58,5 +58,8 @@
   "repository": {
     "type": "git",
     "url": "https://github.com/Tenuka22/invite-me.git"
+  },
+  "patchedDependencies": {
+    "@alchemy.run/cloudflare@2.0.0-beta.86": "patches/@alchemy.run%2Fcloudflare@2.0.0-beta.86.patch"
   }
 }

@@ -186,7 +186,7 @@ function Editor({ id, initial }: { id: string; initial: Card }) {
 
       <div className="sticky top-[var(--header-h,4rem)] z-10 flex items-center gap-3 border-b border-border bg-background py-2 lg:hidden">
         <div className="w-10 shrink-0">
-          <InvitationCard card={draft} mode="print" className="rounded-md border border-border" />
+          <InvitationCard card={draft} mode="print"  />
         </div>
         <p className="min-w-0 flex-1 text-label text-text-muted">Live preview</p>
         <Button variant="secondary" icon={<Eye className="size-5" strokeWidth={1.75} aria-hidden />} onClick={() => setPreviewOpen(true)}>
@@ -266,7 +266,7 @@ function Editor({ id, initial }: { id: string; initial: Card }) {
           <div className="grid place-items-center rounded-xl bg-sunken p-4 xl:p-6">
             {/* Fits above the action bar, so the whole card is always in view. */}
             <div className="w-full" style={{ maxWidth: "min(100%, calc((100dvh - 15rem) * 0.5625))" }}>
-              <InvitationCard card={draft} mode="print" className="rounded-md shadow-overlay" />
+              <InvitationCard card={draft} mode="print" className="shadow-overlay" />
             </div>
           </div>
           <p className="text-center text-label text-text-muted">Live preview · updates as you type</p>

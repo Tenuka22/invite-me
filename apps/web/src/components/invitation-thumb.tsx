@@ -6,7 +6,6 @@ import { thumbNames, type ThumbSize } from "@/presets/thumb-text";
 import { THUMBS } from "@/presets/thumbs";
 
 const WIDTH: Record<ThumbSize, string> = { sm: "w-24", md: "w-40", lg: "w-60" };
-const RADIUS: Record<ThumbSize, string> = { sm: "rounded-md", md: "rounded-lg", lg: "rounded-lg" };
 
 /**
  * A static 9:16 poster of an invitation: the preset's art with the names and date. No iframe, no
@@ -20,7 +19,7 @@ export function InvitationThumb({ card, size = "md", className }: { card: Card; 
       role="img"
       lang="en"
       aria-label={`Invitation for ${name1} and ${name2}, ${PRESETS[card.preset].name} design`}
-      className={cn("relative @container aspect-[9/16] overflow-hidden ring-1 ring-border", WIDTH[size], RADIUS[size], className)}
+      className={cn("relative @container aspect-[9/16] overflow-hidden", WIDTH[size], className)}
     >
       <Art card={card} size={size} />
     </div>

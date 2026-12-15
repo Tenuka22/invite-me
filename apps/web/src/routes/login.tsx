@@ -7,14 +7,17 @@ import { Brand } from "@/components/brand";
 import { InvitationThumb } from "@/components/invitation-thumb";
 import { LoginSkeleton } from "@/components/skeletons";
 import { toast } from "@invite-me/ui/components/toast";
-import { Button, EmptyState, Skeleton } from "@invite-me/ui/components";
+import { Button, Skeleton } from "@invite-me/ui/components";
+import { SixStar } from "trazo-stickers";
+
+import { Blob } from "@/components/joy-shapes";
 import { ENV } from "@/env.public";
-import { authClient, getSession } from "@/lib/auth-client";
+import { getUser } from "@/functions/get-user";
+import { authClient } from "@/lib/auth-client";
 import { PRESETS } from "@/presets";
 import { sampleCard } from "@/presets/sample";
 
 export const Route = createFileRoute("/login")({
-  ssr: false,
   head: () => ({ meta: [{ title: "Sign in · Invite Me" }] }),
   validateSearch: (search: Record<string, unknown>): { next?: string } => ({
     next:
@@ -25,7 +28,7 @@ export const Route = createFileRoute("/login")({
   beforeLoad: async ({ search }) => {
     let signedIn = false;
     try {
-      signedIn = Boolean((await getSession()).data?.session);
+      signedIn = Boolean((await getUser())?.session);
     } catch {
       // The account service is unreachable. Show the sign-in page anyway: an error screen here is a
       // dead end, and the page itself tells the visitor what is happening.
@@ -90,57 +93,65 @@ function LoginPage() {
   }
 
   return (
-    <main className="grid min-h-svh place-items-center px-6 py-12 md:py-16">
-      <div className="grid w-full max-w-4xl items-center gap-12 md:grid-cols-[minmax(0,24rem)_1fr] md:gap-16">
-        <div className="grid w-full max-w-sm gap-10">
-          <div className="grid gap-3">
-            <Brand withName />
-            <h1 className="text-display font-ceremony text-text">Sign in to send your invitations</h1>
-            <p className="text-pretty text-body text-text-muted">
-              {design ? `${PRESETS[design].name} is ready for your names. ` : ""}Use your Google or GitHub account. We never see your password.
-            </p>
-          </div>
-
-          <div className="grid gap-3">
-            {methods === null ? (
-              <div role="status" aria-busy="true" aria-label="Checking sign-in options">
-                <Skeleton className="h-12 w-full rounded-md" />
-              </div>
-            ) : null}
-            {available.map((provider) => (
-              <Button
-                key={provider}
-                variant="secondary"
-                size="lg"
-                className="w-full"
-                disabled={busy !== undefined && busy !== provider}
-                loading={busy === provider}
-                icon={provider === "google" ? <GoogleMark aria-hidden className="size-5" /> : <GitHubMark aria-hidden className="size-5" />}
-                onClick={() => void signIn(provider)}
-              >
-                {busy === provider ? "Opening…" : `Continue with ${PROVIDER_NAME[provider]}`}
-              </Button>
-            ))}
-          </div>
-
-          {methods && available.length === 0 ? (
-            <EmptyState
-              icon={TriangleAlert}
-              title="Sign-in isn't available"
-              description="We could not find a sign-in method on this server. Please try again in a moment."
-              action={
-                <Button variant="secondary" onClick={retryMethods}>
-                  Try again
-                </Button>
-              }
-            />
-          ) : null}
+    <main className="grid min-h-svh md:grid-cols-2">
+      <div className="grid content-center justify-items-start gap-8 px-6 py-12 md:px-14 lg:px-24">
+        <Brand withName />
+        <div className="grid max-w-md gap-4">
+          <h1 className="text-balance font-ceremony text-[3rem] leading-[0.98] tracking-[-0.03em] text-text md:text-[4.25rem]">Sign in to send your invitations.</h1>
+          <p className="text-pretty text-lead text-text-muted">
+            {design ? `${PRESETS[design].name} is ready for your names. ` : ""}Use your Google or GitHub account. We never see your password.
+          </p>
         </div>
 
-        {/* Two invitations on the table: the chosen design in front, another behind it. Decorative. */}
-        <div aria-hidden className="relative hidden justify-self-center md:block">
-          <InvitationThumb card={behind} size="lg" className="absolute left-0 top-0 w-64 -translate-x-16 -rotate-6 opacity-90 shadow-overlay" />
-          <InvitationThumb card={preview} size="lg" className="relative w-64 translate-x-6 rotate-2 shadow-overlay" />
+        <div className="grid w-full max-w-sm gap-3">
+          {methods === null ? (
+            <div role="status" aria-busy="true" aria-label="Checking sign-in options">
+              <Skeleton className="h-12 w-full rounded-full" />
+            </div>
+          ) : null}
+          {available.map((provider) => (
+            <Button
+              key={provider}
+              variant="secondary"
+              size="lg"
+              className="w-full"
+              disabled={busy !== undefined && busy !== provider}
+              loading={busy === provider}
+              icon={provider === "google" ? <GoogleMark aria-hidden className="size-5" /> : <GitHubMark aria-hidden className="size-5" />}
+              onClick={() => void signIn(provider)}
+            >
+              {busy === provider ? "Opening…" : `Continue with ${PROVIDER_NAME[provider]}`}
+            </Button>
+          ))}
+        </div>
+
+        {methods && available.length === 0 ? (
+          <div className="grid w-full max-w-sm justify-items-start gap-4 rounded-xl border-[1.5px] border-text bg-surface-raised p-6">
+            <span className="grid size-10 place-items-center rounded-full bg-sun text-text">
+              <TriangleAlert className="size-5" strokeWidth={2} aria-hidden />
+            </span>
+            <div className="grid gap-1">
+              <h2 className="text-title font-semibold text-text">Sign-in isn't available</h2>
+              <p className="text-pretty text-label text-text-muted">We could not find a sign-in method on this server. Please try again in a moment.</p>
+            </div>
+            <Button variant="secondary" onClick={retryMethods}>
+              Try again
+            </Button>
+          </div>
+        ) : null}
+      </div>
+
+      {/* The invitation on a violet colour field, as on the home page. Decorative. */}
+      <div aria-hidden className="relative hidden overflow-hidden bg-primary md:block">
+        <Blob shape="circle" className="absolute left-1/2 top-1/2 h-[34rem] w-[34rem] -translate-x-1/2 -translate-y-1/2 text-lilac" />
+        <Blob shape="cloud" className="absolute -left-10 bottom-12 h-56 w-56 text-sky" />
+        <Blob shape="pear" className="absolute -right-6 top-16 h-52 w-52 text-coral" />
+        <SixStar size={120} color="var(--sun)" rotate={10} className="absolute right-16 bottom-20" />
+        <div className="absolute left-1/2 top-1/2 w-60 -translate-x-[88%] -translate-y-1/2 -rotate-6">
+          <InvitationThumb card={behind} size="lg" className="w-full shadow-overlay" />
+        </div>
+        <div className="absolute left-1/2 top-1/2 w-60 -translate-x-[8%] -translate-y-[54%] rotate-3">
+          <InvitationThumb card={preview} size="lg" className="w-full shadow-overlay" />
         </div>
       </div>
     </main>

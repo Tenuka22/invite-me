@@ -1,20 +1,18 @@
 /*
- * invite-me design tokens: the single source. Direction "Lime-wash" (see DESIGN.md).
+ * invite-me design tokens: the single source. Direction "Joy" (see DESIGN.md).
  *
- * Bawa's lime-washed walls are a quiet frame for a loud garden. The host app is the wall; the
- * invitation artwork is the garden. So the app stays near-white, warm and flat, and colour is
- * spent on three jobs only: laterite for what the host can do, brass for what belongs to the
- * invitation, and the three status hues for what guests answered.
- *
- * Scope: tokens live on :root so every route, portal and popup reads them without wrapper
- * classes. Guest invitation pages are isolated by their own `.stage` tone class (preset `--st-*`
- * variables), not by scoping these. Dark mode is the `.dark` class, which only the host shell
- * sets; guest pages never go dark.
+ * Cream paper, deep-violet ink, and loud flat colour blocks: tomato, lilac, sun yellow, coral.
+ * Heavy high-contrast serif display with tight tracking, small mono labels, outlined pill buttons,
+ * organic blob and cloud shapes. Tokens live on :root so every route, portal and popup reads them.
+ * Guest pages are isolated by their own `.stage` tone class. Dark mode is the `.dark` class,
+ * which only the host shell sets.
  */
 @import "tailwindcss";
-@import "@fontsource-variable/yaldevi";
-@import "@fontsource/abhaya-libre/500.css";
-@import "@fontsource/abhaya-libre/700.css";
+@import "@fontsource-variable/noto-sans";
+@import "@fontsource-variable/noto-sans-sinhala";
+@import "@fontsource/gloock";
+@import "@fontsource/dm-mono/400.css";
+@import "@fontsource/dm-mono/500.css";
 @import "@fontsource-variable/noto-sans-tamil";
 @source "../../../../apps/web/src/**/*.{ts,tsx}";
 @source "../**/*.{ts,tsx}";
@@ -25,53 +23,59 @@
 :root {
   color-scheme: light;
 
-  /* Ground and planes. Background is the lime-wash wall; surface is a card or panel on it;
-     raised is a popup over it; sunken is the second neutral for sidebars, table heads and tracks. */
-  --background: oklch(0.972 0.006 95);
-  --surface: oklch(0.993 0.003 95);
-  --surface-raised: oklch(0.998 0.002 95);
-  --sunken: oklch(0.948 0.008 95);
+  /* Ground and planes. Background is cream paper; surface a card on it; raised a popup over
+     it; sunken the second neutral for table heads and tracks. */
+  --background: #fbf5ea;
+  --surface: #fffcf6;
+  --surface-raised: #ffffff;
+  --sunken: #f1e7d3;
 
   /* Lines. Border separates; border-strong outlines a control at rest (3:1 on every plane). */
-  --border: oklch(0.9 0.008 95);
-  --border-strong: oklch(0.6 0.012 95);
+  --border: #ddd0ea;
+  --border-strong: #62508f;
 
-  /* Ink. Ebony text, never pure black; muted and placeholder still pass 4.5:1 on every plane. */
-  --text: oklch(0.21 0.012 70);
-  --text-muted: oklch(0.45 0.012 70);
-  --text-placeholder: oklch(0.5 0.012 70);
+  /* Ink. Deep violet, never pure black; muted and placeholder pass 4.5:1 on every plane. */
+  --text: #26104f;
+  --text-muted: #55467a;
+  --text-placeholder: #6b5d8e;
 
-  /* App UI accent: laterite. Primary actions, current place, links, focus. */
-  --primary: oklch(0.5 0.14 38);
-  --primary-hover: oklch(0.45 0.14 38);
-  --primary-soft: oklch(0.95 0.03 40);
-  --primary-foreground: oklch(0.985 0.004 95);
+  /* App UI accent: ink violet. Primary actions, current place, links, focus. */
+  --primary: #3b1d8a;
+  --primary-hover: #2c1470;
+  --primary-soft: #e7dafb;
+  --primary-foreground: #ffffff;
 
-  /* Ceremonial accent: moonstone brass. Only on things that belong to the invitation itself
-     (thumbnail frames, the send moment, the RSVP flourish, the moonstone ornament).
-     `--ceremony` is a hairline colour and never carries text; text uses `--ceremony-text`. */
-  --ceremony: oklch(0.74 0.11 82);
-  --ceremony-text: oklch(0.48 0.09 75);
-  --ceremony-soft: oklch(0.95 0.04 85);
+  /* Ceremonial accent: coral-red. Only on things that belong to the invitation (thumbnail
+     frames, the send moment, the RSVP flourish). */
+  --ceremony: #f26b3a;
+  --ceremony-text: #a63a10;
+  --ceremony-soft: #ffe3d2;
+
+  /* Colour blocks: flat fields for marketing bands, stat blocks and blob shapes. Never text colours
+     on cream; ink sits on lilac, sun and coral, white on tomato. */
+  --tomato: #d63a0a;
+  --lilac: #c9a6f7;
+  --sun: #f4f26b;
+  --coral: #f58a5b;
+  --sky: #8ccbf5;
+  --plum: #6b1b4a;
 
   /* Status. Three hues, always paired with an icon and a word. */
-  --success: oklch(0.45 0.09 158);
-  --success-soft: oklch(0.945 0.035 158);
-  --warning: oklch(0.53 0.12 62);
-  --warning-soft: oklch(0.95 0.045 75);
-  --danger: oklch(0.5 0.17 22);
-  --danger-soft: oklch(0.95 0.03 22);
+  --success: #1b6b3a;
+  --success-soft: #dff0e2;
+  --warning: #7a5a00;
+  --warning-soft: #fbf0b8;
+  --danger: #b42318;
+  --danger-soft: #ffdcd2;
 
   --focus-ring: var(--primary);
-  --overlay: oklch(0.2 0.02 60 / 0.45);
-  --shadow-tint: oklch(0.25 0.02 60);
+  --overlay: rgb(38 16 79 / 0.5);
+  --shadow-tint: #000000;
 
   /* Layout. The shell owns every fixed bar and publishes its height. */
-  --header-h: 3.5rem;
-  --tabbar-h: calc(4rem + env(safe-area-inset-bottom));
+  --header-h: 5rem;
+  --tabbar-h: 0px;
   --bottom-bar-h: 0px;
-  --sidebar-w: 15rem;
-  --rail-w: 4.5rem;
   --content-max: 76rem;
   --gutter: 1rem;
 
@@ -98,33 +102,33 @@
 }
 
 /* ---------------------------------------------------------------- colour roles: dark (hosts only) */
-/* Lime-wash at night: warm charcoal, not tinted black. Laterite and brass lighten to keep 4.5:1. */
+/* Joy at night: deep aubergine, lilac ink. Colour blocks keep their hue; text on them stays dark. */
 .dark {
   color-scheme: dark;
-  --background: oklch(0.19 0.008 70);
-  --surface: oklch(0.22 0.009 70);
-  --surface-raised: oklch(0.25 0.01 70);
-  --sunken: oklch(0.165 0.008 70);
-  --border: oklch(0.32 0.01 70);
-  --border-strong: oklch(0.55 0.012 70);
-  --text: oklch(0.94 0.008 90);
-  --text-muted: oklch(0.74 0.012 80);
-  --text-placeholder: oklch(0.68 0.012 80);
-  --primary: oklch(0.72 0.13 42);
-  --primary-hover: oklch(0.77 0.12 42);
-  --primary-soft: oklch(0.3 0.05 40);
-  --primary-foreground: oklch(0.18 0.01 60);
-  --ceremony: oklch(0.78 0.1 82);
-  --ceremony-text: oklch(0.82 0.09 82);
-  --ceremony-soft: oklch(0.3 0.04 82);
-  --success: oklch(0.76 0.1 158);
-  --success-soft: oklch(0.29 0.04 158);
-  --warning: oklch(0.8 0.11 70);
-  --warning-soft: oklch(0.31 0.05 70);
-  --danger: oklch(0.74 0.14 25);
-  --danger-soft: oklch(0.31 0.06 25);
-  --overlay: oklch(0 0 0 / 0.6);
-  --shadow-tint: oklch(0 0 0);
+  --background: #170b33;
+  --surface: #21124a;
+  --surface-raised: #2b1a5c;
+  --sunken: #11082a;
+  --border: #3f2d78;
+  --border-strong: #8e7bc4;
+  --text: #f6eeff;
+  --text-muted: #c7b9e6;
+  --text-placeholder: #a898cf;
+  --primary: #c9a6f7;
+  --primary-hover: #dac0fb;
+  --primary-soft: #35206e;
+  --primary-foreground: #1b0b40;
+  --ceremony: #f58a5b;
+  --ceremony-text: #ffb08c;
+  --ceremony-soft: #4a2418;
+  --success: #7fdca0;
+  --success-soft: #1d3a2d;
+  --warning: #f4f26b;
+  --warning-soft: #3d3810;
+  --danger: #ff9a8a;
+  --danger-soft: #4a1c18;
+  --overlay: rgb(0 0 0 / 0.6);
+  --shadow-tint: #000000;
 }
 
 /* ---------------------------------------------------------------- Tailwind theme */
@@ -152,6 +156,13 @@
   --color-ceremony: var(--ceremony);
   --color-ceremony-text: var(--ceremony-text);
   --color-ceremony-soft: var(--ceremony-soft);
+  --color-tomato: var(--tomato);
+  --color-lilac: var(--lilac);
+  --color-sun: var(--sun);
+  --color-coral: var(--coral);
+  --color-sky: var(--sky);
+  --color-plum: var(--plum);
+  --color-on-tomato: #ffffff;
   --color-success: var(--success);
   --color-success-soft: var(--success-soft);
   --color-warning: var(--warning);
@@ -163,31 +174,30 @@
 }
 
 @theme {
-  /* Type. Yaldevi (Mooniak, Colombo) is one sans drawn for Latin and Sinhala together, so a guest
-     list mixing "Nirmala" and "නිර්මලා" keeps one weight and baseline. Abhaya Libre (also
-     Mooniak) is the ceremonial voice: couple names and invitation titles only, never UI.
-     Tamil is ready in the stack (Noto Sans Tamil); it downloads only when Tamil text appears. */
+  /* Type. Noto Sans + Noto Sans Sinhala for UI, so "Nirmala" and "නිර්මලා" share one baseline.
+     Gloock is the display voice: heavy, high-contrast, tracked tight. DM Mono sets small labels and
+     buttons. Tamil is in the stack (Noto Sans Tamil) and downloads only when Tamil text appears. */
   --font-*: initial;
-  --font-sans: "Yaldevi Variable", Yaldevi, "Noto Sans Tamil Variable", "Noto Sans Sinhala", "Iskoola Pota", ui-sans-serif, system-ui, sans-serif;
-  --font-ceremony: "Abhaya Libre", "Noto Serif Sinhala", "Noto Serif Tamil", Georgia, serif;
+  --font-sans: "Noto Sans Variable", "Noto Sans Sinhala Variable", "Noto Sans Tamil Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-ceremony: "Gloock", "Noto Serif Sinhala", "Noto Serif Tamil", Georgia, serif;
+  --font-label: "DM Mono", "Noto Sans Sinhala Variable", ui-monospace, monospace;
 
   /* Fixed rem scale, ratio ~1.2. Nothing ships below caption (12px). */
   --text-*: initial;
   --text-caption: 0.75rem;
-  --text-caption--line-height: 1.4;
+  --text-caption--line-height: 1.3333;
   --text-label: 0.875rem;
-  --text-label--line-height: 1.45;
+  --text-label--line-height: 1.4286;
   --text-body: 1rem;
-  --text-body--line-height: 1.55;
+  --text-body--line-height: 1.5;
   --text-lead: 1.125rem;
-  --text-lead--line-height: 1.5;
+  --text-lead--line-height: 1.5556;
   --text-title: 1.25rem;
-  --text-title--line-height: 1.35;
+  --text-title--line-height: 1.4;
   --text-heading: 1.5rem;
-  --text-heading--line-height: 1.25;
-  --text-heading--letter-spacing: -0.01em;
+  --text-heading--line-height: 1.3333;
   --text-display: 2rem;
-  --text-display--line-height: 1.15;
+  --text-display--line-height: 1.25;
   --text-display-lg: 2.5rem;
   --text-display-lg--line-height: 1.1;
 
@@ -201,28 +211,28 @@
      lg: cards, tables, menus, popovers. xl: dialogs and sheets. full: round things only
      (avatars, switch, filter chips, the guest CTA). */
   --radius-*: initial;
-  --radius-sm: 0.25rem;
-  --radius-md: 0.5rem;
-  --radius-lg: 0.75rem;
-  --radius-xl: 1rem;
+  --radius-sm: 0.5rem;
+  --radius-md: 0.75rem;
+  --radius-lg: 1.25rem;
+  --radius-xl: 1.75rem;
 
   /* Elevation: flat by default (borders separate). Overlay lifts menus, popovers, toasts and
      the command palette; sheet lifts bottom sheets. Nothing else casts a shadow. */
   --shadow-*: initial;
   --inset-shadow-*: initial;
   --drop-shadow-*: initial;
-  --shadow-overlay: 0 12px 32px -12px color-mix(in oklab, var(--shadow-tint) 30%, transparent), 0 2px 6px -2px color-mix(in oklab, var(--shadow-tint) 12%, transparent);
-  --shadow-sheet: 0 -12px 32px -12px color-mix(in oklab, var(--shadow-tint) 30%, transparent);
+  --shadow-overlay: 0 8px 24px rgb(0 0 0 / 0.18);
+  --shadow-sheet: 0 -8px 24px rgb(0 0 0 / 0.18);
 
   /* Motion. State changes only. Out for entering, in-out for moving, sheet for drawers. */
   --ease-*: initial;
   --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
   --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
   --ease-sheet: cubic-bezier(0.32, 0.72, 0, 1);
-  --duration-fast: 120ms;
-  --duration-base: 200ms;
+  --duration-fast: 100ms;
+  --duration-base: 160ms;
   --duration-slow: 280ms;
-  --duration-sheet: 420ms;
+  --duration-sheet: 320ms;
 
   --animate-*: initial;
   --animate-spin: spin 0.9s linear infinite;
@@ -237,14 +247,14 @@
 
 /* Sinhala sits taller (vowel signs above and below the line): every step gets more leading. */
 :lang(si) {
-  --text-caption--line-height: 1.6;
-  --text-label--line-height: 1.65;
+  --text-caption--line-height: 1.8333;
+  --text-label--line-height: 1.8571;
   --text-body--line-height: 1.75;
-  --text-lead--line-height: 1.7;
-  --text-title--line-height: 1.55;
-  --text-heading--line-height: 1.45;
-  --text-display--line-height: 1.35;
-  --text-display-lg--line-height: 1.3;
+  --text-lead--line-height: 1.7778;
+  --text-title--line-height: 1.7;
+  --text-heading--line-height: 1.6667;
+  --text-display--line-height: 1.5;
+  --text-display-lg--line-height: 1.4;
 }
 
 /* ---------------------------------------------------------------- base */
@@ -299,7 +309,7 @@
     color: inherit;
   }
   :focus-visible {
-    outline: 2px solid var(--focus-ring);
+    outline: 3px solid var(--focus-ring);
     outline-offset: 2px;
   }
   ::placeholder {
@@ -327,6 +337,13 @@
 @keyframes sk-shimmer {
   to {
     transform: translate3d(100%, 0, 0);
+  }
+}
+
+/* Marquee band: the tomato ticker repeats its line; reduced motion parks it. */
+@keyframes marquee {
+  to {
+    transform: translate3d(-50%, 0, 0);
   }
 }
 /* The one delight: moonstone rings trace in once when a link is sent or an RSVP arrives. */

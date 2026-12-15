@@ -1,13 +1,12 @@
 import type { PresetId } from "@invite-me/api/invites/card";
-import { createFileRoute, Link } from "@tanstack/react-router";
-import { useMemo } from "react";
+import { createFileRoute } from "@tanstack/react-router";
+import { useEffect, useMemo, useState } from "react";
 
 import { HostShell } from "@/components/host-shell";
-import { InvitationThumb } from "@/components/invitation-thumb";
 import { HomeHero, HostHome } from "@/components/home-sections";
-import { GuestExperience, GuestListSample, HowItWorks, PrintingSample, SiteFooter, StartBand } from "@/components/landing-sections";
+import { DesignGallery, GuestExperience, GuestListSample, HowItWorks, PrintingSample, SiteFooter, StartBand, StatBlocks, Ticker } from "@/components/landing-sections";
 import { PageSkeleton } from "@/components/skeletons";
-import { buttonStyles } from "@invite-me/ui/components";
+import { getUser } from "@/functions/get-user";
 import { getSession } from "@/lib/auth-client";
 import { PRESETS } from "@/presets";
 import { sampleCard } from "@/presets/sample";
@@ -19,13 +18,12 @@ export const Route = createFileRoute("/")({
       <PageSkeleton />
     </HostShell>
   ),
-  ssr: false,
-  // Public page: anyone can look at every design. Only "Use this design" needs an account.
+  // Server-rendered: the page paints with its content. Only "Use this design" needs an account.
   beforeLoad: async () => {
     let name: string | null = null;
     let signedIn = false;
     try {
-      const session = (await getSession()).data;
+      const session = await getUser();
       signedIn = Boolean(session);
       name = session?.user.name?.trim().split(/\s+/)[0] || null;
     } catch {
@@ -40,42 +38,36 @@ const IDS = Object.keys(PRESETS) as PresetId[];
 
 /** Home is the showroom for visitors and the host's starting point once signed in. */
 function HomePage() {
-  const { signedIn, name } = Route.useRouteContext();
+  const ctx = Route.useRouteContext();
+  // The session cookie belongs to the API origin. When the server render could not see it, ask from the browser and upgrade.
+  const [client, setClient] = useState<{ name: string | null } | null>(null);
+  useEffect(() => {
+    if (ctx.signedIn) return;
+    void getSession()
+      .then((r: Awaited<ReturnType<typeof getSession>>) => r.data && setClient({ name: r.data.user.name?.trim().split(/\s+/)[0] || null }))
+      .catch(() => undefined);
+  }, [ctx.signedIn]);
+  const signedIn = ctx.signedIn || client !== null;
+  const name = ctx.name ?? client?.name ?? null;
   const designs = useMemo(() => IDS.map((id) => ({ id, card: sampleCard(id) })), []);
 
   return (
-    <HostShell signedIn={signedIn}>
+    <HostShell signedIn={signedIn} bleed={!signedIn}>
       {signedIn ? (
         <HostHome name={name} />
       ) : (
-        <div className="grid gap-16 md:gap-24">
+        <>
           <HomeHero />
+          <Ticker />
+          <DesignGallery designs={designs.map(({ id, card }) => ({ id, card, name: PRESETS[id].name, blurb: PRESETS[id].blurb }))} />
           <HowItWorks />
-          <section id="designs" aria-labelledby="designs-title" className="grid scroll-mt-[calc(var(--header-h)+1rem)] gap-2">
-            <h2 id="designs-title" className="border-b border-border pb-3 font-ceremony text-title text-text">
-              Four designs to choose from
-            </h2>
-            <ul className="divide-y divide-border">
-              {designs.map(({ id, card }) => (
-                <li key={id} className="grid grid-cols-[6rem_minmax(0,1fr)] items-center gap-x-4 gap-y-4 py-5 sm:grid-cols-[6rem_minmax(0,1fr)_auto] sm:gap-6">
-                  <InvitationThumb card={card} size="sm" />
-                  <div className="grid min-w-0 gap-1">
-                    <h3 className="font-ceremony text-title text-text">{PRESETS[id].name}</h3>
-                    <p className="max-w-[60ch] text-pretty text-label text-text-muted sm:text-body">{PRESETS[id].blurb}</p>
-                  </div>
-                  <Link to="/login" search={{ next: `/invitations/new?preset=${id}` }} className={buttonStyles({ variant: "secondary", className: "col-span-2 justify-self-start sm:col-span-1 sm:justify-self-end" })}>
-                    Use this design
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </section>
           <GuestExperience />
           <GuestListSample />
+          <StatBlocks />
           <PrintingSample />
           <StartBand />
           <SiteFooter />
-        </div>
+        </>
       )}
     </HostShell>
   );

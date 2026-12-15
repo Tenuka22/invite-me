@@ -41,6 +41,8 @@ export async function printPdf(c: Context): Promise<Response> {
   const parsed = printSchema.safeParse(await c.req.json().catch(() => null));
   if (!parsed.success) return c.json({ message: "That print job is not valid" }, 400);
 
+  if (!ENV.BROWSER) return c.json({ message: "PDF download is not available on this server. Print from the browser instead." }, 501);
+
   const origin = String(ENV.CORS_ORIGIN).replace(/\/$/, "");
   const response = await ENV.BROWSER.quickAction("pdf", {
     url: `${origin}/print-sheet#${base64Url(JSON.stringify(parsed.data))}`,

@@ -161,7 +161,7 @@ export function CustomizeList({ draft, set, patch }: { draft: Card; set: Set; pa
               <p className="text-label text-text-muted">Card colour, fonts and decorations.</p>
             </div>
             <div className="grid gap-6 md:grid-cols-[minmax(0,15rem)_minmax(0,1fr)] md:items-start md:gap-8">
-              <InvitationCard card={draft} className="mx-auto w-56 rounded-lg border border-border md:w-full" />
+              <InvitationCard card={draft} className="mx-auto w-56 md:w-full" />
               <LookPicker options={preset.lookOptions} look={draft.look} onChange={(look) => set("look", look)} />
             </div>
           </section>
@@ -193,7 +193,7 @@ function DesignPicker({ draft, onPick }: { draft: Card; onPick: (id: PresetId) =
             >
               {/* Bordered so pale artwork (Golden Caller ivory) still has an edge on the dialog. */}
               <span aria-hidden className="relative block overflow-hidden rounded-md border border-border bg-sunken">
-                <InvitationCard card={{ ...draft, preset: id, look: chosen ? draft.look : {} }} party={SAMPLE_PARTY} className="rounded-none" />
+                <InvitationCard card={{ ...draft, preset: id, look: chosen ? draft.look : {} }} party={SAMPLE_PARTY} />
                 {chosen ? (
                   <span className="absolute right-2 top-2 grid size-6 place-items-center rounded-full bg-primary text-primary-foreground ring-2 ring-surface-raised">
                     <Check className="size-3.5" />

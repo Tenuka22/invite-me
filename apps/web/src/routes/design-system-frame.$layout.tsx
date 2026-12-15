@@ -23,7 +23,7 @@ function Frame() {
   }, [theme]);
   return (
     <TooltipProvider>
-      {layout === "mobile" ? <MobileComposition /> : <DashboardComposition rail={layout === "tablet"} />}
+      {layout === "mobile" ? <MobileComposition /> : <DashboardComposition />}
     </TooltipProvider>
   );
 }

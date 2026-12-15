@@ -6,10 +6,10 @@ export type BadgeTone = "neutral" | "success" | "warning" | "danger" | "ceremony
 export type BadgeSize = "md" | "sm";
 
 const TONE: Record<BadgeTone, string> = {
-  neutral: "bg-sunken text-text",
-  success: "bg-success-soft text-success",
-  warning: "bg-warning-soft text-warning",
-  danger: "bg-danger-soft text-danger",
+  neutral: "bg-surface-raised text-text-muted",
+  success: "bg-surface-raised text-success",
+  warning: "bg-surface-raised text-warning",
+  danger: "bg-surface-raised text-danger",
   ceremony: "bg-ceremony-soft text-ceremony-text",
 };
 const ICON: Record<BadgeTone, LucideIcon> = {
@@ -40,7 +40,7 @@ export function Badge({
 }) {
   const Icon = icon ?? ICON[tone];
   return (
-    <span className={cn("inline-flex items-center rounded-sm font-medium", SIZE[size], TONE[tone], className)}>
+    <span className={cn("inline-flex items-center rounded-full border border-current font-medium", SIZE[size], TONE[tone], className)}>
       <Icon className={cn("shrink-0", size === "sm" ? "size-3.5" : "size-4")} strokeWidth={1.75} aria-hidden />
       {children}
     </span>

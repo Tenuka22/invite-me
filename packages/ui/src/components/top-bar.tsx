@@ -2,28 +2,9 @@ import { useRender } from "@base-ui/react/use-render";
 import { cn } from "@invite-me/ui/lib/utils";
 import { useIsApplePlatform } from "@invite-me/ui/lib/hooks/use-apple-platform";
 import { ChevronRight, Search } from "lucide-react";
-import { Fragment, type ReactElement, type ReactNode } from "react";
+import { Fragment, type ReactElement } from "react";
 
 import { Kbd } from "./kbd";
-
-/**
- * The desktop context bar, and the phone header. `start` holds the brand or a menu button, `children`
- * the breadcrumbs or page context, `end` the search trigger and account menu.
- */
-export function TopBar({ start, children, end, className }: { start?: ReactNode; children?: ReactNode; end?: ReactNode; className?: string }) {
-  return (
-    <header
-      className={cn(
-        "sticky top-0 z-(--z-header) flex h-(--header-h) shrink-0 items-center gap-3 border-b border-border bg-surface px-(--gutter)",
-        className,
-      )}
-    >
-      {start ? <div className="flex shrink-0 items-center">{start}</div> : null}
-      <div className="flex min-w-0 flex-1 items-center gap-2">{children}</div>
-      {end ? <div className="flex shrink-0 items-center gap-2">{end}</div> : null}
-    </header>
-  );
-}
 
 export type BreadcrumbItem = {
   label: string;

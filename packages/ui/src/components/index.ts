@@ -1,6 +1,5 @@
 export * from "./action-bar";
 export * from "./badge";
-export * from "./bottom-tab-bar";
 export * from "./button";
 export * from "./card";
 export * from "./collapsible";
@@ -23,7 +22,7 @@ export * from "./radio-group";
 export * from "./search-field";
 export * from "./select";
 export * from "./sheet";
-export * from "./sidebar";
+export * from "./nav-bar";
 export * from "./skeleton";
 export * from "./steps";
 export * from "./switch";

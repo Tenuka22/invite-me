@@ -26,7 +26,7 @@ export function PageHeader({
       {breadcrumbs}
       <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-3">
         <div className="min-w-0">
-          <h1 className={cn(ceremony ? "font-ceremony text-display font-medium" : "text-heading font-semibold")}>{title}</h1>
+          <h1 className={cn(ceremony ? "font-ceremony text-display leading-tight tracking-tight" : "font-ceremony text-heading leading-tight tracking-tight")}>{title}</h1>
           {description ? <p className="mt-1 text-text-muted">{description}</p> : null}
         </div>
         {actions ? <div className="flex flex-wrap items-center gap-2">{actions}</div> : null}

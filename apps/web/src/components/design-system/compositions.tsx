@@ -1,9 +1,7 @@
 import { sampleCard } from "@/presets/sample";
 import {
   ActionBar,
-  Avatar,
   Badge,
-  BottomTabBar,
   Breadcrumbs,
   Button,
   Card,
@@ -16,23 +14,18 @@ import {
   PageHeader,
   SearchField,
   SearchTrigger,
-  Sidebar,
-  SidebarFooter,
-  SidebarGroup,
-  SidebarHeader,
-  SidebarItem,
-  TabBarAction,
-  TabBarItem,
+  NavAction,
+  NavBar,
+  NavLink,
   Table,
   TableBody,
   TableCell,
   TableHead,
   TableHeader,
   TableRow,
-  TopBar,
   useCommandShortcut,
 } from "@invite-me/ui/components";
-import { CheckCircle2, Clock, Copy, HelpCircle, Home, LayoutDashboard, Link2, Mail, Palette, Plus, Printer, Send, Settings, UserPlus, Users, XCircle } from "lucide-react";
+import { CheckCircle2, Clock, Copy, HelpCircle, Home, Link2, Mail, Plus, Printer, Send, User, UserPlus, XCircle } from "lucide-react";
 import { useMemo, useState } from "react";
 
 import { Brand } from "@/components/brand";
@@ -95,13 +88,26 @@ function GuestMenu({ name }: { name: string }) {
   );
 }
 
-/** Phone composition: feed-like guest list, thumb-reach Add guest, tab bar with a centred Create. */
+/** The one centred nav pill, as the app shell draws it. */
+function CompositionNav() {
+  return (
+    <NavBar className="absolute">
+      <span className="grid size-10 place-items-center"><Brand withName={false} /></span>
+      <NavLink label="Home" icon={Home} href="#" />
+      <NavLink label="Invitations" icon={Mail} active href="#" />
+      <NavLink label="Profile" icon={User} href="#" />
+      <NavAction label="New" icon={Plus} />
+    </NavBar>
+  );
+}
+
+/** Phone composition: feed-like guest list, thumb-reach Add guest, the centred nav pill on top. */
 export function MobileComposition() {
   const { query, setQuery, filter, setFilter, rows } = useGuests();
   return (
-    <div className="min-h-dvh bg-background pb-[calc(var(--tabbar-h)+5.5rem)]">
-      <TopBar start={<Brand />} end={<Avatar name="Tenu Perera" size={36} />} />
-      <main className="grid gap-5 px-(--gutter) pt-4">
+    <div className="min-h-dvh bg-background pb-24">
+      <CompositionNav />
+      <main className="grid gap-5 px-(--gutter) pt-[calc(var(--header-h)+0.5rem)]">
         <div className="flex items-center gap-4">
           <InvitationThumb card={sampleCard("traditional-golden-caller")} size="sm" />
           <div className="min-w-0">
@@ -136,47 +142,24 @@ export function MobileComposition() {
           Add guest
         </Button>
       </ActionBar>
-      <BottomTabBar>
-        <TabBarItem icon={Home} label="Home" />
-        <TabBarItem icon={Mail} label="Invitations" active />
-        <TabBarAction icon={Plus} label="Create" />
-        <TabBarItem icon={Users} label="Replies" badge={3} />
-        <TabBarItem icon={Settings} label="Account" />
-      </BottomTabBar>
     </div>
   );
 }
 
-/** Tablet and desktop composition: sidebar (rail on tablet), context bar, dense guest table. */
-export function DashboardComposition({ rail = false }: { rail?: boolean }) {
+/** Tablet and desktop composition: the centred nav pill, breadcrumbs, dense guest table. */
+export function DashboardComposition() {
   const { query, setQuery, filter, setFilter, rows } = useGuests();
   const [palette, setPalette] = useState(false);
   useCommandShortcut(() => setPalette(true));
   return (
-    <div className="flex min-h-dvh bg-background">
-      <Sidebar collapsed={rail} density={rail ? "default" : "compact"}>
-        <SidebarHeader>
-          <Brand withName={!rail} />
-        </SidebarHeader>
-        <SidebarGroup label="Binuri & Sameera">
-          <SidebarItem icon={LayoutDashboard} label="Overview" />
-          <SidebarItem icon={Users} label="Guests" badge={6} active />
-          <SidebarItem icon={Palette} label="Card design" />
-          <SidebarItem icon={Printer} label="Print or PDF" />
-        </SidebarGroup>
-        <SidebarGroup label="Your account">
-          <SidebarItem icon={Mail} label="All invitations" />
-          <SidebarItem icon={UserPlus} label="Co-hosts" description="Coming soon" disabled />
-        </SidebarGroup>
-        <SidebarFooter>
-          <SidebarItem icon={Settings} label="Settings" />
-        </SidebarFooter>
-      </Sidebar>
-      <div className="min-w-0 flex-1">
-        <TopBar end={<><SearchTrigger onClick={() => setPalette(true)} /><Avatar name="Tenu Perera" size={36} /></>}>
-          <Breadcrumbs items={[{ label: "Invitations" }, { label: "Binuri & Sameera" }, { label: "Guests" }]} />
-        </TopBar>
-        <main className="mx-auto grid max-w-(--content-max) gap-6 px-(--gutter) py-6">
+    <div className="min-h-dvh bg-background">
+      <CompositionNav />
+      <div className="min-w-0">
+        <main className="mx-auto grid max-w-(--content-max) gap-6 px-(--gutter) pb-10 pt-[calc(var(--header-h)+0.5rem)]">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <Breadcrumbs items={[{ label: "Invitations" }, { label: "Binuri & Sameera" }, { label: "Guests" }]} />
+            <SearchTrigger onClick={() => setPalette(true)} />
+          </div>
           <PageHeader
             title="Guests"
             description="Every family gets its own private link. Replies update here on their own."

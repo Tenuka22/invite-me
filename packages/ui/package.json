@@ -16,9 +16,11 @@
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
+    "@fontsource-variable/noto-sans": "^5.3.1",
+    "@fontsource-variable/noto-sans-sinhala": "^5.3.1",
     "@fontsource-variable/noto-sans-tamil": "^5.3.1",
-    "@fontsource-variable/yaldevi": "^5.3.1",
-    "@fontsource/abhaya-libre": "^5.3.1",
+    "@fontsource/dm-mono": "^5.3.1",
+    "@fontsource/gloock": "^5.3.1",
     "@shadcn/react": "^0.3.1",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",

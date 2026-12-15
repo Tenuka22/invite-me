@@ -55,7 +55,7 @@ export function HostMeter({ eventId, framed = true }: { eventId: string; framed?
         segments={[
           { label: "coming", value: coming, tone: "success" },
           { label: "maybe", value: maybe, tone: "warning" },
-          { label: "can't come", value: declined, tone: "neutral" },
+          { label: "can't come", value: declined, tone: "danger" },
         ]}
       />
     );

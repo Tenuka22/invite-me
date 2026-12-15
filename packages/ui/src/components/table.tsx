@@ -89,7 +89,7 @@ export function TableHead({
   );
 }
 
-/** A data cell. `numeric` right-aligns and uses tabular figures, for counts and amounts. */
+/** A data cell. `numeric` right-aligns and sets figures in the departures-board face, for counts and amounts. */
 export function TableCell({ numeric, className, ...props }: ComponentProps<"td"> & { numeric?: boolean }) {
   return <td {...props} className={cn("px-4 py-3 align-middle text-text", numeric && "text-right tabular-nums", className)} />;
 }

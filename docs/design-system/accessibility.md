@@ -17,7 +17,7 @@ All text pairs below were computed from the OKLCH tokens in `packages/ui/src/sty
 | ceremony-text on ceremony-soft | 5.7 | same | 7.8 |
 | border-strong (control outline) on surface / background / sunken | 3.9 / 3.6 / 3.4 (non-text, ≥ 3) | border-strong on surface / background / raised | 3.6 / 3.8 / 3.3 |
 
-Exception: `--ceremony` (brass hairline) is 2.2:1 in light mode. It is decorative only (frames and ornament). It never carries text or meaning, and whatever it frames has its own label.
+Exception: `--ceremony` (old-gold hairline) is 2.2:1 in light mode. It is decorative only (frames and ornament). It never carries text or meaning, and whatever it frames has its own label.
 
 ## Targets and layout
 
@@ -29,7 +29,7 @@ Exception: `--ceremony` (brass hairline) is 2.2:1 in light mode. It is decorativ
 
 ## Focus and keyboard
 
-- A visible focus ring on everything focusable: 2px `--focus-ring` (laterite), 2px offset. It is never removed; label-wrapped controls show it on the wrapper with `has-[:focus-visible]`.
+- A visible focus ring on everything focusable: 2px `--focus-ring` (Bawa green), 2px offset. It is never removed; label-wrapped controls show it on the wrapper with `has-[:focus-visible]`.
 - Desktop keyboard path: skip link → top bar (search / command palette, account) → sidebar groups → page header actions → content. Tab order follows the visual order.
 - Command palette: Ctrl/⌘ K anywhere, arrow keys move, Enter runs, Esc closes, and focus returns to the trigger.
 - Menus, selects, date picker, tabs: Base UI roving focus. The date grid supports arrows, Home/End and PageUp/PageDown.

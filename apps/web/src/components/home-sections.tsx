@@ -2,38 +2,44 @@ import type { Card } from "@invite-me/api/invites/card";
 import { Button, EmptyState, PageHeader, Skeleton, buttonStyles } from "@invite-me/ui/components";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { ArrowDown, Pencil, Plus, Users } from "lucide-react";
+import { Pencil, Plus, Users } from "lucide-react";
 import { useMemo } from "react";
 
 import { HostMeter } from "@/components/host-meter";
 import { InvitationCard, invitationDate, invitationTitle } from "@/components/invitation-card";
 import { InvitationThumb } from "@/components/invitation-thumb";
+import { Blob } from "@/components/joy-shapes";
+import { PillAction } from "@/components/landing-sections";
 import { InvitationTile, daysLabel, daysUntil, venueLine } from "@/components/invitation-tile";
 import { useNewInvitation } from "@/components/host-shell";
 import { SAMPLE_PARTY, sampleCard } from "@/presets/sample";
 import { orpc } from "@/utils/orpc";
 
-/** The landing hero: one primary action, and one framed preview of the work itself. */
+/** The landing hero: a violet colour field, one huge serif line, and the invitation rising out of the bottom edge on colour blobs. */
 export function HomeHero() {
-  const card = useMemo(() => sampleCard("beira-dusk"), []);
+  const [beira, sanni, ceylon] = useMemo(() => [sampleCard("beira-dusk"), sampleCard("sanni-tiles"), sampleCard("ceylon-block-print")], []);
   return (
-    <section aria-labelledby="hero-title" className="grid items-center gap-10 pt-4 md:grid-cols-[minmax(0,1fr)_minmax(0,22rem)] md:gap-16 md:pt-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,26rem)]">
-      <div className="grid max-w-xl gap-6">
-        <h1 id="hero-title" className="font-ceremony text-display-lg font-medium md:text-[3.5rem] md:leading-[1.05]">
-          One invitation, a private link for every family
+    <section aria-labelledby="hero-title" className="relative overflow-hidden bg-primary text-primary-foreground">
+      <div className="mx-auto grid w-full max-w-4xl justify-items-center gap-7 px-(--gutter) pt-28 text-center md:pt-32">
+        <h1 id="hero-title" className="text-balance font-ceremony text-[3.5rem] leading-[0.95] tracking-[-0.03em] sm:text-[4.75rem] lg:text-[5.75rem]">
+          One invitation. A link for every family.
         </h1>
-        <p className="max-w-[60ch] text-lead text-text-muted">
-          Make a design your own, add each family as a guest and send them a link only they can open. See who has opened it and who is coming. Print or save a PDF when you want paper.
+        <p className="max-w-[52ch] text-pretty text-lead text-primary-foreground/85">
+          Make a design your own, add each family as a guest and send them a link only they can open. See who has opened it and who is coming.
         </p>
-        <div>
-          <a href="#designs" className={buttonStyles({ variant: "primary", size: "lg" })}>
-            Pick a design
-            <ArrowDown className="size-5" strokeWidth={1.75} aria-hidden />
-          </a>
-        </div>
+        <PillAction href="#designs" tone="cream">
+          See the designs
+        </PillAction>
       </div>
-      <div className="relative w-full rounded-xl border border-border bg-surface p-5 md:p-6">
-        <InvitationCard card={card} party={SAMPLE_PARTY} className="rounded-lg shadow-overlay" label="Beira Dusk preview" />
+      <div className="relative mx-auto mt-10 h-[20rem] w-full max-w-4xl sm:h-[24rem]">
+        <Blob shape="circle" className="absolute left-1/2 top-6 h-[26rem] w-[26rem] -translate-x-1/2 text-lilac sm:h-[32rem] sm:w-[32rem]" />
+        <Blob shape="cloud" className="absolute -left-6 bottom-0 hidden h-56 w-56 text-sky sm:block" />
+        <Blob shape="pear" className="absolute -right-4 bottom-4 hidden h-56 w-56 text-coral sm:block" />
+        <InvitationThumb card={ceylon} size="lg" className="absolute bottom-[-6rem] left-1/2 hidden w-[12rem] -translate-x-[135%] -rotate-[8deg] shadow-overlay ring-0 sm:block" />
+        <InvitationThumb card={sanni} size="lg" className="absolute bottom-[-6rem] left-1/2 hidden w-[12rem] translate-x-[35%] rotate-[8deg] shadow-overlay ring-0 sm:block" />
+        <div className="absolute inset-x-0 bottom-[-3rem] z-10 mx-auto w-[13rem] sm:bottom-[-4.5rem] sm:w-[16rem]">
+          <InvitationCard card={beira} party={SAMPLE_PARTY} className="shadow-overlay" label="Beira Dusk preview" />
+        </div>
       </div>
     </section>
   );

@@ -1,0 +1,52 @@
+diff --git a/lib/Workers/WorkerProvider.js b/lib/Workers/WorkerProvider.js
+index aa0797af9f107d287690c644b0c352ac63e37773..2c97254f3aea044cd88e1fade6fac4e739df55ff 100644
+--- a/lib/Workers/WorkerProvider.js
++++ b/lib/Workers/WorkerProvider.js
+@@ -1526,9 +1526,9 @@ export const LiveWorkerProvider = () => Provider.effect(Worker, Effect.gen(funct
+         return yield* Effect.forEach(desired, attachRoute, { concurrency: "unbounded" });
+     });
+     const createAlchemyWorkerTags = (id) => [
+-        `alchemy:stack:${stack.name}`,
+-        `alchemy:stage:${stack.stage}`,
+-        `alchemy:id:${id}`,
++        `alchemy.stack.${stack.name}`,
++        `alchemy.stage.${stack.stage}`,
++        `alchemy.id.${id}`,
+     ];
+     const hasAlchemyWorkerTags = (id, tags) => {
+         const actualTags = new Set(tags ?? []);
+@@ -4930,7 +4930,7 @@ function getDurableObjectBindings(bindings, workerName) {
+ const MAX_TAGS_PER_WORKER = 10;
+ const MAX_TAG_BYTES = 1024;
+ const LEGACY_DO_TAG_PREFIX = "alchemy:do:";
+-const PACKED_DO_TAG_PREFIX = "alchemy:dos:";
++const PACKED_DO_TAG_PREFIX = "alchemy.dos.";
+ class InvalidWorkerTags extends Data.TaggedError("InvalidWorkerTags") {
+ }
+ class InvalidWorkerEntrypoints extends Data.TaggedError("InvalidWorkerEntrypoints") {
+diff --git a/src/Workers/WorkerProvider.ts b/src/Workers/WorkerProvider.ts
+index adfb2fec7d5e059a117f66218aad150a108fedbd..be742ea561f9a8f11356912ee4c798a1fd4d7443 100644
+--- a/src/Workers/WorkerProvider.ts
++++ b/src/Workers/WorkerProvider.ts
+@@ -2088,9 +2088,9 @@ export const LiveWorkerProvider = () =>
+         });
+ 
+       const createAlchemyWorkerTags = (id: string) => [
+-        `alchemy:stack:${stack.name}`,
+-        `alchemy:stage:${stack.stage}`,
+-        `alchemy:id:${id}`,
++        `alchemy.stack.${stack.name}`,
++        `alchemy.stage.${stack.stage}`,
++        `alchemy.id.${id}`,
+       ];
+ 
+       const hasAlchemyWorkerTags = (id: string, tags: readonly string[] | undefined) => {
+@@ -6249,7 +6249,7 @@ function getDurableObjectBindings(bindings: ReadonlyArray<ResourceBinding>, work
+ const MAX_TAGS_PER_WORKER = 10;
+ const MAX_TAG_BYTES = 1024;
+ const LEGACY_DO_TAG_PREFIX = "alchemy:do:";
+-const PACKED_DO_TAG_PREFIX = "alchemy:dos:";
++const PACKED_DO_TAG_PREFIX = "alchemy.dos.";
+ 
+ class InvalidWorkerTags extends Data.TaggedError("InvalidWorkerTags")<{
+   scriptName: string;

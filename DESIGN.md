@@ -1,50 +1,47 @@
 ---
-name: Invite Me — "Lime-wash" (v3)
-description: Bawa's lime-washed wall around a loud garden. The host app is the quiet wall; the invitation artwork is the garden. Laterite for what you can do, brass for what belongs to the invitation, three status hues for what guests said.
+name: Invite Me — "Joy" (v6)
+description: Cream paper, deep-violet ink, loud flat colour blocks (tomato, lilac, sun, coral), heavy tight-tracked serif display, mono labels, outlined pill buttons, blob and crayon-sticker shapes. One centred nav pill, no sidebar.
 source-of-truth: packages/ui/src/styles/globals.css
 colors:
-  background: "oklch(0.972 0.006 95)"
-  surface: "oklch(0.993 0.003 95)"
-  surface-raised: "oklch(0.998 0.002 95)"
-  sunken: "oklch(0.948 0.008 95)"
-  border: "oklch(0.9 0.008 95)"
-  border-strong: "oklch(0.6 0.012 95)"
-  text: "oklch(0.21 0.012 70)"
-  text-muted: "oklch(0.45 0.012 70)"
-  primary: "oklch(0.5 0.14 38)"
-  primary-soft: "oklch(0.95 0.03 40)"
-  ceremony: "oklch(0.74 0.11 82)"
-  ceremony-text: "oklch(0.48 0.09 75)"
-  success: "oklch(0.45 0.09 158)"
-  warning: "oklch(0.53 0.12 62)"
-  danger: "oklch(0.5 0.17 22)"
+  background: "#FBF5EA"
+  surface: "#FFFCF6"
+  surface-raised: "#FFFFFF"
+  sunken: "#F1E7D3"
+  border: "#DDD0EA"
+  border-strong: "#62508F"
+  text: "#26104F"
+  text-muted: "#55467A"
+  primary: "#3B1D8A"
+  primary-soft: "#E7DAFB"
+  ceremony: "#F26B3A"
+  tomato: "#D63A0A"
+  lilac: "#C9A6F7"
+  sun: "#F4F26B"
+  coral: "#F58A5B"
+  sky: "#8CCBF5"
+  success: "#1B6B3A"
+  warning: "#7A5A00"
+  danger: "#B42318"
 typography:
-  sans: "Yaldevi Variable (Latin + Sinhala), Noto Sans Tamil Variable, system fallbacks"
-  ceremony: "Abhaya Libre 500/700 (Latin + Sinhala) — couple names and invitation titles only"
-  scale: "caption 12 · label 14 · body 16 · lead 18 · title 20 · heading 24 · display 32 · display-lg 40"
-rounded: { sm: "4px", md: "8px", lg: "12px", xl: "16px", full: "avatars, switch, chips, guest CTA" }
-elevation: { overlay: "menus, popovers, toasts, command palette", sheet: "bottom sheets" }
-motion: { fast: "120ms", base: "200ms", slow: "280ms", sheet: "420ms", ease-out: "cubic-bezier(0.2,0.7,0.2,1)" }
-breakpoints: { mobile: "< 768px", tablet: "768–1023px", desktop: ">= 1024px" }
+  sans: "Noto Sans + Noto Sans Sinhala (Tamil in stack)"
+  display: "Gloock, tracking -0.03em — headlines, page titles, couple names"
+  label: "DM Mono, uppercase — buttons, nav, small labels"
+rounded: { sm: "8px", md: "12px", lg: "20px", xl: "28px", full: "buttons, nav, chips" }
+elevation: { overlay: "menus, popovers, toasts, dialogs", sheet: "bottom sheets" }
+motion: { fast: "100ms", base: "160ms", slow: "280ms", sheet: "320ms", ease-out: "cubic-bezier(0.2,0.7,0.2,1)" }
 ---
 
-# Invite Me design system — "Lime-wash"
+# Invite Me design system — "Lime-washed verandah"
 
 Tokens live in one file: `packages/ui/src/styles/globals.css`. Primitives live in one library: `packages/ui/src/components`. App-specific blocks live in `apps/web/src/components`. The living style guide is `/design-system`. Component states: `docs/design-system/components.md`. Accessibility rules: `docs/design-system/accessibility.md`.
 
 ## Direction
 
-**Lime-wash.** In Geoffrey Bawa's houses the walls are plain lime-wash so the garden can be loud. Here the host app is the wall and the invitation is the garden. Chrome stays near-white, warm and flat. Colour is spent on three jobs only:
+**Joy.** Cream paper, deep-violet ink, and flat colour fields: tomato, lilac, sun yellow, coral. Headlines are a heavy high-contrast serif (Gloock) tracked tight; small labels and every button are DM Mono capitals; buttons are outlined pills, often paired with a round arrow button that fills together on hover. Shapes are flat blobs and clouds, plus Trazo crayon stickers; avatars come from Winkfold. Cards stand on a hard violet or lilac shelf on marketing pages only.
 
-| Job | Colour | Used on |
-|---|---|---|
-| What you can do | **Laterite** `primary` | Primary buttons, current nav item, links, focus ring |
-| What belongs to the invitation | **Moonstone brass** `ceremony` | Thumbnail frames, the send moment, the RSVP flourish, the moonstone ornament |
-| What guests said | **Green / ochre / ink-grey** status | Coming, undecided, not coming. Always with an icon and a word |
+**Navigation is one centred pill** (`NavBar`: brand, destinations, one primary action) on every size. There is no sidebar, rail or tab bar.
 
-The one ornament is the **moonstone** (sandakada pahana): concentric hairline rings, at most one per screen, on empty states, the closed-link page and ceremonial dividers. The boldness goes in one place: the invitation itself, shown as a legible static poster with the couple's names in Abhaya Libre. Everything around it stays quiet.
-
-Why not a generic dashboard: Cloudflare gives us structure (sidebar, context bar, dense tables, command palette), not its blue-grey brand. Why not a generic "warm cream + serif" page: the UI face is a Sri Lankan sans, the ground is lime-wash (greyer than cream), and the serif is used only for the couple's names.
+Invitation previews are the artwork alone: no dark table, no outline, no forced rounding. Each preset draws its own edges.
 
 ## Modes
 
@@ -97,7 +94,7 @@ Warm, plain and specific. Second person to the host ("your guests"), names where
 - Follow the radius scale: `sm` badges/kbd, `md` controls and rows, `lg` cards/tables/menus, `xl` dialogs/sheets, `full` only for round things.
 - Pair every status with an icon and a word. Use one unit per meter (guests, i.e. seats).
 - Give every tap target ≥ 44px. Enlarge hit areas with a pseudo-element when the visual must stay small.
-- Use `font-ceremony` only for the couple's names and invitation titles. UI is always `font-sans`.
+- Use `font-ceremony` (Cormorant Garamond) only for couple names, invitation titles and landing display. All other UI is `font-sans`.
 - Use `lucide-react` icons at stroke 1.75 (2.25 for the active tab icon).
 - Test Sinhala strings at every breakpoint; `:lang(si)` raises line height automatically.
 
@@ -125,7 +122,7 @@ Delight is allowed twice: the moonstone rings drawing in once when a link is sen
 
 ## Dark mode
 
-Hosts only, via the `.dark` class set by the host shell. Warm charcoal rather than tinted black; laterite and brass lighten to keep 4.5:1. Guest routes never receive the class.
+Hosts only, via the `.dark` class set by the host shell. Ink-blue board rather than tinted black; blue and violet lighten to keep 4.5:1; the shell goes deeper than the page. Guest routes never receive the class.
 
 ## Figma
 

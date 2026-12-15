@@ -41,8 +41,23 @@ Sri Lankan heritage references the user chose for the new invitation: the moonst
 
 - **Tone:** warm, calm, traditional-but-premium. The host app should feel like a finished consumer app, not a form-heavy tool.
 - **Anti-references:** wizard-heavy forms, and cold admin panels. The host app may use dashboard structure (sidebar, top bar, command palette, dense tables) on tablet and desktop, but its tokens, copy and ornament must still feel like an invitation product. This rule covers the host app only; guest pages stay ceremonial.
-- **Locked visual identity (host app):** warm lime-wash ground, laterite (terracotta) primary, dark-brown ink, brass (gold) as the ceremonial accent, the moonstone as the single ornament, a Sinhala-capable UI sans (Yaldevi) with a ceremonial serif (Abhaya Libre) for couple names only, and the cartoon guest avatars. Inter is not used.
+- **Locked visual identity (host app, v6 "Joy"):** cream paper, deep-violet ink, flat colour blocks (tomato, lilac, sun, coral), Gloock display, Noto Sans + Sinhala UI, DM Mono labels, outlined pill buttons, one centred nav pill with no sidebar. Inter is not used.
 - **Locked visual identity (guest pages):** each preset keeps its artwork, fonts and serif display. Existing card artwork (Golden Caller, Beira Dusk, Mandala and the other presets) stays as it is.
+
+### Changes in v5 (2026-12-15)
+
+| Rule | Was | Now | Why | Status |
+|---|---|---|---|---|
+| Direction | "Colombo Fort timetable" (blue shell, ticket rows) | "Lime-washed verandah" from the owner's InviteMe Design System file | Owner supplied the design file as the source of truth | Approved by owner |
+| Type | Yaldevi + Abhaya Libre + Barlow Condensed | Noto Sans (+ Sinhala) + Cormorant Garamond | Per the supplied design file | Approved by owner |
+
+### Changes in v4 (2026-12-15)
+
+| Rule | Was | Now | Why | Status |
+|---|---|---|---|---|
+| Host palette | Lime-wash ground, laterite primary, brass ceremony | Buff ground, railway-blue shell and primary, stamp-violet ceremony | Owner asked for a new design system; a committed shell colour replaces grey-plus-one-accent | Approved by owner |
+| Figures | Yaldevi tabular numerals | Barlow Condensed for counts, seats, times | Departures-board rhythm in tables and the meter | Approved by owner |
+| Guest rows | Plain list rows | Ticket rows, punched when replied | One signature move, no layout change | Approved by owner |
 
 ### Changes in v3 (2026-12-14)
 

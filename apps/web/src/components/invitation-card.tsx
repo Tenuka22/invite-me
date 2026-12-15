@@ -91,8 +91,18 @@ export function InvitationCard({
     };
     window.addEventListener("message", onReady);
     send();
-    return () => window.removeEventListener("message", onReady);
-  }, [near, card, party]);
+    // A "ready" posted before this listener attached (a fast or cached frame, a slow hydration) would
+    // leave the card blank, so keep offering the content until the frame has taken it.
+    let tries = 0;
+    const retry = window.setInterval(() => {
+      if (ready || ++tries > 20) return window.clearInterval(retry);
+      send();
+    }, 500);
+    return () => {
+      window.removeEventListener("message", onReady);
+      window.clearInterval(retry);
+    };
+  }, [near, card, party, ready]);
 
   return (
     <div
@@ -110,6 +120,7 @@ export function InvitationCard({
           title=""
           aria-hidden
           tabIndex={-1}
+          onLoad={() => frame.current?.contentWindow?.postMessage({ type: "invite-preview", card, party }, window.location.origin)}
           src={`/preview/${card.preset}?${mode === "print" ? "print=1" : "lite=1"}`}
           className={cn("pointer-events-none absolute left-0 top-0 origin-top-left border-0 transition-opacity duration-(--duration-base)", ready ? "opacity-100" : "opacity-0")}
           style={{ width: REFERENCE_WIDTH, height, transform: `scale(${scale})` }}

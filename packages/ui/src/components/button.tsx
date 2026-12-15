@@ -15,8 +15,8 @@ const VARIANT: Record<ButtonVariant, string> = {
   link: "h-auto min-h-0 bg-transparent p-0 text-primary underline-offset-4 hover:underline",
 };
 const SIZE: Record<ButtonSize, string> = {
-  md: "h-11 min-w-11 px-5 text-body",
-  lg: "h-12 min-w-12 px-6 text-body",
+  md: "h-11 min-w-11 px-6 text-label",
+  lg: "h-12 min-w-12 px-7 text-label",
   icon: "size-11 p-0",
   compact: "h-9 min-w-9 px-3 text-label",
 };
@@ -24,7 +24,7 @@ const SIZE: Record<ButtonSize, string> = {
 /** Class names for anything that must look like a Button but is not one (for example a router Link). */
 export function buttonStyles({ variant = "primary", size = "md", className }: { variant?: ButtonVariant; size?: ButtonSize; className?: string } = {}) {
   return cn(
-    "inline-flex shrink-0 select-none items-center justify-center gap-2 whitespace-nowrap rounded-md font-semibold no-underline",
+    "inline-flex shrink-0 select-none items-center justify-center gap-2 whitespace-nowrap rounded-full font-label text-label font-medium uppercase tracking-wide no-underline",
     "transition-[background-color,transform] duration-(--duration-fast) ease-(--ease-out) active:scale-[0.98]",
     "data-disabled:cursor-not-allowed data-disabled:opacity-50 disabled:cursor-not-allowed disabled:opacity-50",
     VARIANT[variant],

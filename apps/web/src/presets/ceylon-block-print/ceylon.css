@@ -331,7 +331,14 @@
 
 /* Previews and print have no floating buttons, so do not reserve room for them. */
 .is-lite .cp {
-  --bar: calc(var(--u) * 1.6);
+  --bar: 0px;
+  background: var(--cp-paper);
+}
+/* Previews and print are the paper alone: no dark table around it. */
+.is-lite .cp-card {
+  inset: 0;
+  border-radius: 0;
+  box-shadow: none;
 }
 
 /* Desktop and tablet landscape read small at the phone-first scale. */

@@ -114,10 +114,9 @@ function DesignSystem() {
         <main className="grid min-w-0 gap-20">
           <header className="grid gap-4">
             <Moonstone size={96} />
-            <h1 className="text-display font-semibold">Lime-wash design system</h1>
+            <h1 className="font-ceremony text-display font-semibold">Lime-washed verandah design system</h1>
             <p className="max-w-[62ch] text-lead text-text-muted">
-              The host app is the quiet wall; the invitation is the garden. Laterite marks what you can do, brass marks what belongs to the invitation, and three status
-              hues say what guests answered. Source of truth: <code className="text-label">packages/ui/src/styles/globals.css</code>.
+              Warm lime-wash paper, laterite-brown ink, Bawa green for action and old gold for anything ceremonial. The moonstone is the one recurring motif. Source of truth: <code className="text-label">packages/ui/src/styles/globals.css</code>.
             </p>
           </header>
           <ColourSection />
@@ -165,18 +164,18 @@ function Specimen({ label, note, className, children }: { label: string; note?: 
 /* ------------------------------------------------------------------ colour */
 
 const ROLES: { name: string; role: string }[] = [
-  { name: "background", role: "Lime-wash ground" },
+  { name: "background", role: "Lime-wash paper" },
   { name: "surface", role: "Cards and panels" },
   { name: "surface-raised", role: "Popups" },
-  { name: "sunken", role: "Sidebar, table head, tracks" },
+  { name: "sunken", role: "Table head, tracks" },
   { name: "border", role: "Separators" },
   { name: "border-strong", role: "Control outlines (3:1)" },
   { name: "text", role: "Ink" },
   { name: "text-muted", role: "Secondary text" },
-  { name: "primary", role: "Laterite: actions, current, focus" },
+  { name: "primary", role: "Bawa green: actions, current, focus" },
   { name: "primary-soft", role: "Selected fill" },
-  { name: "ceremony", role: "Brass hairline (decorative)" },
-  { name: "ceremony-text", role: "Brass text" },
+  { name: "ceremony", role: "Old-gold hairline (decorative)" },
+  { name: "ceremony-text", role: "Old-gold text" },
   { name: "success", role: "Coming" },
   { name: "warning", role: "Undecided" },
   { name: "danger", role: "Destructive, errors" },
@@ -199,13 +198,16 @@ function Swatches() {
 }
 
 const PAIRS = [
-  ["Text on background", "16.4", "15.5"],
-  ["Muted text on surface", "7.3", "7.5"],
-  ["Placeholder on surface", "5.9", "6.0"],
-  ["Laterite link on background", "5.9", "7.1"],
-  ["On-primary on primary", "6.1", "7.2"],
-  ["Warning on warning-soft", "4.7", "7.0"],
-  ["Control outline on surface", "3.9", "3.6"],
+  ["Text on background", "14.6", "15.9"],
+  ["Muted text on background", "6.9", "8.6"],
+  ["Placeholder on raised", "5.4", "5.0"],
+  ["Primary on background", "7.3", "9.3"],
+  ["On-primary on primary", "7.9", "8.1"],
+  ["Accent on background", "5.9", "9.8"],
+  ["Success on raised", "6.2", "9.6"],
+  ["Warning on raised", "5.9", "9.9"],
+  ["Danger on raised", "6.6", "7.4"],
+  ["Control outline on background", "3.2", "3.9"],
 ] as const;
 
 function ColourSection() {
@@ -903,7 +905,7 @@ function InvitationSection() {
     <Section
       id="invitation"
       title="Invitation thumbnails"
-      intro="Static posters, not live pages: no iframe, no network, no layout shift. Names stay legible at every size; the brass frame marks the invitation as the ceremonial object."
+      intro="Static posters, not live pages: no iframe, no network, no layout shift. Names stay legible at every size; the old-gold frame marks the invitation as the ceremonial object."
     >
       <div className="flex flex-wrap items-end gap-4">
         {LOOKS.map((l) => (

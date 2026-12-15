@@ -9,7 +9,7 @@ export type TabsVariant = "underline" | "segmented";
 const VariantContext = createContext<TabsVariant>("underline");
 
 /**
- * A row of tabs. `underline` (page tabs): a hairline with a sliding laterite underline under the
+ * A row of tabs. `underline` (page tabs): a hairline with a sliding primary underline under the
  * active tab. `segmented` (inside sheets and cards, the guest details sheet): a sunken track with
  * the active tab raised onto the surface.
  */

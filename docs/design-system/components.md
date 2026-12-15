@@ -21,7 +21,7 @@ State keys: **D** default · **H** hover · **F** focus-visible · **A** active/
 | `Field` + `Input` / `Textarea` | default 48px, `density="compact"` 44px · read-only | ✓ | border darkens | ring | — | ✓ | — | red border + message | placeholder | Label always visible, optional marker. |
 | `InputGroup` | leading / trailing adornment | ✓ | ✓ | ring on group | — | ✓ | — | ✓ | — | |
 | `SearchField` | visible or hidden label | ✓ | ✓ | ✓ | — | — | — | — | clear button only when filled | Esc clears; live count "3 guests match". |
-| `Select` | — | ✓ | ✓ | ✓ | open | ✓ | — | via Field | placeholder | Highlighted row sunken, selected laterite with a check. |
+| `Select` | — | ✓ | ✓ | ✓ | open | ✓ | — | via Field | placeholder | Highlighted row sunken, selected primary with a check. |
 | `DatePicker` | — | ✓ | ✓ | ✓ | open | min/max days | — | ✓ | "Choose a date" | Monday-first grid, arrows, Home/End, PageUp/PageDown, 44px days. |
 | `TimeField` | — | ✓ | ✓ | ✓ | suggestions open | — | — | "Use a time like 9.30 AM" | — | Free text plus 30-minute suggestions. |
 | `OtpField` | length 6 | ✓ | ✓ | ✓ | — | ✓ | — | ✓ | — | Email sign-in, behind a feature flag that is off. Paste supported. |
@@ -35,12 +35,12 @@ State keys: **D** default · **H** hover · **F** focus-visible · **A** active/
 
 | Component | Variants | D | H | F | A | Dis | L | E | Em | Notes |
 |---|---|---|---|---|---|---|---|---|---|---|
-| `Sidebar` (+ Header, Group, Item, Footer) | expanded `--sidebar-w`, rail `--rail-w` · default, compact | ✓ | ✓ | ✓ | current = soft laterite + `aria-current` | `aria-disabled` + "Coming soon" | — | — | — | Rail labels in tooltips. Reserved slot: Co-hosts. |
+| `Sidebar` (+ Header, Group, Item, Footer) | expanded `--sidebar-w`, rail `--rail-w` · default, compact | ✓ | ✓ | ✓ | current = shell-active fill + `aria-current` | `aria-disabled` + "Coming soon" | — | — | — | Rail labels in tooltips. Reserved slot: Co-hosts. |
 | `TopBar` + `Breadcrumbs` + `SearchTrigger` | — | ✓ | ✓ | ✓ | — | — | — | — | — | Current crumb keeps at least 12ch. Ctrl K / ⌘K after mount. |
-| `BottomTabBar` + `TabBarItem` + `TabBarAction` | max 5 slots | ✓ | ✓ | ✓ | laterite + heavier stroke | — | — | — | — | Labels always visible. Centre action is a 48px laterite disc. |
+| `BottomTabBar` + `TabBarItem` + `TabBarAction` | max 5 slots | ✓ | ✓ | ✓ | shell ink + heavier stroke | — | — | — | — | Labels always visible. Centre action is a 48px laterite disc. |
 | `ActionBar` | above tabs, at the bottom, inline from md | ✓ | — | — | — | — | — | — | — | Thumb-reach primary action. The shell adds its height to `--bottom-bar-h`. |
 | `CommandPalette` + `useCommandShortcut` | — | ✓ | ✓ | ✓ | highlighted row | — | — | — | "No matches. Try a guest's name or an invitation." | Arrows, Enter, Esc. |
-| `Tabs` | underline (page), segmented (sheets) | ✓ | ✓ | ✓ | active | ✓ | — | — | — | Sliding 2px laterite underline. |
+| `Tabs` | underline (page), segmented (sheets) | ✓ | ✓ | ✓ | active | ✓ | — | — | — | Sliding 2px primary underline. |
 | `Steps` | vertical, horizontal, compact ("2 of 6") | todo | ✓ | ✓ | current | — | — | step error + text | — | Not gated: every step is selectable. |
 | `PageHeader` | UI title or ceremony title | ✓ | — | — | — | — | — | — | — | Breadcrumbs slot on desktop. `BackLink` (app) on phones. |
 | `Collapsible`, `Accordion` | — | ✓ | ✓ | ✓ | open | — | — | — | — | "More options". |

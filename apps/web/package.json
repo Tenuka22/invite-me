@@ -39,6 +39,7 @@
     "react-dom": "catalog:",
     "react-leaflet": "^5.0.0",
     "tailwindcss": "catalog:",
+    "trazo-stickers": "^0.8.0",
     "varlock": "catalog:",
     "zod": "catalog:"
   },
