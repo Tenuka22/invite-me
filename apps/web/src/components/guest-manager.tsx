@@ -136,12 +136,12 @@ export function GuestList({ eventId, onAddFirst }: { eventId: string; onAddFirst
         />
       ) : (
         <>
-          <ul className="divide-y divide-border rounded-lg border border-border bg-surface px-1 lg:hidden">
+          <ul className="grid gap-3 lg:hidden">
             {visible.map((party) => (
               <GuestRow key={party.id} party={party} actions={actions} />
             ))}
           </ul>
-          <div className="hidden lg:block">
+          <div className="hidden overflow-hidden rounded-lg border border-border bg-surface-raised lg:block">
             <Table density="compact">
               <TableHeader>
                 <TableRow>

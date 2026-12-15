@@ -69,7 +69,7 @@ export function GuestRow({ party, actions }: { party: PartyView; actions: GuestA
   let meta: ReactNode = [`${party.seats} ${party.seats === 1 ? "seat" : "seats"}`, party.seatLabel].filter(Boolean).join(" · ");
   if (party.rules) meta = `${meta} · Note: ${party.rules}`;
   return (
-    <li>
+    <li className="rounded-lg border border-border bg-surface-raised">
       <ListRow
         leading={<Avatar party={party} className="size-12" />}
         title={party.displayName}

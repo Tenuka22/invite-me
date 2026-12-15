@@ -1,17 +1,22 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
-import { Copy, Eye, MoreHorizontal, Pencil, Printer, RotateCw, Trash2, UserPlus } from "lucide-react";
+import { Copy, Eye, MoreHorizontal, Pencil, Printer, RotateCw, Send, Trash2, UserPlus, Users } from "lucide-react";
 import { useRef, useState } from "react";
 
 import { AddGuestDialog } from "@/components/add-guest-dialog";
-import { GuestList } from "@/components/guest-manager";
-import { HostMeter } from "@/components/host-meter";
+import { AgeAvatar } from "@/components/age-figure";
+import { BackLink } from "@/components/back-link";
+import { CardPreview } from "@/components/card-preview";
+import { canNativeShare, useGuestShare } from "@/components/guest-share";
+import { guestStatus, StatusBadge, type GuestStatus } from "@/components/guest-status";
+import { HostMeter, POLL_MS, StatusTiles } from "@/components/host-meter";
 import { invitationDate, invitationTitle } from "@/components/invitation-card";
 import { InvitationThumb } from "@/components/invitation-thumb";
-import { CardPreview } from "@/components/card-preview";
+import { Blob } from "@/components/joy-shapes";
 import { NotFound } from "@/components/not-found";
 import { PrintDialog } from "@/components/print-dialog";
 import { toast } from "@invite-me/ui/components/toast";
+import type { PartyView } from "@invite-me/api/invites/store";
 import {
   ActionBar,
   AlertDialog,
@@ -26,12 +31,14 @@ import {
   Skeleton,
   buttonStyles,
 } from "@invite-me/ui/components";
-import { BackLink } from "@/components/back-link";
 import { orpc } from "@/utils/orpc";
 
 export const Route = createFileRoute("/_auth/invitations/$id/")({
   component: InvitationPage,
 });
+
+/** Guests who still need a nudge: not answered, not opened, or not sent yet. */
+const NUDGE_STATUSES: readonly GuestStatus[] = ["awaiting", "not-opened", "not-shared"];
 
 function titleCase(text: string) {
   return text.toLowerCase().replace(/(^|\s)\S/g, (c) => c.toUpperCase());
@@ -42,6 +49,11 @@ function InvitationPage() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const invitation = useQuery(orpc.invitations.get.queryOptions({ input: { id } }));
+  const parties = useQuery({
+    ...orpc.parties.list.queryOptions({ input: { eventId: id } }),
+    refetchInterval: POLL_MS,
+  });
+  const share = useGuestShare(id);
   const [adding, setAdding] = useState(false);
   const addGuestButton = useRef<HTMLButtonElement>(null);
   const [printing, setPrinting] = useState(false);
@@ -114,15 +126,16 @@ function InvitationPage() {
   if (!invitation.data) {
     return (
       <div className="grid gap-4" aria-busy>
-        <Skeleton className="h-10 w-64 rounded-md" />
+        <Skeleton className="h-16 w-80 max-w-full rounded-md" />
+        <Skeleton className="h-6 w-56 rounded-md" />
         <Skeleton className="h-28 w-full rounded-lg" />
-        <Skeleton className="h-20 w-full rounded-lg" />
         <Skeleton className="h-20 w-full rounded-lg" />
       </div>
     );
   }
   const { card } = invitation.data;
   const place = [card.venueName, card.city].map((s) => titleCase(s.trim())).filter(Boolean).join(", ");
+  const sendLink = canNativeShare() ? share.share : share.openWhatsapp;
 
   return (
     <div>
@@ -133,23 +146,26 @@ function InvitationPage() {
         description={[invitationDate(card), place].filter(Boolean).join(" · ")}
         actions={
           <div className="flex flex-wrap gap-2">
-            <Button ref={addGuestButton} variant="primary" className="max-md:hidden" icon={<UserPlus className="size-5" strokeWidth={1.75} aria-hidden />} onClick={() => setAdding(true)}>
+            <Link to="/invitations/$id/guests" params={{ id }} className={buttonStyles({ variant: "primary" })}>
+              <Users className="size-5" strokeWidth={1.75} aria-hidden /> Guests
+            </Link>
+            <Button ref={addGuestButton} variant="secondary" className="max-md:hidden" icon={<UserPlus className="size-5" strokeWidth={1.75} aria-hidden />} onClick={() => setAdding(true)}>
               Add guest
             </Button>
             <Link to="/invitations/$id/edit" params={{ id }} className={buttonStyles({ variant: "secondary" })}>
               <Pencil className="size-5" strokeWidth={1.75} aria-hidden /> Edit card
             </Link>
-            <Button variant="secondary" className="2xl:hidden" icon={<Eye className="size-5" strokeWidth={1.75} aria-hidden />} onClick={() => setPreviewing(true)}>
+            <Button variant="secondary" icon={<Eye className="size-5" strokeWidth={1.75} aria-hidden />} onClick={() => setPreviewing(true)}>
               Preview
+            </Button>
+            <Button variant="secondary" icon={<Printer className="size-5" strokeWidth={1.75} aria-hidden />} onClick={() => setPrinting(true)}>
+              Print or PDF
             </Button>
             <Menu>
               <MenuTrigger className={buttonStyles({ variant: "secondary", size: "icon" })} aria-label="More actions">
                 <MoreHorizontal className="size-5" aria-hidden />
               </MenuTrigger>
               <MenuContent>
-                <MenuItem onClick={() => setPrinting(true)}>
-                  <Printer className="size-5" aria-hidden /> Print or PDF
-                </MenuItem>
                 <MenuItem disabled={duplicating} onClick={() => void duplicate()}>
                   <Copy className="size-5" aria-hidden /> Duplicate
                 </MenuItem>
@@ -163,28 +179,32 @@ function InvitationPage() {
         }
       />
 
-      <div className="grid items-start gap-8 max-md:pb-20 2xl:grid-cols-[minmax(0,1fr)_16rem] 2xl:gap-10">
-        <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-6">
-          <HostMeter eventId={id} />
-          <section aria-labelledby="guests" className="grid grid-cols-[minmax(0,1fr)] gap-3">
-            <h2 id="guests" className="text-title font-semibold">
-              Guests
-            </h2>
-            <GuestList eventId={id} onAddFirst={() => setAdding(true)} />
-          </section>
+      <div className="grid items-start gap-8 max-md:pb-20 lg:grid-cols-[minmax(0,20rem)_minmax(0,1fr)] 2xl:gap-12">
+        <div className="grid justify-items-center">
+          <button
+            type="button"
+            aria-label="Open full preview"
+            onClick={() => setPreviewing(true)}
+            className="relative grid place-items-center rounded-lg outline-none transition-transform duration-(--duration-fast) active:scale-[0.99]"
+          >
+            <Blob shape="bean" className="absolute inset-0 size-full text-sun" />
+            <span className="relative">
+              <InvitationThumb card={card} size="lg" />
+            </span>
+          </button>
         </div>
 
-        <aside aria-label="Card preview" className="hidden gap-3 2xl:sticky 2xl:top-[calc(var(--header-h)+2rem)] 2xl:grid">
-          <button type="button" aria-label="Open full preview" onClick={() => setPreviewing(true)} className="justify-self-center rounded-lg outline-none transition-transform duration-(--duration-fast) active:scale-[0.99]">
-            <InvitationThumb card={card} size="lg" />
-          </button>
-          <Button variant="secondary" icon={<Eye className="size-5" strokeWidth={1.75} aria-hidden />} onClick={() => setPreviewing(true)}>
-            Full preview
-          </Button>
-          <Button variant="secondary" icon={<Printer className="size-5" strokeWidth={1.75} aria-hidden />} onClick={() => setPrinting(true)}>
-            Print or PDF
-          </Button>
-        </aside>
+        <div className="grid min-w-0 gap-8">
+          <section aria-labelledby="rsvp-status" className="grid gap-4">
+            <h2 id="rsvp-status" className="text-title font-semibold">
+              RSVP status
+            </h2>
+            <StatusTiles eventId={id} />
+            <HostMeter eventId={id} />
+          </section>
+
+          {parties.data && <NeedsNudge parties={parties.data} eventId={id} onSend={sendLink} />}
+        </div>
       </div>
 
       <CardPreview card={card} open={previewing} onOpenChange={setPreviewing} />
@@ -207,5 +227,41 @@ function InvitationPage() {
         />
       </AlertDialog>
     </div>
+  );
+}
+
+function NeedsNudge({ parties, eventId, onSend }: { parties: PartyView[]; eventId: string; onSend: (party: PartyView) => void }) {
+  if (parties.length === 0) return null;
+  const pending = parties.filter((p) => NUDGE_STATUSES.includes(guestStatus(p))).sort((a, b) => b.createdAt - a.createdAt);
+
+  return (
+    <section aria-labelledby="needs-nudge" className="grid gap-3">
+      <div className="flex items-center justify-between gap-3">
+        <h2 id="needs-nudge" className="text-title font-semibold">
+          Needs a nudge
+        </h2>
+        <Link to="/invitations/$id/guests" params={{ id: eventId }} className={buttonStyles({ variant: "ghost" })}>
+          See all
+        </Link>
+      </div>
+      {pending.length === 0 ? (
+        <p className="rounded-lg border border-border bg-surface-raised px-4 py-4 text-text-muted">Everyone has opened their link or replied.</p>
+      ) : (
+        <ul className="grid gap-3">
+          {pending.slice(0, 4).map((party) => (
+            <li key={party.id} className="flex items-center gap-3 rounded-lg border border-border bg-surface-raised p-3">
+              <AgeAvatar group={party.ageGroup ?? "adult"} name={party.displayName} gender={party.gender} couple={party.invitedAs === "couple"} className="size-12" />
+              <div className="grid min-w-0 flex-1 justify-items-start gap-1">
+                <p className="truncate font-semibold">{party.displayName}</p>
+                <StatusBadge status={guestStatus(party)} />
+              </div>
+              <Button variant="secondary" size="icon" aria-label={`Send ${party.displayName} their link`} onClick={() => onSend(party)}>
+                <Send className="size-5" strokeWidth={1.75} aria-hidden />
+              </Button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
   );
 }

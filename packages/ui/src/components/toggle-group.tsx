@@ -29,13 +29,13 @@ export function SegmentedControl({
         if (picked) onValueChange(picked);
       }}
       aria-label={ariaLabel}
-      className={cn("inline-flex w-full gap-1 rounded-md bg-sunken p-1", className)}
+      className={cn("inline-flex w-full gap-1 rounded-full bg-sunken p-1", className)}
     >
       {options.map((o) => (
         <Toggle
           key={o.value}
           value={o.value}
-          className="inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-md px-3 font-medium text-text-muted transition-colors duration-(--duration-fast) outline-none hover:text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring data-pressed:border data-pressed:border-border data-pressed:bg-surface data-pressed:text-text"
+          className="inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-full px-3 font-medium text-text-muted transition-colors duration-(--duration-fast) outline-none hover:text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring data-pressed:bg-text data-pressed:text-background"
         >
           {o.icon}
           {o.label}

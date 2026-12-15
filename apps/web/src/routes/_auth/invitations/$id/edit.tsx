@@ -181,7 +181,7 @@ function Editor({ id, initial }: { id: string; initial: Card }) {
         ceremony
         title={names ? invitationTitle(draft) : "Your card"}
         description="Edit the card. Changes save as you type."
-        breadcrumbs={<BackLink to="/invitations/$id" params={{ id }} label="Guests" />}
+        breadcrumbs={<BackLink to="/invitations/$id" params={{ id }} label="Invitation" />}
       />
 
       <div className="sticky top-[var(--header-h,4rem)] z-10 flex items-center gap-3 border-b border-border bg-background py-2 lg:hidden">
@@ -201,8 +201,8 @@ function Editor({ id, initial }: { id: string; initial: Card }) {
               <li key={s.id}>
                 <a href={`#${s.id}`} aria-current={active === s.id ? "location" : undefined}
                   className={cn(
-                    "relative flex min-h-9 items-center justify-between gap-2 rounded-md px-3 transition-colors hover:bg-sunken hover:text-text",
-                    active === s.id ? "bg-primary-soft font-semibold text-primary" : "text-text-muted",
+                    "relative flex min-h-11 items-center justify-between gap-2 rounded-full px-3 transition-colors",
+                    active === s.id ? "bg-text font-semibold text-background" : "text-text-muted hover:bg-sunken hover:text-text",
                   )}>
                   {s.label}
                   {filled[s.id] ? <Check className="size-4 shrink-0 text-success" strokeWidth={2} aria-label="Filled in" /> : null}
@@ -214,7 +214,7 @@ function Editor({ id, initial }: { id: string; initial: Card }) {
 
         <div className="grid min-w-0 gap-4 pb-6">
           <Panel id="essentials" role="region" aria-labelledby="essentials-title" className="grid scroll-mt-24 gap-4">
-            <h2 id="essentials-title" className="text-title font-semibold">
+            <h2 id="essentials-title" className="font-ceremony text-heading leading-[0.98] tracking-[-0.03em] text-text">
               Names
             </h2>
             <div className="grid gap-4 sm:grid-cols-2">
@@ -224,7 +224,7 @@ function Editor({ id, initial }: { id: string; initial: Card }) {
           </Panel>
 
           <Panel id="date-time" role="region" aria-labelledby="date-time-title" className="grid scroll-mt-24 gap-4">
-            <h2 id="date-time-title" className="text-title font-semibold">
+            <h2 id="date-time-title" className="font-ceremony text-heading leading-[0.98] tracking-[-0.03em] text-text">
               {"Date & time"}
             </h2>
             <DatePicker label="Date" error={errors.date} value={draft.date} onChange={(v) => set("date", v)} />
@@ -235,7 +235,7 @@ function Editor({ id, initial }: { id: string; initial: Card }) {
           </Panel>
 
           <Panel id="venue" role="region" aria-labelledby="venue-title" className="grid scroll-mt-24 gap-4">
-            <h2 id="venue-title" className="text-title font-semibold">
+            <h2 id="venue-title" className="font-ceremony text-heading leading-[0.98] tracking-[-0.03em] text-text">
               Venue
             </h2>
             <div className="grid gap-4 sm:grid-cols-2">
@@ -246,14 +246,14 @@ function Editor({ id, initial }: { id: string; initial: Card }) {
           </Panel>
 
           <Panel role="region" aria-labelledby="customize-title" className="grid scroll-mt-24 gap-3">
-            <h2 id="customize-title" className="text-title font-semibold">
+            <h2 id="customize-title" className="font-ceremony text-heading leading-[0.98] tracking-[-0.03em] text-text">
               Hosts, wording and design
             </h2>
             <CustomizeList draft={draft} set={set} patch={patch} />
           </Panel>
 
           <Panel id="rules" role="region" aria-labelledby="rules-title" className="grid scroll-mt-24 gap-4">
-            <h2 id="rules-title" className="text-title font-semibold">
+            <h2 id="rules-title" className="font-ceremony text-heading leading-[0.98] tracking-[-0.03em] text-text">
               Rules
             </h2>
             <Field label="Note for every guest" optional description="Dress code or anything else.">
@@ -263,7 +263,7 @@ function Editor({ id, initial }: { id: string; initial: Card }) {
         </div>
 
         <aside aria-label="Live preview" className="hidden lg:sticky lg:top-[calc(var(--header-h,4rem)+1.5rem)] lg:grid lg:gap-2">
-          <div className="grid place-items-center rounded-xl bg-sunken p-4 xl:p-6">
+          <div className="grid place-items-center rounded-xl bg-lilac p-4 xl:p-6">
             {/* Fits above the action bar, so the whole card is always in view. */}
             <div className="w-full" style={{ maxWidth: "min(100%, calc((100dvh - 15rem) * 0.5625))" }}>
               <InvitationCard card={draft} mode="print" className="shadow-overlay" />

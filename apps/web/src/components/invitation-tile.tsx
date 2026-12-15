@@ -1,14 +1,16 @@
 import type { Card, PresetId } from "@invite-me/api/invites/card";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
-import { CheckCircle2, Copy, MailOpen, MoreHorizontal, Pencil, Printer, Send, TriangleAlert, Trash2 } from "lucide-react";
+import { CheckCircle2, Copy, MailOpen, MoreHorizontal, Pencil, Plus, Printer, Send, TriangleAlert, Trash2 } from "lucide-react";
 import { useState } from "react";
 
 import { invitationDate, invitationTitle } from "@/components/invitation-card";
 import { InvitationThumb } from "@/components/invitation-thumb";
+import { Blob } from "@/components/joy-shapes";
+import { useNewInvitation } from "@/components/host-shell";
 import { TemplatePicker } from "@/components/new-invitation-dialog";
-import { ListSkeleton } from "@/components/skeletons";
 import { toast } from "@invite-me/ui/components/toast";
+import { cn } from "@invite-me/ui/lib/utils";
 import {
   AlertDialog,
   AlertDialogContent,
@@ -20,7 +22,7 @@ import {
   MenuItem,
   MenuSeparator,
   MenuTrigger,
-  PageHeader,
+  Skeleton,
 } from "@invite-me/ui/components";
 import { orpc } from "@/utils/orpc";
 
@@ -88,6 +90,16 @@ export function StatusBadge({ loading, total, replied }: { loading: boolean; tot
 }
 
 
+const BLOB_SHAPES = ["circle", "cloud", "pear", "bean"] as const;
+const BLOB_INK = ["text-lilac", "text-sun", "text-coral", "text-sky"] as const;
+
+/** A shape and colour per invitation, derived from its id, so each card keeps the same blob on every visit. */
+function blobFor(id: string) {
+  let hash = 0;
+  for (const char of id) hash = (hash * 31 + char.charCodeAt(0)) >>> 0;
+  return { shape: BLOB_SHAPES[hash % BLOB_SHAPES.length]!, ink: BLOB_INK[(hash >>> 3) % BLOB_INK.length]! };
+}
+
 export function InvitationTile({ invitation }: { invitation: Invitation }) {
   const { id, card } = invitation;
   const queryClient = useQueryClient();
@@ -136,27 +148,31 @@ export function InvitationTile({ invitation }: { invitation: Invitation }) {
   }
 
   const replies = summary.loading ? "Counting replies…" : summary.total === 0 ? "No guests yet" : `${summary.replied} of ${summary.total} replied`;
+  const blob = blobFor(id);
   return (
-    <li className="relative flex gap-4 rounded-lg border border-border bg-surface p-3 transition-[border-color] duration-(--duration-fast) hover:border-border-strong has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-2 has-[a:focus-visible]:outline-focus-ring">
-      <InvitationThumb card={card} size="sm" className="shrink-0" />
-      <div className="flex min-w-0 flex-1 flex-col gap-1 py-1">
-        <h2 className="font-ceremony text-title font-medium leading-tight">
-          {/* The link covers the whole tile; the menu sits above it. */}
-          <Link to="/invitations/$id" params={{ id }} className="outline-none after:absolute after:inset-0 after:rounded-lg">
+    <li className="relative grid grid-cols-[7.5rem_minmax(0,1fr)] gap-4 rounded-xl border border-border bg-surface-raised p-4 transition-[border-color] duration-(--duration-fast) hover:border-border-strong has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-2 has-[a:focus-visible]:outline-focus-ring">
+      <div className="relative grid place-items-center self-center">
+        <Blob shape={blob.shape} className={cn("absolute left-1/2 top-1/2 aspect-square w-full -translate-x-1/2 -translate-y-1/2", blob.ink)} />
+        <InvitationThumb card={card} size="sm" className="relative" />
+      </div>
+      <div className="flex min-w-0 flex-col gap-1.5 pr-10">
+        <h2 className="font-ceremony text-heading leading-tight tracking-[-0.02em]">
+          {/* The link covers the whole card; the menu sits above it. */}
+          <Link to="/invitations/$id" params={{ id }} className="outline-none after:absolute after:inset-0 after:rounded-xl">
             {title}
           </Link>
         </h2>
         <p className="text-label text-text-muted">{invitationDate(card)}</p>
         {venue ? <p className="truncate text-label text-text-muted">{venue}</p> : null}
-        <p className="text-label font-medium text-ceremony-text">{daysLabel(card.date)}</p>
-        <div className="mt-auto flex flex-wrap items-center gap-x-3 gap-y-1 pt-2 text-label">
+        <p className="font-label text-caption uppercase tracking-wide text-ceremony-text">{daysLabel(card.date)}</p>
+        <div className="mt-auto flex flex-wrap items-center gap-x-3 gap-y-2 pt-2 text-label">
           <StatusBadge {...summary} />
           <span className="text-text-muted">{replies}</span>
         </div>
       </div>
       <Menu>
         <MenuTrigger
-          render={<Button variant="ghost" size="icon" aria-label={`More actions for ${title}`} disabled={duplicating} className="relative z-(--z-sticky) -mr-1 -mt-1 shrink-0" />}
+          render={<Button variant="ghost" size="icon" aria-label={`More actions for ${title}`} disabled={duplicating} className="absolute right-2 top-2 z-(--z-sticky)" />}
         >
           <MoreHorizontal className="size-5" strokeWidth={1.75} aria-hidden />
         </MenuTrigger>
@@ -204,7 +220,7 @@ function FirstInvitation() {
         icon={MailOpen}
         title="Make your first invitation"
         description="Pick a design. You can change every word on it afterwards."
-        className="border-solid bg-surface"
+        className="border-transparent bg-sun"
       />
       <TemplatePicker value={picked} onChange={setPicked} />
       <div>
@@ -216,13 +232,43 @@ function FirstInvitation() {
   );
 }
 
-/** The signed-in list screen, shared by Home and Invitations. */
+/** Stands in for the invitation cards while the list loads. */
+function InvitationGridSkeleton() {
+  return (
+    <div role="status" aria-busy="true" aria-label="Loading invitations" className="grid gap-4 md:grid-cols-2 2xl:grid-cols-3">
+      {Array.from({ length: 3 }, (_, i) => (
+        <div key={i} className="grid grid-cols-[7.5rem_minmax(0,1fr)] gap-4 rounded-xl border border-border bg-surface-raised p-4">
+          <Skeleton className="mx-auto h-[171px] w-24 rounded-lg" />
+          <div className="grid content-start gap-2 py-1">
+            <Skeleton className="h-7 w-3/4" />
+            <Skeleton className="h-4 w-1/2" />
+            <Skeleton className="h-4 w-2/3" />
+            <Skeleton className="h-6 w-28 rounded-full" />
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/** The signed-in invitations screen: every card as a Joy card, with a New invitation action. */
 export function InvitationList({ title }: { title: string }) {
+  const openNew = useNewInvitation();
   const list = useQuery(orpc.invitations.list.queryOptions());
   const empty = list.data?.length === 0;
   return (
-    <>
-      <PageHeader title={title} description="Every card you have made. Open one to manage its guests and settings." />
+    <div className="grid gap-8 md:gap-10">
+      <header className="flex flex-wrap items-end justify-between gap-x-6 gap-y-5">
+        <div className="grid min-w-0 gap-3">
+          <h1 className="font-ceremony text-[2.75rem] leading-[0.98] tracking-[-0.03em] text-balance md:text-[4.5rem]">{title}</h1>
+          <p className="text-lead text-text-muted">Every card you have made. Open one to manage its guests and settings.</p>
+        </div>
+        {empty ? null : (
+          <Button size="lg" icon={<Plus className="size-5" strokeWidth={1.75} aria-hidden />} onClick={openNew}>
+            New invitation
+          </Button>
+        )}
+      </header>
       {list.isError ? (
         <EmptyState
           icon={TriangleAlert}
@@ -231,16 +277,16 @@ export function InvitationList({ title }: { title: string }) {
           action={<Button onClick={() => void list.refetch()} loading={list.isFetching}>Try again</Button>}
         />
       ) : !list.data ? (
-        <ListSkeleton />
+        <InvitationGridSkeleton />
       ) : empty ? (
         <FirstInvitation />
       ) : (
-        <ul className="grid gap-3 md:grid-cols-2 2xl:grid-cols-3">
+        <ul className="grid gap-4 md:grid-cols-2 2xl:grid-cols-3">
           {list.data.map((inv) => (
             <InvitationTile key={inv.id} invitation={inv} />
           ))}
         </ul>
       )}
-    </>
+    </div>
   );
 }

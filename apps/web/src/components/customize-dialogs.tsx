@@ -40,15 +40,15 @@ function CustomizeRow({
           render={
             <button
               type="button"
-              className="flex min-h-16 w-full items-center gap-4 rounded-lg border border-border bg-surface-raised px-4 py-3 text-left transition-colors duration-(--duration-fast) hover:bg-primary-soft"
+              className="flex min-h-16 w-full items-center gap-4 rounded-lg border border-border bg-surface-raised px-4 py-3 text-left transition-colors duration-(--duration-fast) hover:bg-sunken"
             />
           }
         >
-          <span className="grid size-10 shrink-0 place-items-center rounded-full bg-primary-soft text-primary">
+          <span className="grid size-10 shrink-0 place-items-center rounded-full bg-sun text-text">
             <Icon className="size-5" aria-hidden />
           </span>
           <span className="grid min-w-0 flex-1">
-            <span className="font-semibold">{title}</span>
+            <span className="font-ceremony text-title leading-[0.98] text-text">{title}</span>
             <span className="text-label text-text-muted [overflow-wrap:anywhere]">{summary}</span>
           </span>
           <ChevronRight className="size-5 shrink-0 text-text-muted" aria-hidden />
@@ -188,7 +188,7 @@ function DesignPicker({ draft, onPick }: { draft: Card; onPick: (id: PresetId) =
               }}
               className={cn(
                 "flex h-full w-full flex-col items-stretch gap-3 rounded-lg border-2 p-2 text-left transition-colors duration-(--duration-fast)",
-                chosen ? "border-primary bg-primary-soft" : "border-border bg-surface-raised hover:border-border-strong",
+                chosen ? "border-primary bg-primary-soft shadow-[0_6px_0_0_var(--primary)]" : "border-border bg-surface-raised hover:border-border-strong",
               )}
             >
               {/* Bordered so pale artwork (Golden Caller ivory) still has an edge on the dialog. */}
@@ -202,7 +202,7 @@ function DesignPicker({ draft, onPick }: { draft: Card; onPick: (id: PresetId) =
               </span>
               <span className="flex flex-1 flex-col gap-0.5 px-1 pb-1">
                 {/* Two lines reserved, so every blurb starts on the same line. */}
-                <span className="min-h-[2lh] font-semibold leading-snug text-pretty">{PRESETS[id].name}</span>
+                <span className="min-h-[2lh] font-ceremony text-title leading-[0.98] text-pretty">{PRESETS[id].name}</span>
                 <span className="text-label text-text-muted">{PRESETS[id].blurb}</span>
               </span>
             </button>

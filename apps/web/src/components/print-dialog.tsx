@@ -217,8 +217,8 @@ export function PrintStudio({ invitationId, guestId, active = true }: { invitati
             </Field>
             <Switch checked={marks} onCheckedChange={setMarks} label="Bleed and crop marks" description="For print shops: 3 mm of colour past the edge and cut marks." />
 
-            <section aria-labelledby="print-how" className="grid gap-2 rounded-lg border border-border bg-surface-raised p-4">
-              <h2 id="print-how" className="text-label font-medium">
+            <section aria-labelledby="print-how" className="grid gap-2 rounded-lg bg-sun p-4 text-text">
+              <h2 id="print-how" className="font-label text-label uppercase tracking-wide">
                 Printing at home
               </h2>
               <ol className="grid list-decimal gap-1.5 pl-5 text-label text-text-muted">

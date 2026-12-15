@@ -20,14 +20,11 @@ export function TabsList({ variant = "underline", className, children, ...props 
         {...props}
         className={cn(
           "relative flex",
-          variant === "underline" ? "gap-1 overflow-x-auto border-b border-border" : "gap-1 rounded-md bg-sunken p-1",
+          variant === "underline" ? "gap-1 overflow-x-auto" : "gap-1 rounded-md bg-sunken p-1",
           className as string,
         )}
       >
         {children}
-        {variant === "underline" ? (
-          <BaseTabs.Indicator className="absolute bottom-0 left-(--active-tab-left) h-0.5 w-(--active-tab-width) bg-primary transition-[left,width] duration-(--duration-base) ease-out" />
-        ) : null}
       </BaseTabs.List>
     </VariantContext.Provider>
   );
@@ -44,7 +41,7 @@ export function Tab({ className, ...props }: ComponentProps<typeof BaseTabs.Tab>
         "transition-colors duration-(--duration-fast) hover:text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring",
         "disabled:cursor-not-allowed disabled:opacity-50",
         variant === "underline"
-          ? "data-[active]:text-text"
+          ? "rounded-full data-[active]:bg-text data-[active]:text-background"
           : "flex-1 rounded-md border border-transparent data-[active]:border-border data-[active]:bg-surface data-[active]:text-text",
         className as string,
       )}
