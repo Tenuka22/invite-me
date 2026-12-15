@@ -202,7 +202,7 @@ function InvitationPage() {
 
         <div className="grid min-w-0 gap-8">
           <section aria-labelledby="rsvp-status" className="grid gap-4">
-            <h2 id="rsvp-status" className="text-title font-semibold">
+            <h2 id="rsvp-status" className="font-ceremony text-[1.75rem] leading-tight tracking-[-0.02em] md:text-[2rem]">
               RSVP status
             </h2>
             <StatusTiles eventId={id} />
@@ -244,7 +244,7 @@ function NeedsNudge({ parties, eventId, onSend }: { parties: PartyView[]; eventI
   return (
     <section aria-labelledby="needs-nudge" className="grid gap-3">
       <div className="flex items-center justify-between gap-3">
-        <h2 id="needs-nudge" className="text-title font-semibold">
+        <h2 id="needs-nudge" className="font-ceremony text-[1.75rem] leading-tight tracking-[-0.02em] md:text-[2rem]">
           Needs a nudge
         </h2>
         <Link to="/invitations/$id/guests" params={{ id: eventId }} className={buttonStyles({ variant: "ghost" })}>

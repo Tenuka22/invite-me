@@ -22,12 +22,12 @@ export function PageHeader({
   className?: string;
 }) {
   return (
-    <header className={cn("mb-6 grid gap-2", className)}>
+    <header className={cn("mb-8 grid gap-3", className)}>
       {breadcrumbs}
       <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-3">
         <div className="min-w-0">
-          <h1 className={cn(ceremony ? "font-ceremony text-display leading-tight tracking-tight" : "font-ceremony text-heading leading-tight tracking-tight")}>{title}</h1>
-          {description ? <p className="mt-1 text-text-muted">{description}</p> : null}
+          <h1 className={cn("font-ceremony text-balance leading-[0.98] tracking-[-0.03em]", ceremony ? "text-[2.75rem] md:text-[4.5rem]" : "text-[2.25rem] md:text-[3.5rem]")}>{title}</h1>
+          {description ? <p className="mt-2 text-lead text-text-muted">{description}</p> : null}
         </div>
         {actions ? <div className="flex flex-wrap items-center gap-2">{actions}</div> : null}
       </div>

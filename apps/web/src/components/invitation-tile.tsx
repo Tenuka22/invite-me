@@ -260,7 +260,7 @@ export function InvitationList({ title }: { title: string }) {
     <div className="grid gap-8 md:gap-10">
       <header className="flex flex-wrap items-end justify-between gap-x-6 gap-y-5">
         <div className="grid min-w-0 gap-3">
-          <h1 className="font-ceremony text-[2.75rem] leading-[0.98] tracking-[-0.03em] text-balance md:text-[4.5rem]">{title}</h1>
+          <h1 className="font-ceremony text-[2.25rem] leading-[0.98] tracking-[-0.03em] text-balance md:text-[3.5rem]">{title}</h1>
           <p className="text-lead text-text-muted">Every card you have made. Open one to manage its guests and settings.</p>
         </div>
         {empty ? null : (
