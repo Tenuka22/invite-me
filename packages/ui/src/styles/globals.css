@@ -1,18 +1,17 @@
 /*
- * invite-me design tokens: the single source. Direction "Joy" (see DESIGN.md).
+ * invite-me design tokens: the single source. Direction "Garden" (see DESIGN.md).
  *
- * Cream paper, deep-violet ink, and loud flat colour blocks: tomato, lilac, sun yellow, coral.
- * Heavy high-contrast serif display with tight tracking, small mono labels, outlined pill buttons,
- * organic blob and cloud shapes. Tokens live on :root so every route, portal and popup reads them.
- * Guest pages are isolated by their own `.stage` tone class. Dark mode is the `.dark` class,
- * which only the host shell sets.
+ * White paper, forest-green ink, fresh mint panels and one ember-orange accent, after the PawSync
+ * editorial look: heavy rounded grotesk headlines, black pill actions with a round arrow, small
+ * outlined chips, soft grey cards and big rounded photographs. Tokens live on :root so every
+ * route, portal and popup reads them. Guest pages are isolated by their own .stage tone class.
+ * Dark mode is the .dark class, which only the host shell sets.
  */
 @import "tailwindcss";
 @import "@fontsource-variable/noto-sans";
 @import "@fontsource-variable/noto-sans-sinhala";
+@import "@fontsource-variable/bricolage-grotesque";
 @import "@fontsource/gloock";
-@import "@fontsource/dm-mono/400.css";
-@import "@fontsource/dm-mono/500.css";
 @import "@fontsource-variable/noto-sans-tamil";
 @source "../../../../apps/web/src/**/*.{ts,tsx}";
 @source "../**/*.{ts,tsx}";
@@ -23,53 +22,54 @@
 :root {
   color-scheme: light;
 
-  /* Ground and planes. Background is cream paper; surface a card on it; raised a popup over
-     it; sunken the second neutral for table heads and tracks. */
-  --background: #fbf5ea;
-  --surface: #fffcf6;
+  /* Ground and planes. Background is clean paper; surface a card on it; raised a popup over
+     it; sunken the soft grey of a feature card, table head or track. */
+  --background: #fbfbfb;
+  --surface: #ffffff;
   --surface-raised: #ffffff;
-  --sunken: #f1e7d3;
+  --sunken: #f0f1ed;
 
   /* Lines. Border separates; border-strong outlines a control at rest (3:1 on every plane). */
-  --border: #ddd0ea;
-  --border-strong: #62508f;
+  --border: #e1e4dc;
+  --border-strong: #5d6b5d;
 
-  /* Ink. Deep violet, never pure black; muted and placeholder pass 4.5:1 on every plane. */
-  --text: #26104f;
-  --text-muted: #55467a;
-  --text-placeholder: #6b5d8e;
+  /* Ink. Deep forest, never pure black; muted and placeholder pass 4.5:1 on every plane. */
+  --text: #071b09;
+  --text-muted: #3d4c3e;
+  --text-placeholder: #5b695c;
 
-  /* App UI accent: ink violet. Primary actions, current place, links, focus. */
-  --primary: #3b1d8a;
-  --primary-hover: #2c1470;
-  --primary-soft: #e7dafb;
+  /* App UI accent: forest ink. Primary actions are black-green pills; mint marks the current place. */
+  --primary: #071b09;
+  --primary-hover: #1f3a22;
+  --primary-soft: #d9f8db;
   --primary-foreground: #ffffff;
 
-  /* Ceremonial accent: coral-red. Only on things that belong to the invitation (thumbnail
+  /* Ceremonial accent: ember orange. Only on things that belong to the invitation (thumbnail
      frames, the send moment, the RSVP flourish). */
-  --ceremony: #f26b3a;
-  --ceremony-text: #a63a10;
-  --ceremony-soft: #ffe3d2;
+  --ceremony: #d14b12;
+  --ceremony-text: #a63a0c;
+  --ceremony-soft: #ffe6d8;
 
-  /* Colour blocks: flat fields for marketing bands, stat blocks and blob shapes. Never text colours
-     on cream; ink sits on lilac, sun and coral, white on tomato. */
-  --tomato: #d63a0a;
-  --lilac: #c9a6f7;
-  --sun: #f4f26b;
-  --coral: #f58a5b;
-  --sky: #8ccbf5;
-  --plum: #6b1b4a;
+  /* Colour panels: flat fields for marketing bands, stat blocks and highlights. Never text colours
+     on white; forest ink sits on mint, mist, gold and leaf, light ink on ember and forest. */
+  --mint: #99ed9d;
+  --mist: #dcf8de;
+  --leaf: #52a45f;
+  --gold: #c79e43;
+  --ember: #c2410c;
+  --forest: #0b2a0e;
+  --stone: #b1afa7;
 
   /* Status. Three hues, always paired with an icon and a word. */
-  --success: #1b6b3a;
-  --success-soft: #dff0e2;
+  --success: #1b6b2f;
+  --success-soft: #dcf5df;
   --warning: #7a5a00;
-  --warning-soft: #fbf0b8;
+  --warning-soft: #f8ecc6;
   --danger: #b42318;
-  --danger-soft: #ffdcd2;
+  --danger-soft: #fde4dd;
 
-  --focus-ring: var(--primary);
-  --overlay: rgb(38 16 79 / 0.5);
+  --focus-ring: #1f7a32;
+  --overlay: rgb(7 27 9 / 0.5);
   --shadow-tint: #000000;
 
   /* Layout. The shell owns every fixed bar and publishes its height. */
@@ -102,31 +102,32 @@
 }
 
 /* ---------------------------------------------------------------- colour roles: dark (hosts only) */
-/* Joy at night: deep aubergine, lilac ink. Colour blocks keep their hue; text on them stays dark. */
+/* Garden at night: near-black forest, mint ink. Panels keep their hue; text on them stays dark. */
 .dark {
   color-scheme: dark;
-  --background: #170b33;
-  --surface: #21124a;
-  --surface-raised: #2b1a5c;
-  --sunken: #11082a;
-  --border: #3f2d78;
-  --border-strong: #8e7bc4;
-  --text: #f6eeff;
-  --text-muted: #c7b9e6;
-  --text-placeholder: #a898cf;
-  --primary: #c9a6f7;
-  --primary-hover: #dac0fb;
-  --primary-soft: #35206e;
-  --primary-foreground: #1b0b40;
-  --ceremony: #f58a5b;
+  --background: #08150a;
+  --surface: #0e2210;
+  --surface-raised: #143018;
+  --sunken: #060f07;
+  --border: #234228;
+  --border-strong: #7fa383;
+  --text: #f1faf1;
+  --text-muted: #b9cfbb;
+  --text-placeholder: #93ad95;
+  --primary: #99ed9d;
+  --primary-hover: #b6f5b9;
+  --primary-soft: #1e4a25;
+  --primary-foreground: #071b09;
+  --ceremony: #f28a5b;
   --ceremony-text: #ffb08c;
   --ceremony-soft: #4a2418;
-  --success: #7fdca0;
+  --success: #86e19f;
   --success-soft: #1d3a2d;
-  --warning: #f4f26b;
+  --warning: #e9c46a;
   --warning-soft: #3d3810;
   --danger: #ff9a8a;
   --danger-soft: #4a1c18;
+  --focus-ring: #99ed9d;
   --overlay: rgb(0 0 0 / 0.6);
   --shadow-tint: #000000;
 }
@@ -156,13 +157,17 @@
   --color-ceremony: var(--ceremony);
   --color-ceremony-text: var(--ceremony-text);
   --color-ceremony-soft: var(--ceremony-soft);
-  --color-tomato: var(--tomato);
-  --color-lilac: var(--lilac);
-  --color-sun: var(--sun);
-  --color-coral: var(--coral);
-  --color-sky: var(--sky);
-  --color-plum: var(--plum);
-  --color-on-tomato: #ffffff;
+  --color-mint: var(--mint);
+  --color-mist: var(--mist);
+  --color-leaf: var(--leaf);
+  --color-gold: var(--gold);
+  --color-ember: var(--ember);
+  --color-forest: var(--forest);
+  --color-stone: var(--stone);
+  --color-white: #ffffff;
+  --color-black: #000000;
+  --color-on-forest: #f1faf1;
+  --color-on-ember: #ffffff;
   --color-success: var(--success);
   --color-success-soft: var(--success-soft);
   --color-warning: var(--warning);
@@ -175,12 +180,13 @@
 
 @theme {
   /* Type. Noto Sans + Noto Sans Sinhala for UI, so "Nirmala" and "නිර්මලා" share one baseline.
-     Gloock is the display voice: heavy, high-contrast, tracked tight. DM Mono sets small labels and
-     buttons. Tamil is in the stack (Noto Sans Tamil) and downloads only when Tamil text appears. */
+     Bricolage Grotesque is the display voice: heavy, rounded, tracked slightly tight. Tamil is in
+     the stack (Noto Sans Tamil) and downloads only when Tamil text appears. */
   --font-*: initial;
   --font-sans: "Noto Sans Variable", "Noto Sans Sinhala Variable", "Noto Sans Tamil Variable", ui-sans-serif, system-ui, sans-serif;
-  --font-ceremony: "Gloock", "Noto Serif Sinhala", "Noto Serif Tamil", Georgia, serif;
-  --font-label: "DM Mono", "Noto Sans Sinhala Variable", ui-monospace, monospace;
+  --font-display: "Bricolage Grotesque Variable", "Noto Sans Variable", "Noto Sans Sinhala Variable", "Noto Sans Tamil Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-ceremony: "Bricolage Grotesque Variable", "Noto Sans Variable", "Noto Sans Sinhala Variable", "Noto Sans Tamil Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-label: "Noto Sans Variable", "Noto Sans Sinhala Variable", ui-sans-serif, system-ui, sans-serif;
 
   /* Fixed rem scale, ratio ~1.2. Nothing ships below caption (12px). */
   --text-*: initial;
@@ -206,23 +212,23 @@
   --font-weight-medium: 500;
   --font-weight-semibold: 600;
   --font-weight-bold: 700;
+  --font-weight-extrabold: 800;
 
-  /* One radius scale. sm: badges, kbd, bar tracks. md: buttons, inputs, rows, menu items.
-     lg: cards, tables, menus, popovers. xl: dialogs and sheets. full: round things only
-     (avatars, switch, filter chips, the guest CTA). */
+  /* One radius scale. sm: badges, kbd, bar tracks. md: inputs, rows, menu items. lg: cards, tables,
+     menus, popovers. xl: dialogs, sheets and big panels. full: pills (buttons, chips, nav, avatars). */
   --radius-*: initial;
-  --radius-sm: 0.5rem;
-  --radius-md: 0.75rem;
-  --radius-lg: 1.25rem;
-  --radius-xl: 1.75rem;
+  --radius-sm: 0.625rem;
+  --radius-md: 0.875rem;
+  --radius-lg: 1.5rem;
+  --radius-xl: 2rem;
 
-  /* Elevation: flat by default (borders separate). Overlay lifts menus, popovers, toasts and
-     the command palette; sheet lifts bottom sheets. Nothing else casts a shadow. */
+  /* Elevation: flat by default (borders and grey cards separate). Overlay lifts menus, popovers,
+     toasts, the nav and the command palette; sheet lifts bottom sheets. */
   --shadow-*: initial;
   --inset-shadow-*: initial;
   --drop-shadow-*: initial;
-  --shadow-overlay: 0 8px 24px rgb(0 0 0 / 0.18);
-  --shadow-sheet: 0 -8px 24px rgb(0 0 0 / 0.18);
+  --shadow-overlay: 0 12px 32px rgb(7 27 9 / 0.16);
+  --shadow-sheet: 0 -8px 28px rgb(7 27 9 / 0.16);
 
   /* Motion. State changes only. Out for entering, in-out for moving, sheet for drawers. */
   --ease-*: initial;
@@ -320,6 +326,12 @@
 
 /* Loading skeleton: a slow shimmer on the compositor, over the sunken plane. */
 @layer components {
+  /* The display face is heavy by default; an explicit font-* utility still wins (utilities layer). */
+  .font-ceremony,
+  .font-display {
+    font-weight: 700;
+    font-optical-sizing: auto;
+  }
   .sk {
     position: relative;
     overflow: hidden;
@@ -340,39 +352,59 @@
   }
 }
 
-/* Colour blocks keep their hue in dark mode, so everything inside them reads with the light palette
-   (dark ink on yellow, lilac, coral and sky), whatever the host theme is. */
-.bg-sun,
-.bg-lilac,
-.bg-coral,
-.bg-sky {
+/* Colour panels keep their hue in dark mode, so everything inside them reads with the light palette
+   (forest ink on mint, mist, gold and leaf), whatever the host theme is. */
+.bg-mint,
+.bg-mist,
+.bg-gold,
+.bg-leaf {
   color-scheme: light;
-  --background: #fbf5ea;
-  --surface: #fffcf6;
+  --background: #fbfbfb;
+  --surface: #ffffff;
   --surface-raised: #ffffff;
-  --sunken: #f1e7d3;
-  --border: #ddd0ea;
-  --border-strong: #62508f;
-  --text: #26104f;
-  --text-muted: #55467a;
-  --text-placeholder: #6b5d8e;
-  --primary: #3b1d8a;
-  --primary-hover: #2c1470;
-  --primary-soft: #e7dafb;
+  --sunken: #f0f1ed;
+  --border: #e1e4dc;
+  --border-strong: #5d6b5d;
+  --text: #071b09;
+  --text-muted: #3d4c3e;
+  --text-placeholder: #5b695c;
+  --primary: #071b09;
+  --primary-hover: #1f3a22;
+  --primary-soft: #d9f8db;
   --primary-foreground: #ffffff;
-  --ceremony-text: #a63a10;
-  --ceremony-soft: #ffe3d2;
-  --success: #1b6b3a;
-  --success-soft: #dff0e2;
+  --ceremony-text: #a63a0c;
+  --ceremony-soft: #ffe6d8;
+  --success: #1b6b2f;
+  --success-soft: #dcf5df;
   --warning: #7a5a00;
-  --warning-soft: #fbf0b8;
+  --warning-soft: #f8ecc6;
   --danger: #b42318;
-  --danger-soft: #ffdcd2;
-  --focus-ring: #3b1d8a;
+  --danger-soft: #fde4dd;
+  --focus-ring: #1f7a32;
   color: var(--text);
 }
 
-/* Marquee band: the tomato ticker repeats its line; reduced motion parks it. */
+/* Forest and ember panels are dark in either theme: light ink, mint actions. */
+.bg-forest,
+.bg-ember {
+  color-scheme: dark;
+  --surface: #143018;
+  --surface-raised: #1b3d20;
+  --sunken: #0b2a0e;
+  --border: #2f5a35;
+  --border-strong: #9cc4a0;
+  --text: #f1faf1;
+  --text-muted: #c4dcc6;
+  --text-placeholder: #a2bea4;
+  --primary: #99ed9d;
+  --primary-hover: #b6f5b9;
+  --primary-soft: #1e4a25;
+  --primary-foreground: #071b09;
+  --focus-ring: #99ed9d;
+  color: var(--text);
+}
+
+/* Marquee band: the ticker repeats its line; reduced motion parks it. */
 @keyframes marquee {
   to {
     transform: translate3d(-50%, 0, 0);

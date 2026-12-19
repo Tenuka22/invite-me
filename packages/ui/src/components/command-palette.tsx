@@ -84,7 +84,7 @@ export function CommandPalette({
 
               <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain py-1">
                 <Autocomplete.Status className="sr-only" />
-                <Autocomplete.Empty className="px-4 py-8 text-label text-text-muted">{NO_MATCHES}</Autocomplete.Empty>
+                <Autocomplete.Empty className="px-4 py-8 text-label text-text-muted empty:hidden">{NO_MATCHES}</Autocomplete.Empty>
                 <Autocomplete.List>
                   {(group: PaletteEntry) => (
                     <Autocomplete.Group key={group.value} items={group.items} className="pb-1">

@@ -13,35 +13,43 @@ import { InvitationCard, invitationDate, invitationTitle } from "@/components/in
 import { InvitationThumb } from "@/components/invitation-thumb";
 import { InvitationTile, daysLabel, daysUntil, venueLine } from "@/components/invitation-tile";
 import { Blob } from "@/components/joy-shapes";
-import { PillAction } from "@/components/landing-sections";
+import { Photo, PillAction } from "@/components/landing-sections";
 import { useNewInvitation } from "@/components/host-shell";
 import { SAMPLE_PARTY, sampleCard } from "@/presets/sample";
 import { orpc } from "@/utils/orpc";
 
-/** The landing hero: a violet colour field, one huge serif line, and the invitation rising out of the bottom edge on colour blobs. */
+/** The landing hero: a rounded photograph panel, the headline over it, and three invitations rising out of its bottom edge. */
 export function HomeHero() {
   const [beira, sanni, ceylon] = useMemo(() => [sampleCard("beira-dusk"), sampleCard("sanni-tiles"), sampleCard("ceylon-block-print")], []);
   return (
-    <section aria-labelledby="hero-title" className="relative overflow-hidden bg-primary text-primary-foreground">
-      <div className="mx-auto grid w-full max-w-4xl justify-items-center gap-7 px-(--gutter) pt-28 text-center md:pt-32">
-        <h1 id="hero-title" className="text-balance font-ceremony text-[3.5rem] leading-[0.95] tracking-[-0.03em] sm:text-[4.75rem] lg:text-[5.75rem]">
-          One invitation. A link for every family.
+    <section aria-labelledby="hero-title" className="p-3 pb-0 md:p-4 md:pb-0">
+      <div className="relative isolate flex min-h-[42rem] flex-col items-center overflow-hidden rounded-[2rem] px-(--gutter) pt-28 text-center text-white md:min-h-[46rem] md:rounded-[2.5rem] md:pt-36">
+        <div className="absolute inset-0 -z-10">
+          <Photo name="meadow-hero" className="object-[50%_62%] saturate-[1.3] contrast-[1.05]" />
+          <div className="absolute inset-0 bg-[#071b09]/45" />
+        </div>
+        <h1 id="hero-title" className="grid max-w-4xl justify-items-center [text-shadow:0_2px_28px_rgb(0_0_0/0.3)]">
+          <span className="font-ceremony text-[2.25rem] font-medium italic leading-none tracking-[-0.02em] sm:text-[3.5rem]">One invitation.</span>
+          <span className="mt-2 text-balance font-ceremony text-[3.25rem] leading-[0.95] tracking-[-0.04em] sm:text-[5rem] lg:text-[6rem]">A link for every family.</span>
         </h1>
-        <p className="max-w-[52ch] text-pretty text-lead text-primary-foreground/85">
+        <p className="mt-6 max-w-[48ch] text-pretty text-lead text-white/90">
           Make a design your own, add each family as a guest and send them a link only they can open. See who has opened it and who is coming.
         </p>
-        <PillAction href="#designs" tone="cream">
-          See the designs
-        </PillAction>
-      </div>
-      <div className="relative mx-auto mt-10 h-[20rem] w-full max-w-4xl sm:h-[24rem]">
-        <Blob shape="circle" className="absolute left-1/2 top-6 h-[26rem] w-[26rem] -translate-x-1/2 text-lilac sm:h-[32rem] sm:w-[32rem]" />
-        <Blob shape="cloud" className="absolute -left-6 bottom-0 hidden h-56 w-56 text-sky sm:block" />
-        <Blob shape="pear" className="absolute -right-4 bottom-4 hidden h-56 w-56 text-coral sm:block" />
-        <InvitationThumb card={ceylon} size="lg" className="absolute bottom-[-6rem] left-1/2 hidden w-[12rem] -translate-x-[135%] -rotate-[8deg] shadow-overlay ring-0 sm:block" />
-        <InvitationThumb card={sanni} size="lg" className="absolute bottom-[-6rem] left-1/2 hidden w-[12rem] translate-x-[35%] rotate-[8deg] shadow-overlay ring-0 sm:block" />
-        <div className="absolute inset-x-0 bottom-[-3rem] z-10 mx-auto w-[13rem] sm:bottom-[-4.5rem] sm:w-[16rem]">
-          <InvitationCard card={beira} party={SAMPLE_PARTY} className="shadow-overlay" label="Beira Dusk preview" />
+        <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+          <a
+            href="#how-title"
+            className="inline-flex h-12 items-center rounded-full bg-white/95 px-6 font-label text-label font-semibold text-[#071b09] no-underline transition-colors duration-(--duration-base) hover:bg-white"
+          >
+            How it works
+          </a>
+          <PillAction href="#designs">See the designs</PillAction>
+        </div>
+        <div className="relative mt-12 h-44 w-full max-w-4xl md:mt-auto">
+          <InvitationThumb card={ceylon} size="lg" className="absolute bottom-[-16rem] left-1/2 hidden w-[12rem] -translate-x-[140%] -rotate-[8deg] shadow-overlay ring-0 sm:block" />
+          <InvitationThumb card={sanni} size="lg" className="absolute bottom-[-16rem] left-1/2 hidden w-[12rem] translate-x-[40%] rotate-[8deg] shadow-overlay ring-0 sm:block" />
+          <div className="absolute inset-x-0 bottom-[-18rem] z-10 mx-auto w-[14rem] sm:w-[16rem]">
+            <InvitationCard card={beira} party={SAMPLE_PARTY} className="shadow-overlay" label="Beira Dusk preview" />
+          </div>
         </div>
       </div>
     </section>
@@ -119,15 +127,15 @@ export function HostHome({ name }: { name: string | null }) {
   );
 }
 
-/** The next wedding as a full-width lilac block: its poster on a blob, the countdown, the names and the two actions. */
+/** The next wedding as a full-width mint block: its poster on a blob, the countdown, the names and the two actions. */
 function NextUp({ invitation: { id, card } }: { invitation: Invitation }) {
   const title = invitationTitle(card);
   const venue = venueLine(card);
   const days = daysUntil(card.date);
   return (
-    <section aria-labelledby="next-up" className="relative isolate grid gap-8 overflow-hidden rounded-xl bg-lilac p-6 md:p-10 lg:grid-cols-[minmax(0,20rem)_minmax(0,1fr)] lg:items-center lg:gap-14">
+    <section aria-labelledby="next-up" className="relative isolate grid gap-8 overflow-hidden rounded-xl bg-mint p-6 md:p-10 lg:grid-cols-[minmax(0,20rem)_minmax(0,1fr)] lg:items-center lg:gap-14">
       <Link to="/invitations/$id" params={{ id }} aria-label={`Open ${title}`} className="relative mx-auto grid rounded-lg outline-offset-4 lg:mx-0">
-        <Blob shape="circle" className="absolute left-1/2 top-1/2 aspect-square w-[118%] -translate-x-1/2 -translate-y-1/2 text-sun" />
+        <Blob shape="circle" className="absolute left-1/2 top-1/2 aspect-square w-[118%] -translate-x-1/2 -translate-y-1/2 text-mist" />
         <InvitationThumb card={card} size="lg" className="relative -rotate-2" />
       </Link>
       <div className="grid min-w-0 gap-6">
@@ -135,7 +143,7 @@ function NextUp({ invitation: { id, card } }: { invitation: Invitation }) {
           {days > 1 ? (
             <>
               {days}{" "}
-              <span className="align-middle font-label text-label uppercase tracking-wide">days to go</span>
+              <span className="align-middle font-label text-lead font-semibold tracking-normal">days to go</span>
             </>
           ) : (
             daysLabel(card.date)
@@ -211,8 +219,8 @@ function RsvpBoard({ eventId }: { eventId: string }) {
     { key: "coming", label: "Coming", icon: CheckCircle2, count: counts.coming, tile: "bg-success-soft", ink: "text-success", bar: "bg-success" },
     { key: "maybe", label: "Maybe", icon: HelpCircle, count: counts.maybe, tile: "bg-warning-soft", ink: "text-warning", bar: "bg-warning" },
     { key: "declined", label: "Can't come", icon: XCircle, count: counts.declined, tile: "bg-danger-soft", ink: "text-danger", bar: "bg-danger" },
-    { key: "awaiting", label: "Not answered", icon: Eye, count: counts.awaiting, tile: "bg-sun", ink: "text-text", bar: "bg-sun" },
-    { key: "unopened", label: "Not opened", icon: Mail, count: counts.unopened, tile: "bg-sky", ink: "text-text", bar: "bg-sky" },
+    { key: "awaiting", label: "Not answered", icon: Eye, count: counts.awaiting, tile: "bg-mist", ink: "text-text", bar: "bg-mist" },
+    { key: "unopened", label: "Not opened", icon: Mail, count: counts.unopened, tile: "bg-sunken", ink: "text-text", bar: "bg-stone" },
   ];
 
   return (
@@ -246,7 +254,7 @@ function RsvpBoard({ eventId }: { eventId: string }) {
               <li key={key} className={cn("grid gap-3 rounded-xl p-4 text-text md:p-5", tile)}>
                 <Icon className={cn("size-6", ink)} strokeWidth={1.75} aria-hidden />
                 <p className="font-ceremony text-[2.75rem] leading-none tabular-nums md:text-[3.25rem]">{count}</p>
-                <p className="font-label text-label uppercase tracking-wide">{label}</p>
+                <p className="font-label text-label">{label}</p>
               </li>
             ))}
           </ul>
@@ -259,9 +267,9 @@ function RsvpBoard({ eventId }: { eventId: string }) {
 /** The first run: nothing yet, one big sun-yellow block with a sticker and the one action. */
 function FirstRun({ onCreate }: { onCreate: () => void }) {
   return (
-    <section aria-labelledby="first-run" className="relative isolate grid gap-6 overflow-hidden rounded-xl bg-sun p-6 text-text md:p-12">
+    <section aria-labelledby="first-run" className="relative isolate grid gap-6 overflow-hidden rounded-xl bg-mist p-6 text-text md:p-12">
       <div aria-hidden className="pointer-events-none absolute -right-10 -top-10 hidden sm:block">
-        <SunBurst size={240} color="var(--tomato)" rotate={8} />
+        <SunBurst size={240} color="var(--ember)" rotate={8} />
       </div>
       <h2 id="first-run" className="relative max-w-[16ch] text-balance font-ceremony text-[2.75rem] leading-[0.98] tracking-[-0.03em] md:text-[4.5rem]">
         No invitations yet.

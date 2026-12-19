@@ -1,0 +1,9 @@
+Photographs in this folder are from Wikimedia Commons, released under CC0 1.0 (public domain dedication).
+No attribution is required; sources are listed for traceability.
+
+meadow-hero.webp      "Meadow of wildflowers, Oberauroff.jpg"
+meadow-two.webp       "Meadow of wildflowers 2, Oberauroff.jpg"
+coneflower-bee.webp   "Purple coneflowers and a bee, Cathleen Kuehl Memorial Wildflower Meadow 2026-08-01.jpg"
+butterfly.webp        "Painted lady butterfly on purple coneflower, Cathleen Kuehl Memorial Wildflower Meadow 2026-08-01.jpg"
+
+Files were resized and re-encoded to WebP. Source: https://commons.wikimedia.org/

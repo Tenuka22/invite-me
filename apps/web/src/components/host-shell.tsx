@@ -1,12 +1,13 @@
 import { BottomNav, BottomNavAction, BottomNavItem, NavAction, NavBar, NavLink, TooltipProvider } from "@invite-me/ui/components";
 import { Link, useRouterState } from "@tanstack/react-router";
-import { Home, LogIn, Mail, Palette, Plus, User, Users } from "lucide-react";
+import { Home, LogIn, Mail, Palette, Plus, Search, User, Users } from "lucide-react";
 import { MotionConfig } from "motion/react";
 import { type ReactNode, createContext, useContext, useEffect, useLayoutEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 
 import { BrandMark } from "@/components/brand";
 import { applyTheme, getTheme } from "@/lib/theme";
+import { HostPalette } from "@/components/host-palette";
 import { NewInvitationDialog } from "@/components/new-invitation-dialog";
 
 type Tab = "home" | "invitations" | "profile";
@@ -68,6 +69,7 @@ export function HostShell({ children, signedIn = true, bleed = false }: { childr
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const active = activeTab(pathname);
   const [newOpen, setNewOpen] = useState(false);
+  const [paletteOpen, setPaletteOpen] = useState(false);
   const [flowOn, setFlowOn] = useState(false);
   const [slot, setSlot] = useState<HTMLElement | null>(null);
   const shell = useMemo(() => ({ openNew: () => setNewOpen(true), setFlowOn, slot }), [slot]);
@@ -133,6 +135,7 @@ export function HostShell({ children, signedIn = true, bleed = false }: { childr
               <NavLink label="Home" icon={Home} active={active === "home"} render={<Link to="/" />} />
               <NavLink label="Invitations" icon={Mail} active={active === "invitations"} render={<Link to="/invitations" />} />
               <NavLink label="Profile" icon={User} active={active === "profile"} render={<Link to="/profile" />} />
+              <NavLink label="Search" icon={Search} aria-keyshortcuts="Control+K Meta+K" title="Search (Ctrl K)" render={<button type="button" onClick={() => setPaletteOpen(true)} />} />
               <NavAction label="New" icon={Plus} onClick={() => setNewOpen(true)} />
             </NavBar>
             {main}
@@ -152,6 +155,7 @@ export function HostShell({ children, signedIn = true, bleed = false }: { childr
             </div>
           ) : null}
           <NewInvitationDialog open={newOpen} onOpenChange={setNewOpen} signedIn={signedIn} />
+          <HostPalette open={paletteOpen} onOpenChange={setPaletteOpen} onNew={() => setNewOpen(true)} />
         </TooltipProvider>
       </MotionConfig>
     </ShellContext.Provider>

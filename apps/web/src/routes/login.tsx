@@ -8,9 +8,8 @@ import { InvitationThumb } from "@/components/invitation-thumb";
 import { LoginSkeleton } from "@/components/skeletons";
 import { toast } from "@invite-me/ui/components/toast";
 import { Button, Skeleton } from "@invite-me/ui/components";
-import { SixStar } from "trazo-stickers";
 
-import { Blob } from "@/components/joy-shapes";
+import { Photo } from "@/components/landing-sections";
 import { ENV } from "@/env.public";
 import { getUser } from "@/functions/get-user";
 import { authClient } from "@/lib/auth-client";
@@ -126,8 +125,8 @@ function LoginPage() {
         </div>
 
         {methods && available.length === 0 ? (
-          <div className="grid w-full max-w-sm justify-items-start gap-4 rounded-xl border-[1.5px] border-text bg-surface-raised p-6">
-            <span className="grid size-10 place-items-center rounded-full bg-sun text-text">
+          <div className="grid w-full max-w-sm justify-items-start gap-4 rounded-xl border border-border bg-sunken p-6">
+            <span className="grid size-10 place-items-center rounded-full bg-mist text-text">
               <TriangleAlert className="size-5" strokeWidth={2} aria-hidden />
             </span>
             <div className="grid gap-1">
@@ -141,17 +140,19 @@ function LoginPage() {
         ) : null}
       </div>
 
-      {/* The invitation on a violet colour field, as on the home page. Decorative. */}
-      <div aria-hidden className="relative hidden overflow-hidden bg-primary md:block">
-        <Blob shape="circle" className="absolute left-1/2 top-1/2 h-[34rem] w-[34rem] -translate-x-1/2 -translate-y-1/2 text-lilac" />
-        <Blob shape="cloud" className="absolute -left-10 bottom-12 h-56 w-56 text-sky" />
-        <Blob shape="pear" className="absolute -right-6 top-16 h-52 w-52 text-coral" />
-        <SixStar size={120} color="var(--sun)" rotate={10} className="absolute right-16 bottom-20" />
-        <div className="absolute left-1/2 top-1/2 w-60 -translate-x-[88%] -translate-y-1/2 -rotate-6">
-          <InvitationThumb card={behind} size="lg" className="w-full shadow-overlay" />
-        </div>
-        <div className="absolute left-1/2 top-1/2 w-60 -translate-x-[8%] -translate-y-[54%] rotate-3">
-          <InvitationThumb card={preview} size="lg" className="w-full shadow-overlay" />
+      {/* Two invitations over a meadow photograph, as on the home page. Decorative. */}
+      <div aria-hidden className="hidden p-4 md:block">
+        <div className="relative isolate h-full overflow-hidden rounded-[2.5rem]">
+          <div className="absolute inset-0 -z-10">
+            <Photo name="meadow-two" className="saturate-[1.25]" />
+            <div className="absolute inset-0 bg-[#071b09]/35" />
+          </div>
+          <div className="absolute left-1/2 top-1/2 w-60 -translate-x-[88%] -translate-y-1/2 -rotate-6">
+            <InvitationThumb card={behind} size="lg" className="w-full shadow-overlay ring-0" />
+          </div>
+          <div className="absolute left-1/2 top-1/2 w-60 -translate-x-[8%] -translate-y-[54%] rotate-3">
+            <InvitationThumb card={preview} size="lg" className="w-full shadow-overlay ring-0" />
+          </div>
         </div>
       </div>
     </main>

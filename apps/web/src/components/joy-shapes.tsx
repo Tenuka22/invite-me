@@ -1,6 +1,4 @@
 import { cn } from "@invite-me/ui/lib/utils";
-import type { ReactNode } from "react";
-import { PuffyCloud } from "trazo-stickers";
 
 /** Flat organic shapes the landing page sets behind posters, as colour blocks. Decorative only. */
 const BLOBS = {
@@ -15,15 +13,5 @@ export function Blob({ shape, className }: { shape: keyof typeof BLOBS; classNam
     <svg viewBox="0 0 100 100" aria-hidden className={cn("pointer-events-none", className)}>
       <path d={BLOBS[shape]} fill="currentColor" />
     </svg>
-  );
-}
-
-/** A crayon cloud sticker (Trazo) with a callout written on it. */
-export function CloudNote({ children, className }: { children: ReactNode; className?: string }) {
-  return (
-    <div className={cn("relative grid aspect-[3/2] w-52 place-items-center text-text", className)}>
-      <PuffyCloud size={208} color="var(--surface-raised)" className="absolute inset-0 size-full drop-shadow-[0_2px_0_var(--text)]" aria-hidden />
-      <p className="relative max-w-[8.5rem] text-center font-label text-caption font-medium leading-snug">{children}</p>
-    </div>
   );
 }

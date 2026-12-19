@@ -91,7 +91,7 @@ export function StatusBadge({ loading, total, replied }: { loading: boolean; tot
 
 
 const BLOB_SHAPES = ["circle", "cloud", "pear", "bean"] as const;
-const BLOB_INK = ["text-lilac", "text-sun", "text-coral", "text-sky"] as const;
+const BLOB_INK = ["text-mint", "text-mist", "text-gold", "text-leaf"] as const;
 
 /** A shape and colour per invitation, derived from its id, so each card keeps the same blob on every visit. */
 function blobFor(id: string) {
@@ -164,7 +164,7 @@ export function InvitationTile({ invitation }: { invitation: Invitation }) {
         </h2>
         <p className="text-label text-text-muted">{invitationDate(card)}</p>
         {venue ? <p className="truncate text-label text-text-muted">{venue}</p> : null}
-        <p className="font-label text-caption uppercase tracking-wide text-ceremony-text">{daysLabel(card.date)}</p>
+        <p className="font-label text-caption text-ceremony-text">{daysLabel(card.date)}</p>
         <div className="mt-auto flex flex-wrap items-center gap-x-3 gap-y-2 pt-2 text-label">
           <StatusBadge {...summary} />
           <span className="text-text-muted">{replies}</span>
@@ -220,7 +220,7 @@ function FirstInvitation() {
         icon={MailOpen}
         title="Make your first invitation"
         description="Pick a design. You can change every word on it afterwards."
-        className="border-transparent bg-sun"
+        className="border-transparent bg-mist"
       />
       <TemplatePicker value={picked} onChange={setPicked} />
       <div>

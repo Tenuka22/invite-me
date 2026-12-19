@@ -1,7 +1,7 @@
 import type { PartyView } from "@invite-me/api/invites/store";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Copy, RotateCw, UserPlus } from "lucide-react";
-import { useMemo, useState } from "react";
+import { Copy, Download, RotateCw, UserPlus } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 import { guestLink, useGuestShare } from "@/components/guest-share";
 import { GuestRow, GuestTableRow } from "@/components/guest-row";
@@ -31,6 +31,27 @@ import { orpc } from "@/utils/orpc";
 
 type Filter = "all" | GuestStatus;
 
+/** A spreadsheet cell: quoted, and defanged if it could be read as a formula. */
+function csvCell(value: string | number) {
+  const text = String(value);
+  const safe = /^[=+\-@\t\r]/.test(text) ? `'${text}` : text;
+  return `"${safe.replaceAll('"', '""')}"`;
+}
+
+/** Saves the guests on screen as a CSV file. The BOM keeps Sinhala names readable in Excel. */
+function downloadGuestCsv(rows: PartyView[]) {
+  const head = ["Guest", "Seats", "Answer", "Coming", "Table or note", "Opens", "Private link"];
+  const body = rows.map((p) => [p.displayName, p.seats, STATUS[guestStatus(p)].label, p.rsvp === "yes" ? p.confirmedSeats : 0, p.seatLabel ?? "", p.opens, p.revoked ? "" : guestLink(p)]);
+  const csv = [head, ...body].map((r) => r.map(csvCell).join(",")).join("\r\n");
+  const url = URL.createObjectURL(new Blob(["\ufeff", csv], { type: "text/csv;charset=utf-8" }));
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "guests.csv";
+  a.click();
+  URL.revokeObjectURL(url);
+  toast.success(`Saved ${rows.length} ${rows.length === 1 ? "guest" : "guests"}`, { description: "Open guests.csv in Excel or Google Sheets." });
+}
+
 export function GuestList({ eventId, onAddFirst }: { eventId: string; onAddFirst: () => void }) {
   const queryClient = useQueryClient();
   const parties = useQuery({
@@ -53,6 +74,22 @@ export function GuestList({ eventId, onAddFirst }: { eventId: string; onAddFirst
   const [revoking, setRevoking] = useState<PartyView | null>(null);
   const [linkOf, setLinkOf] = useState<PartyView | null>(null);
   const [printing, setPrinting] = useState<PartyView | null>(null);
+  const root = useRef<HTMLDivElement>(null);
+
+  // "/" jumps to the search box, as in most list apps. It never fires while typing in a field.
+  useEffect(() => {
+    function onKey(event: KeyboardEvent) {
+      if (event.key !== "/" || event.ctrlKey || event.metaKey || event.altKey) return;
+      const target = event.target;
+      if (target instanceof HTMLElement && (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName))) return;
+      const input = root.current?.querySelector<HTMLInputElement>('input[type="search"]');
+      if (!input) return;
+      event.preventDefault();
+      input.focus();
+    }
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
 
   const counts = useMemo(() => {
     const c: Partial<Record<GuestStatus, number>> = {};
@@ -112,10 +149,15 @@ export function GuestList({ eventId, onAddFirst }: { eventId: string; onAddFirst
   ];
 
   return (
-    <div className="grid grid-cols-[minmax(0,1fr)] gap-4">
+    <div ref={root} className="grid grid-cols-[minmax(0,1fr)] gap-4">
       <div className="grid gap-3 lg:grid-cols-[minmax(0,20rem)_minmax(0,1fr)] lg:items-end">
-        <SearchField label="Find a guest" value={query} onValueChange={setQuery} placeholder="Name, family or table" count={needle ? visible.length : undefined} countText={(n) => `${n} ${n === 1 ? "guest matches" : "guests match"}`} />
-        <FilterChips aria-label="Show guests" value={filter} onValueChange={(v) => setFilter(v as Filter)} options={chips} className="lg:justify-end" />
+        <SearchField label="Find a guest (press /)" value={query} onValueChange={setQuery} placeholder="Name, family or table" count={needle ? visible.length : undefined} countText={(n) => `${n} ${n === 1 ? "guest matches" : "guests match"}`} />
+        <div className="flex flex-wrap items-center gap-2 lg:justify-end">
+          <FilterChips aria-label="Show guests" value={filter} onValueChange={(v) => setFilter(v as Filter)} options={chips} />
+          <Button variant="secondary" size="compact" icon={<Download className="size-4" strokeWidth={1.75} aria-hidden />} onClick={() => downloadGuestCsv(visible)} disabled={visible.length === 0}>
+            Export CSV
+          </Button>
+        </div>
       </div>
 
       {visible.length === 0 ? (

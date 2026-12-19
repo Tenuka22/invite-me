@@ -13,7 +13,7 @@ export function NavBar({ label = "Main", className, children }: { label?: string
     <div className={cn("pointer-events-none fixed inset-x-0 top-3 z-(--z-nav) flex justify-center px-3 print:hidden", className)}>
       <nav
         aria-label={label}
-        className="pointer-events-auto flex max-w-full items-center gap-1 overflow-x-auto rounded-full border-[1.5px] border-text bg-surface-raised p-1.5 shadow-overlay"
+        className="pointer-events-auto flex max-w-full items-center gap-1 overflow-x-auto rounded-full border border-border bg-surface-raised/90 p-1.5 shadow-overlay backdrop-blur-md"
       >
         {children}
       </nav>
@@ -40,12 +40,12 @@ export function NavLink({ icon: Icon, label, active = false, tone = "default", c
       "aria-current": active ? "page" : undefined,
       "aria-label": label,
       className: cn(
-        "inline-flex h-10 min-w-10 shrink-0 select-none items-center justify-center gap-2 rounded-full px-3 font-label text-label font-medium uppercase tracking-wide no-underline",
+        "inline-flex h-10 min-w-10 shrink-0 select-none items-center justify-center gap-2 rounded-full px-3 font-label text-label font-semibold no-underline",
         "transition-colors duration-(--duration-fast) ease-(--ease-out) active:scale-[0.98] sm:px-4",
         tone === "primary"
           ? "bg-primary text-primary-foreground hover:bg-primary-hover"
           : active
-            ? "bg-text text-background"
+            ? "bg-mint text-[#071b09]"
             : "text-text hover:bg-sunken",
         className,
       ),
@@ -73,7 +73,7 @@ export function BottomNav({ label = "Main", className, children }: { label?: str
     >
       <nav
         aria-label={label}
-        className="pointer-events-auto flex w-full max-w-sm items-center justify-between gap-1 rounded-full bg-[#1d0b46] p-2 shadow-overlay"
+        className="pointer-events-auto flex w-full max-w-sm items-center justify-between gap-1 rounded-full bg-[#071b09] p-2 shadow-overlay"
       >
         {children}
       </nav>
@@ -94,9 +94,9 @@ export function BottomNavItem({ icon: Icon, label, active = false, className, re
       "aria-current": active ? "page" : undefined,
       "aria-label": label,
       className: cn(
-        "inline-flex h-12 select-none items-center justify-center gap-2 rounded-full font-label text-label font-medium uppercase tracking-wide no-underline",
+        "inline-flex h-12 select-none items-center justify-center gap-2 rounded-full font-label text-label font-semibold no-underline",
         "transition-[background-color,color,padding] duration-(--duration-base) ease-(--ease-out) active:scale-[0.97]",
-        active ? "min-w-0 flex-[1.6] bg-[#fbf5ea]/15 px-3 min-[360px]:px-4 text-sun" : "w-12 shrink-0 text-[#fbf5ea]/75 hover:text-[#fbf5ea]",
+        active ? "min-w-0 flex-[1.6] bg-mint px-3 min-[360px]:px-4 text-[#071b09]" : "w-12 shrink-0 text-[#f1faf1]/75 hover:text-[#f1faf1]",
         className,
       ),
       children: (
@@ -116,7 +116,7 @@ export function BottomNavAction({ icon: Icon, label, onClick }: { icon: LucideIc
       type="button"
       aria-label={label}
       onClick={onClick}
-      className="grid size-12 shrink-0 place-items-center rounded-full bg-sun text-[#1d0b46] transition-transform duration-(--duration-fast) active:scale-95"
+      className="grid size-12 shrink-0 place-items-center rounded-full bg-mint text-[#071b09] transition-transform duration-(--duration-fast) active:scale-95"
     >
       <Icon className="size-6" strokeWidth={2.25} aria-hidden />
     </button>

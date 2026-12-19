@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 
 import { HostShell } from "@/components/host-shell";
 import { HomeHero, HostHome } from "@/components/home-sections";
-import { DesignGallery, GuestExperience, GuestListSample, HowItWorks, PrintingSample, SiteFooter, StartBand, StatBlocks, Ticker } from "@/components/landing-sections";
+import { DesignGallery, GuestExperience, GuestListSample, HowItWorks, PrintingSample, SiteFooter, StartBand, StatBlocks, Intro } from "@/components/landing-sections";
 import { PageSkeleton } from "@/components/skeletons";
 import { getUser } from "@/functions/get-user";
 import { getSession } from "@/lib/auth-client";
@@ -58,7 +58,7 @@ function HomePage() {
       ) : (
         <>
           <HomeHero />
-          <Ticker />
+          <Intro />
           <DesignGallery designs={designs.map(({ id, card }) => ({ id, card, name: PRESETS[id].name, blurb: PRESETS[id].blurb }))} />
           <HowItWorks />
           <GuestExperience />

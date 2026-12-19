@@ -9,6 +9,8 @@ entries are grouped by the period they describe. The format follows
 
 ### Added
 
+- Command palette for hosts: press Ctrl+K (or Cmd+K), or use Search in the nav, to jump to a page, an invitation or its guest list, start a new invitation, or switch between light and dark.
+- Guest list: "Export CSV" saves the guests on screen (name, seats, answer, table, private link) and "/" jumps to the search box.
 - Documentation rewritten for contributors: README, getting started, architecture, deployment and presets guides.
 - Contribution guide, code of conduct, security policy, issue and pull request templates.
 - GNU Affero General Public License v3.0 or later (`AGPL-3.0-or-later`). See [LICENSE](LICENSE).
@@ -16,6 +18,8 @@ entries are grouped by the period they describe. The format follows
 
 ### Changed
 
+- New "Garden" look for the whole host app and public site: white paper, forest ink, mint panels, heavy rounded headlines (Bricolage Grotesque), black pill buttons with a round arrow, soft grey cards and large rounded photographs. Light and dark themes both follow it. Guest invitation designs are unchanged.
+- Photographs on the public site are CC0 images from Wikimedia Commons; sources are listed in `apps/web/public/garden/CREDITS.txt`.
 - Repository docs for the old scaffold were replaced. `HANDOVER.md` was removed. The original product spec
   and app flow notes moved to `docs/history/`.
 

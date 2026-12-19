@@ -121,8 +121,8 @@ const TILES: readonly Tile[] = [
   { label: "Coming", icon: CheckCircle2, tone: "bg-success-soft text-success", statuses: ["confirmed"], confirmedOnly: true },
   { label: "Maybe", icon: HelpCircle, tone: "bg-warning-soft text-warning", statuses: ["maybe"] },
   { label: "Can't come", icon: XCircle, tone: "bg-danger-soft text-danger", statuses: ["declined"] },
-  { label: "Not answered", icon: Clock, tone: "bg-lilac text-text", statuses: ["awaiting"] },
-  { label: "Not opened", icon: Mail, tone: "bg-sky text-text", statuses: ["not-opened", "not-shared"] },
+  { label: "Not answered", icon: Clock, tone: "bg-mint text-text", statuses: ["awaiting"] },
+  { label: "Not opened", icon: Mail, tone: "bg-sunken text-text", statuses: ["not-opened", "not-shared"] },
 ];
 
 /**
@@ -152,7 +152,7 @@ export function StatusTiles({ eventId }: { eventId: string }) {
         const seats = mine.reduce((sum, p) => sum + (tile.confirmedOnly ? p.confirmedSeats : p.seats), 0);
         return (
           <li key={tile.label} className={cn("flex min-h-36 flex-col justify-between gap-3 rounded-lg p-4", tile.tone)}>
-            <span className="flex items-center gap-2 font-label text-label font-medium tracking-wide uppercase">
+            <span className="flex items-center gap-2 font-label text-label font-medium">
               <Icon className="size-5 shrink-0" strokeWidth={1.75} aria-hidden />
               {tile.label}
             </span>

@@ -18,7 +18,7 @@ import { toast } from "@invite-me/ui/components/toast";
 const IDS = Object.keys(PRESETS) as PresetId[];
 
 /** Colour behind each design card, cycling. */
-const BLOB_TONE = ["text-lilac", "text-sky", "text-coral", "text-sun"] as const;
+const BLOB_TONE = ["text-mint", "text-leaf", "text-gold", "text-mist"] as const;
 
 /** Lower-case text a search matches against: the name, the blurb and every look choice. */
 const INDEX = Object.fromEntries(

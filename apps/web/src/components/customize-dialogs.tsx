@@ -44,7 +44,7 @@ function CustomizeRow({
             />
           }
         >
-          <span className="grid size-10 shrink-0 place-items-center rounded-full bg-sun text-text">
+          <span className="grid size-10 shrink-0 place-items-center rounded-full bg-mist text-text">
             <Icon className="size-5" aria-hidden />
           </span>
           <span className="grid min-w-0 flex-1">
@@ -188,7 +188,7 @@ function DesignPicker({ draft, onPick }: { draft: Card; onPick: (id: PresetId) =
               }}
               className={cn(
                 "flex h-full w-full flex-col items-stretch gap-3 rounded-lg border-2 p-2 text-left transition-colors duration-(--duration-fast)",
-                chosen ? "border-primary bg-primary-soft shadow-[0_6px_0_0_var(--primary)]" : "border-border bg-surface-raised hover:border-border-strong",
+                chosen ? "border-primary bg-primary-soft" : "border-border bg-surface-raised hover:border-border-strong",
               )}
             >
               {/* Bordered so pale artwork (Golden Caller ivory) still has an edge on the dialog. */}

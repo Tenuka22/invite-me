@@ -193,7 +193,7 @@ function InvitationPage() {
             onClick={() => setPreviewing(true)}
             className="relative grid place-items-center rounded-lg outline-none transition-transform duration-(--duration-fast) active:scale-[0.99]"
           >
-            <Blob shape="bean" className="absolute inset-0 size-full text-sun" />
+            <Blob shape="bean" className="absolute inset-0 size-full text-mist" />
             <span className="relative">
               <InvitationThumb card={card} size="lg" />
             </span>

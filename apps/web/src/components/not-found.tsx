@@ -18,7 +18,7 @@ export function NotFound({
     <div className={`grid place-items-center px-6 text-center ${inline ? "py-16" : "min-h-svh py-16"}`}>
       <div className="grid w-full max-w-md justify-items-center gap-6">
         <div className="relative grid place-items-center">
-          <Blob shape="circle" className="absolute size-56 text-lilac" />
+          <Blob shape="circle" className="absolute size-56 text-mint" />
           <Moonstone size={96} rings={3} className="relative text-primary" />
         </div>
         <div className="grid gap-3">
