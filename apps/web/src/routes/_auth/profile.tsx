@@ -48,7 +48,7 @@ function ProfileComponent() {
   }
 
   return (
-    <div className="grid max-w-4xl gap-6 lg:grid-cols-2 lg:gap-8">
+    <div className="grid gap-6 lg:grid-cols-2 lg:gap-8">
       <PageHeader className="lg:col-span-2 mb-0" title="Profile" description="Your account, how the app looks, and where it comes from." />
 
       <section aria-labelledby="account-heading" className="grid gap-5 rounded-xl bg-mint p-5 text-text lg:col-span-2 sm:flex sm:items-center sm:justify-between">
@@ -89,7 +89,7 @@ function ProfileComponent() {
         <p className="text-body text-text">
           Invite Me is free software, licensed under the GNU Affero General Public License, version 3 or later. You can read, change and run the code, and share your changes under the same terms.
         </p>
-        <ul className="grid gap-2 text-body">
+        <ul className="flex flex-wrap gap-2 text-body">
           <li>
             <a className={LINK} href={REPO} target="_blank" rel="noreferrer">
               Source code

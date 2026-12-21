@@ -12,7 +12,6 @@ import { POLL_MS } from "@/components/host-meter";
 import { invitationDate, invitationTitle } from "@/components/invitation-card";
 import { InvitationThumb } from "@/components/invitation-thumb";
 import { InvitationTile, daysLabel, daysUntil, venueLine } from "@/components/invitation-tile";
-import { Blob } from "@/components/joy-shapes";
 import { LoopVideo, PillAction } from "@/components/landing-sections";
 import { useNewInvitation } from "@/components/host-shell";
 import { orpc } from "@/utils/orpc";
@@ -148,7 +147,6 @@ function NextUp({ invitation: { id, card } }: { invitation: Invitation }) {
   return (
     <section aria-labelledby="next-up" className="relative isolate grid gap-8 overflow-hidden rounded-xl bg-mint p-6 md:p-10 lg:grid-cols-[minmax(0,20rem)_minmax(0,1fr)] lg:items-center lg:gap-14">
       <Link to="/invitations/$id" params={{ id }} aria-label={`Open ${title}`} className="relative mx-auto grid rounded-lg outline-offset-4 lg:mx-0">
-        <Blob shape="circle" className="absolute left-1/2 top-1/2 aspect-square w-[118%] -translate-x-1/2 -translate-y-1/2 text-mist" />
         <InvitationThumb card={card} size="lg" className="relative -rotate-2" />
       </Link>
       <div className="grid min-w-0 gap-6">

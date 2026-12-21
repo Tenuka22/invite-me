@@ -303,7 +303,7 @@ export function InvitationList({ title }: { title: string }) {
           {shown.length === 0 ? (
             <EmptyState icon={MailOpen} title="No invitations match" description="Try a different name, or show all invitations." action={<Button variant="secondary" onClick={() => { setQuery(""); setFilter("all"); }}>Show all</Button>} />
           ) : (
-            <ul className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+            <ul className="grid gap-4 md:grid-cols-2">
               {shown.map((inv) => (
                 <InvitationTile key={inv.id} invitation={inv} />
               ))}

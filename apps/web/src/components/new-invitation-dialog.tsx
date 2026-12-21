@@ -6,7 +6,6 @@ import { Check, Search } from "lucide-react";
 import { type KeyboardEvent, useMemo, useRef, useState } from "react";
 
 import { InvitationThumb } from "@/components/invitation-thumb";
-import { Blob } from "@/components/joy-shapes";
 import { PRESETS } from "@/presets";
 import { SWATCHES } from "@/presets/thumbs";
 import { sampleCard } from "@/presets/sample";
@@ -17,8 +16,6 @@ import { toast } from "@invite-me/ui/components/toast";
 /** The designs are bundled with the app, so listing them needs no request. */
 const IDS = Object.keys(PRESETS) as PresetId[];
 
-/** Colour behind each design card, cycling. */
-const BLOB_TONE = ["text-mint", "text-leaf", "text-gold", "text-mist"] as const;
 
 /** Lower-case text a search matches against: the name, the blurb and every look choice. */
 const INDEX = Object.fromEntries(
@@ -121,11 +118,10 @@ export function TemplatePicker({
                 >
                   <span
                     className={cn(
-                      "relative block rounded-lg transition-shadow duration-(--duration-fast)",
+                      "relative mx-auto block w-full max-w-[max(9rem,min(100%,calc((100dvh-24rem)*0.5625)))] rounded-lg transition-shadow duration-(--duration-fast)",
                       chosen && "ring-2 ring-primary ring-offset-2 ring-offset-surface-raised",
                     )}
                   >
-                    <Blob shape="circle" className={cn("absolute inset-x-2 top-4 h-56 w-[calc(100%-1rem)]", BLOB_TONE[index % BLOB_TONE.length])} />
                     <InvitationThumb card={card} size="lg" className="relative w-full group-hover:ring-border-strong" />
                     {chosen ? (
                       <span aria-hidden className="absolute right-2 top-2 grid size-8 place-items-center rounded-full bg-primary text-primary-foreground shadow-overlay">

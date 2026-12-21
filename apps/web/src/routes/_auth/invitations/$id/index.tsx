@@ -12,7 +12,6 @@ import { guestStatus, StatusBadge, type GuestStatus } from "@/components/guest-s
 import { HostMeter, POLL_MS, StatusTiles } from "@/components/host-meter";
 import { invitationDate, invitationTitle } from "@/components/invitation-card";
 import { InvitationThumb } from "@/components/invitation-thumb";
-import { Blob } from "@/components/joy-shapes";
 import { NotFound } from "@/components/not-found";
 import { PrintDialog } from "@/components/print-dialog";
 import { toast } from "@invite-me/ui/components/toast";
@@ -190,7 +189,6 @@ function InvitationPage() {
             onClick={() => setPreviewing(true)}
             className="relative grid place-items-center rounded-lg outline-none transition-transform duration-(--duration-fast) active:scale-[0.99]"
           >
-            <Blob shape="bean" className="absolute inset-0 size-full text-mist" />
             <span className="relative">
               <InvitationThumb card={card} size="lg" />
             </span>

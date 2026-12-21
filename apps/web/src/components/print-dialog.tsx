@@ -182,7 +182,7 @@ export function PrintStudio({ invitationId, guestId, active = true }: { invitati
         </div>
       ) : (
         <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(22rem,24rem)] lg:gap-10">
-          <div className="grid min-w-0 gap-3">
+          <div className="grid min-w-0 gap-3 lg:sticky lg:top-24 lg:self-start">
             <SheetPreview
               card={card}
               party={sheets[0] ?? null}
