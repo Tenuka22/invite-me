@@ -48,7 +48,6 @@ const METER = computeMeter(SAMPLE_GUESTS);
 const CONFIRMED_PERCENT = METER.allottedSeats ? Math.round((100 * METER.confirmedSeats) / METER.allottedSeats) : 0;
 
 const GUEST_CARD = sampleCard("sanni-tiles");
-const PRINT_CARD = sampleCard("ceylon-block-print");
 
 const noop = () => undefined;
 /** The guest rows are a picture here: `inert` stops every control, so these handlers can never run. */
@@ -378,7 +377,12 @@ export function PrintingSample() {
             {PAPERS.map((paper) => (
               <figure key={paper.label} className="flex flex-col items-center justify-end gap-3" style={{ height: PAPER_HEIGHT }}>
                 <div style={{ width: `calc(${PAPER_HEIGHT} * ${paper.w / 297})` }}>
-                  <InvitationCard card={PRINT_CARD} mode="print" aspect={paper.w / paper.h} label={`${paper.label}, print preview`} />
+                  <div role="img" aria-label={`${paper.label}, blank sheet`} style={{ aspectRatio: `${paper.w} / ${paper.h}` }} className="grid content-center justify-items-center gap-[6%] rounded-[2px] bg-surface p-[12%] shadow-overlay ring-1 ring-border">
+                    <span className="h-[3%] w-3/5 rounded-full bg-sunken" />
+                    <span className="h-[3%] w-2/5 rounded-full bg-sunken" />
+                    <span className="mt-[10%] h-[2%] w-4/5 rounded-full bg-sunken" />
+                    <span className="h-[2%] w-3/5 rounded-full bg-sunken" />
+                  </div>
                 </div>
                 <figcaption className="whitespace-nowrap font-label text-caption text-text-muted">{paper.label}</figcaption>
               </figure>

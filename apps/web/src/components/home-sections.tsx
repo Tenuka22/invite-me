@@ -9,18 +9,31 @@ import { SunBurst } from "trazo-stickers";
 
 import { guestStatus } from "@/components/guest-status";
 import { POLL_MS } from "@/components/host-meter";
-import { InvitationCard, invitationDate, invitationTitle } from "@/components/invitation-card";
+import { invitationDate, invitationTitle } from "@/components/invitation-card";
 import { InvitationThumb } from "@/components/invitation-thumb";
 import { InvitationTile, daysLabel, daysUntil, venueLine } from "@/components/invitation-tile";
 import { Blob } from "@/components/joy-shapes";
 import { LoopVideo, PillAction } from "@/components/landing-sections";
 import { useNewInvitation } from "@/components/host-shell";
-import { SAMPLE_PARTY, sampleCard } from "@/presets/sample";
 import { orpc } from "@/utils/orpc";
 
-/** The landing hero: a rounded photograph panel, the headline over it, and three invitations rising out of its bottom edge. */
+/** An empty paper card: a blank sheet with a few placeholder lines, so the hero shows the shape of an invitation and none of its content. */
+function BlankCard({ className, lines = false }: { className: string; lines?: boolean }) {
+  return (
+    <div className={`absolute aspect-[9/16] rounded-md bg-[#faf7f0] shadow-overlay ${className}`}>
+      {lines ? (
+        <div className="grid justify-items-center gap-3 px-[18%] pt-[22%]">
+          <span className="h-2 w-3/5 rounded-full bg-[#e6dfd0]" />
+          <span className="h-2 w-2/5 rounded-full bg-[#e6dfd0]" />
+          <span className="mt-4 h-1.5 w-4/5 rounded-full bg-[#eee8da]" />
+          <span className="h-1.5 w-3/5 rounded-full bg-[#eee8da]" />
+        </div>
+      ) : null}
+    </div>
+  );
+}
+/** The landing hero: a rounded video panel, the headline over it, and three empty invitations rising out of its bottom edge. */
 export function HomeHero() {
-  const [beira, sanni, ceylon] = useMemo(() => [sampleCard("beira-dusk"), sampleCard("sanni-tiles"), sampleCard("ceylon-block-print")], []);
   return (
     <section aria-labelledby="hero-title" className="p-3 pb-0 md:p-4 md:pb-0">
       <div className="relative isolate flex min-h-[42rem] flex-col items-center overflow-hidden rounded-[2rem] px-(--gutter) pt-28 text-center text-white md:min-h-[46rem] md:rounded-[2.5rem] md:pt-36">
@@ -42,14 +55,12 @@ export function HomeHero() {
           >
             How it works
           </a>
-          <PillAction href="#designs">See the designs</PillAction>
+          <PillAction to="/login" search={{ next: "/invitations/new" }}>Start an invitation</PillAction>
         </div>
-        <div className="relative mt-12 h-44 w-full max-w-4xl md:mt-auto">
-          <InvitationThumb card={ceylon} size="lg" className="absolute bottom-[-16rem] left-1/2 hidden w-[12rem] -translate-x-[140%] -rotate-[8deg] shadow-overlay ring-0 sm:block" />
-          <InvitationThumb card={sanni} size="lg" className="absolute bottom-[-16rem] left-1/2 hidden w-[12rem] translate-x-[40%] rotate-[8deg] shadow-overlay ring-0 sm:block" />
-          <div className="absolute inset-x-0 bottom-[-18rem] z-10 mx-auto w-[14rem] sm:w-[16rem]">
-            <InvitationCard card={beira} party={SAMPLE_PARTY} className="shadow-overlay" label="Beira Dusk preview" />
-          </div>
+        <div aria-hidden className="relative mt-12 h-44 w-full max-w-4xl md:mt-auto">
+          <BlankCard className="bottom-[-16rem] left-1/2 hidden w-[12rem] -translate-x-[140%] -rotate-[8deg] sm:block" />
+          <BlankCard className="bottom-[-16rem] left-1/2 hidden w-[12rem] translate-x-[40%] rotate-[8deg] sm:block" />
+          <BlankCard className="inset-x-0 bottom-[-18rem] z-10 mx-auto w-[14rem] sm:w-[16rem]" lines />
         </div>
       </div>
     </section>

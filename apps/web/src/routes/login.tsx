@@ -1,20 +1,18 @@
 import { PRESETS as PRESET_IDS, type PresetId } from "@invite-me/api/invites/card";
 import { createFileRoute, redirect } from "@tanstack/react-router";
 import { TriangleAlert } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 
 import { Brand } from "@/components/brand";
-import { InvitationThumb } from "@/components/invitation-thumb";
 import { LoginSkeleton } from "@/components/skeletons";
 import { toast } from "@invite-me/ui/components/toast";
 import { Button, Skeleton } from "@invite-me/ui/components";
 
-import { Photo } from "@/components/landing-sections";
+import { LoopVideo } from "@/components/landing-sections";
 import { ENV } from "@/env.public";
 import { getUser } from "@/functions/get-user";
 import { authClient } from "@/lib/auth-client";
 import { PRESETS } from "@/presets";
-import { sampleCard } from "@/presets/sample";
 
 export const Route = createFileRoute("/login")({
   head: () => ({ meta: [{ title: "Sign in · Invite Me" }] }),
@@ -65,8 +63,6 @@ function pickedDesign(returnTo: string): PresetId | null {
 function LoginPage() {
   const { next: returnTo = "/invitations" } = Route.useSearch();
   const design = pickedDesign(returnTo);
-  const preview = useMemo(() => sampleCard(design ?? "beira-dusk"), [design]);
-  const behind = useMemo(() => sampleCard(design === "traditional-golden-caller" ? "beira-dusk" : "traditional-golden-caller"), [design]);
   const [methods, setMethods] = useState<Methods | null>(null);
   useEffect(() => {
     void fetchMethods().then(setMethods);
@@ -140,18 +136,12 @@ function LoginPage() {
         ) : null}
       </div>
 
-      {/* Two invitations over a meadow photograph, as on the home page. Decorative. */}
+      {/* A looping meadow wallpaper. Decorative. */}
       <div aria-hidden className="hidden p-4 md:block">
         <div className="relative isolate h-full overflow-hidden rounded-[2.5rem]">
           <div className="absolute inset-0 -z-10">
-            <Photo name="meadow-two" className="saturate-[1.25]" />
-            <div className="absolute inset-0 bg-[#071b09]/35" />
-          </div>
-          <div className="absolute left-1/2 top-1/2 w-60 -translate-x-[88%] -translate-y-1/2 -rotate-6">
-            <InvitationThumb card={behind} size="lg" className="w-full shadow-overlay ring-0" />
-          </div>
-          <div className="absolute left-1/2 top-1/2 w-60 -translate-x-[8%] -translate-y-[54%] rotate-3">
-            <InvitationThumb card={preview} size="lg" className="w-full shadow-overlay ring-0" />
+            <LoopVideo name="bloom-loop" priority />
+            <div className="absolute inset-0 bg-[#071b09]/20" />
           </div>
         </div>
       </div>
