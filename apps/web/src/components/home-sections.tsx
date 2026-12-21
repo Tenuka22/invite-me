@@ -88,10 +88,12 @@ export function HostHome({ name }: { name: string | null }) {
   const summary = !list.data ? undefined : next ? `Next up: ${invitationTitle(next.card)}, ${daysLabel(next.card.date).toLowerCase()}.` : "Let's make your first invitation.";
 
   return (
-    <div className="grid gap-10 md:gap-12">
-      <header className="grid gap-4">
-        <h1 className="font-ceremony text-[2.75rem] leading-[0.98] tracking-[-0.03em] text-balance md:text-[4.5rem]">{name ? `Welcome back, ${name}` : "Welcome back"}</h1>
-        {summary ? <p className="text-lead text-text-muted">{summary}</p> : null}
+    <div className="grid gap-6 md:gap-8">
+      <header className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+        <div className="grid min-w-0 gap-0.5">
+          <h1 className="text-heading font-semibold leading-tight">{name ? `Hi, ${name}` : "Hi there"}</h1>
+          {summary ? <p className="text-label text-text-muted">{summary}</p> : null}
+        </div>
         {count > 0 ? (
           <ul aria-label="At a glance" className="flex flex-wrap gap-2">
             <li className={CHIP}>

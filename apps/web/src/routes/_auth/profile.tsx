@@ -48,10 +48,10 @@ function ProfileComponent() {
   }
 
   return (
-    <div className="grid max-w-2xl gap-8">
-      <PageHeader title="Profile" description="Your account, how the app looks, and where it comes from." />
+    <div className="grid max-w-4xl gap-6 lg:grid-cols-2 lg:gap-8">
+      <PageHeader className="lg:col-span-2 mb-0" title="Profile" description="Your account, how the app looks, and where it comes from." />
 
-      <section aria-labelledby="account-heading" className="grid gap-5 rounded-xl bg-mint p-5 text-text sm:flex sm:items-center sm:justify-between">
+      <section aria-labelledby="account-heading" className="grid gap-5 rounded-xl bg-mint p-5 text-text lg:col-span-2 sm:flex sm:items-center sm:justify-between">
         <div className="flex min-w-0 items-center gap-4">
           <PersonAvatar name={user?.email || user?.name || "host"} src={user?.image} size={56} className="shrink-0" />
           <div className="min-w-0">
@@ -82,7 +82,7 @@ function ProfileComponent() {
         <p className="text-label text-text-muted">Sinhala is coming soon.</p>
       </section>
 
-      <section aria-labelledby="about-heading" className="grid gap-3 rounded-lg bg-mist p-5 text-text">
+      <section aria-labelledby="about-heading" className="grid gap-3 rounded-lg bg-mist p-5 text-text lg:col-span-2">
         <h2 id="about-heading" className="font-ceremony text-heading leading-[0.98] tracking-[-0.03em] text-text">
           About
         </h2>

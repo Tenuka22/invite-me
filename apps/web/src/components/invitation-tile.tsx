@@ -258,14 +258,14 @@ export function InvitationList({ title }: { title: string }) {
     return { shown: matching, counts: { all: all.length, upcoming: upcoming.length, past: past.length } };
   }, [list.data, filter, query]);
   return (
-    <div className="grid gap-8 md:gap-10">
-      <header className="flex flex-wrap items-end justify-between gap-x-6 gap-y-5">
-        <div className="grid min-w-0 gap-3">
-          <h1 className="font-ceremony text-[2.25rem] leading-[0.98] tracking-[-0.03em] text-balance md:text-[3.5rem]">{title}</h1>
-          <p className="text-lead text-text-muted">Every card you have made. Open one to manage its guests and settings.</p>
-        </div>
+    <div className="grid gap-5 md:gap-6">
+      <header className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+        <h1 className="flex items-baseline gap-3 text-heading font-semibold leading-tight">
+          {title}
+          {list.data ? <span className="text-label font-normal text-text-muted tabular-nums">{counts.all}</span> : null}
+        </h1>
         {empty ? null : (
-          <Button size="lg" icon={<Plus className="size-5" strokeWidth={1.75} aria-hidden />} onClick={openNew}>
+          <Button icon={<Plus className="size-5" strokeWidth={1.75} aria-hidden />} onClick={openNew}>
             New invitation
           </Button>
         )}
@@ -303,7 +303,7 @@ export function InvitationList({ title }: { title: string }) {
           {shown.length === 0 ? (
             <EmptyState icon={MailOpen} title="No invitations match" description="Try a different name, or show all invitations." action={<Button variant="secondary" onClick={() => { setQuery(""); setFilter("all"); }}>Show all</Button>} />
           ) : (
-            <ul className="grid gap-4 md:grid-cols-2 2xl:grid-cols-3">
+            <ul className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
               {shown.map((inv) => (
                 <InvitationTile key={inv.id} invitation={inv} />
               ))}
