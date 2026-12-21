@@ -178,7 +178,7 @@ export function GuestList({ eventId, onAddFirst }: { eventId: string; onAddFirst
         />
       ) : (
         <>
-          <ul className="grid gap-3 lg:hidden">
+          <ul className="grid grid-cols-[minmax(0,1fr)] gap-3 lg:hidden">
             {visible.map((party) => (
               <GuestRow key={party.id} party={party} actions={actions} />
             ))}

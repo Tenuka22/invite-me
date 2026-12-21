@@ -8,7 +8,7 @@ import { BackLink } from "@/components/back-link";
 import { GuestList } from "@/components/guest-manager";
 import { HostMeter } from "@/components/host-meter";
 import { invitationTitle } from "@/components/invitation-card";
-import { ActionBar, Button, PageHeader } from "@invite-me/ui/components";
+import { Button, PageHeader } from "@invite-me/ui/components";
 import { orpc } from "@/utils/orpc";
 
 export const Route = createFileRoute("/_auth/invitations/$id/guests")({
@@ -28,23 +28,17 @@ function GuestsPage() {
         title="Guests"
         description={invitation.data ? invitationTitle(invitation.data.card) : undefined}
         actions={
-          <Button ref={addGuestButton} variant="primary" className="max-md:hidden" icon={<UserPlus className="size-5" strokeWidth={1.75} aria-hidden />} onClick={() => setAdding(true)}>
+          <Button ref={addGuestButton} variant="primary" icon={<UserPlus className="size-5" strokeWidth={1.75} aria-hidden />} onClick={() => setAdding(true)}>
             Add guest
           </Button>
         }
       />
 
-      <div className="grid gap-6 max-md:pb-20">
+      <div className="grid gap-6">
         <HostMeter eventId={id} legend={false} />
         <GuestList eventId={id} onAddFirst={() => setAdding(true)} />
       </div>
 
-      <div className="h-24 md:hidden" aria-hidden />
-      <ActionBar className="md:hidden">
-        <Button size="lg" icon={<UserPlus className="size-5" strokeWidth={1.75} aria-hidden />} onClick={() => setAdding(true)}>
-          Add guest
-        </Button>
-      </ActionBar>
 
       <AddGuestDialog eventId={id} open={adding} onOpenChange={setAdding} returnFocus={addGuestButton} />
     </div>

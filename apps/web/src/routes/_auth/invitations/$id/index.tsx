@@ -17,7 +17,6 @@ import { PrintDialog } from "@/components/print-dialog";
 import { toast } from "@invite-me/ui/components/toast";
 import type { PartyView } from "@invite-me/api/invites/store";
 import {
-  ActionBar,
   AlertDialog,
   AlertDialogContent,
   Button,
@@ -148,7 +147,7 @@ function InvitationPage() {
             <Link to="/invitations/$id/guests" params={{ id }} className={buttonStyles({ variant: "primary" })}>
               <Users className="size-5" strokeWidth={1.75} aria-hidden /> Guests
             </Link>
-            <Button ref={addGuestButton} variant="secondary" className="max-md:hidden" icon={<UserPlus className="size-5" strokeWidth={1.75} aria-hidden />} onClick={() => setAdding(true)}>
+            <Button ref={addGuestButton} variant="secondary" icon={<UserPlus className="size-5" strokeWidth={1.75} aria-hidden />} onClick={() => setAdding(true)}>
               Add guest
             </Button>
             <Link to="/invitations/$id/edit" params={{ id }} className={buttonStyles({ variant: "secondary" })}>
@@ -181,7 +180,7 @@ function InvitationPage() {
         }
       />
 
-      <div className="grid items-start gap-8 max-md:pb-20 lg:grid-cols-[minmax(0,20rem)_minmax(0,1fr)] 2xl:gap-12">
+      <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,20rem)_minmax(0,1fr)] 2xl:gap-12">
         <div className="grid justify-items-center">
           <button
             type="button"
@@ -210,12 +209,6 @@ function InvitationPage() {
 
       <CardPreview card={card} open={previewing} onOpenChange={setPreviewing} />
 
-      <div className="h-24 md:hidden" aria-hidden />
-      <ActionBar className="md:hidden">
-        <Button size="lg" icon={<UserPlus className="size-5" strokeWidth={1.75} aria-hidden />} onClick={() => setAdding(true)}>
-          Add guest
-        </Button>
-      </ActionBar>
 
       <AddGuestDialog eventId={id} open={adding} onOpenChange={setAdding} returnFocus={addGuestButton} />
       <PrintDialog invitationId={id} open={printing} onOpenChange={setPrinting} />
