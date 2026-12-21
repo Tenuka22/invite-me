@@ -8,6 +8,10 @@
  * Dark mode is the .dark class, which only the host shell sets.
  */
 @import "tailwindcss";
+@import "@fontsource/poppins/400.css";
+@import "@fontsource/poppins/500.css";
+@import "@fontsource/poppins/600.css";
+@import "@fontsource/poppins/700.css";
 @import "@fontsource-variable/noto-sans";
 @import "@fontsource-variable/noto-sans-sinhala";
 @import "@fontsource-variable/bricolage-grotesque";
@@ -183,10 +187,10 @@
      Bricolage Grotesque is the display voice: heavy, rounded, tracked slightly tight. Tamil is in
      the stack (Noto Sans Tamil) and downloads only when Tamil text appears. */
   --font-*: initial;
-  --font-sans: "Noto Sans Variable", "Noto Sans Sinhala Variable", "Noto Sans Tamil Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Poppins", "Noto Sans Variable", "Noto Sans Sinhala Variable", "Noto Sans Tamil Variable", ui-sans-serif, system-ui, sans-serif;
   --font-display: "Bricolage Grotesque Variable", "Noto Sans Variable", "Noto Sans Sinhala Variable", "Noto Sans Tamil Variable", ui-sans-serif, system-ui, sans-serif;
   --font-ceremony: "Bricolage Grotesque Variable", "Noto Sans Variable", "Noto Sans Sinhala Variable", "Noto Sans Tamil Variable", ui-sans-serif, system-ui, sans-serif;
-  --font-label: "Noto Sans Variable", "Noto Sans Sinhala Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-label: "Poppins", "Noto Sans Variable", "Noto Sans Sinhala Variable", ui-sans-serif, system-ui, sans-serif;
 
   /* Fixed rem scale, ratio ~1.2. Nothing ships below caption (12px). */
   --text-*: initial;

@@ -1,15 +1,12 @@
-import type { PresetId } from "@invite-me/api/invites/card";
 import { createFileRoute } from "@tanstack/react-router";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 
 import { HostShell } from "@/components/host-shell";
 import { HomeHero, HostHome } from "@/components/home-sections";
-import { DesignGallery, GuestExperience, GuestListSample, HowItWorks, PrintingSample, SiteFooter, StartBand, StatBlocks, Intro } from "@/components/landing-sections";
+import { GuestExperience, GuestListSample, HowItWorks, PrintingSample, SiteFooter, StartBand, StatBlocks, Intro } from "@/components/landing-sections";
 import { PageSkeleton } from "@/components/skeletons";
 import { getUser } from "@/functions/get-user";
 import { getSession } from "@/lib/auth-client";
-import { PRESETS } from "@/presets";
-import { sampleCard } from "@/presets/sample";
 
 export const Route = createFileRoute("/")({
   component: HomePage,
@@ -33,7 +30,6 @@ export const Route = createFileRoute("/")({
   },
 });
 
-const IDS = Object.keys(PRESETS) as PresetId[];
 
 
 /** Home is the showroom for visitors and the host's starting point once signed in. */
@@ -49,7 +45,6 @@ function HomePage() {
   }, [ctx.signedIn]);
   const signedIn = ctx.signedIn || client !== null;
   const name = ctx.name ?? client?.name ?? null;
-  const designs = useMemo(() => IDS.map((id) => ({ id, card: sampleCard(id) })), []);
 
   return (
     <HostShell signedIn={signedIn} bleed={!signedIn}>
@@ -59,7 +54,6 @@ function HomePage() {
         <>
           <HomeHero />
           <Intro />
-          <DesignGallery designs={designs.map(({ id, card }) => ({ id, card, name: PRESETS[id].name, blurb: PRESETS[id].blurb }))} />
           <HowItWorks />
           <GuestExperience />
           <GuestListSample />

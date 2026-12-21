@@ -7,3 +7,7 @@ coneflower-bee.webp   "Purple coneflowers and a bee, Cathleen Kuehl Memorial Wil
 butterfly.webp        "Painted lady butterfly on purple coneflower, Cathleen Kuehl Memorial Wildflower Meadow 2026-08-01.jpg"
 
 Files were resized and re-encoded to WebP. Source: https://commons.wikimedia.org/
+
+hero-loop.*, bloom-loop.*   Looping wallpapers cut from USDA footage on Wikimedia Commons (public domain, US government work):
+                            "Flowers (20210715-FPAC-KLS-0003).webm" and "Flowers (20210715-FPAC-KLS-0002).webm", by Kirsten Strough / USDA.
+                            Trimmed to 10 s, scaled to 1280x720, audio removed, ends cross-faded so they loop.

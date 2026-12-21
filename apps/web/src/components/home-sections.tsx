@@ -13,7 +13,7 @@ import { InvitationCard, invitationDate, invitationTitle } from "@/components/in
 import { InvitationThumb } from "@/components/invitation-thumb";
 import { InvitationTile, daysLabel, daysUntil, venueLine } from "@/components/invitation-tile";
 import { Blob } from "@/components/joy-shapes";
-import { Photo, PillAction } from "@/components/landing-sections";
+import { LoopVideo, PillAction } from "@/components/landing-sections";
 import { useNewInvitation } from "@/components/host-shell";
 import { SAMPLE_PARTY, sampleCard } from "@/presets/sample";
 import { orpc } from "@/utils/orpc";
@@ -25,8 +25,8 @@ export function HomeHero() {
     <section aria-labelledby="hero-title" className="p-3 pb-0 md:p-4 md:pb-0">
       <div className="relative isolate flex min-h-[42rem] flex-col items-center overflow-hidden rounded-[2rem] px-(--gutter) pt-28 text-center text-white md:min-h-[46rem] md:rounded-[2.5rem] md:pt-36">
         <div className="absolute inset-0 -z-10">
-          <Photo name="meadow-hero" className="object-[50%_62%] saturate-[1.3] contrast-[1.05]" />
-          <div className="absolute inset-0 bg-[#071b09]/45" />
+          <LoopVideo name="hero-loop" priority className="object-[50%_62%] saturate-[1.15]" />
+          <div className="absolute inset-0 bg-[#071b09]/55" />
         </div>
         <h1 id="hero-title" className="grid max-w-4xl justify-items-center [text-shadow:0_2px_28px_rgb(0_0_0/0.3)]">
           <span className="font-ceremony text-[2.25rem] font-medium italic leading-none tracking-[-0.02em] sm:text-[3.5rem]">One invitation.</span>

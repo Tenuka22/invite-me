@@ -1,6 +1,6 @@
 import { BottomNav, BottomNavAction, BottomNavItem, NavAction, NavBar, NavLink, TooltipProvider } from "@invite-me/ui/components";
 import { Link, useRouterState } from "@tanstack/react-router";
-import { Home, LogIn, Mail, Palette, Plus, Search, User, Users } from "lucide-react";
+import { Home, LogIn, Mail, Plus, Search, User, Users } from "lucide-react";
 import { MotionConfig } from "motion/react";
 import { type ReactNode, createContext, useContext, useEffect, useLayoutEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
@@ -111,7 +111,6 @@ export function HostShell({ children, signedIn = true, bleed = false }: { childr
               <NavBrand />
               {bleed ? (
                 <>
-                  <NavLink label="Designs" icon={Palette} href="#designs" />
                   <NavLink label="Guests" icon={Users} href="#guests" />
                 </>
               ) : null}

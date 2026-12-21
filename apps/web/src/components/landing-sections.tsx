@@ -1,4 +1,3 @@
-import type { Card } from "@invite-me/api/invites/card";
 import type { PartyView } from "@invite-me/api/invites/store";
 import { computeMeter } from "@invite-me/api/invites/meter";
 import { Link } from "@tanstack/react-router";
@@ -8,7 +7,6 @@ import { GuestRow, type GuestActions } from "@/components/guest-row";
 import { ArrowUpRight, Check } from "lucide-react";
 
 import { InvitationCard } from "@/components/invitation-card";
-import { InvitationThumb } from "@/components/invitation-thumb";
 import { AvatarGroup } from "@winkfold/avatars";
 import { SAMPLE_PARTY, sampleCard } from "@/presets/sample";
 
@@ -70,6 +68,34 @@ export function Photo({ name, className }: { name: string; className?: string })
   return <img src={`/garden/${name}.webp`} alt="" loading="lazy" decoding="async" className={`size-full object-cover ${className ?? ""}`} />;
 }
 
+/**
+ * A muted looping video wallpaper that fills its parent, with its first frame as the poster. Reduced-motion
+ * visitors and slow connections see the still. Sources and licences are in public/garden/CREDITS.txt.
+ */
+export function LoopVideo({ name, className, priority = false }: { name: string; className?: string; priority?: boolean }) {
+  const poster = `/garden/${name}-poster.webp`;
+  return (
+    <>
+      <img src={poster} alt="" loading={priority ? "eager" : "lazy"} fetchPriority={priority ? "high" : "auto"} decoding="async" className={`size-full object-cover ${className ?? ""}`} />
+      <video
+        aria-hidden
+        autoPlay
+        muted
+        loop
+        playsInline
+        disablePictureInPicture
+        disableRemotePlayback
+        preload={priority ? "auto" : "metadata"}
+        poster={poster}
+        className={`absolute inset-0 size-full object-cover motion-reduce:hidden ${className ?? ""}`}
+      >
+        <source src={`/garden/${name}.webm`} type="video/webm" />
+        <source src={`/garden/${name}.mp4`} type="video/mp4" />
+      </video>
+    </>
+  );
+}
+
 /** The call-to-action shape: a pill with a round arrow at its end. "light" is for photographs and dark panels. */
 export function PillAction({ children, to, search, href, tone = "ink" }: { children: string; to?: "/login"; search?: { next: string }; href?: string; tone?: "ink" | "light" | "cream" }) {
   const light = tone !== "ink";
@@ -123,7 +149,7 @@ export function Intro() {
           <p className="max-w-[58ch] text-pretty text-lead text-text-muted">
             Make one design your own, add each family as a guest and send them a link only they can open. Replies come back to you in one list that updates on its own.
           </p>
-          <PillAction href="#designs">Meet the designs</PillAction>
+          <PillAction to="/login" search={{ next: "/invitations/new" }}>Start an invitation</PillAction>
         </div>
       </div>
 
@@ -143,7 +169,7 @@ export function Intro() {
 
 function FeatureCard({ big, title, text, href }: { big: string; title: string; text: string; href: string }) {
   return (
-    <li className="relative grid min-h-56 content-between gap-6 rounded-lg bg-sunken p-5 sm:min-h-64">
+    <li className="relative grid min-h-44 content-between gap-6 rounded-lg bg-sunken p-5 sm:min-h-64">
       <a href={href} aria-label={title} className="absolute right-4 top-4 grid size-9 place-items-center rounded-full bg-primary text-primary-foreground transition-colors duration-(--duration-fast) hover:bg-primary-hover">
         <ArrowUpRight className="size-4" strokeWidth={2.25} aria-hidden />
       </a>
@@ -156,40 +182,6 @@ function FeatureCard({ big, title, text, href }: { big: string; title: string; t
   );
 }
 
-type Design = { id: string; name: string; blurb: string; card: Card };
-
-/** The four designs, each on a soft mint tile inside one big pale-green panel. */
-export function DesignGallery({ designs }: { designs: Design[] }) {
-  return (
-    <section id="designs" aria-labelledby="designs-title" className={`${PANEL} scroll-mt-24 bg-mist`}>
-      <div className={SECTION}>
-        <div className="mx-auto grid max-w-3xl justify-items-center gap-4 text-center">
-          <Chip>Four designs</Chip>
-          <h2 id="designs-title" className={`text-[2.5rem] md:text-[4.25rem] ${DISPLAY}`}>
-            A design for every kind of joy.
-          </h2>
-          <p className="max-w-[48ch] text-pretty text-lead text-text-muted">Each has its own artwork and wording. Pick one, then change every word.</p>
-        </div>
-        <ul className="mt-12 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {designs.map(({ id, name, blurb, card }) => (
-            <li key={id} className="grid content-between justify-items-center gap-5 rounded-lg bg-surface p-4 pb-5 text-center">
-              <div className="grid w-full place-items-center rounded-md bg-mint/40 py-8">
-                <InvitationThumb card={card} size="lg" className="w-32 shadow-overlay ring-0" />
-              </div>
-              <div className="grid gap-1">
-                <h3 className="text-title font-semibold">{name}</h3>
-                <p className="mx-auto max-w-[28ch] text-pretty text-label text-text-muted">{blurb}</p>
-              </div>
-              <PillAction to="/login" search={{ next: `/invitations/new?preset=${id}` }}>
-                Use this design
-              </PillAction>
-            </li>
-          ))}
-        </ul>
-      </div>
-    </section>
-  );
-}
 
 const MOMENTS = [
   { title: "Make it yours", text: "Pick a design, then set the names, date, venue and wording. Changes save as you type." },
@@ -247,7 +239,7 @@ const GUEST_POINTS = ["A personal greeting, such as Silva Family", "Seats and ta
 export function GuestExperience() {
   return (
     <section id="guests" aria-labelledby="guest-title" className={`${PANEL} scroll-mt-24 bg-forest text-text`}>
-      <div className={`${SECTION} grid items-center gap-12 lg:grid-cols-2`}>
+      <div className={`${WRAP} grid items-center gap-8 py-12 md:py-16 lg:grid-cols-2 lg:gap-12`}>
         <div className="grid justify-items-start gap-6">
           <Chip className="border-white/30 bg-transparent text-on-forest">For your guests</Chip>
           <h2 id="guest-title" className={`text-[2.5rem] md:text-[4.25rem] ${DISPLAY}`}>
@@ -267,11 +259,11 @@ export function GuestExperience() {
             ))}
           </ul>
         </div>
-        <div className="relative grid min-h-[30rem] place-items-center overflow-hidden rounded-lg py-10 lg:min-h-[42rem]">
+        <div className="relative grid min-h-[28rem] place-items-center overflow-hidden rounded-lg py-8 lg:min-h-[36rem]">
           <div className="absolute inset-0 opacity-50">
-            <Photo name="meadow-two" />
+            <LoopVideo name="hero-loop" />
           </div>
-          <div className="relative w-[16rem] rotate-3 shadow-overlay transition-transform duration-(--duration-slow) ease-(--ease-out) hover:rotate-1 motion-reduce:transition-none lg:w-[20rem]">
+          <div className="relative w-[17rem] rotate-3 shadow-overlay transition-transform duration-(--duration-slow) ease-(--ease-out) hover:rotate-1 motion-reduce:transition-none sm:w-[20rem] lg:w-[24rem]">
             <InvitationCard card={GUEST_CARD} party={SAMPLE_PARTY} label="Guest's view of the invitation" />
           </div>
         </div>
@@ -282,7 +274,7 @@ export function GuestExperience() {
 
 /** A small floating note beside the sample list. */
 function Note({ children, className }: { children: string; className: string }) {
-  return <p className={`absolute hidden rounded-full bg-mint px-4 py-2 text-label font-semibold text-[#071b09] shadow-overlay lg:block ${className}`}>{children}</p>;
+  return <p className={`absolute hidden rounded-full bg-mint px-4 py-2 text-label font-semibold text-[#071b09] shadow-overlay xl:block ${className}`}>{children}</p>;
 }
 
 /** The real guest rows, frozen. The headline and bar come from the host's own meter counts. */
@@ -299,10 +291,10 @@ export function GuestListSample() {
         </p>
       </div>
       <div className="relative mx-auto mt-12 max-w-2xl">
-        <Note className="-left-44 top-4">Opened 25 min ago</Note>
-        <Note className="-right-44 top-24">Seats and table on every link</Note>
-        <Note className="-left-40 bottom-16">Yes, maybe or no</Note>
-        <div className="grid gap-5 rounded-lg bg-sunken p-4 sm:p-6">
+        <Note className="-left-52 top-4">Opened 25 min ago</Note>
+        <Note className="-right-72 top-24">Seats and table on every link</Note>
+        <Note className="-left-48 bottom-16">Yes, maybe or no</Note>
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-5 rounded-lg bg-sunken p-4 sm:p-6">
           <div className="grid gap-2 rounded-md bg-surface p-5">
             <p className="text-title">
               <span className="font-ceremony text-[3.25rem] leading-none">{METER.confirmedSeats}</span> <span className="text-text-muted">of</span>{" "}
@@ -358,12 +350,12 @@ const PAPERS = [
   { label: "A4 poster", w: 210, h: 297 },
 ] as const;
 /** The tallest paper (A4) is this tall; the others scale from it. Capped so the row fits a phone. */
-const PAPER_HEIGHT = "min(280px, 34cqw)";
+const PAPER_HEIGHT = "min(380px, 42cqw)";
 
 /** The same card at each paper size, bottom-aligned, with the real print artwork. */
 export function PrintingSample() {
   return (
-    <section aria-labelledby="print-title" className={`${SECTION} grid items-center gap-12 lg:grid-cols-2`}>
+    <section aria-labelledby="print-title" className={`${WRAP} grid items-center gap-8 py-12 md:py-16 lg:grid-cols-2 lg:gap-12`}>
       <div className="grid justify-items-start gap-6">
         <Chip>Print and PDF</Chip>
         <h2 id="print-title" className={`text-[2.5rem] text-text md:text-[4.25rem] ${DISPLAY}`}>
@@ -380,7 +372,7 @@ export function PrintingSample() {
           ))}
         </ul>
       </div>
-      <div className="relative grid min-w-0 place-items-center rounded-xl bg-sunken p-6 sm:p-10">
+      <div className="relative grid min-w-0 place-items-center rounded-xl bg-sunken p-5 sm:p-8">
         <div className="@container w-full">
           <div className="flex items-end justify-center gap-[4cqw]">
             {PAPERS.map((paper) => (
@@ -403,7 +395,7 @@ export function StartBand() {
   return (
     <section aria-labelledby="start-title" className={`${PANEL} relative isolate text-white`}>
       <div className="absolute inset-0 -z-10">
-        <Photo name="meadow-two" className="object-[50%_70%]" />
+        <LoopVideo name="bloom-loop" className="object-[50%_50%]" />
         <div className="absolute inset-0 bg-[#071b09]/55" />
       </div>
       <div className={`${WRAP} relative grid justify-items-center gap-7 py-24 text-center md:py-36`}>
@@ -431,7 +423,6 @@ export function SiteFooter() {
         </div>
         <nav aria-label="Footer" className="grid content-start gap-2 text-label">
           <p className="font-semibold">Product</p>
-          <a className="text-text-muted hover:text-text" href="#designs">Designs</a>
           <a className="text-text-muted hover:text-text" href="#guests">Guest page</a>
           <a className="text-text-muted hover:text-text" href="#manage">Guest list</a>
         </nav>
@@ -443,7 +434,7 @@ export function SiteFooter() {
           Source code
         </a>
         <span aria-hidden>·</span>
-        <span>Photographs: Wikimedia Commons, CC0</span>
+        <span>Photographs and video: Wikimedia Commons, public domain</span>
       </div>
     </footer>
   );
