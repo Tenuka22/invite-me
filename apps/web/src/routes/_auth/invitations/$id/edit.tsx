@@ -262,12 +262,10 @@ function Editor({ id, initial }: { id: string; initial: Card }) {
           </Panel>
         </div>
 
-        <aside aria-label="Live preview" className="hidden lg:sticky lg:top-[calc(var(--header-h,4rem)+1.5rem)] lg:grid lg:gap-2">
-          <div className="grid place-items-center rounded-xl bg-mint p-4 xl:p-6">
-            {/* Fits above the action bar, so the whole card is always in view. */}
-            <div className="w-full" style={{ maxWidth: "min(100%, calc((100dvh - 15rem) * 0.5625))" }}>
-              <InvitationCard card={draft} mode="print" className="shadow-overlay" />
-            </div>
+        <aside aria-label="Live preview" className="hidden lg:sticky lg:top-24 lg:grid lg:gap-3 lg:self-start">
+          {/* Fits between the nav pill and the action bar, so the whole card is always in view. */}
+          <div className="mx-auto w-full" style={{ maxWidth: "min(100%, calc((100dvh - 14rem) * 0.5625))" }}>
+            <InvitationCard card={draft} mode="print" className="shadow-overlay" />
           </div>
           <p className="text-center text-label text-text-muted">Live preview · updates as you type</p>
         </aside>
