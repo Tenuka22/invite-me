@@ -155,9 +155,6 @@ function InvitationPage() {
             <Link to="/invitations/$id/edit" params={{ id }} className={buttonStyles({ variant: "secondary" })}>
               <Pencil className="size-5" strokeWidth={1.75} aria-hidden /> Edit card
             </Link>
-            <Button variant="secondary" className="max-md:hidden" icon={<Eye className="size-5" strokeWidth={1.75} aria-hidden />} onClick={() => setPreviewing(true)}>
-              Preview
-            </Button>
             <Button variant="secondary" className="max-md:hidden" icon={<Printer className="size-5" strokeWidth={1.75} aria-hidden />} onClick={() => setPrinting(true)}>
               Print or PDF
             </Button>
@@ -166,7 +163,7 @@ function InvitationPage() {
                 <MoreHorizontal className="size-5" aria-hidden />
               </MenuTrigger>
               <MenuContent>
-                <MenuItem className="md:hidden" onClick={() => setPreviewing(true)}>
+                <MenuItem onClick={() => setPreviewing(true)}>
                   <Eye className="size-5" aria-hidden /> Preview
                 </MenuItem>
                 <MenuItem className="md:hidden" onClick={() => setPrinting(true)}>
@@ -206,7 +203,7 @@ function InvitationPage() {
               RSVP status
             </h2>
             <StatusTiles eventId={id} />
-            <HostMeter eventId={id} />
+            <HostMeter eventId={id} legend={false} />
           </section>
 
           {parties.data && <NeedsNudge parties={parties.data} eventId={id} onSend={sendLink} />}

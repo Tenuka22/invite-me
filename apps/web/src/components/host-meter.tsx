@@ -36,7 +36,7 @@ function RepliesError({ title, onRetry }: { title: string; onRetry: () => void }
  * and can't-come use the seats of those families. Everything else is "not answered".
  * Props: `eventId`; `framed` wraps the bar in a card (the home page passes `framed={false}`).
  */
-export function HostMeter({ eventId, framed = true }: { eventId: string; framed?: boolean }) {
+export function HostMeter({ eventId, framed = true, legend = true }: { eventId: string; framed?: boolean; legend?: boolean }) {
   // Computed from the same guest list the page already polls, so one request feeds both.
   const parties = useParties(eventId);
   if (parties.isError && !parties.data) {
@@ -63,6 +63,7 @@ export function HostMeter({ eventId, framed = true }: { eventId: string; framed?
     ) : (
       <ReplyBar
         total={total}
+        legend={legend}
         segments={[
           { label: "Coming", value: coming, fill: "bg-success" },
           { label: "Maybe", value: maybe, fill: "", stripes: true },
@@ -79,7 +80,7 @@ const STRIPES = { backgroundImage: "repeating-linear-gradient(45deg, var(--warni
 
 type Segment = { label: string; value: number; fill: string; stripes?: boolean };
 
-function ReplyBar({ total, segments }: { total: number; segments: readonly Segment[] }) {
+function ReplyBar({ total, segments, legend }: { total: number; segments: readonly Segment[]; legend: boolean }) {
   const [coming] = segments;
   const unitWord = total === 1 ? "guest" : "guests";
   const summary = [`${coming.value} of ${total} ${unitWord} coming`, ...segments.map((s) => `${s.value} ${s.label.toLowerCase()}`)].join(". ");
@@ -102,6 +103,7 @@ function ReplyBar({ total, segments }: { total: number; segments: readonly Segme
           ) : null,
         )}
       </div>
+      {legend ? (
       <ul className="flex flex-wrap gap-2 text-label">
         {segments.filter((s, i) => i === 0 || s.value > 0).map((s) => (
           <li key={s.label} className="inline-flex min-h-9 items-center gap-2 rounded-full border border-border px-3">
@@ -111,6 +113,7 @@ function ReplyBar({ total, segments }: { total: number; segments: readonly Segme
           </li>
         ))}
       </ul>
+      ) : null}
     </div>
   );
 }

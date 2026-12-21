@@ -2,7 +2,7 @@ import type { Card, PresetId } from "@invite-me/api/invites/card";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { CheckCircle2, Copy, MailOpen, MoreHorizontal, Pencil, Plus, Printer, Send, TriangleAlert, Trash2 } from "lucide-react";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 
 import { invitationDate, invitationTitle } from "@/components/invitation-card";
 import { InvitationThumb } from "@/components/invitation-thumb";
@@ -17,6 +17,8 @@ import {
   Badge,
   Button,
   EmptyState,
+  FilterChips,
+  SearchField,
   Menu,
   MenuContent,
   MenuItem,
@@ -251,11 +253,24 @@ function InvitationGridSkeleton() {
   );
 }
 
-/** The signed-in invitations screen: every card as a Joy card, with a New invitation action. */
+type ListFilter = "all" | "upcoming" | "past";
+
+/** The signed-in invitations screen: every card, soonest wedding first, with search and an upcoming/past filter once the list is long. */
 export function InvitationList({ title }: { title: string }) {
   const openNew = useNewInvitation();
   const list = useQuery(orpc.invitations.list.queryOptions());
+  const [query, setQuery] = useState("");
+  const [filter, setFilter] = useState<ListFilter>("all");
   const empty = list.data?.length === 0;
+  const { shown, counts } = useMemo(() => {
+    const all = list.data ?? [];
+    const upcoming = all.filter((i) => daysUntil(i.card.date) >= 0).sort((a, b) => a.card.date.localeCompare(b.card.date));
+    const past = all.filter((i) => daysUntil(i.card.date) < 0).sort((a, b) => b.card.date.localeCompare(a.card.date));
+    const ordered = filter === "upcoming" ? upcoming : filter === "past" ? past : [...upcoming, ...past];
+    const needle = query.trim().toLowerCase();
+    const matching = needle ? ordered.filter((i) => `${invitationTitle(i.card)} ${venueLine(i.card)}`.toLowerCase().includes(needle)) : ordered;
+    return { shown: matching, counts: { all: all.length, upcoming: upcoming.length, past: past.length } };
+  }, [list.data, filter, query]);
   return (
     <div className="grid gap-8 md:gap-10">
       <header className="flex flex-wrap items-end justify-between gap-x-6 gap-y-5">
@@ -281,11 +296,34 @@ export function InvitationList({ title }: { title: string }) {
       ) : empty ? (
         <FirstInvitation />
       ) : (
-        <ul className="grid gap-4 md:grid-cols-2 2xl:grid-cols-3">
-          {list.data.map((inv) => (
-            <InvitationTile key={inv.id} invitation={inv} />
-          ))}
-        </ul>
+        <div className="grid gap-5">
+          {counts.all > 4 ? (
+            <div className="grid gap-3 lg:grid-cols-[minmax(0,20rem)_minmax(0,1fr)] lg:items-end">
+              <SearchField label="Find an invitation" value={query} onValueChange={setQuery} placeholder="Names or venue" />
+              <div className="flex flex-wrap items-center gap-2 lg:justify-end">
+                <FilterChips
+                  aria-label="Show invitations"
+                  value={filter}
+                  onValueChange={(v) => setFilter(v as ListFilter)}
+                  options={[
+                    { value: "all", label: "All", count: counts.all },
+                    { value: "upcoming", label: "Upcoming", count: counts.upcoming },
+                    { value: "past", label: "Past", count: counts.past },
+                  ]}
+                />
+              </div>
+            </div>
+          ) : null}
+          {shown.length === 0 ? (
+            <EmptyState icon={MailOpen} title="No invitations match" description="Try a different name, or show all invitations." action={<Button variant="secondary" onClick={() => { setQuery(""); setFilter("all"); }}>Show all</Button>} />
+          ) : (
+            <ul className="grid gap-4 md:grid-cols-2 2xl:grid-cols-3">
+              {shown.map((inv) => (
+                <InvitationTile key={inv.id} invitation={inv} />
+              ))}
+            </ul>
+          )}
+        </div>
       )}
     </div>
   );
