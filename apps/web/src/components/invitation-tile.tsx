@@ -6,11 +6,9 @@ import { useMemo, useState } from "react";
 
 import { invitationDate, invitationTitle } from "@/components/invitation-card";
 import { InvitationThumb } from "@/components/invitation-thumb";
-import { Blob } from "@/components/joy-shapes";
 import { useNewInvitation } from "@/components/host-shell";
 import { TemplatePicker } from "@/components/new-invitation-dialog";
 import { toast } from "@invite-me/ui/components/toast";
-import { cn } from "@invite-me/ui/lib/utils";
 import {
   AlertDialog,
   AlertDialogContent,
@@ -92,16 +90,6 @@ export function StatusBadge({ loading, total, replied }: { loading: boolean; tot
 }
 
 
-const BLOB_SHAPES = ["circle", "cloud", "pear", "bean"] as const;
-const BLOB_INK = ["text-mint", "text-mist", "text-gold", "text-leaf"] as const;
-
-/** A shape and colour per invitation, derived from its id, so each card keeps the same blob on every visit. */
-function blobFor(id: string) {
-  let hash = 0;
-  for (const char of id) hash = (hash * 31 + char.charCodeAt(0)) >>> 0;
-  return { shape: BLOB_SHAPES[hash % BLOB_SHAPES.length]!, ink: BLOB_INK[(hash >>> 3) % BLOB_INK.length]! };
-}
-
 export function InvitationTile({ invitation }: { invitation: Invitation }) {
   const { id, card } = invitation;
   const queryClient = useQueryClient();
@@ -150,11 +138,9 @@ export function InvitationTile({ invitation }: { invitation: Invitation }) {
   }
 
   const replies = summary.loading ? "Counting replies…" : summary.total === 0 ? "No guests yet" : `${summary.replied} of ${summary.total} replied`;
-  const blob = blobFor(id);
   return (
     <li className="relative grid grid-cols-[7.5rem_minmax(0,1fr)] gap-4 rounded-xl border border-border bg-surface-raised p-4 transition-[border-color] duration-(--duration-fast) hover:border-border-strong has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-2 has-[a:focus-visible]:outline-focus-ring">
       <div className="relative grid place-items-center self-center">
-        <Blob shape={blob.shape} className={cn("absolute left-1/2 top-1/2 aspect-square w-full -translate-x-1/2 -translate-y-1/2", blob.ink)} />
         <InvitationThumb card={card} size="sm" className="relative" />
       </div>
       <div className="flex min-w-0 flex-col gap-1.5 pr-10">

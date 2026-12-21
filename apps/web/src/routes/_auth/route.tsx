@@ -12,11 +12,12 @@ export const Route = createFileRoute("/_auth")({
       <PageSkeleton />
     </HostShell>
   ),
-  beforeLoad: async () => {
+  beforeLoad: async ({ location }) => {
     const session = await getSession();
     if (!session.data) {
       throw redirect({
         to: "/login",
+        search: { next: location.href },
       });
     }
     return { session };

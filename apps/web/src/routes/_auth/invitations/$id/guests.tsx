@@ -35,7 +35,7 @@ function GuestsPage() {
       />
 
       <div className="grid gap-6 max-md:pb-20">
-        <HostMeter eventId={id} />
+        <HostMeter eventId={id} legend={false} />
         <GuestList eventId={id} onAddFirst={() => setAdding(true)} />
       </div>
 

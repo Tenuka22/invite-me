@@ -178,7 +178,6 @@ function Editor({ id, initial }: { id: string; initial: Card }) {
   return (
     <div>
       <PageHeader
-        ceremony
         title={names ? invitationTitle(draft) : "Your card"}
         description="Edit the card. Changes save as you type."
         breadcrumbs={<BackLink to="/invitations/$id" params={{ id }} label="Invitation" />}
