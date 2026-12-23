@@ -39,6 +39,7 @@ export const server = Cloudflare.Worker("server", {
   dev: {
     port: 4000,
   },
+  domain: "invite-api.tenu22.dev",
 });
 
 export type ServerEnv = Cloudflare.InferEnv<typeof server>;
@@ -62,6 +63,7 @@ export default Alchemy.Stack(
       dev: {
         port: 4001,
       },
+      domain: "invite.tenu22.dev",
     });
 
     return {
