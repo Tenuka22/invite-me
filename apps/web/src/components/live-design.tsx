@@ -60,7 +60,8 @@ export function LiveDesign({ card, name, screen, run = 0, className }: { card: C
 
   return (
     <div ref={box} className={cn("relative w-full overflow-hidden bg-sunken", className)} style={{ aspectRatio: `${w} / ${h}` }}>
-      <div aria-hidden className="absolute inset-0 grid place-items-center">
+      {/* Isolated, so none of the poster's own layers can rise above the live page; gone once that page covers it. */}
+      <div aria-hidden className={cn("absolute inset-0 isolate grid place-items-center transition-opacity delay-(--duration-slow) duration-(--duration-slow)", ready === page && "opacity-0")}>
         <InvitationThumb card={card} size="lg" className="h-full w-auto max-w-none" />
       </div>
       <iframe
