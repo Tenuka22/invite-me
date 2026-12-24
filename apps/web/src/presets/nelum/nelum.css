@@ -1,0 +1,167 @@
+.tone-nelum {
+  --st-bg: #f8f0e6;
+  --st-ink: #3a4534;
+  --st-muted: #4a5745;
+  --st-accent: #3f4a38;
+  --st-on-accent: #fbf5ec;
+  --st-line: #d9cbb4;
+  --st-gold: #a0713f;
+  --st-gold-text: #75532a;
+  --st-font: "Cormorant Garamond", "Noto Serif Sinhala", Georgia, serif;
+  --st-map: sepia(0.2) saturate(0.85);
+}
+.sc-nelum {
+  --em: 0.46;
+  --head: 34;
+  --shrink: 0.8;
+  --foot: 800;
+  --show: 262;
+  --wide: 330;
+  font-family: var(--st-font);
+  font-weight: 500;
+}
+/* The water stays at the foot of the card, whatever its shape. */
+.nel-lake {
+  object-position: 50% 100%;
+}
+.sc-nelum .sc-names,
+.sc-nelum .sc-poster-names {
+  font-family: "Pinyon Script", "Noto Serif Sinhala", cursive;
+  font-weight: 400;
+}
+.sc-nelum .sc-names {
+  font-size: min(calc(var(--u) * 84), calc(var(--u) * 360 / (var(--len) * 0.5)));
+  line-height: 0.92;
+}
+.sc-nelum .sc-names i {
+  font-family: var(--st-font);
+  font-size: 0.31em;
+  font-weight: 500;
+  line-height: 1.1;
+  margin-block: 0.3em 0.1em;
+  color: var(--st-gold-text);
+}
+/* The script's own ampersand is hard to read this small. */
+.sc-nelum .sc-poster-names i {
+  font-family: var(--st-font);
+  font-size: 0.8em;
+}
+.sc-nelum .sc-day {
+  font-family: Jost, "Noto Sans Sinhala Variable", ui-sans-serif, sans-serif;
+  font-weight: 400;
+  font-size: var(--small);
+  letter-spacing: 0.3em;
+  text-indent: 0.3em;
+  text-transform: uppercase;
+}
+.sc-nelum .sc-date {
+  font-size: calc(var(--u) * 34);
+  font-weight: 300;
+  line-height: 1.1;
+  font-variant-numeric: lining-nums;
+}
+
+/* ---- The lotuses ---- */
+.nel-leaves {
+  --from: calc(var(--su) * 50);
+  --a: -1.6deg;
+  transform-origin: 50% 100%;
+  animation:
+    sc-show 900ms 400ms ease-out both,
+    sc-rise 900ms 400ms ease-out both,
+    sc-sway 4s 1.5s ease-in-out infinite;
+}
+.nel-small {
+  --a: 4;
+  animation:
+    sc-show 800ms 1.4s ease-out both,
+    nel-open-small 2s 1.4s ease-out both,
+    sc-bob 3s 3.4s ease-in-out infinite;
+}
+@keyframes nel-open-small {
+  from {
+    scale: 0.35;
+  }
+}
+.nel-bloom {
+  --a: -5;
+  animation:
+    sc-show 800ms 600ms ease-out both,
+    nel-open 2.6s 600ms ease-in-out both,
+    nel-turn 2.6s 600ms ease-out both,
+    nel-breathe 4.8s 3.2s ease-in-out infinite,
+    sc-bob 3.2s 3.2s ease-in-out infinite;
+}
+@keyframes nel-open {
+  from {
+    scale: 0.3 0.6;
+  }
+}
+@keyframes nel-turn {
+  from {
+    rotate: 10deg;
+  }
+}
+@keyframes nel-breathe {
+  46% {
+    scale: 1.035 1.02;
+  }
+}
+
+/* ---- Rings on the water: drawn only while they spread ---- */
+.nel-ripple {
+  border: 1px solid #b8935f;
+  border-radius: 50%;
+  opacity: 0;
+  animation: nel-ring 4.8s calc(2s + var(--i) * 1.6s) ease-out infinite;
+}
+@keyframes nel-ring {
+  0% {
+    opacity: 0;
+    scale: 0.25;
+  }
+  8% {
+    opacity: 0.8;
+  }
+  58%,
+  100% {
+    opacity: 0;
+    scale: 1.7;
+  }
+}
+
+/* ---- Butterflies: the round is on the box, the wing beat on the picture ---- */
+.nel-fly {
+  rotate: var(--tilt);
+  animation:
+    sc-show 1s var(--in) ease-out both,
+    nel-arrive 2.8s ease-in-out both,
+    nel-round 5.2s 2.8s ease-in-out infinite,
+    nel-tilt 8s ease-in-out infinite;
+}
+.nel-fly > img {
+  animation: nel-flap 286ms ease-in-out infinite alternate;
+}
+@keyframes nel-flap {
+  to {
+    scale: 0.28 1;
+  }
+}
+@keyframes nel-arrive {
+  from {
+    translate: calc(var(--su) * var(--fx)) calc(var(--su) * 60);
+  }
+}
+@keyframes nel-round {
+  35% {
+    translate: calc(var(--su) * var(--x1)) calc(var(--su) * -38);
+  }
+  69% {
+    translate: calc(var(--su) * var(--x2)) calc(var(--su) * -12);
+  }
+}
+@keyframes nel-tilt {
+  50% {
+    rotate: var(--turn);
+  }
+}

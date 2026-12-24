@@ -31,7 +31,7 @@ Links travel through WhatsApp. Guests read on small phones, often outdoors or in
 - Email sign-in (a one-time code) turns on by itself when the deployment can send email. Google and GitHub sign-in turn on the same way.
 - An invitation has one owner, who can let partners in with a link that works once and lasts 7 days. Partners can do everything except delete the invitation or manage who has access.
 - Dark mode is for hosts only. Guest pages never go dark.
-- No pictures on the guest page: no photos or picture illustrations. Geometry, pattern and type only.
+- No photos on the guest page. Most designs use geometry, pattern and type only; the painted designs (Ran Poruwa, Nelum, Mayura Raathri) are built on picture illustrations that move.
 - Calm, quiet background music per preset is allowed; it must never autoplay with sound before the guest chooses it.
 - Guest pages carry no InviteMe branding except a small footer (InviteMe, "Built by Tenu22").
 

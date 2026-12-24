@@ -12,6 +12,12 @@ import { GoldenGuestPage } from "./traditional-golden-caller/art";
 import { LOOK_OPTIONS as GOLDEN_LOOK, PRESET_NAME as GOLDEN_NAME } from "./traditional-golden-caller/config";
 import { PalaceGuestPage } from "./palace-doors/art";
 import { LOOK_OPTIONS as PALACE_LOOK, PRESET_NAME as PALACE_NAME } from "./palace-doors/config";
+import { RanGuestPage } from "./ran-poruwa/art";
+import { LOOK_OPTIONS as RAN_LOOK, PRESET_NAME as RAN_NAME } from "./ran-poruwa/config";
+import { NelumGuestPage } from "./nelum/art";
+import { LOOK_OPTIONS as NELUM_LOOK, PRESET_NAME as NELUM_NAME } from "./nelum/config";
+import { MayuraGuestPage } from "./mayura-raathri/art";
+import { LOOK_OPTIONS as MAYURA_LOOK, PRESET_NAME as MAYURA_NAME } from "./mayura-raathri/config";
 import { withLocale } from "./copy";
 import "./sinhala.css";
 import type { Preset } from "./types";
@@ -52,6 +58,24 @@ export const PRESETS: Record<PresetId, Preset> = {
     blurb: "Doors with your guest's name open on a lamplit palace hall.",
     lookOptions: PALACE_LOOK,
     GuestPage: withLocale(PalaceGuestPage),
+  },
+  "ran-poruwa": {
+    name: RAN_NAME,
+    blurb: "A pair of gold hansa bow to each other between lit oil lamps, under a makara arch.",
+    lookOptions: RAN_LOOK,
+    GuestPage: withLocale(RanGuestPage),
+  },
+  nelum: {
+    name: NELUM_NAME,
+    blurb: "A lotus opens on a lake at dawn, and two butterflies come to it.",
+    lookOptions: NELUM_LOOK,
+    GuestPage: withLocale(NelumGuestPage),
+  },
+  "mayura-raathri": {
+    name: MAYURA_NAME,
+    blurb: "A peacock opens his tail on a sapphire night, among araliya and fireflies.",
+    lookOptions: MAYURA_LOOK,
+    GuestPage: withLocale(MayuraGuestPage),
   },
 };
 

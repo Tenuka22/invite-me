@@ -1,0 +1,176 @@
+.tone-mayura {
+  --st-bg: #0b1430;
+  --st-ink: #f4e7c8;
+  --st-muted: #d9c9a4;
+  --st-accent: #e6c581;
+  --st-on-accent: #0b1430;
+  --st-line: #33406b;
+  --st-gold: #d9b46a;
+  --st-gold-text: #e6c581;
+  --st-font: "Cormorant Garamond", "Noto Serif Sinhala", Georgia, serif;
+  --st-map: invert(0.92) hue-rotate(190deg) sepia(0.3) brightness(0.9);
+}
+.sc-mayura {
+  --em: 0.72;
+  --head: 40;
+  --shrink: 0.86;
+  --foot: 808;
+  --show: 252;
+  --wide: 330;
+  font-family: var(--st-font);
+  font-weight: 500;
+}
+/* The painted arch follows the card's edge on phones; on wider cards only the sky is kept. */
+.may-sky {
+  object-fit: fill;
+}
+@container stage (min-aspect-ratio: 5/8) {
+  .may-sky {
+    object-fit: cover;
+  }
+}
+/* Between the two sprays of araliya. */
+.sc-mayura .sc-hosts {
+  width: calc(var(--u) * 196 / var(--fit, 1));
+}
+.sc-mayura .sc-request {
+  width: calc(var(--u) * 300 / var(--fit, 1));
+  max-width: none;
+  font-style: italic;
+}
+.sc-mayura .sc-names,
+.sc-mayura .sc-poster-names {
+  font-family: Italiana, "Noto Serif Sinhala", Georgia, serif;
+  font-weight: 400;
+  text-transform: uppercase;
+}
+.sc-mayura .sc-names {
+  font-size: min(calc(var(--u) * 62), calc(var(--u) * 346 / (var(--len) * 0.72)));
+  letter-spacing: 0.04em;
+  line-height: 1;
+}
+.sc-mayura .sc-names i {
+  font-family: var(--st-font);
+  font-size: 0.62em;
+  font-weight: 500;
+  line-height: 0.8;
+  color: var(--st-gold);
+}
+.sc-mayura .sc-date {
+  font-family: "Tenor Sans", "Noto Sans Sinhala Variable", ui-sans-serif, sans-serif;
+  font-weight: 400;
+  font-size: var(--small);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.sc-mayura .sc-when {
+  font-size: var(--body);
+}
+
+/* ---- Fireflies ---- */
+.may-firefly {
+  position: absolute;
+  left: var(--left);
+  top: var(--top);
+  width: calc(var(--u) * var(--size));
+  height: calc(var(--u) * var(--size));
+  border-radius: 50%;
+  background: #f6dfa4;
+  box-shadow: 0 0 calc(var(--u) * 8) rgb(255 209 115 / 0.9);
+  opacity: 0.6;
+  animation:
+    may-glow 8s var(--s) ease-in-out infinite backwards,
+    may-drift var(--p) ease-in-out infinite;
+}
+@keyframes may-glow {
+  0%,
+  100% {
+    opacity: 0.1;
+  }
+  13% {
+    opacity: 1;
+  }
+  28% {
+    opacity: 0.15;
+  }
+  43% {
+    opacity: 0.9;
+  }
+}
+@keyframes may-drift {
+  25% {
+    translate: 0 calc(var(--u) * var(--rise));
+  }
+  75% {
+    translate: 0 calc(var(--u) * var(--rise) * -1);
+  }
+}
+
+/* ---- Araliya: they hang from the top edge. --k is 1 on the left and -1 on the right. ---- */
+.may-araliya {
+  --a: calc(var(--k) * -5deg);
+  position: absolute;
+  top: calc(var(--u) * -6);
+  left: calc(var(--u) * -23);
+  width: calc(var(--u) * 150);
+  height: calc(var(--u) * 150);
+  transform-origin: 50% 0;
+  animation:
+    sc-show 1s 200ms ease-out both,
+    sc-sway 3.4s ease-in-out infinite;
+}
+.may-araliya + .may-araliya {
+  left: auto;
+  right: calc(var(--u) * -23);
+  animation-duration: 1s, 3.8s;
+}
+.may-araliya > img {
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  scale: var(--k) 1;
+}
+
+/* In landscape both sprays hang over the peacock. */
+@container stage (min-aspect-ratio: 5/4) {
+  .may-araliya + .may-araliya {
+    right: auto;
+    left: calc(46cqw - var(--u) * 127);
+  }
+}
+
+/* ---- The peacock ---- */
+.may-tail {
+  --a: -1.8deg;
+  transform-origin: 50% 96%;
+  animation:
+    sc-show 600ms 800ms ease-out both,
+    may-fan 3.2s 800ms ease-in-out both,
+    sc-sway 1.6s 4s ease-in-out infinite;
+}
+@keyframes may-fan {
+  0% {
+    scale: 0.12 0.55;
+  }
+  81% {
+    scale: 1.02;
+  }
+}
+.may-bird {
+  --from: calc(var(--su) * 40);
+  --a: -2.5deg;
+  transform-origin: 50% 100%;
+  animation:
+    sc-show 900ms 600ms ease-out both,
+    sc-rise 900ms 600ms ease-out both,
+    sc-sway 3s 2.4s ease-in-out infinite,
+    may-breathe 2s 2.4s ease-in-out infinite;
+}
+@keyframes may-breathe {
+  25% {
+    scale: 1 1.018;
+  }
+  75% {
+    scale: 1 0.982;
+  }
+}

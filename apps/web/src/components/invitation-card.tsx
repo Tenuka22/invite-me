@@ -33,6 +33,9 @@ const TONE: Record<PresetId, string> = {
   "sanni-tiles": "#0c6b71",
   "poppy-press": "oklch(0.85 0.025 65)",
   "palace-doors": "oklch(0.4 0.12 15)",
+  "ran-poruwa": "#4a0e12",
+  nelum: "#f8f0e6",
+  "mayura-raathri": "#0b1430",
 };
 
 /**

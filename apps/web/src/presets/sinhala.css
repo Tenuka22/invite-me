@@ -107,6 +107,11 @@ html:lang(si) .stage-sheet-body {
   line-height: 1.3;
 }
 
+/* The painted designs: the scene keeps its height, so the lines stand closer. */
+.stage:lang(si) .stage-art .sc p {
+  line-height: 1.3;
+}
+
 /* The language button, the other half of the pair with the info button. */
 .stage .stage-lang {
   grid-column: 1;
