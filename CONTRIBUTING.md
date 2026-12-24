@@ -91,6 +91,10 @@ line endings of any file you edit.
 4. Open a pull request with the template filled in. Say what changed, why, how you tested it, and attach screenshots for visual changes.
 5. Respond to review. A maintainer merges once the checks pass and the change is approved.
 
+GitHub enforces this on `master`: a pull request needs a passing `check` job, one approval and every review
+comment resolved, and it is squashed into one commit. Maintainers can push directly for a release, but nobody
+can force-push or delete `master`.
+
 Merges to `master` deploy to production through CI, so a merge is a release. See
 [docs/deployment.md](docs/deployment.md).
 

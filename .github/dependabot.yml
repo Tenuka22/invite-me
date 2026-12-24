@@ -1,0 +1,8 @@
+# Security updates arrive on their own (repository settings). This keeps the workflow's actions current.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    labels: [dependencies]

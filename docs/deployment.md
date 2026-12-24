@@ -29,6 +29,8 @@ values in GitHub, and let CI deploy them.
 
 Alchemy applies the D1 migrations in `packages/db/src/migrations` during deploy.
 
+The `production` environment accepts deployments from `master` only, so no other branch can use its secrets.
+
 ## Secrets and variables
 
 Set these in the repository settings on GitHub (**Settings > Secrets and variables > Actions**).

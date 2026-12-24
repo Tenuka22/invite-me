@@ -1,33 +1,27 @@
-# invite-me
+# Invite Me
 
-[![License: AGPL-3.0-or-later](https://img.shields.io/badge/license-AGPL--3.0--or--later-blue.svg)](LICENSE)
-[![CI](https://github.com/Tenuka22/invite-me/actions/workflows/deploy.yml/badge.svg)](https://github.com/Tenuka22/invite-me/actions/workflows/deploy.yml)
+**Wedding invitations for Sri Lanka.** Pick a design, add your families, and send each one a private link. Their replies come back as they arrive.
 
-invite-me is a web app for wedding invitations. A host makes a card from one of
-four designs, adds guests, and shares a private link with each party. Guests open
-their link, see their own invitation, and reply yes, maybe or no. Hosts can print
-the cards or download a PDF.
+**[Open the app](https://invite-me.tenu22.dev)** · [Try the designs](https://invite-me.tenu22.dev/designs), no account needed · [Report a problem](https://github.com/Tenuka22/invite-me/issues/new/choose)
 
-You can run invite-me on your own Cloudflare account, or use a public deployment if the
-person running it has one.
+[![CI and Deploy](https://github.com/Tenuka22/invite-me/actions/workflows/deploy.yml/badge.svg)](https://github.com/Tenuka22/invite-me/actions/workflows/deploy.yml)
+[![License: AGPL-3.0-or-later](https://img.shields.io/badge/license-AGPL--3.0--or--later-2E7D3A.svg)](LICENSE)
+
+![The six designs: Golden Caller, Palace Doors, Beira Dusk, Ceylon Block Print, Sanni Tiles and Poppy Press](docs/images/designs.webp)
 
 ## What it does
 
-- **Cards.** Names, date, times, venue, host lines, RSVP contacts and house rules, with
-  a live preview. Maps links are resolved to coordinates so guests can open the venue.
-- **Four designs (presets).** Traditional Golden Caller, Beira Dusk, Ceylon Block Print
-  and Sanni Tiles, each with a few look options. Guests fit on one screen.
-- **Guests.** Add parties with seat counts, revoke a link, and see a running total of
-  allotted, confirmed, maybe and declined seats.
-- **Guest links.** Each link is `/i/<clientId>/<partyId>.<secret>`. Links are not stored
-  in the database; they are derived from a server key. See [docs/architecture.md](docs/architecture.md#guest-links).
-- **Replies.** Guests answer yes, maybe or no and give a head count. Requests are rate limited.
-- **Print and PDF.** Print sheets in A4, A5 or A6, portrait or landscape, with optional
-  cut marks. The server can render the same sheets to a PDF.
-- **Sign in** with Google or GitHub. A provider appears only when its credentials are set.
+- **Six designs.** Each has its own opening, colours to choose from, and something to tap: necklaces that swing, doors that open on a lamplit hall, lamps you float on Beira Lake.
+- **A private link for every family.** Guests open it from WhatsApp, see who invited them and how many seats they have, and answer yes, maybe or no. No app and no account.
+- **One leaf, one seat.** In Sri Lanka, close family are traditionally invited with a sheaf of betel leaves. Here each seat is a leaf, and it changes as the family answers.
+- **A guest list that keeps up.** Paste a whole list at once, edit or remove a guest, turn a link off and on, show its QR code, and export to CSV.
+- **Print it too.** A4, A5 or A6, with cut marks for a print shop.
 
-Not built yet: co-hosts (the table exists, the UI shows "coming soon"), and email
-one-time codes (the sender exists behind a feature flag that is off). See [PRODUCT.md](PRODUCT.md).
+![The guest list: 13 of 25 seats coming, with a betel leaf for each seat](docs/images/guests.webp)
+
+*Sample families.*
+
+Not built yet: sharing an invitation with your partner, signing in by email, and Sinhala and Tamil. See [PRODUCT.md](PRODUCT.md).
 
 ## Stack
 
@@ -64,7 +58,8 @@ bun install
 bun run dev        # API on http://localhost:4000, web on http://localhost:4001
 ```
 
-Local dev needs a Cloudflare account and the Alchemy profile described in that guide.
+Local dev needs a Cloudflare account and the Alchemy profile described in that guide. You can also run
+Invite Me on your own Cloudflare account: see [docs/deployment.md](docs/deployment.md).
 
 ## Documentation
 
@@ -85,7 +80,7 @@ do not open a public issue.
 
 ## Licence
 
-invite-me is free software, licensed under the
+Invite Me is free software, licensed under the
 [GNU Affero General Public License v3.0 or later](LICENSE) (AGPL-3.0-or-later).
 
 In plain terms:
@@ -99,4 +94,7 @@ In plain terms:
 
 This summary is not legal advice. The licence text in [LICENSE](LICENSE) is what applies.
 
-Copyright (C) 2026 Tenuka (Tenu22)
+The artwork in some designs has its own licence. Each design's `CREDITS.md`, in
+[apps/web/src/presets/](apps/web/src/presets/), names its sources.
+
+Copyright (C) 2026 [Tenuka (Tenu22)](https://github.com/Tenuka22)

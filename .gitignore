@@ -51,6 +51,14 @@ lerna-debug.log*
 coverage
 .nyc_output
 
+# Local design reviews and page captures
+/.impeccable/
+/docs/audit/after/
+/docs/audit/before/
+/docs/audit/prod/
+/docs/audit/qa/
+/s[0-9]-*.json
+
 # Misc
 *.tgz
 .cache

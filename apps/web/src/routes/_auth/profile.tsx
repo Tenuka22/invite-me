@@ -5,11 +5,11 @@ import { useState } from "react";
 import { toast } from "@invite-me/ui/components/toast";
 import { Button, PageHeader, SegmentedControl, buttonStyles } from "@invite-me/ui/components";
 import { authClient, clearSession } from "@/lib/auth-client";
+import { GitHubMark, REPO_URL as REPO } from "@/components/github-mark";
 import { AuthorNote } from "@/components/author-note";
 import { PersonAvatar } from "@/components/person-avatar";
 import { type Theme, applyTheme, getTheme, setTheme } from "@/lib/theme";
 
-const REPO = "https://github.com/Tenuka22/invite-me";
 export const Route = createFileRoute("/_auth/profile")({
   component: ProfileComponent,
 });
@@ -82,7 +82,7 @@ function ProfileComponent() {
         <ul className="flex flex-wrap gap-2 text-body">
           <li>
             <a className={buttonStyles({ variant: "secondary" })} href={REPO} target="_blank" rel="noreferrer">
-              Source code
+              <GitHubMark className="size-5" /> GitHub
               <ExternalLink className="size-4" aria-hidden />
             </a>
           </li>

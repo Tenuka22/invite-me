@@ -7,6 +7,7 @@ import { useEffect, useRef, useState } from "react";
 
 import { AuthorNote } from "@/components/author-note";
 import { HeroSheaf, Leaf, type LeafState } from "@/components/betel";
+import { GitHubMark, REPO_URL } from "@/components/github-mark";
 import { InvitationCard } from "@/components/invitation-card";
 import { InvitationThumb } from "@/components/invitation-thumb";
 import { PeopleGroup, PersonAvatar } from "@/components/person-avatar";
@@ -355,8 +356,8 @@ export function SiteFooter() {
         <span className="font-ceremony text-heading">Invite Me</span>
         <nav aria-label="Footer" className="flex flex-wrap gap-x-6">
           <a className="inline-flex min-h-11 items-center" href="#manage">Guest list</a>
-          <a className="inline-flex min-h-11 items-center" href="https://github.com/Tenuka22/invite-me" target="_blank" rel="noreferrer">
-            Source code
+          <a className="inline-flex min-h-11 items-center gap-2 font-bold" href={REPO_URL} target="_blank" rel="noreferrer">
+            <GitHubMark className="size-5" /> GitHub
           </a>
         </nav>
       </div>
