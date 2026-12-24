@@ -12,13 +12,14 @@
   /* The top 40 units show the hall's ceiling; the wall carries on up instead. */
   mask-image: linear-gradient(transparent calc(var(--hu) * 42), #000 calc(var(--hu) * 130));
 }
+/* The bare wall, down to the skirting: it carries the wall above the picture, and the names until the picture arrives. */
 .ph-plaster {
   position: absolute;
   z-index: -2;
-  bottom: calc(var(--hu) * 420);
+  bottom: calc(var(--hu) * 60);
   left: calc(50% - var(--hu) * 195);
   width: calc(var(--hu) * 390);
-  height: calc(var(--hu) * 500);
+  height: calc(var(--hu) * 860);
   background: var(--plaster);
 }
 .ph-lights {
