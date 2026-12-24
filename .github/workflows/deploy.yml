@@ -33,43 +33,26 @@ jobs:
       - uses: actions/checkout@v7
       - uses: oven-sh/setup-bun@v2
       - run: bun install --frozen-lockfile
-      # 1. GitHub secrets and variables first, as a fallback for anything not yet moved to Infisical.
-      - name: Load GitHub secrets and variables
-        env:
-          SECRETS_JSON: ${{ toJSON(secrets) }}
-          VARS_JSON: ${{ toJSON(vars) }}
-        run: |
-          for json in "$SECRETS_JSON" "$VARS_JSON"; do
-            echo "$json" | jq -r 'to_entries[]
-              | select(.key | test("^[A-Z][A-Z0-9_]*$"))
-              | select(.key | test("^(GITHUB_TOKEN|INFISICAL_.*)$") | not)
-              | select(.value != "")
-              | "\(.key)\t\(.value | @base64)"' |
-            while IFS=$'\t' read -r key encoded; do
-              delimiter="EOF_$(od -An -N8 -tx1 /dev/urandom | tr -d ' \n')"
-              { echo "$key<<$delimiter"; echo "$encoded" | base64 -d; echo; echo "$delimiter"; } >> "$GITHUB_ENV"
-            done
-          done
-
-      # 2. Infisical (environment prod) wins over GitHub: anything it holds replaces the value above.
-      - name: Load secrets from Infisical
-        uses: Infisical/secrets-action@v1.0.9
-        with:
-          method: universal
-          client-id: ${{ vars.INFISICAL_CLIENT_ID }}
-          client-secret: ${{ secrets.INFISICAL_CLIENT_SECRET }}
-          project-slug: ${{ vars.INFISICAL_PROJECT_SLUG }}
-          env-slug: prod
-          secret-path: /
-          recursive: true
-
       - name: Check Cloudflare credentials
         working-directory: packages/infra
         run: bun alchemy provider check-env --provider Cloudflare
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
       - name: Deploy to Cloudflare
         working-directory: packages/infra
-        # GitHub reserves the GITHUB_ prefix for secret names, so the OAuth app is stored as GH_OAUTH_*; map it back for Alchemy.
-        run: |
-          export GITHUB_CLIENT_ID="${GITHUB_CLIENT_ID:-$GH_OAUTH_CLIENT_ID}"
-          export GITHUB_CLIENT_SECRET="${GITHUB_CLIENT_SECRET:-$GH_OAUTH_CLIENT_SECRET}"
-          bun alchemy deploy --stage prod --yes
+        run: bun alchemy deploy --stage prod --yes
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          BETTER_AUTH_SECRET: ${{ secrets.BETTER_AUTH_SECRET }}
+          INVITE_LINK_KEY: ${{ secrets.INVITE_LINK_KEY }}
+          CORS_ORIGIN: ${{ vars.CORS_ORIGIN }}
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          EMAIL_FROM: ${{ vars.EMAIL_FROM }}
+          ADMIN_EMAIL: ${{ secrets.ADMIN_EMAIL }}
+          GOOGLE_CLIENT_ID: ${{ vars.GOOGLE_CLIENT_ID }}
+          GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
+          # GitHub reserves the GITHUB_ prefix for secret names, so these are stored as GH_OAUTH_*.
+          GITHUB_CLIENT_ID: ${{ vars.GH_OAUTH_CLIENT_ID }}
+          GITHUB_CLIENT_SECRET: ${{ secrets.GH_OAUTH_CLIENT_SECRET }}
