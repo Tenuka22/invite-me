@@ -63,14 +63,30 @@ const COLUMNS = {
 };
 
 /** A link that lets one person in, once, within a week. Making a new one turns the last one for that side off. */
+/** Each side of the couple has two places: Bride 1 and 2, Groom 1 and 2. */
+export const PLACES = 2;
+
+async function assertPlaceFree(db: Database, eventId: string, side: Side): Promise<void> {
+  const [owner, partners] = await Promise.all([
+    db.select({ side: event.ownerSide }).from(event).where(eq(event.id, eventId)),
+    db.select({ side: eventAdmin.side }).from(eventAdmin).where(eq(eventAdmin.eventId, eventId)),
+  ]);
+  if ([...owner, ...partners].filter((person) => person.side === side).length >= PLACES) {
+    throw new InviteError("NOT_ALLOWED", `Both ${side === 1 ? "bride" : "groom"} places are taken.`);
+  }
+}
+
+/** A link for a place on one side. Without a side it is for the one across from the owner. */
 export async function createPartnerLink(db: Database, userId: string, eventId: string, side: Side | null = null, now = Date.now()): Promise<{ path: string; expiresAt: number }> {
-  await ownInvitation(db, userId, eventId);
+  const access = await ownInvitation(db, userId, eventId);
+  const place = side ?? other(access.side) ?? 1;
+  await assertPlaceFree(db, eventId, place);
   const secret = randomToken();
   const expiresAt = now + LINK_DAYS * 86_400_000;
   const [hash, expires] = [await hashSecret(secret), new Date(expiresAt)];
   await db
     .update(event)
-    .set(side === 2 ? { groomInvite: hash, groomInviteExpiresAt: expires } : { partnerInvite: hash, partnerInviteExpiresAt: expires })
+    .set(place === 2 ? { groomInvite: hash, groomInviteExpiresAt: expires } : { partnerInvite: hash, partnerInviteExpiresAt: expires })
     .where(eq(event.id, eventId));
   return { path: `/join/${eventId}.${secret}`, expiresAt };
 }
@@ -79,41 +95,35 @@ async function openLink(column: (typeof COLUMNS)[keyof typeof COLUMNS], eventId:
   return and(eq(event.id, eventId), eq(column.hash, await hashSecret(secret)), gt(column.expires, new Date(now)));
 }
 
-/**
- * Which side the person using a link stands on. The groom's link says so itself. The other one is across
- * from the owner, or the bride's when the owner is a planner.
- */
-const joinSide = (column: keyof typeof COLUMNS, ownerSide: number | null, ownerRole: string): Side | null =>
-  column === "groom" ? 2 : ownerRole === "planner" ? 1 : other(toSide(ownerSide));
-
 async function findLink(db: Database, eventId: string, secret: string, now: number) {
   for (const column of ["first", "groom"] as const) {
     const [row] = await db
-      .select({ card: event.card, name: user.name, email: user.email, ownerSide: event.ownerSide, ownerRole: user.role })
+      .select({ card: event.card, name: user.name })
       .from(event)
       .innerJoin(client, eq(client.id, event.clientId))
       .innerJoin(user, eq(user.id, client.userId))
       .where(await openLink(COLUMNS[column], eventId, secret, now))
       .limit(1);
-    if (row) return { ...row, column, side: joinSide(column, row.ownerSide, row.ownerRole) };
+    if (row) return { ...row, column, side: (column === "groom" ? 2 : 1) as Side };
   }
   return null;
 }
 
-export type PartnerOffer = { state: "open"; names: [string, string]; from: string; side: Side | null } | { state: "member" } | { state: "closed" };
+export type PartnerOffer = { state: "open"; names: [string, string]; from: string; side: Side } | { state: "member" } | { state: "closed" };
 
-/** What a partner link offers, before anyone accepts it. */
-export async function readPartnerLink(db: Database, userId: string, eventId: string, secret: string, now = Date.now()): Promise<PartnerOffer> {
-  if (await findAccess(db, userId, eventId)) return { state: "member" };
+/** What a partner link offers, before anyone accepts it. Readable signed out, so it names the sender but never their address. */
+export async function readPartnerLink(db: Database, userId: string | null, eventId: string, secret: string, now = Date.now()): Promise<PartnerOffer> {
+  if (userId && (await findAccess(db, userId, eventId))) return { state: "member" };
   const row = await findLink(db, eventId, secret, now);
   if (!row) return { state: "closed" };
   const card: Card = row.card ? cardSchema.parse(JSON.parse(row.card)) : DEFAULT_CARD;
-  return { state: "open", names: [card.name1, card.name2], from: row.name || row.email, side: row.side };
+  return { state: "open", names: [card.name1, card.name2], from: row.name || "Someone", side: row.side };
 }
 
 export async function acceptPartnerLink(db: Database, userId: string, eventId: string, secret: string, now = Date.now()): Promise<void> {
   if (await findAccess(db, userId, eventId)) return;
   const row = await findLink(db, eventId, secret, now);
+  if (row) await assertPlaceFree(db, eventId, row.side);
   // Clearing the link and checking it are one statement, so two people can't both use it.
   const used = row
     ? await db.update(event).set(COLUMNS[row.column].clear).where(await openLink(COLUMNS[row.column], eventId, secret, now)).returning({ id: event.id })
@@ -121,7 +131,7 @@ export async function acceptPartnerLink(db: Database, userId: string, eventId: s
   if (!row || used.length === 0) throw new InviteError("NOT_FOUND", "This link has expired or was already used. Ask for a new one.");
   await db.insert(eventAdmin).values({ id: randomToken(), eventId, userId, side: row.side }).onConflictDoNothing();
   // Someone who arrives by invitation has already been told who they are.
-  if (row.side) await db.update(user).set({ role: row.side === 1 ? "bride" : "groom" }).where(and(eq(user.id, userId), eq(user.role, "host")));
+  await db.update(user).set({ role: row.side === 1 ? "bride" : "groom" }).where(and(eq(user.id, userId), eq(user.role, "host")));
 }
 
 export type Person = { userId: string; name: string; email: string; role: Role; side: Side | null; you: boolean; /** The owner of a planner's wedding. */ planner: boolean };

@@ -1,6 +1,6 @@
 import { BottomNav, BottomNavAction, BottomNavItem, NavAction, NavBar, NavLink, TooltipProvider } from "@invite-me/ui/components";
 import { Link, useRouterState } from "@tanstack/react-router";
-import { Home, LogIn, Mail, Palette, Plus, Search, User } from "lucide-react";
+import { Home, LogIn, Mail, Palette, Plus, Search, ShieldCheck, User } from "lucide-react";
 import { MotionConfig } from "motion/react";
 import { type ReactNode, createContext, useContext, useEffect, useLayoutEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
@@ -13,13 +13,14 @@ import { type SessionResponse, getSession } from "@/lib/auth-client";
 import { HostPalette } from "@/components/host-palette";
 import { NewInvitationDialog } from "@/components/new-invitation-dialog";
 
-type Tab = "home" | "designs" | "invitations" | "profile";
+type Tab = "home" | "designs" | "invitations" | "profile" | "admin";
 
 function activeTab(pathname: string): Tab | null {
   if (pathname === "/") return "home";
   if (pathname.startsWith("/designs")) return "designs";
   if (pathname.startsWith("/invitations")) return "invitations";
   if (pathname.startsWith("/profile")) return "profile";
+  if (pathname.startsWith("/admin")) return "admin";
   return null;
 }
 
@@ -94,7 +95,8 @@ export function HostShell({ children, signedIn = true, bleed = false }: { childr
   const [slot, setSlot] = useState<HTMLElement | null>(null);
   const shell = useMemo(() => ({ openNew: () => setNewOpen(true), setFlowOn, slot }), [slot]);
   const face = useHostFace(signedIn, 26);
-  const canCreate = useAccount({ enabled: signedIn }).data?.canCreate === true;
+  const account = useAccount({ enabled: signedIn }).data;
+  const canCreate = account?.canCreate === true;
   useEffect(() => applyTheme(getTheme()), []);
 
   useLayoutEffect(() => {
@@ -152,6 +154,7 @@ export function HostShell({ children, signedIn = true, bleed = false }: { childr
               <NavLink label="Home" icon={Home} active={active === "home"} render={<Link to="/" />} />
               <NavLink label="Invitations" icon={Mail} active={active === "invitations"} render={<Link to="/invitations" />} />
               <NavLink label="Designs" icon={Palette} active={active === "designs"} render={<Link to="/designs" />} />
+              {account?.admin ? <NavLink label="Admin" icon={ShieldCheck} active={active === "admin"} render={<Link to="/admin" />} /> : null}
               <NavLink label="Profile" icon={User} leading={face} active={active === "profile"} render={<Link to="/profile" />} />
               <NavLink label="Search" icon={Search} aria-keyshortcuts="Control+K Meta+K" title="Search (Ctrl K)" render={<button type="button" onClick={() => setPaletteOpen(true)} />} />
               {canCreate ? <NavAction label="New" icon={Plus} onClick={() => setNewOpen(true)} /> : null}
@@ -164,6 +167,7 @@ export function HostShell({ children, signedIn = true, bleed = false }: { childr
               <BottomNavItem label="Home" icon={Home} active={active === "home"} render={<Link to="/" />} />
               <BottomNavItem label="Invites" icon={Mail} active={active === "invitations"} render={<Link to="/invitations" />} />
               {canCreate ? <BottomNavAction label="New invitation" icon={Plus} onClick={() => setNewOpen(true)} /> : null}
+              {account?.admin ? <BottomNavItem label="Admin" icon={ShieldCheck} active={active === "admin"} render={<Link to="/admin" />} /> : null}
               <BottomNavItem label="Profile" icon={User} leading={face} active={active === "profile"} render={<Link to="/profile" />} />
             </BottomNav>
           )}

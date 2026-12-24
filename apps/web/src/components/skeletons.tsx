@@ -167,7 +167,7 @@ function GuestsSkeleton() {
         <Skeleton className={cn(TITLE, "w-44")} />
         <Skeleton className="h-6 w-40" />
       </div>
-      <ReplyCountSkeleton />
+      <Skeleton className="h-28 w-full md:h-36" />
       <GuestRowsSkeleton />
     </div>
   );

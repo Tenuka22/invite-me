@@ -4,6 +4,7 @@ import { HeartHandshake, UserPlus } from "lucide-react";
 
 import { PersonAvatar } from "@/components/person-avatar";
 import { useAccount } from "@/lib/account";
+import { placeLabels } from "@/lib/guest-labels";
 import { orpc } from "@/utils/orpc";
 
 /** Who runs this wedding with you, up front, with the way to ask the others in. */
@@ -12,15 +13,14 @@ export function TogetherPanel({ eventId, onInvite }: { eventId: string; onInvite
   const planner = useAccount().data?.type === "planner";
   if (!people.data) return null;
   const owner = people.data.some((p) => p.you && p.role === "owner");
-  const others = people.data.filter((p) => !p.you);
-  const missing = planner ? 2 - people.data.filter((p) => p.role === "partner").length : 1 - others.length;
-  const line = planner
-    ? missing > 0
-      ? "Ask the bride and groom in, so they can check the card and see who is coming."
-      : "The bride and groom can see the card, the guests and every reply."
-    : others.length > 0
-      ? "You both see the card, the guests and every reply."
-      : "Ask your partner in. You'll both see the card, the guests and every reply.";
+  const places = placeLabels(people.data);
+  const free = 4 - places.size;
+  const line =
+    people.data.length === 1
+      ? planner
+        ? "Ask the bride and groom in, so they can check the card and see who is coming."
+        : "Ask your bride or groom in. You'll all see the card, the guests and every reply."
+      : "Everyone here sees the card, the guests and every reply.";
 
   return (
     <section aria-labelledby="together" className="flex flex-wrap items-center gap-x-8 gap-y-5 bg-text px-5 py-6 text-background md:px-10">
@@ -37,13 +37,13 @@ export function TogetherPanel({ eventId, onInvite }: { eventId: string; onInvite
             <PersonAvatar name={p.name || p.email} size={44} />
             <span className="grid text-label font-bold">
               {p.you ? "You" : p.name || p.email}
-              <span className="font-medium opacity-80">{p.side === 1 ? "Bride" : p.side === 2 ? "Groom" : p.role === "owner" ? "Owner" : "Partner"}</span>
+              <span className="font-medium opacity-80">{places.get(p.userId) ?? (p.role === "owner" ? "Owner" : "Partner")}</span>
             </span>
           </li>
         ))}
       </ul>
       <Button variant="secondary" size="lg" className="bg-young text-[#12392a]" icon={<UserPlus className="size-5" strokeWidth={1.75} aria-hidden />} onClick={onInvite}>
-        {!owner ? "See who's in" : missing > 0 ? (planner ? "Invite bride or groom" : "Invite your partner") : "Manage access"}
+        {!owner ? "See who's in" : free > 0 ? "Invite bride or groom" : "Manage access"}
       </Button>
     </section>
   );

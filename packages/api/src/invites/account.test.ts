@@ -29,6 +29,23 @@ describe("a bride or groom", () => {
   });
 });
 
+describe("the places on a wedding", () => {
+  test("are two for the bride's side and two for the groom's", async () => {
+    const [owner, second, groom, other, extra] = ["Binuri", "Nethmi", "Sameera", "Kasun", "Extra"].map((name) => addUser(name)) as [string, string, string, string, string];
+    await setAccountType(db, owner, "bride");
+    const { id } = await make(owner);
+    const join = async (user: string, side: 1 | 2) => acceptPartnerLink(db, user, id, secretOf((await createPartnerLink(db, owner, id, side)).path));
+    await join(second, 1);
+    await join(groom, 2);
+    await join(other, 2);
+    expect((await listPeople(db, owner, id)).map((p) => p.side).sort()).toEqual([1, 1, 2, 2]);
+    await expect(createPartnerLink(db, owner, id, 1)).rejects.toThrow("bride places are taken");
+    await expect(createPartnerLink(db, owner, id, 2)).rejects.toThrow("groom places are taken");
+    expect(await readPartnerLink(db, null, id, "guess")).toEqual({ state: "closed" });
+    expect(await accountType(db, extra)).toBeNull();
+  });
+});
+
 describe("a planner", () => {
   test("has many weddings, and can't turn into a bride while holding them", async () => {
     const planner = addUser("Planner");

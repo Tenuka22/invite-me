@@ -7,7 +7,7 @@ import { AddGuestDialog } from "@/components/add-guest-dialog";
 import { AddManyDialog } from "@/components/add-many-dialog";
 import { BackLink } from "@/components/back-link";
 import { GuestList } from "@/components/guest-manager";
-import { ReplyCount } from "@/components/family-list";
+import { ReplyStrip } from "@/components/family-list";
 import { invitationTitle } from "@/components/invitation-card";
 import { Button, PageHeader, buttonStyles } from "@invite-me/ui/components";
 import { orpc } from "@/utils/orpc";
@@ -47,8 +47,8 @@ function GuestsPage() {
       />
 
       <div className="grid gap-10">
-        <ReplyCount eventId={id} empty={null} />
-        <GuestList eventId={id} onAddFirst={() => setAdding(true)} />
+        <ReplyStrip eventId={id} />
+        <GuestList eventId={id} onAddFirst={() => setAdding(true)} onAddMany={() => setAddingMany(true)} />
       </div>
 
       <AddManyDialog eventId={id} open={addingMany} onOpenChange={setAddingMany} />

@@ -7,14 +7,17 @@ import { Copy, Link2, Share2 } from "lucide-react";
 import { useState } from "react";
 
 import { PersonAvatar } from "@/components/person-avatar";
-import { useAccount } from "@/lib/account";
+import { placeLabels } from "@/lib/guest-labels";
 import { orpc } from "@/utils/orpc";
+
+/** Places on each side; the server enforces the same number. */
+const PLACES = 2;
 
 /** Who manages this invitation. The owner lets a partner in with a link; a partner can leave. */
 export function PartnerDialog({ eventId, title, open, onOpenChange }: { eventId: string; title: string; open: boolean; onOpenChange: (open: boolean) => void }) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent title="Manage it together" description={`Partners can edit ${title}, add guests and see every reply. Only its owner can delete it.`} size="md">
+      <DialogContent title="Manage it together" description={`Brides and grooms can edit ${title}, add guests and see every reply. Only its owner can delete it.`} size="md">
         {open ? <People eventId={eventId} title={title} /> : null}
       </DialogContent>
     </Dialog>
@@ -25,7 +28,6 @@ function People({ eventId, title }: { eventId: string; title: string }) {
   const queryClient = useQueryClient();
   const navigate = useNavigate();
   const people = useQuery(orpc.partners.list.queryOptions({ input: { eventId } }));
-  const planner = useAccount().data?.type === "planner";
   const [removing, setRemoving] = useState<Person | null>(null);
   const link = useMutation(orpc.partners.createLink.mutationOptions({ onError: (error) => toast.error("Couldn't make the link", { description: error.message }) }));
   const remove = useMutation(
@@ -62,9 +64,13 @@ function People({ eventId, title }: { eventId: string; title: string }) {
   }
   const owner = people.data.some((p) => p.you && p.role === "owner");
   const url = link.data ? `${window.location.origin}${link.data.path}` : null;
-  const asked = link.variables?.side === 1 ? "bride" : link.variables?.side === 2 ? "groom" : null;
-  const message = asked ? `You're the ${asked}. Here is your way into the wedding invitation for ${title}: ${url}` : `Help me manage our wedding invitation, ${title}: ${url}`;
-  const taken = new Set(people.data.map((p) => p.side));
+  const places = placeLabels(people.data);
+  const open = ([1, 2] as const).flatMap((side) => {
+    const next = people.data.filter((p) => p.side === side).length + 1;
+    return next > PLACES ? [] : [{ side, label: `${side === 1 ? "Bride" : "Groom"} ${next}` }];
+  });
+  const asked = link.data ? open.find((place) => place.side === link.variables?.side)?.label : undefined;
+  const message = `Look after the wedding invitation for ${title} with me${asked ? ` as ${asked}` : ""}: ${url}`;
 
   async function copy() {
     try {
@@ -86,7 +92,7 @@ function People({ eventId, title }: { eventId: string; title: string }) {
                 {p.name || p.email}
                 {p.you ? " (you)" : ""}
               </span>
-              <span className="truncate text-label text-text-muted">{p.side === 1 ? "Bride" : p.side === 2 ? "Groom" : p.role === "owner" ? "Owner" : "Partner"}{p.name ? `, ${p.email}` : ""}</span>
+              <span className="truncate text-label text-text-muted">{places.get(p.userId) ?? (p.role === "owner" ? "Owner" : "Partner")}{p.name ? `, ${p.email}` : ""}</span>
             </span>
             {p.role === "partner" && (owner || p.you) ? (
               <Button variant="secondary" size="compact" onClick={() => setRemoving(p)}>
@@ -98,11 +104,11 @@ function People({ eventId, title }: { eventId: string; title: string }) {
       </ul>
 
       {owner ? (
-        <section aria-label={planner ? "Invite the bride and groom" : "Let your partner in"} className="grid justify-items-start gap-3">
+        <section aria-label="Invite a bride or groom" className="grid justify-items-start gap-3">
           {url ? (
             <>
               <p className="w-full break-all rounded-md bg-sunken px-4 py-3 text-label">{url}</p>
-              <p className="text-label text-text-muted">Send this only to {asked ? `the ${asked}` : "your partner"}. It lets in the first person who uses it, and stops working after 7 days.</p>
+              <p className="text-label text-text-muted">Send this only to {asked ?? "the person you're asking"}. It lets in the first person who uses it, and stops working after 7 days.</p>
               <div className="flex flex-wrap gap-2">
                 <a href={`https://wa.me/?text=${encodeURIComponent(message)}`} target="_blank" rel="noopener" className={buttonStyles({})}>
                   <Share2 className="size-5" aria-hidden /> Send on WhatsApp
@@ -113,19 +119,15 @@ function People({ eventId, title }: { eventId: string; title: string }) {
               </div>
             </>
           ) : null}
-          {planner ? (
-            <div className="flex flex-wrap gap-2">
-              {([1, 2] as const).filter((side) => !taken.has(side) && !(url && link.variables?.side === side)).map((side) => (
+          <div className="flex flex-wrap gap-2">
+            {open
+              .filter((place) => !(url && link.variables?.side === place.side))
+              .map(({ side, label }) => (
                 <Button key={side} variant="secondary" icon={<Link2 className="size-5" aria-hidden />} loading={link.isPending && link.variables.side === side} onClick={() => link.mutate({ eventId, side })}>
-                  {side === 1 ? "Make the bride's link" : "Make the groom's link"}
+                  Invite {label}
                 </Button>
               ))}
-            </div>
-          ) : url ? null : (
-            <Button icon={<Link2 className="size-5" aria-hidden />} loading={link.isPending} onClick={() => link.mutate({ eventId })}>
-              Make a link for your partner
-            </Button>
-          )}
+          </div>
         </section>
       ) : null}
 

@@ -42,6 +42,12 @@ export function whoseGuest(side: Side | null, couple: Couple | null) {
   return side && couple ? `${couple[side - 1]}'s guest` : null;
 }
 
+/** "Bride 1", "Groom 2": each person's place, numbered in the order given. People with no side get none. */
+export function placeLabels(people: readonly { userId: string; side: Side | null }[]) {
+  const count = { 1: 0, 2: 0 };
+  return new Map(people.flatMap((p) => (p.side ? [[p.userId, `${p.side === 1 ? "Bride" : "Groom"} ${++count[p.side]}`] as const] : [])));
+}
+
 export const peopleCount = (n: number) => `${n} ${n === 1 ? "person" : "people"}`;
 export const seatCount = (n: number) => `${n} ${n === 1 ? "seat" : "seats"}`;
 
