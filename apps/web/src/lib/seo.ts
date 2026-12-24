@@ -90,15 +90,27 @@ export const QUESTIONS = [
   { q: "Can the invitation be in Sinhala?", a: "Yes. You choose English or Sinhala for each family." },
   { q: "Can I print the invitations?", a: "Yes. Print them or save a PDF in A4, A5 or A6, with cut marks for a print shop." },
   { q: "Can the bride, groom and a wedding planner manage it together?", a: "Yes. Each wedding has two places for the bride's side and two for the groom's, joined by invite link. Event planners can look after many weddings." },
+  { q: "Who makes Invite Me?", a: "Invite Me at invite-me.tenu22.dev is made by Tenuka Omaljith (Tenu22) in Sri Lanka. It is its own free, open-source project and is not connected to other services with a similar name." },
 ] as const;
 
 export const HOME_JSON_LD = {
   "@context": "https://schema.org",
   "@graph": [
     {
+      "@type": "WebSite",
+      "@id": `${SITE_URL}/#website`,
+      name: SITE_NAME,
+      alternateName: ["Invite Me by Tenu22", "Invite Me Sri Lanka", "invite-me.tenu22.dev"],
+      url: SITE_URL,
+      inLanguage: ["en", "si"],
+      publisher: AUTHOR,
+    },
+    {
       "@type": "WebApplication",
       "@id": `${SITE_URL}/#app`,
       name: SITE_NAME,
+      alternateName: ["Invite Me by Tenu22", "Invite Me Sri Lanka"],
+      sameAs: ["https://github.com/Tenuka22/invite-me"],
       url: SITE_URL,
       description: HOME_DESCRIPTION,
       applicationCategory: "LifestyleApplication",
