@@ -1,6 +1,6 @@
 # InviteMe: Version 1 Product Spec
 
-Status: draft 2 (decisions from review applied). Sources: `docs/app-flow-human.md`, template image `docs/invite-v1-01.png`, and the scoping answers.
+Status: draft 2 (decisions from review applied). Sources: `app-flow-human.md` (this folder), template image `invite-v1-01.png` (this folder), and the scoping answers.
 **[Assumption]** = my interpretation, change if wrong. **[Open]** = needs your answer (section 16).
 
 ---
@@ -216,7 +216,7 @@ The **event DO** keeps counters (updated by each party DO) and fans out to the h
 
 ## 7. Preset 1: Traditional Golden Caller
 
-Reference: `docs/invite-v1-01.png`.
+Reference: `invite-v1-01.png` (this folder).
 
 ### 7.1 Visual design
 
@@ -391,7 +391,7 @@ Existing repo: TanStack Start (web), Hono + oRPC (server), Better-Auth, Cloudfla
 
 ## 14. Delivery order
 
-1. **Design first** (heavy is fine): a coded prototype of the Traditional Golden Caller card with the full animation set at phone width, based on `docs/invite-v1-01.png`. Sign-off before more build. **[Assumption]** coded prototype in `apps/web`, not a Figma file.
+1. **Design first** (heavy is fine): a coded prototype of the Traditional Golden Caller card with the full animation set at phone width, based on `invite-v1-01.png`. Sign-off before more build. **[Assumption]** coded prototype in `apps/web`, not a Figma file.
    **Status:** built at `/prototype/golden-caller` (`apps/web/src/presets/traditional-golden-caller/`). Verified in a managed WebKit browser at 420px: cover opens, sections reveal, no console or page errors. Not done: device tilt, exact template artwork (procedural mandala instead), top mandala cropped at the bottom edge, performance tuning, and sign-off.
 2. D1 invitation schema (`clients`, `events`, `parties`) and token routing, every query scoped by `client_id`.
 3. Host flow: token, card editor, couple image, add-guest flow, QR.

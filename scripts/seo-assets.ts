@@ -153,7 +153,7 @@ await Bun.write(
   )}\n`,
 );
 
-const paths = ["/", "/designs", ...designs.map((design) => `/designs/${design.id}`)];
+const paths = ["/", "/designs", "/privacy", "/terms", ...designs.map((design) => `/designs/${design.id}`)];
 await Bun.write(
   join(PUBLIC, "sitemap.xml"),
   `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${paths.map((path) => `  <url><loc>${SITE_URL}${path}</loc></url>`).join("\n")}\n</urlset>\n`,
@@ -170,6 +170,8 @@ Made by Tenuka Omaljith (https://tenu22.dev). Source code: https://github.com/Te
 
 - [Home](${SITE_URL}/): what it does and how replies are counted
 - [Designs](${SITE_URL}/designs): all ${designs.length} designs, each with a live preview
+- [Privacy policy](${SITE_URL}/privacy): what is stored, who can see it, and how to delete it
+- [Terms of use](${SITE_URL}/terms): your content, private links, and acceptable use
 ${designs.map((d) => `- [${d.name}](${SITE_URL}/designs/${d.id}): ${d.blurb.replaceAll("&#x27;", "'")} Designed by ${d.maker}.`).join("\n")}
 
 ## Questions

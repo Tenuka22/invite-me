@@ -1,0 +1,451 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Foundations · Invite Me design</title>
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="ui.css">
+<style>
+  .intro { display: grid; gap: 24px; padding-block: clamp(48px, 7vw, 96px) clamp(32px, 4vw, 56px); }
+  .intro .lead { max-width: 60ch; }
+  .sec { padding-block: clamp(64px, 8vw, 112px); border-top: 1px solid var(--line); scroll-margin-top: 24px; }
+  .sec-head { display: grid; gap: 16px; margin-bottom: 40px; }
+  .sec-head .lead { max-width: 60ch; }
+  .grp { margin-bottom: 48px; }
+  .grp > .title { margin-bottom: 16px; }
+  .swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(156px, 1fr)); gap: 20px 16px; }
+  .sw { margin: 0; display: grid; gap: 10px; min-width: 0; }
+  .chip-c { display: block; height: 96px; border-radius: var(--r-card); box-shadow: inset 0 0 0 1px var(--line); }
+  .sw figcaption { display: grid; gap: 2px; min-width: 0; }
+  .sw b { font-size: 14px; overflow-wrap: anywhere; }
+  .sw code { font: 500 13px/1.4 ui-monospace, Consolas, monospace; color: var(--ink-2); }
+  .sw .meta { font-size: 13px; }
+  .dark-panel { background: var(--paper); color: var(--ink); border-radius: var(--r-panel); padding: clamp(24px, 3vw, 40px); }
+  .dark-panel .title { color: var(--ink); }
+  .dark-panel .meta { color: var(--ink-2); }
+
+  .trow { display: grid; gap: 12px; padding-block: 24px; border-top: 1px solid var(--line); }
+  @media (min-width: 900px) { .trow { grid-template-columns: 260px 1fr; gap: 32px; align-items: baseline; } }
+  .tmeta { display: grid; gap: 4px; font-size: 14px; color: var(--ink-2); }
+  .tmeta b { color: var(--ink); font-size: 15px; }
+  .tmeta code { font: 13px/1.4 ui-monospace, Consolas, monospace; color: var(--ink); }
+  .tsample { overflow-wrap: anywhere; margin: 0; }
+  .nums { display: grid; gap: 16px; margin-top: 24px; }
+  .nums p { margin: 0; display: grid; gap: 6px; }
+  .nums span { font-size: 14px; color: var(--ink-2); }
+  .wm-row { display: flex; flex-wrap: wrap; gap: 32px; align-items: center; margin-top: 16px; }
+
+  .sp { display: grid; grid-template-columns: 96px 1fr 72px; align-items: center; gap: 16px; padding-block: 10px; border-top: 1px solid var(--line); }
+  .sp code { font: 13px ui-monospace, Consolas, monospace; }
+  .sp i { display: block; height: 12px; border-radius: 6px; background: var(--sky); }
+  .sp b { font-size: 14px; font-weight: 600; color: var(--ink-2); }
+
+  .shapes { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 32px 24px; }
+  .shapes figure { margin: 0; display: grid; gap: 10px; }
+  .shapes .sq { height: 120px; background: var(--mist); box-shadow: inset 0 0 0 1px var(--line); }
+  .shapes .sq.leaf { background: var(--leaf); box-shadow: none; }
+  .shapes figcaption { font-size: 14px; color: var(--ink-2); }
+  .shapes figcaption b { color: var(--ink); display: block; }
+
+  .depth { display: grid; gap: 24px; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+  .depth figure { margin: 0; display: grid; gap: 14px; }
+  .lvl { height: 150px; background: var(--paper); border-radius: var(--r-card); padding: 16px; display: flex; align-items: flex-end; }
+  .lvl.flat { border: 1px solid var(--line); }
+  .lvl.l1 { box-shadow: var(--lift-1); }
+  .lvl.l2 { box-shadow: var(--lift-2); }
+  .depth figcaption { font-size: 14px; color: var(--ink-2); display: grid; gap: 2px; }
+  .depth figcaption b { color: var(--ink); }
+  .depth code { font: 13px ui-monospace, Consolas, monospace; overflow-wrap: anywhere; }
+
+  .mrow { display: grid; gap: 12px; padding-block: 18px; border-top: 1px solid var(--line); align-items: center; }
+  @media (min-width: 900px) { .mrow { grid-template-columns: 240px 1fr auto; gap: 28px; } }
+  .mrow .meta { font-size: 14px; color: var(--ink-2); }
+  .mrow code { font: 13px ui-monospace, Consolas, monospace; color: var(--ink); }
+  .track { position: relative; height: 16px; border-radius: 99px; background: var(--mist-2); }
+  .track i { position: absolute; left: 0; top: 0; width: 16px; height: 16px; border-radius: 50%; background: var(--sky-deep); }
+  .ease-stage { position: relative; height: 16px; }
+
+  .devices { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 32px; }
+  .dev { --k: 0.4; margin: 0; display: grid; gap: 12px; justify-items: start; width: min(100%, calc(var(--w) * var(--k) * 1px)); }
+  .dev figcaption { font-size: 14px; color: var(--ink-2); display: grid; gap: 2px; }
+  .dev figcaption b { color: var(--ink); }
+  .screen { position: relative; width: 100%; aspect-ratio: var(--w) / var(--h); border: 1.5px solid var(--ink); border-radius: 22px; background: var(--paper); overflow: hidden; }
+  .screen .gut { position: absolute; top: 0; bottom: 0; width: calc(var(--g) * var(--k) * 1px); background: var(--sky-soft); }
+  .screen .gut.l { left: 0; }
+  .screen .gut.r { right: 0; }
+  .screen .inner { position: absolute; top: 0; bottom: 0; left: calc(var(--g) * var(--k) * 1px); right: calc(var(--g) * var(--k) * 1px); display: grid; align-content: start; gap: calc(10px * var(--k) * 2.5); padding-top: calc(16px * var(--k) * 2.5); }
+  .screen .pill { height: calc(28px * var(--k) * 2.5); width: 42%; margin-inline: auto; border-radius: 99px; background: var(--ink); }
+  .screen .hero-b { height: calc(60px * var(--k) * 2.5); width: 70%; border-radius: 8px; background: var(--mist); }
+  .screen .card-b { height: calc(56px * var(--k) * 2.5); border-radius: 12px; background: var(--leaf-soft); }
+  .screen .tabb { position: absolute; left: 50%; bottom: calc(12px * var(--k) * 2.5); transform: translateX(-50%); width: 72%; height: calc(34px * var(--k) * 2.5); border-radius: 99px; background: var(--ink); }
+  .screen .maxbox { position: absolute; top: 0; bottom: 0; left: 50%; width: calc(1280 / 1440 * 100%); transform: translateX(-50%); border: 1px dashed var(--sky-ink); pointer-events: none; }
+
+  .reply-panel { display: grid; gap: 24px; padding: clamp(24px, 3vw, 40px); }
+  .demo-bars { height: 280px; display: grid; grid-template-columns: repeat(4, 1fr); gap: clamp(12px, 3vw, 32px); }
+  .demo-bars .col { display: grid; grid-template-rows: auto 1fr auto; gap: 8px; min-width: 0; }
+  .demo-bars .col .bars { height: 100%; align-items: flex-end; }
+  .demo-bars .col .b { transition: height var(--d-slow) var(--ease); }
+  .demo-bars .col .b.maybe { background: var(--maybe); }
+  .demo-bars .col .b.declined { background: var(--declined); }
+  .demo-bars .col b { font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .demo-bars .col small { font-size: 14px; color: var(--ink-2); }
+  .demo-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+  .reply-note { font-size: 14px; color: var(--ink-2); margin: 0; max-width: 64ch; }
+
+  @media (max-width: 767px) { .demo-bars { gap: 10px; } .demo-bars .col small { font-size: 13px; } }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand wordmark" href="index.html" aria-label="Invite Me design home">Invite Me</a>
+  <nav class="pillnav" aria-label="Design files">
+    <a href="foundations.html" aria-current="page"><i data-i="palette" class="i sm"></i><span class="lbl">Foundations</span></a>
+    <a href="components.html"><i data-i="layout" class="i sm"></i><span class="lbl">Components</span></a>
+    <a href="screens.html"><i data-i="menu" class="i sm"></i><span class="lbl">Screens</span></a>
+  </nav>
+  <div class="end"><a class="btn" href="screens/landing.html">Landing</a></div>
+</header>
+
+<main class="wrap">
+  <header class="intro">
+    <h1 class="hero-title">Foundations</h1>
+    <p class="lead">The values every screen is built from: colour, type, space, shape, depth, motion and the grid. Hex values, sizes and ratios are read from tokens.css when this page opens, so this sheet cannot drift from the file.</p>
+  </header>
+
+  <section id="colour" class="sec">
+    <div class="sec-head">
+      <h2 class="display">Colour</h2>
+      <p class="lead">Two signals on white paper. Sky means a family has opened their page; leaf means a yes. Grey bars wait for a reply. Each chip shows its contrast against paper.</p>
+    </div>
+
+    <div class="grp">
+      <h3 class="title">Paper and mist</h3>
+      <div class="swatches" data-swatches="paper mist mist-2 line line-strong"></div>
+    </div>
+    <div class="grp">
+      <h3 class="title">Ink</h3>
+      <div class="swatches" data-swatches="ink ink-2 ink-3 on-dark"></div>
+    </div>
+    <div class="grp">
+      <h3 class="title">Sky</h3>
+      <p class="caption">Sky is for fills and display-size text only. Sky-deep text reaches 3.8:1 on paper, so keep it to display sizes. Body and small text in sky-deep fail contrast; use sky-ink or ink there.</p>
+      <div class="swatches" data-swatches="sky sky-ink sky-soft sky-deep"></div>
+    </div>
+    <div class="grp">
+      <h3 class="title">Leaf</h3>
+      <div class="swatches" data-swatches="leaf leaf-ink leaf-soft leaf-deep"></div>
+    </div>
+    <div class="grp">
+      <h3 class="title">Reply bar</h3>
+      <div class="swatches" data-swatches="bar"></div>
+    </div>
+    <div class="grp">
+      <h3 class="title">Status</h3>
+      <div class="swatches" data-swatches="coming-ink maybe maybe-ink maybe-soft declined declined-ink danger danger-ink danger-soft"></div>
+    </div>
+
+    <div class="grp">
+      <h3 class="title">Dark set, hosts only</h3>
+      <p class="meta" style="margin:0 0 16px;color:var(--ink-2)">The same names re-declared under <code>.dark</code> on the host screens. Ratios are against the dark paper.</p>
+      <div class="dark dark-panel">
+        <div class="swatches" data-swatches="paper mist mist-2 line line-strong ink ink-2 ink-3 bar sky-ink sky-soft leaf-ink leaf-soft maybe-ink maybe-soft danger-ink danger-soft"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="type" class="sec">
+    <div class="sec-head">
+      <h2 class="display">Type</h2>
+      <p class="lead">Manrope throughout, set tight at display sizes and open at body sizes. Every size is fluid between a phone and a desktop. The live size under each sample is the one rendered at this window width.</p>
+    </div>
+
+    <div class="trow">
+      <div class="tmeta"><b>Hero</b><code>--t-hero</code><span data-val="t-hero"></span><span>Tracking −0.035em</span><span data-live></span></div>
+      <p class="hero-title tsample">Invite Me design</p>
+    </div>
+    <div class="trow">
+      <div class="tmeta"><b>Display</b><code>--t-display</code><span data-val="t-display"></span><span>Tracking −0.03em</span><span data-live></span></div>
+      <p class="display tsample">Know who is coming.</p>
+    </div>
+    <div class="trow">
+      <div class="tmeta"><b>Heading</b><code>--t-heading</code><span data-val="t-heading"></span><span>Tracking −0.02em</span><span data-live></span></div>
+      <p class="heading tsample">Guests and families</p>
+    </div>
+    <div class="trow">
+      <div class="tmeta"><b>Title</b><code>--t-title</code><span data-val="t-title"></span><span data-live></span></div>
+      <p class="title tsample">Silva family</p>
+    </div>
+    <div class="trow">
+      <div class="tmeta"><b>Lead</b><code>--t-lead</code><span data-val="t-lead"></span><span data-live></span></div>
+      <p class="lead tsample">Replies arrive in each family’s own box.</p>
+    </div>
+    <div class="trow">
+      <div class="tmeta"><b>Body</b><code>--t-body</code><span data-val="t-body"></span><span data-live></span></div>
+      <p class="tsample">Send each family their own link on WhatsApp, then watch the replies come in.</p>
+    </div>
+    <div class="trow">
+      <div class="tmeta"><b>Meta</b><code>--t-meta</code><span data-val="t-meta"></span><span data-live></span></div>
+      <p class="meta tsample">4 seats · Hall B, table 4</p>
+    </div>
+    <div class="trow">
+      <div class="tmeta"><b>Caption</b><code>--t-caption</code><span data-val="t-caption"></span><span data-live></span></div>
+      <p class="caption tsample">Opened 25 min ago</p>
+    </div>
+    <div class="trow">
+      <div class="tmeta"><b>Figure</b><code>--t-figure</code><span data-val="t-figure"></span><span data-live></span></div>
+      <p class="figure tsample">24 of 40</p>
+    </div>
+
+    <div class="grp" style="margin-top:40px">
+      <h3 class="title">Wordmark, box number and Sinhala</h3>
+      <div class="wm-row">
+        <p class="wordmark" style="font-size:40px;margin:0">Invite Me</p>
+        <span class="box-no">Box 4821</span>
+        <p lang="si" class="heading" style="margin:0">ඔබට ආරාධනා කරමු</p>
+      </div>
+      <p class="meta" style="margin:16px 0 0;color:var(--ink-2)">The wordmark is Archivo, used for the brand and box numbers only. Sinhala sets in the same sizes and weights, with a taller line height.</p>
+    </div>
+
+    <div class="grp">
+      <h3 class="title">Numerals</h3>
+      <div class="nums">
+        <p><span>Default figures</span><b class="figure">1,111 · 4821 · 0.10 · 40 seats</b></p>
+        <p><span>Tabular figures, the <code>.num</code> class, for columns and counts</span><b class="figure num">1,111 · 4821 · 0.10 · 40 seats</b></p>
+      </div>
+    </div>
+  </section>
+
+  <section id="space" class="sec">
+    <div class="sec-head">
+      <h2 class="display">Space</h2>
+      <p class="lead">A 4px base with steps up to 128px. Bars are drawn at each token’s real width.</p>
+    </div>
+    <div class="grp">
+      <div class="sp"><code>--s1</code><i style="width:var(--s1)"></i><b data-val="s1"></b></div>
+      <div class="sp"><code>--s2</code><i style="width:var(--s2)"></i><b data-val="s2"></b></div>
+      <div class="sp"><code>--s3</code><i style="width:var(--s3)"></i><b data-val="s3"></b></div>
+      <div class="sp"><code>--s4</code><i style="width:var(--s4)"></i><b data-val="s4"></b></div>
+      <div class="sp"><code>--s5</code><i style="width:var(--s5)"></i><b data-val="s5"></b></div>
+      <div class="sp"><code>--s6</code><i style="width:var(--s6)"></i><b data-val="s6"></b></div>
+      <div class="sp"><code>--s8</code><i style="width:var(--s8)"></i><b data-val="s8"></b></div>
+      <div class="sp"><code>--s10</code><i style="width:var(--s10)"></i><b data-val="s10"></b></div>
+      <div class="sp"><code>--s12</code><i style="width:var(--s12)"></i><b data-val="s12"></b></div>
+      <div class="sp"><code>--s16</code><i style="width:var(--s16)"></i><b data-val="s16"></b></div>
+      <div class="sp"><code>--s20</code><i style="width:var(--s20)"></i><b data-val="s20"></b></div>
+      <div class="sp"><code>--s24</code><i style="width:var(--s24)"></i><b data-val="s24"></b></div>
+      <div class="sp"><code>--s32</code><i style="width:var(--s32)"></i><b data-val="s32"></b></div>
+    </div>
+  </section>
+
+  <section id="shape" class="sec">
+    <div class="sec-head">
+      <h2 class="display">Shape</h2>
+      <p class="lead">Pills for chips and the nav, 14px for controls, 24px for cards, 32px for panels. Reply bars round only at the top.</p>
+    </div>
+    <div class="shapes">
+      <figure><div class="sq" style="border-radius:var(--r-chip)"></div><figcaption><b>Chip</b><span data-val="r-chip"></span></figcaption></figure>
+      <figure><div class="sq" style="border-radius:var(--r-control)"></div><figcaption><b>Control</b><span data-val="r-control"></span></figcaption></figure>
+      <figure><div class="sq" style="border-radius:var(--r-card)"></div><figcaption><b>Card</b><span data-val="r-card"></span></figcaption></figure>
+      <figure><div class="sq" style="border-radius:var(--r-panel)"></div><figcaption><b>Panel</b><span data-val="r-panel"></span></figcaption></figure>
+      <figure><div class="sq leaf" style="border-radius:var(--r-bar) var(--r-bar) 0 0"></div><figcaption><b>Reply bar</b><span data-val="r-bar"></span></figcaption></figure>
+    </div>
+  </section>
+
+  <section id="depth" class="sec">
+    <div class="sec-head">
+      <h2 class="display">Depth</h2>
+      <p class="lead">Flat by default. Only floating notes, menus and overlays lift, and they lift in two steps.</p>
+    </div>
+    <div class="depth">
+      <figure><div class="lvl flat"></div><figcaption><b>Flat</b>A hairline border, no shadow.</figcaption></figure>
+      <figure><div class="lvl l1"></div><figcaption><b>Lift 1</b><code data-val="lift-1"></code></figcaption></figure>
+      <figure><div class="lvl l2"></div><figcaption><b>Lift 2</b><code data-val="lift-2"></code></figcaption></figure>
+    </div>
+  </section>
+
+  <section id="motion" class="sec">
+    <div class="sec-head">
+      <h2 class="display">Motion</h2>
+      <p class="lead">Short for taps and hovers, longer for sheets, and one slow rise when a page opens. Press Replay to watch each one.</p>
+    </div>
+    <div class="grp">
+      <h3 class="title">Durations and easing</h3>
+      <div class="mrow" data-dur="d-fast" data-ease="ease">
+        <div class="meta"><code>--d-fast</code> <span data-val="d-fast"></span><br>Taps and hovers</div>
+        <div class="track"><i></i></div>
+        <button class="btn sm secondary" type="button" data-replay>Replay</button>
+      </div>
+      <div class="mrow" data-dur="d-base" data-ease="ease">
+        <div class="meta"><code>--d-base</code> <span data-val="d-base"></span><br>Chips, tabs and switches</div>
+        <div class="track"><i></i></div>
+        <button class="btn sm secondary" type="button" data-replay>Replay</button>
+      </div>
+      <div class="mrow" data-dur="d-slow" data-ease="ease">
+        <div class="meta"><code>--d-slow</code> <span data-val="d-slow"></span><br>Reply bars and sheets</div>
+        <div class="track"><i></i></div>
+        <button class="btn sm secondary" type="button" data-replay>Replay</button>
+      </div>
+      <div class="mrow" data-dur="d-rise" data-ease="ease">
+        <div class="meta"><code>--d-rise</code> <span data-val="d-rise"></span><br>The page rise on open</div>
+        <div class="track"><i></i></div>
+        <button class="btn sm secondary" type="button" data-replay>Replay</button>
+      </div>
+    </div>
+    <div class="grp">
+      <h3 class="title">Easing curves</h3>
+      <div class="mrow" data-dur="d-slow" data-ease="ease">
+        <div class="meta"><code>--ease</code> <span data-val="ease"></span><br>Most movement</div>
+        <div class="track"><i></i></div>
+        <button class="btn sm secondary" type="button" data-replay>Replay</button>
+      </div>
+      <div class="mrow" data-dur="d-slow" data-ease="ease-sheet">
+        <div class="meta"><code>--ease-sheet</code> <span data-val="ease-sheet"></span><br>Sheets and menus</div>
+        <div class="track"><i></i></div>
+        <button class="btn sm secondary" type="button" data-replay>Replay</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="layout" class="sec">
+    <div class="sec-head">
+      <h2 class="display">Layout</h2>
+      <p class="lead">Content sits inside a 1280px column. The gutter grows with the screen: 16px on phones, 24px from 768px, 40px from 1024px. The top bar is a pill nav from 768px up and a tab bar on phones. Shapes below are drawn to scale at 40%.</p>
+    </div>
+    <div class="devices">
+      <figure class="dev" style="--w:1440;--h:900;--g:40">
+        <div class="screen">
+          <span class="gut l"></span><span class="gut r"></span>
+          <div class="maxbox"></div>
+          <div class="inner"><div class="pill"></div><div class="hero-b"></div><div class="card-b"></div></div>
+        </div>
+        <figcaption><b>Desktop 1440 × 900</b>Gutter 40px · max 1280px · pill nav</figcaption>
+      </figure>
+      <figure class="dev" style="--w:820;--h:1180;--g:24">
+        <div class="screen">
+          <span class="gut l"></span><span class="gut r"></span>
+          <div class="inner"><div class="pill"></div><div class="hero-b"></div><div class="card-b"></div></div>
+        </div>
+        <figcaption><b>Tablet 820 × 1180</b>Gutter 24px · pill nav</figcaption>
+      </figure>
+      <figure class="dev" style="--w:390;--h:844;--g:16">
+        <div class="screen">
+          <span class="gut l"></span><span class="gut r"></span>
+          <div class="inner"><div class="hero-b"></div><div class="card-b"></div></div>
+          <div class="tabb"></div>
+        </div>
+        <figcaption><b>Phone 390 × 844</b>Gutter 16px · tab bar</figcaption>
+      </figure>
+    </div>
+    <div class="grp" style="margin-top:40px">
+      <p class="meta" style="margin:0;color:var(--ink-2)">Nav height <code data-val="nav-h"></code> · content max <code data-val="max"></code> · gutter 16px, 24px from 768px, 40px from 1024px.</p>
+    </div>
+  </section>
+
+  <section id="reply-bars" class="sec">
+    <div class="sec-head">
+      <h2 class="display">Reply bars</h2>
+      <p class="lead">The signature. Each bar counts seats out of the 40 invited, so the bars never lie about the guest list. Grey waits for a reply. Bars rise from the floor when a page opens and when a reply lands.</p>
+    </div>
+    <div class="panel mist reply-panel">
+      <div class="demo-bars" id="reply-demo">
+        <div class="col" data-col="coming">
+          <b>24</b>
+          <div class="bars"><span class="b leaf" style="height:60%"></span></div>
+          <small>Coming</small>
+        </div>
+        <div class="col" data-col="maybe">
+          <b>4</b>
+          <div class="bars"><span class="b maybe" style="height:10%"></span></div>
+          <small>Maybe</small>
+        </div>
+        <div class="col" data-col="declined">
+          <b>3</b>
+          <div class="bars"><span class="b declined" style="height:7.5%"></span></div>
+          <small>Can’t come</small>
+        </div>
+        <div class="col" data-col="none">
+          <b>9</b>
+          <div class="bars"><span class="b" style="height:22.5%"></span></div>
+          <small>No reply</small>
+        </div>
+      </div>
+      <p class="reply-note">Heights are counts out of 40 seats. Press a reply to move one seat from No reply into that bar.</p>
+      <div class="demo-actions">
+        <button class="btn sm" type="button" data-add="coming">Add a coming</button>
+        <button class="btn sm secondary" type="button" data-add="maybe">Add a maybe</button>
+        <button class="btn sm secondary" type="button" data-add="declined">Add a can’t come</button>
+        <button class="btn sm quiet" type="button" id="reply-reset">Reset</button>
+        <button class="btn sm quiet" type="button" id="rise-replay">Replay the rise</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script src="ui.js"></script>
+<script>
+(() => {
+  const root = document.documentElement;
+  const hexToRgb = h => { const m = /^#([0-9a-f]{6})$/i.exec(h || ''); if (!m) return null; const n = parseInt(m[1], 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; };
+  const lum = ([r, g, b]) => { const f = c => { c /= 255; return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); }; return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b); };
+  const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+  const read = (name, el = root) => getComputedStyle(el).getPropertyValue('--' + name).trim();
+
+  document.querySelectorAll('[data-swatches]').forEach(list => {
+    const scope = list.closest('.dark') || root;
+    const paper = hexToRgb(read('paper', scope));
+    list.innerHTML = list.dataset.swatches.split(/\s+/).map(name => {
+      const hex = read(name, scope);
+      const rgb = hexToRgb(hex);
+      const r = rgb && paper ? ratio(rgb, paper).toFixed(2) : '–';
+      return `<figure class="sw"><span class="chip-c" style="background:var(--${name})"></span><figcaption><b>--${name}</b><code>${hex}</code><span class="meta">${r} : 1 on paper</span></figcaption></figure>`;
+    }).join('');
+  });
+
+  document.querySelectorAll('[data-val]').forEach(el => { el.textContent = read(el.dataset.val); });
+  document.querySelectorAll('[data-live]').forEach(el => {
+    const px = Math.round(parseFloat(getComputedStyle(el.parentElement.nextElementSibling).fontSize));
+    el.textContent = px + 'px at this width';
+  });
+
+  const run = row => {
+    const dot = row.querySelector('.track i');
+    if (!dot) return;
+    dot.style.transition = 'none';
+    dot.style.left = '0';
+    void dot.offsetWidth;
+    dot.style.transition = `left var(--${row.dataset.dur}) var(--${row.dataset.ease})`;
+    dot.style.left = 'calc(100% - 16px)';
+  };
+  document.querySelectorAll('[data-replay]').forEach(btn => btn.addEventListener('click', () => run(btn.closest('.mrow'))));
+  requestAnimationFrame(() => document.querySelectorAll('.mrow').forEach(run));
+
+  const rise = () => {
+    document.querySelectorAll('#reply-demo .bars, .rise-target').forEach(b => { b.classList.remove('rise'); void b.offsetWidth; b.classList.add('rise'); });
+  };
+  document.getElementById('rise-replay').addEventListener('click', rise);
+
+  const TOTAL = 40;
+  const state = { coming: 24, maybe: 4, declined: 3 };
+  const render = () => {
+    const vals = { ...state, none: TOTAL - state.coming - state.maybe - state.declined };
+    document.querySelectorAll('#reply-demo .col').forEach(col => {
+      const k = col.dataset.col;
+      col.querySelector('b').textContent = vals[k];
+      col.querySelector('.b').style.height = (vals[k] / TOTAL * 100) + '%';
+    });
+    document.querySelectorAll('[data-add]').forEach(btn => { btn.disabled = vals.none === 0; });
+  };
+  document.querySelectorAll('[data-add]').forEach(btn => btn.addEventListener('click', () => {
+    state[btn.dataset.add] += 1;
+    render();
+  }));
+  document.getElementById('reply-reset').addEventListener('click', () => {
+    Object.assign(state, { coming: 24, maybe: 4, declined: 3 });
+    render();
+  });
+  render();
+})();
+</script>
+</body>
+</html>

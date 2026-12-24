@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Home · Invite Me</title>
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="../ui.css">
+<style>
+  .hello { display: grid; gap: 12px; padding-block: clamp(28px, 5vw, 56px) clamp(28px, 4vw, 40px); }
+  .home { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; align-items: stretch; }
+  @media (min-width: 1000px) { .home { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); } }
+
+  .next, .feed { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; align-content: start; min-width: 0; }
+  .next-top { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 20px; align-items: center; }
+  .next-top .thumb { --w: 96px; }
+  .next .name { font-size: var(--t-heading); font-weight: 600; line-height: 1.1; letter-spacing: var(--track-heading); margin: 0; }
+  .next .details { display: grid; gap: 6px; margin-top: 12px; }
+  .next .details span { display: inline-flex; gap: 8px; align-items: center; }
+  .next .meta, .next .details span, .next .spark-labels { color: #0c2b1e; }
+  .count-row { display: grid; gap: 6px; }
+  .count-row .count { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; margin: 0; }
+  .count-row .figure { color: #0c2b1e; font-size: clamp(3rem, 2rem + 4vw, 5rem); }
+  .count-row .title { color: #0c2b1e; font-size: var(--t-lead); }
+  .chart { display: grid; gap: 8px; }
+  .next .spark, .next .spark-labels { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; min-width: 0; }
+  .next .spark-labels { font-size: 12px; overflow-wrap: anywhere; }
+  .feed .guest .who { min-width: 0; overflow-wrap: anywhere; }
+  .next .spark span { height: 100%; background: rgb(255 255 255 / 0.34); }
+  .next .spark span i { background: #fff; }
+  .next .actions { display: flex; flex-wrap: wrap; gap: 10px; }
+
+  .feed-head, .section-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .feed .stack { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; }
+  .guest .who .say { display: block; margin-top: 4px; color: var(--ink); font-size: 14px; }
+  .guest .tags { display: flex; gap: 6px; margin-top: 6px; }
+
+  .inv { display: grid; gap: 16px; }
+  @media (min-width: 768px) { .inv { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (min-width: 1000px) { .inv { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  .open { color: inherit; text-decoration: none; }
+  .open::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
+  .tile .body b { font-size: 17px; }
+  .tile .body .hint { font-size: 14px; color: var(--ink-2); }
+  .nudge { display: grid; gap: 14px; align-content: start; }
+  .nudge .guest-line { display: flex; gap: 12px; align-items: center; }
+  .nudge .guest-line b { display: block; }
+
+  @media (max-width: 767px) {
+    body.has-tabbar { padding-bottom: 120px; }
+    .topbar .end .btn { width: 44px; padding: 0; }
+    .topbar .end .lbl { display: none; }
+  }
+</style>
+</head>
+<body class="has-tabbar">
+<header class="topbar">
+  <a class="brand wordmark" href="dashboard.html" aria-label="Invite Me home">Invite Me</a>
+  <nav class="pillnav" aria-label="App">
+    <a href="dashboard.html" aria-current="page" aria-label="Home"><i data-i="home" class="sm"></i><span class="lbl">Home</span></a>
+    <a href="invitations.html" aria-label="Invitations"><i data-i="layout" class="sm"></i><span class="lbl">Invitations</span></a>
+    <span class="sep"></span>
+    <a href="#" aria-label="Profile"><i data-i="user" class="sm"></i><span class="lbl">Profile</span></a>
+  </nav>
+  <div class="end"><a class="btn" href="new.html" aria-label="New invitation"><i data-i="plus" class="sm"></i><span class="lbl">New invitation</span></a></div>
+</header>
+
+<main class="wrap">
+  <section class="hello">
+    <h1 class="display">Welcome back, Binuri</h1>
+    <p class="lead">7 new replies since yesterday.</p>
+  </section>
+
+  <div class="home">
+    <article class="panel leaf next" aria-labelledby="next-title">
+      <div class="next-top">
+        <img class="thumb" src="../assets/presets/th-golden-caller-ivory.png" alt="Traditional Golden Caller invitation, ivory">
+        <div>
+          <h2 id="next-title" class="name">Binuri &amp; Sameera</h2>
+          <div class="details">
+            <span><i data-i="calendar" class="sm"></i>Saturday 23 January 2027, 9.30 am to 2.30 pm</span>
+            <span><i data-i="pin" class="sm"></i>The Kingsbury, Colombo</span>
+            <span><i data-i="clock" class="sm"></i>38 days to go</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="count-row">
+        <p class="count"><b class="figure">24</b><span class="title">of 40 seats coming</span></p>
+        <p class="meta">4 maybe · 3 can’t come · 9 no reply</p>
+      </div>
+
+      <div class="chart">
+        <p class="meta">Replies, last 7 days</p>
+        <div class="spark" role="img" aria-label="Replies per day: Wed 9, 2. Thu 10, 3. Fri 11, 1. Sat 12, 4. Sun 13, 2. Mon 14, 4. Tue 15, 3.">
+          <span><i style="height:40%"></i></span>
+          <span><i style="height:60%"></i></span>
+          <span><i style="height:20%"></i></span>
+          <span><i style="height:80%"></i></span>
+          <span><i style="height:40%"></i></span>
+          <span><i style="height:80%"></i></span>
+          <span><i style="height:60%"></i></span>
+        </div>
+        <div class="spark-labels" aria-hidden="true"><span>Wed 9</span><span>Thu 10</span><span>Fri 11</span><span>Sat 12</span><span>Sun 13</span><span>Mon 14</span><span>Tue 15</span></div>
+      </div>
+
+      <div class="actions">
+        <a class="btn" href="guests.html"><i data-i="plus" class="sm"></i>Add a family</a>
+        <a class="btn secondary" href="invitation.html">Open invitation</a>
+      </div>
+    </article>
+
+    <section class="card feed" aria-labelledby="feed-title">
+      <div class="feed-head">
+        <div>
+          <h2 id="feed-title" class="title">Replies to your boxes</h2>
+          <p class="meta">Newest first</p>
+        </div>
+        <a class="btn secondary sm" href="guests.html">See all guests</a>
+      </div>
+      <div class="stack">
+        <div class="guest">
+          <span class="avatar leaf">AN</span>
+          <span class="who"><b>Aunty Nirmala</b><span>2 seats · replied 2 min ago</span><span class="say">“We’ll come early to help with the poruwa.”</span><span class="tags"><span class="status coming"><i data-i="check-circle"></i>Coming</span></span></span>
+          <span class="box-no">Box 4822</span>
+        </div>
+        <div class="guest">
+          <span class="avatar">SF</span>
+          <span class="who"><b>Silva family</b><span>4 seats · Hall B, table 4 · opened 25 min ago</span><span class="tags"><span class="status coming"><i data-i="check-circle"></i>Coming</span></span></span>
+          <span class="box-no">Box 4821</span>
+        </div>
+        <div class="guest">
+          <span class="avatar">JF</span>
+          <span class="who"><b>Jayasinghe family</b><span>5 seats · replied 1 h ago</span><span class="tags"><span class="status maybe"><i data-i="help"></i>Maybe</span></span></span>
+          <span class="box-no">Box 4827</span>
+        </div>
+        <div class="guest">
+          <span class="avatar">NP</span>
+          <span class="who"><b>Nimal &amp; Dilani Perera</b><span>2 seats · opened 3 h ago</span><span class="tags"><span class="status opened"><i data-i="eye"></i>Opened, no reply</span></span></span>
+          <span class="box-no">Box 4823</span>
+        </div>
+        <div class="guest">
+          <span class="avatar">AK</span>
+          <span class="who"><b>Aunty Kumari</b><span>1 seat · replied yesterday</span><span class="tags"><span class="status declined"><i data-i="x-circle"></i>Can’t come</span></span></span>
+          <span class="box-no">Box 4825</span>
+        </div>
+        <div class="guest">
+          <span class="avatar leaf">RF</span>
+          <span class="who"><b>Ravindu Fernando</b><span>1 seat · Hall A · replied 2 days ago</span><span class="tags"><span class="status coming"><i data-i="check-circle"></i>Coming</span></span></span>
+          <span class="box-no">Box 4828</span>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <section class="stack" style="--gap:20px; margin-top: 48px;" aria-labelledby="inv-title">
+    <div class="section-head">
+      <h2 id="inv-title" class="heading">Your invitations</h2>
+      <a class="btn secondary sm" href="invitations.html">All invitations</a>
+    </div>
+    <div class="inv">
+      <article class="tile">
+        <div class="art"><img class="thumb" src="../assets/presets/th-golden-caller-ivory.png" alt=""></div>
+        <div class="body">
+          <a class="open" href="invitation.html"><b>Binuri &amp; Sameera</b></a>
+          <span class="meta">Saturday 23 January 2027</span>
+          <span class="count">24 of 40 seats coming</span>
+          <span class="meta">30 links sent · 2 not sent</span>
+        </div>
+      </article>
+      <article class="tile">
+        <div class="art"><img class="thumb" src="../assets/presets/th-beira-dusk-dusk.png" alt=""></div>
+        <div class="body">
+          <a class="open" href="invitation.html"><b>Kasun’s 60th</b></a>
+          <span class="meta">Sunday 14 March 2027, Galle Face Hotel</span>
+          <span class="meta">No guests yet</span>
+          <span class="hint">Add a family to make the first box link.</span>
+        </div>
+      </article>
+      <aside class="card nudge" aria-labelledby="nudge-title">
+        <span class="status"><i data-i="send"></i>Not sent yet</span>
+        <div class="guest-line">
+          <span class="avatar">MF</span>
+          <div><b id="nudge-title">Mahesh Fernando</b><span class="meta">1 seat · Box 4824</span></div>
+        </div>
+        <p class="meta">His box has no link yet. Send it on WhatsApp so he can reply.</p>
+        <button type="button" class="btn sm" data-toast="Link sent|Mahesh Fernando, Box 4824, on WhatsApp"><i data-i="send" class="sm"></i>Send link</button>
+      </aside>
+    </div>
+  </section>
+</main>
+
+<nav class="tabbar" aria-label="App">
+  <a href="dashboard.html" aria-current="page"><i data-i="home" class="sm"></i>Home</a>
+  <a href="invitations.html" aria-label="Invitations"><i data-i="layout"></i></a>
+  <a class="new" href="new.html" aria-label="New invitation"><i data-i="plus"></i></a>
+  <a href="#" aria-label="Profile"><i data-i="user"></i></a>
+</nav>
+<script src="../ui.js"></script>
+</body>
+</html>

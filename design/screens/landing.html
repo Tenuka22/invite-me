@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Invite Me · One invitation, a link for every family</title>
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="../ui.css">
+<style>
+  .hero { position: relative; padding-top: clamp(40px, 6vw, 72px); text-align: center; overflow: hidden; }
+  .hero .copy { position: relative; z-index: 2; display: grid; justify-items: center; gap: 28px; }
+  .hero .lead { margin-inline: auto; }
+  .stage { position: relative; height: clamp(360px, 46vw, 560px); margin-top: clamp(24px, 4vw, 48px); }
+  .stage .ghosts { position: absolute; inset: -340px 0 0; z-index: 0; }
+  .stage .front { position: absolute; inset: 0; z-index: 1; align-items: flex-end; }
+  .front .b { display: grid; justify-items: center; align-content: end; padding-bottom: clamp(14px, 2vw, 24px); }
+  .front .b.pedestal { flex: 1.9; }
+  .front .b.pedestal .thumb { --w: clamp(72px, 9vw, 128px); position: absolute; top: 0; left: 50%; transform: translate(-50%, -62%) rotate(var(--tilt, 0deg)); box-shadow: var(--lift-2); }
+  .front .tag { background: rgb(255 255 255 / 0.85); color: var(--ink); font-size: 13px; font-weight: 700; padding: 6px 12px; border-radius: 99px; margin-bottom: clamp(10px, 2vw, 22px); }
+  .front .figure { color: var(--ink); }
+  .front .sky .figure, .front .sky small { color: var(--ink); }
+  .front .leaf .figure, .front .leaf small { color: var(--ink); }
+  .front small { font-size: 12px; font-weight: 700; color: var(--ink-2); margin-top: 6px; }
+  .floating { position: absolute; z-index: 2; }
+  .f1 { left: 9%; top: 30%; } .f2 { right: 8%; top: 18%; } .f3 { left: 18%; top: -2%; }
+  @media (max-width: 767px) {
+    .f1, .f3 { display: none; } .f2 { right: 4%; top: -6%; }
+    .front .b.side-only { display: none; }
+  }
+
+  section { padding-block: clamp(64px, 9vw, 128px); }
+  .pair { display: grid; gap: 16px; }
+  @media (min-width: 900px) { .pair { grid-template-columns: 1fr 1fr; } }
+  .pair .panel { min-height: clamp(440px, 44vw, 560px); display: flex; flex-direction: column; justify-content: flex-end; gap: 16px; }
+  .cloud { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-bottom: auto; padding-bottom: 32px; }
+  @media (min-width: 900px) { .cloud { position: absolute; inset: 28px 24px auto; padding: 0; } }
+  .cloud span { padding: 8px 14px; border-radius: 99px; font-size: 14px; font-weight: 700; }
+  .sky .cloud span { background: rgb(255 255 255 / 0.3); color: var(--ink); }
+  .sky .cloud span.on { background: var(--ink); color: #fff; }
+  .floater { display: grid; justify-items: center; padding: 8px 0 40px; margin-bottom: auto; }
+  @media (min-width: 900px) { .floater { position: absolute; left: 50%; top: 30%; transform: translate(-50%, -50%); padding: 0; } }
+  .floater .card { box-shadow: var(--lift-2); padding: 14px 16px; display: flex; gap: 12px; align-items: center; border: 0; max-width: 100%; white-space: nowrap; }
+  .floater .card.behind { transform: scale(0.88) translateY(-8px); opacity: 0.6; margin-bottom: -46px; }
+  @media (max-width: 899px) { .floater .card.behind { display: none; } }
+
+  .know { display: grid; gap: 16px; }
+  @media (min-width: 1000px) { .know { grid-template-columns: 0.9fr 1.1fr 0.8fr; } }
+  .know .panel { display: grid; gap: 20px; align-content: start; }
+  .qr { width: 96px; height: 96px; border-radius: 18px; background: var(--ink); display: grid; place-items: center; color: #fff; }
+  .qr .i { width: 64px; height: 64px; stroke-width: 1.5; }
+  .ring { --v: 60; width: 168px; aspect-ratio: 1; border-radius: 50%; background: conic-gradient(var(--leaf) calc(var(--v) * 1%), var(--maybe) 0 calc((var(--v) + 10) * 1%), var(--mist-2) 0); display: grid; place-items: center; }
+  .ring > div { width: 128px; aspect-ratio: 1; border-radius: 50%; background: var(--mist); display: grid; place-items: center; text-align: center; }
+
+  .designs { display: grid; gap: 16px; grid-template-columns: repeat(2, 1fr); }
+  @media (min-width: 1000px) { .designs { grid-template-columns: repeat(4, 1fr); } }
+  .design { display: grid; gap: 14px; text-decoration: none; }
+  .design .ped { border-radius: var(--r-panel) var(--r-panel) 0 0; height: clamp(260px, 30vw, 380px); display: grid; place-items: end center; padding-bottom: 28px; transition: transform var(--d-base) var(--ease); }
+  .design:hover .ped { transform: translateY(-4px); }
+  .design .thumb { --w: clamp(110px, 12vw, 160px); }
+  .design b { font-size: 19px; letter-spacing: -0.01em; }
+
+  .print { display: grid; gap: 32px; align-items: center; }
+  @media (min-width: 900px) { .print { grid-template-columns: 1fr 1.2fr; } }
+  .sheets { display: flex; gap: 18px; align-items: flex-end; justify-content: center; }
+  .sheets figure { display: grid; gap: 8px; justify-items: center; font-size: 13px; font-weight: 700; color: var(--ink-2); }
+  .sheets img { border-radius: 4px; box-shadow: var(--lift-1); object-fit: cover; }
+
+  .closing { display: grid; gap: 40px; }
+  @media (min-width: 900px) { .closing { grid-template-columns: 1fr auto; align-items: end; } }
+  .links { display: grid; grid-template-columns: repeat(3, auto); gap: 8px 48px; font-size: 14px; font-weight: 600; }
+  .links a { text-decoration: none; color: var(--ink-2); } .links a:hover { color: var(--ink); }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand wordmark" href="landing.html" aria-label="Invite Me home">Invite Me</a>
+  <nav class="pillnav" aria-label="Site">
+    <a href="#designs"><i data-i="menu" class="sm"></i><span class="lbl">Designs</span></a>
+    <span class="sep"></span>
+    <button type="button" aria-label="Switch to dark"><i data-i="moon" class="sm"></i></button>
+    <button type="button" aria-label="Language: English. Switch to Sinhala">EN</button>
+  </nav>
+  <div class="end"><a class="btn" href="sign-in.html">Get started</a></div>
+</header>
+
+<main>
+  <div class="hero">
+    <div class="wrap copy">
+      <h1 class="hero-title">One invitation.<br>A link for <span class="sky">every family.</span></h1>
+      <p class="lead">Pick a design, add each family, and send each one a private link on WhatsApp. Watch the replies rise.</p>
+      <a class="btn lg" href="sign-in.html">Make your invitation</a>
+    </div>
+    <div class="stage" aria-hidden="true">
+      <div class="bars ghosts wrap">
+        <span class="b ghost" style="height:18%"></span><span class="b ghost" style="height:62%"></span><span class="b ghost" style="height:46%"></span><span class="b ghost" style="height:34%"></span>
+        <span class="b ghost" style="height:0"></span><span class="b ghost" style="height:0"></span><span class="b ghost" style="height:0"></span>
+        <span class="b ghost" style="height:40%"></span><span class="b ghost" style="height:72%"></span><span class="b ghost" style="height:52%"></span><span class="b ghost" style="height:30%"></span>
+      </div>
+      <div class="bars front rise wrap">
+        <span class="b sky-ghost side-only" style="height:16%"></span>
+        <span class="b sky side-only" style="height:30%"></span>
+        <span class="b leaf side-only" style="height:44%;animation-delay:60ms"></span>
+        <span class="b side-only" style="height:56%;animation-delay:90ms"></span>
+        <span class="b sky pedestal" style="height:50%;animation-delay:120ms"><img class="thumb" style="--tilt:-4deg" src="../assets/presets/th-beira-dusk-dusk.png" alt=""><span class="tag">Beira Dusk</span><span class="figure">58%</span><small>replied</small></span>
+        <span class="b leaf pedestal" style="height:74%;animation-delay:180ms"><img class="thumb" src="../assets/presets/th-golden-caller-ivory.png" alt=""><span class="tag">Golden Caller</span><span class="figure">71%</span><small>replied</small></span>
+        <span class="b pedestal" style="height:62%;animation-delay:240ms"><img class="thumb" style="--tilt:4deg" src="../assets/presets/th-sanni-tiles-teal.png" alt=""><span class="tag">Sanni Tiles</span><span class="figure">64%</span><small>replied</small></span>
+        <span class="b sky side-only" style="height:28%;animation-delay:300ms"></span>
+        <span class="b leaf side-only" style="height:48%;animation-delay:330ms"></span>
+        <span class="b side-only" style="height:36%;animation-delay:360ms"></span>
+        <span class="b sky-ghost side-only" style="height:24%"></span>
+      </div>
+      <div class="floating f1"><div class="note"><span class="row"><i data-i="inbox" class="sm"></i>Box 4821</span><b>Silva family</b><span>opened 25 min ago</span><span class="dot" style="background:var(--sky)"></span></div></div>
+      <div class="floating f2"><div class="note leaf"><span class="row"><i data-i="chart" class="sm"></i>Seats coming</span><b>24 of 40</b><span class="dot" style="background:var(--leaf)"></span></div></div>
+      <div class="floating f3"><div class="note"><span class="row"><i data-i="send" class="sm"></i>Links sent</span><b>30 families</b></div></div>
+    </div>
+  </div>
+
+  <section id="designs" class="wrap" aria-labelledby="pair-title">
+    <h2 id="pair-title" class="sr">How it works</h2>
+    <div class="pair">
+      <article class="panel sky">
+        <div class="cloud" aria-hidden="true">
+          <span>Golden hour</span><span class="on">Dusk</span><span>Ivory</span><span>Rose</span><span>Midnight</span><span>Emerald</span><span>Teal tiles</span><span>Clay tiles</span><span>Red on oatmeal</span><span>Coral and sage</span><span>Music</span>
+        </div>
+        <h3 class="display">Make it yours.</h3>
+        <p class="lead">Four designs, each its own artwork. Change every word, the date, the colours and the time of evening. Changes save as you type.</p>
+        <div><a class="btn" href="presets.html">See the designs</a></div>
+      </article>
+      <article class="panel leaf">
+        <div class="floater" aria-hidden="true">
+          <div class="card behind"><span class="avatar mist">KD</span><span class="title">Kasun &amp; Dilini</span></div>
+          <div class="card"><span class="avatar leaf">SF</span><span><b class="title">Silva family</b><br><span class="meta">4 seats · Hall B, table 4</span></span><span class="box-no">Box 4821</span></div>
+        </div>
+        <h3 class="display">A box number for every family.</h3>
+        <p class="lead">Each family opens only their own page: their names, their seats, their table. Turn a link off and it stops working at once.</p>
+        <div><a class="btn" href="guests.html">See the guest list</a></div>
+      </article>
+    </div>
+  </section>
+
+  <section class="wrap" aria-labelledby="know-title">
+    <div class="know">
+      <div class="panel soft-leaf">
+        <h2 id="know-title" class="display">Know who is coming. Without asking.</h2>
+        <p class="lead">Replies arrive in each family’s box and the count updates on its own.</p>
+        <div class="row" style="--gap:16px"><span class="qr"><i data-i="qr"></i></span><p class="meta" style="max-width:22ch">Guests need no app. They open the link from WhatsApp.</p></div>
+      </div>
+      <div class="card">
+        <div class="row spread"><b class="title">Replies this week</b><span class="segmented" data-toggle-group><button type="button" aria-pressed="true">Days</button><button type="button" aria-pressed="false">Weeks</button></span></div>
+        <div class="spark" style="margin-top:24px" aria-label="Replies per day: Mon 3, Tue 5, Wed 2, Thu 6, Fri 8, Sat 4, Sun 2">
+          <span style="height:60%"><i style="height:40%"></i></span><span style="height:80%"><i style="height:62%"></i></span><span style="height:40%"><i style="height:26%"></i></span><span style="height:86%"><i style="height:74%"></i></span><span style="height:100%"><i style="height:92%"></i></span><span style="height:66%"><i style="height:48%"></i></span><span style="height:44%"><i style="height:24%"></i></span>
+        </div>
+        <div class="spark-labels"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span></div>
+        <div class="stack" style="--gap:8px;margin-top:20px">
+          <div class="guest"><span class="avatar leaf">AN</span><span class="who"><b>Aunty Nirmala is coming.</b><span>2 seats · 2 min ago</span></span><span class="box-no">4822</span></div>
+          <div class="guest"><span class="avatar maybe">JF</span><span class="who"><b>Jayasinghe family might come.</b><span>5 seats · 1 h ago</span></span><span class="box-no">4827</span></div>
+        </div>
+      </div>
+      <div class="card mist" style="display:grid;justify-items:center;align-content:center;gap:16px">
+        <div class="ring" style="--v:60" role="img" aria-label="24 of 40 seats coming, 4 maybe"><div><span><b class="figure">24</b><br><span class="meta">of 40 seats</span></span></div></div>
+        <div class="meter" style="width:100%"><div class="legend" style="justify-content:center"><span><i class="key" style="background:var(--leaf)"></i>Coming <b>24</b></span><span><i class="key" style="background:var(--maybe)"></i>Maybe <b>4</b></span><span><i class="key" style="background:var(--mist-2)"></i>Waiting <b>12</b></span></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap" aria-labelledby="designs-title">
+    <div class="row spread" style="margin-bottom:40px;align-items:end">
+      <h2 id="designs-title" class="display" style="max-width:14ch">A design for every kind of joy.</h2>
+      <a class="btn secondary" href="presets.html">Compare designs</a>
+    </div>
+    <div class="designs">
+      <a class="design" href="presets.html#golden"><div class="ped" style="background:var(--leaf-soft)"><img class="thumb" src="../assets/presets/th-golden-caller-ivory.png" alt="Traditional Golden Caller design for Binuri and Sameera"></div><b>Traditional Golden Caller</b><span class="meta">Ivory paper and a gold mandala.</span></a>
+      <a class="design" href="presets.html#beira"><div class="ped" style="background:var(--sky-soft)"><img class="thumb" src="../assets/presets/th-beira-dusk-dusk.png" alt="Beira Dusk design"></div><b>Beira Dusk</b><span class="meta">A sunset over Beira Lake.</span></a>
+      <a class="design" href="presets.html#ceylon"><div class="ped" style="background:var(--mist)"><img class="thumb" src="../assets/presets/th-ceylon-block-print-crimson.png" alt="Ceylon Block Print design"></div><b>Ceylon Block Print</b><span class="meta">Island motifs in red ink.</span></a>
+      <a class="design" href="presets.html#sanni"><div class="ped" style="background:var(--sky-soft)"><img class="thumb" src="../assets/presets/th-sanni-tiles-teal.png" alt="Sanni Tiles design"></div><b>Sanni Tiles</b><span class="meta">Heavy capitals over flat-colour tiles.</span></a>
+    </div>
+  </section>
+
+  <section class="wrap" aria-labelledby="print-title">
+    <div class="print">
+      <div class="stack" style="--gap:18px">
+        <h2 id="print-title" class="display">Print a card for the elders.</h2>
+        <p class="lead">A6 card, A5 invitation or A4 poster, saved as a PDF with each family’s name. Crop marks when the printer asks.</p>
+        <div><a class="btn secondary" href="print.html">See print options</a></div>
+      </div>
+      <div class="sheets">
+        <figure><img src="../assets/presets/th-golden-caller-ivory.png" alt="A6 card" width="105" height="187"><figcaption>A6</figcaption></figure>
+        <figure><img src="../assets/presets/th-golden-caller-ivory.png" alt="A5 invitation" width="148" height="263"><figcaption>A5</figcaption></figure>
+        <figure><img src="../assets/presets/th-golden-caller-ivory.png" alt="A4 poster" width="210" height="373"><figcaption>A4</figcaption></figure>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap closing">
+    <div class="stack" style="--gap:20px">
+      <h2 class="display" style="max-width:12ch">Send the first link tonight.</h2>
+      <div class="row"><a class="btn lg" href="sign-in.html">Make your invitation</a><span class="meta">Sign in with Google or GitHub.</span></div>
+    </div>
+    <nav class="links" aria-label="Footer">
+      <a href="presets.html">Designs</a><a href="#">About</a><a href="#">Privacy</a>
+      <a href="guests.html">Guest list</a><a href="#">Help</a><a href="#">Terms</a>
+      <a href="print.html">Printing</a><a href="#">සිංහල</a><a href="#">Source</a>
+    </nav>
+  </div>
+  <p class="big wordmark" aria-hidden="true">Invite Me</p>
+</footer>
+<script src="../ui.js"></script>
+</body>
+</html>

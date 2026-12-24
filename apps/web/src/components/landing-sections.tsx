@@ -374,6 +374,8 @@ const FOOTER_PAGES = [
   { label: "Designs", to: "/designs" },
   { label: "Guest list", to: "/", hash: "manage" },
   { label: "Sign in", to: "/login" },
+  { label: "Privacy policy", to: "/privacy" },
+  { label: "Terms of use", to: "/terms" },
 ] as const satisfies readonly { label: string; to: string; hash?: string }[];
 
 export function SiteFooter() {

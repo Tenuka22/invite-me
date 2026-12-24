@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guests · Binuri &amp; Sameera · Invite Me</title>
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="../ui.css">
+<style>
+  .back { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin-top: 8px; font-size: 15px; font-weight: 700; color: var(--ink-2); text-decoration: none; justify-self: start; border-radius: 99px; }
+  .back:hover { color: var(--ink); }
+
+  .page-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 16px 24px; margin-top: 12px; }
+  .page-head h1 { font-size: clamp(2.25rem, 4.5vw, 3.5rem); line-height: 1.02; letter-spacing: -0.03em; font-weight: 600; }
+  .page-head .meta { margin-top: 10px; }
+  .page-head .acts { display: flex; flex-wrap: wrap; gap: 10px; }
+
+  .tabs { margin-top: 20px; }
+
+  .toolbar { display: grid; gap: 14px; margin-top: 24px; }
+  .toolbar-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; }
+  .search { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 16px; border: 1px solid var(--line); border-radius: 99px; background: var(--paper); flex: 1 1 320px; max-width: 460px; }
+  .search .i { width: 18px; height: 18px; color: var(--ink-2); flex: none; }
+  .search input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; font: inherit; font-size: 16px; color: var(--ink); }
+  .search:focus-within { border-color: var(--ink); }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+
+  /* Desktop table, tablet and phone list */
+  .table-wrap { margin-top: 20px; }
+  .table td.num { text-align: right; font-variant-numeric: tabular-nums; }
+  .fam { display: flex; align-items: center; gap: 12px; min-width: 0; }
+  .fam b { font-size: 15px; font-weight: 700; white-space: nowrap; }
+  .fam .box-no { margin-top: 4px; justify-self: start; }
+  .fam .who { min-width: 0; display: grid; gap: 4px; }
+  .table td.acts { white-space: nowrap; }
+  .table td.acts { position: relative; }
+  .table td.acts .btn.sm { margin-right: 6px; }
+  .table td.acts .more { position: relative; display: inline-block; }
+  .table td.acts .more-menu { position: absolute; right: 0; top: calc(100% + 6px); z-index: 20; min-width: 220px; }
+  .table td.acts .btn.icon { width: 36px; height: 36px; }
+  .table td.acts .more-menu.open-static { display: grid; }
+  .table .muted { color: var(--ink-2); }
+  .table tr.is-off td { color: var(--ink-2); }
+
+  .list { display: none; list-style: none; margin: 20px 0 0; padding: 0 0 140px; gap: 10px; }
+  .list .guest { grid-template-columns: auto minmax(0, 1fr) auto; }
+  .list .guest .who b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .list .guest .tags { align-items: center; }
+  .list .guest .meta-line { font-size: 13px; color: var(--ink-2); }
+  .list .guest .acts .btn.icon { width: 44px; height: 44px; }
+
+  .dock { display: none; }
+
+  @media (max-width: 1023px) {
+    .table-wrap { display: none; }
+    .list { display: grid; }
+    .dock { display: flex; position: fixed; left: 12px; right: 12px; bottom: calc(76px + env(safe-area-inset-bottom)); z-index: 30; }
+    .dock .btn { flex: 1 1 auto; min-height: 52px; box-shadow: var(--lift-2); }
+  }
+
+  @media (max-width: 767px) {
+    .page-head .acts { width: 100%; }
+    .page-head .acts .btn { flex: 1 1 auto; }
+    .search { flex: 1 1 100%; max-width: none; }
+    .topbar .end .btn { width: 44px; padding: 0; }
+    .topbar .end .btn .lbl { display: none; }
+  }
+
+  @media (min-width: 1024px) {
+    .list { display: none !important; }
+  }
+</style>
+</head>
+<body class="has-tabbar">
+<header class="topbar">
+  <a class="brand wordmark" href="dashboard.html" aria-label="Invite Me home">Invite Me</a>
+  <nav class="pillnav" aria-label="App">
+    <a href="dashboard.html"><i data-i="home" class="sm"></i><span class="lbl">Home</span></a>
+    <a href="invitations.html" aria-current="page"><i data-i="inbox" class="sm"></i><span class="lbl">Invitations</span></a>
+    <a href="#"><i data-i="user" class="sm"></i><span class="lbl">Profile</span></a>
+  </nav>
+  <div class="end"><a class="btn" href="new.html"><i data-i="plus" class="sm"></i><span class="lbl">New invitation</span></a></div>
+</header>
+
+<main class="wrap">
+  <a class="back" href="invitation.html"><i data-i="arrow-left" class="sm"></i>Binuri &amp; Sameera</a>
+
+  <div class="page-head">
+    <div>
+      <h1 class="display">Guests</h1>
+      <p class="meta">32 families, 40 seats. Each family gets its own box number and link.</p>
+    </div>
+    <div class="acts">
+      <button type="button" class="btn" data-open="add-dialog"><i data-i="plus" class="sm"></i>Add a family</button>
+    </div>
+  </div>
+
+  <nav class="tabs" aria-label="Invitation sections">
+    <a href="invitation.html">Overview</a>
+    <a href="guests.html" aria-current="page">Guests</a>
+    <a href="editor.html">Design</a>
+    <a href="print.html">Print</a>
+  </nav>
+
+  <div class="toolbar">
+    <div class="toolbar-row">
+      <label class="search">
+        <i data-i="search" class="i"></i>
+        <span class="sr">Search guests</span>
+        <input type="search" placeholder="Search by name or box number" id="guest-search">
+      </label>
+      <div class="segmented" role="group" aria-label="Side">
+        <button type="button" aria-pressed="true">Bride's side</button>
+        <button type="button" aria-pressed="false">Groom's side</button>
+      </div>
+    </div>
+    <div class="chips" role="group" aria-label="Filter guests">
+      <button type="button" class="chip" aria-pressed="true">All <span class="n">32</span></button>
+      <button type="button" class="chip" aria-pressed="false">Coming <span class="n">18</span></button>
+      <button type="button" class="chip" aria-pressed="false">Maybe <span class="n">3</span></button>
+      <button type="button" class="chip" aria-pressed="false">Can't come <span class="n">3</span></button>
+      <button type="button" class="chip" aria-pressed="false">No reply <span class="n">6</span></button>
+      <button type="button" class="chip" aria-pressed="false">Not sent <span class="n">2</span></button>
+    </div>
+  </div>
+
+  <div class="table-wrap">
+    <table class="table" aria-label="Guest families">
+      <thead>
+        <tr>
+          <th scope="col">Family</th>
+          <th scope="col" class="r">Seats</th>
+          <th scope="col">Status</th>
+          <th scope="col">Last activity</th>
+          <th scope="col">Side</th>
+          <th scope="col"><span class="sr">Actions</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><div class="fam"><span class="avatar mist">SF</span><div class="who"><b>Silva family</b><span class="box-no">4821</span></div></div></td>
+          <td class="r num">4</td>
+          <td><span class="status coming"><i data-i="check" class="i"></i>Coming</span></td>
+          <td class="muted">Opened 25 min ago</td>
+          <td>Bride's</td>
+          <td class="acts"><button type="button" class="btn sm quiet" data-toast="Link copied|Paste it into WhatsApp for the Silva family."><i data-i="copy" class="sm"></i>Copy link</button><button type="button" class="btn icon quiet" aria-label="More for Silva family" data-open="menu-4821" aria-haspopup="menu" aria-controls="menu-4821"><i data-i="more"></i></button></td>
+        </tr>
+        <tr>
+          <td><div class="fam"><span class="avatar leaf">NA</span><div class="who"><b>Aunty Nirmala</b><span class="box-no">4822</span></div></div></td>
+          <td class="r num">2</td>
+          <td><span class="status coming"><i data-i="check" class="i"></i>Coming</span></td>
+          <td class="muted">Replied 2 min ago</td>
+          <td>Groom's</td>
+          <td class="acts"><button type="button" class="btn sm quiet" data-toast="Link copied|Paste it into WhatsApp for Aunty Nirmala."><i data-i="copy" class="sm"></i>Copy link</button><button type="button" class="btn icon quiet" aria-label="More for Aunty Nirmala" data-open="menu-4822" aria-haspopup="menu" aria-controls="menu-4822"><i data-i="more"></i></button></td>
+        </tr>
+        <tr>
+          <td><div class="fam"><span class="avatar sky">NP</span><div class="who"><b>Nimal &amp; Dilani Perera</b><span class="box-no">4823</span></div></div></td>
+          <td class="r num">2</td>
+          <td><span class="status opened"><i data-i="eye" class="i"></i>Opened, no reply</span></td>
+          <td class="muted">Opened 3 h ago</td>
+          <td>Bride's</td>
+          <td class="acts"><button type="button" class="btn sm quiet" data-toast="Link copied|Paste it into WhatsApp for Nimal and Dilani."><i data-i="copy" class="sm"></i>Copy link</button><span class="more"><button type="button" class="btn icon quiet" aria-label="More for Nimal and Dilani Perera" aria-haspopup="menu" aria-expanded="true" aria-controls="menu-4823" data-open="menu-4823"><i data-i="more"></i></button>
+            <div class="menu more-menu open-static" id="menu-4823" role="menu">
+              <button type="button" role="menuitem" data-toast="Opening WhatsApp|The Perera family's link is ready to send."><i data-i="whatsapp" class="sm"></i>Share on WhatsApp</button>
+              <button type="button" role="menuitem" data-toast="Link copied|Paste it into WhatsApp for Nimal and Dilani."><i data-i="copy" class="sm"></i>Copy link</button>
+              <a role="menuitem" href="guest.html"><i data-i="link" class="sm"></i>Show link</a>
+              <a role="menuitem" href="print.html"><i data-i="printer" class="sm"></i>Print their card</a>
+              <hr>
+              <button type="button" role="menuitem" class="danger" data-toast="Link turned off|Nimal and Dilani can no longer open the invitation."><i data-i="link-off" class="sm"></i>Turn off link</button>
+            </div>
+          </span></td>
+        </tr>
+        <tr>
+          <td><div class="fam"><span class="avatar mist">MF</span><div class="who"><b>Mahesh Fernando</b><span class="box-no">4824</span></div></div></td>
+          <td class="r num">1</td>
+          <td><span class="status"><i data-i="send" class="i"></i>Not sent</span></td>
+          <td class="muted">Added 4 days ago</td>
+          <td>Groom's</td>
+          <td class="acts"><button type="button" class="btn sm" data-toast="Link ready|Open WhatsApp to send Mahesh his link."><i data-i="send" class="sm"></i>Send link</button><button type="button" class="btn icon quiet" aria-label="More for Mahesh Fernando" data-open="menu-4824" aria-haspopup="menu" aria-controls="menu-4824"><i data-i="more"></i></button></td>
+        </tr>
+        <tr>
+          <td><div class="fam"><span class="avatar declined">AK</span><div class="who"><b>Aunty Kumari</b><span class="box-no">4825</span></div></div></td>
+          <td class="r num">1</td>
+          <td><span class="status declined"><i data-i="x" class="i"></i>Can't come</span></td>
+          <td class="muted">Replied yesterday</td>
+          <td>Bride's</td>
+          <td class="acts"><button type="button" class="btn sm quiet" data-toast="Link copied|Paste it into WhatsApp for Aunty Kumari."><i data-i="copy" class="sm"></i>Copy link</button><button type="button" class="btn icon quiet" aria-label="More for Aunty Kumari" data-open="menu-4825" aria-haspopup="menu" aria-controls="menu-4825"><i data-i="more"></i></button></td>
+        </tr>
+        <tr>
+          <td><div class="fam"><span class="avatar mist">KD</span><div class="who"><b>Kasun &amp; Dilini</b><span class="box-no">4826</span></div></div></td>
+          <td class="r num">2</td>
+          <td><span class="status"><i data-i="mail" class="i"></i>Not opened</span></td>
+          <td class="muted">Shared 2 days ago</td>
+          <td>Groom's</td>
+          <td class="acts"><button type="button" class="btn sm quiet" data-toast="Link copied|Paste it into WhatsApp for Kasun and Dilini."><i data-i="copy" class="sm"></i>Copy link</button><button type="button" class="btn icon quiet" aria-label="More for Kasun and Dilini" data-open="menu-4826" aria-haspopup="menu" aria-controls="menu-4826"><i data-i="more"></i></button></td>
+        </tr>
+        <tr>
+          <td><div class="fam"><span class="avatar maybe">JF</span><div class="who"><b>Jayasinghe family</b><span class="box-no">4827</span></div></div></td>
+          <td class="r num">5</td>
+          <td><span class="status maybe"><i data-i="clock" class="i"></i>Maybe</span></td>
+          <td class="muted">Replied 1 h ago</td>
+          <td>Bride's</td>
+          <td class="acts"><button type="button" class="btn sm quiet" data-toast="Link copied|Paste it into WhatsApp for the Jayasinghe family."><i data-i="copy" class="sm"></i>Copy link</button><button type="button" class="btn icon quiet" aria-label="More for Jayasinghe family" data-open="menu-4827" aria-haspopup="menu" aria-controls="menu-4827"><i data-i="more"></i></button></td>
+        </tr>
+        <tr>
+          <td><div class="fam"><span class="avatar leaf">RF</span><div class="who"><b>Ravindu Fernando</b><span class="box-no">4828</span></div></div></td>
+          <td class="r num">1</td>
+          <td><span class="status coming"><i data-i="check" class="i"></i>Coming</span></td>
+          <td class="muted">Replied last week</td>
+          <td>Groom's</td>
+          <td class="acts"><button type="button" class="btn sm quiet" data-toast="Link copied|Paste it into WhatsApp for Ravindu."><i data-i="copy" class="sm"></i>Copy link</button><button type="button" class="btn icon quiet" aria-label="More for Ravindu Fernando" data-open="menu-4828" aria-haspopup="menu" aria-controls="menu-4828"><i data-i="more"></i></button></td>
+        </tr>
+        <tr>
+          <td><div class="fam"><span class="avatar sky">WF</span><div class="who"><b>Wickramasinghe family</b><span class="box-no">4829</span></div></div></td>
+          <td class="r num">3</td>
+          <td><span class="status opened"><i data-i="eye" class="i"></i>Opened, no reply</span></td>
+          <td class="muted">Opened last week</td>
+          <td>Bride's</td>
+          <td class="acts"><button type="button" class="btn sm quiet" data-toast="Link copied|Paste it into WhatsApp for the Wickramasinghe family."><i data-i="copy" class="sm"></i>Copy link</button><button type="button" class="btn icon quiet" aria-label="More for Wickramasinghe family" data-open="menu-4829" aria-haspopup="menu" aria-controls="menu-4829"><i data-i="more"></i></button></td>
+        </tr>
+        <tr class="is-off">
+          <td><div class="fam"><span class="avatar mist">GG</span><div class="who"><b>Gunasekara family</b><span class="box-no">4830</span></div></div></td>
+          <td class="r num">2</td>
+          <td><span class="status off"><i data-i="x" class="i"></i>Link turned off</span></td>
+          <td class="muted">Turned off 3 days ago</td>
+          <td>Groom's</td>
+          <td class="acts"><button type="button" class="btn sm" data-toast="Link on|The Gunasekara family's link is live again."><i data-i="check" class="sm"></i>Turn on</button><button type="button" class="btn icon quiet" aria-label="More for Gunasekara family" data-open="menu-4830" aria-haspopup="menu" aria-controls="menu-4830"><i data-i="more"></i></button></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <ul class="list" aria-label="Guest families">
+    <li class="guest">
+      <span class="avatar mist">SF</span>
+      <div class="who"><b>Silva family</b><div class="tags"><span class="box-no">4821</span><span class="status coming"><i data-i="check-circle" class="i"></i>Coming</span></div><span class="meta-line">4 seats · Bride's · Opened 25 min ago</span></div>
+      <div class="acts"><button type="button" class="btn icon quiet" aria-label="Copy link for Silva family" data-toast="Link copied|Paste it into WhatsApp for the Silva family."><i data-i="copy"></i></button></div>
+    </li>
+    <li class="guest">
+      <span class="avatar leaf">NA</span>
+      <div class="who"><b>Aunty Nirmala</b><div class="tags"><span class="box-no">4822</span><span class="status coming"><i data-i="check-circle" class="i"></i>Coming</span></div><span class="meta-line">2 seats · Groom's · Replied 2 min ago</span></div>
+      <div class="acts"><button type="button" class="btn icon quiet" aria-label="Copy link for Aunty Nirmala" data-toast="Link copied|Paste it into WhatsApp for Aunty Nirmala."><i data-i="copy"></i></button></div>
+    </li>
+    <li class="guest">
+      <span class="avatar sky">NP</span>
+      <div class="who"><b>Nimal &amp; Dilani Perera</b><div class="tags"><span class="box-no">4823</span><span class="status opened"><i data-i="eye" class="i"></i>Opened, no reply</span></div><span class="meta-line">2 seats · Bride's · Opened 3 h ago</span></div>
+      <div class="acts"><button type="button" class="btn icon quiet" aria-label="Copy link for Nimal and Dilani Perera" data-toast="Link copied|Paste it into WhatsApp for Nimal and Dilani."><i data-i="copy"></i></button></div>
+    </li>
+    <li class="guest">
+      <span class="avatar mist">MF</span>
+      <div class="who"><b>Mahesh Fernando</b><div class="tags"><span class="box-no">4824</span><span class="status"><i data-i="send" class="i"></i>Not sent</span></div><span class="meta-line">1 seat · Groom's · Added 4 days ago</span></div>
+      <div class="acts"><button type="button" class="btn icon quiet" aria-label="Send link to Mahesh Fernando" data-toast="Link ready|Open WhatsApp to send Mahesh his link."><i data-i="send"></i></button></div>
+    </li>
+    <li class="guest">
+      <span class="avatar declined">AK</span>
+      <div class="who"><b>Aunty Kumari</b><div class="tags"><span class="box-no">4825</span><span class="status declined"><i data-i="x-circle" class="i"></i>Can&rsquo;t come</span></div><span class="meta-line">1 seat · Bride's · Replied yesterday</span></div>
+      <div class="acts"><button type="button" class="btn icon quiet" aria-label="Copy link for Aunty Kumari" data-toast="Link copied|Paste it into WhatsApp for Aunty Kumari."><i data-i="copy"></i></button></div>
+    </li>
+    <li class="guest">
+      <span class="avatar mist">KD</span>
+      <div class="who"><b>Kasun &amp; Dilini</b><div class="tags"><span class="box-no">4826</span><span class="status"><i data-i="mail" class="i"></i>Not opened</span></div><span class="meta-line">2 seats · Groom's · Shared 2 days ago</span></div>
+      <div class="acts"><button type="button" class="btn icon quiet" aria-label="Copy link for Kasun and Dilini" data-toast="Link copied|Paste it into WhatsApp for Kasun and Dilini."><i data-i="copy"></i></button></div>
+    </li>
+    <li class="guest">
+      <span class="avatar maybe">JF</span>
+      <div class="who"><b>Jayasinghe family</b><div class="tags"><span class="box-no">4827</span><span class="status maybe"><i data-i="help" class="i"></i>Maybe</span></div><span class="meta-line">5 seats · Bride's · Replied 1 h ago</span></div>
+      <div class="acts"><button type="button" class="btn icon quiet" aria-label="Copy link for Jayasinghe family" data-toast="Link copied|Paste it into WhatsApp for the Jayasinghe family."><i data-i="copy"></i></button></div>
+    </li>
+    <li class="guest">
+      <span class="avatar leaf">RF</span>
+      <div class="who"><b>Ravindu Fernando</b><div class="tags"><span class="box-no">4828</span><span class="status coming"><i data-i="check-circle" class="i"></i>Coming</span></div><span class="meta-line">1 seat · Groom's · Replied last week</span></div>
+      <div class="acts"><button type="button" class="btn icon quiet" aria-label="Copy link for Ravindu Fernando" data-toast="Link copied|Paste it into WhatsApp for Ravindu."><i data-i="copy"></i></button></div>
+    </li>
+    <li class="guest">
+      <span class="avatar sky">WF</span>
+      <div class="who"><b>Wickramasinghe family</b><div class="tags"><span class="box-no">4829</span><span class="status opened"><i data-i="eye" class="i"></i>Opened, no reply</span></div><span class="meta-line">3 seats · Bride's · Opened last week</span></div>
+      <div class="acts"><button type="button" class="btn icon quiet" aria-label="Copy link for Wickramasinghe family" data-toast="Link copied|Paste it into WhatsApp for the Wickramasinghe family."><i data-i="copy"></i></button></div>
+    </li>
+    <li class="guest">
+      <span class="avatar mist">GG</span>
+      <div class="who"><b>Gunasekara family</b><div class="tags"><span class="box-no">4830</span><span class="status off">Link turned off</span></div><span class="meta-line">2 seats · Groom's · Turned off 3 days ago</span></div>
+      <div class="acts"><button type="button" class="btn icon quiet" aria-label="Turn on link for Gunasekara family" data-toast="Link on|The Gunasekara family's link is live again."><i data-i="check"></i></button></div>
+    </li>
+  </ul>
+
+  <div class="dock">
+    <button type="button" class="btn lg" data-open="add-dialog"><i data-i="plus" class="sm"></i>Add a family</button>
+  </div>
+</main>
+
+<div class="scrim" id="add-dialog" hidden data-overlay>
+  <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="add-title">
+    <header class="sheet-head">
+      <h2 id="add-title" class="title">Add a family</h2>
+      <button type="button" class="btn icon ghost" data-close aria-label="Close"><i data-i="x"></i></button>
+    </header>
+    <div class="fields">
+      <div class="field">
+        <label for="fam-name">Family name</label>
+        <div class="control"><input id="fam-name" type="text" placeholder="Nimal &amp; Dilani Perera" autocomplete="off"></div>
+      </div>
+      <div class="field">
+        <label for="fam-seats">Seats</label>
+        <div class="control"><input id="fam-seats" type="number" min="1" max="12" value="2"></div>
+        <p class="hint">Each family gets a box number when you save.</p>
+      </div>
+      <div class="field">
+        <label for="fam-phone">WhatsApp number</label>
+        <div class="control"><input id="fam-phone" type="tel" placeholder="+94 77 123 4567" autocomplete="tel"></div>
+      </div>
+    </div>
+    <footer class="dialog-foot">
+      <button type="button" class="btn secondary" data-close>Cancel</button>
+      <button type="button" class="btn" data-close data-toast="Family added|Box number assigned. Send the link when you are ready.">Add family</button>
+    </footer>
+  </div>
+</div>
+
+<nav class="tabbar" aria-label="App">
+  <a href="dashboard.html" aria-label="Home"><i data-i="home"></i></a>
+  <a href="invitations.html" aria-current="page"><i data-i="inbox"></i>Invites</a>
+  <a class="new" href="new.html" aria-label="New invitation"><i data-i="plus"></i></a>
+  <a href="#" aria-label="Profile"><i data-i="user"></i></a>
+</nav>
+<script src="../ui.js"></script>
+</body>
+</html>

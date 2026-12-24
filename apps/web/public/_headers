@@ -4,7 +4,14 @@
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
   X-Frame-Options: SAMEORIGIN
+  Content-Security-Policy: frame-ancestors 'self'; base-uri 'none'
+  Cross-Origin-Opener-Policy: same-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=()
+
+# An invitation link is a bearer secret; keep it out of Referer headers and shared caches.
+/i/*
+  Referrer-Policy: no-referrer
+  Cache-Control: private, no-store
 
 # Built files carry a hash in their name, so a browser may keep them for good.
 /assets/*

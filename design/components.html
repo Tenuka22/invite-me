@@ -1,0 +1,687 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Components · Invite Me design</title>
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="ui.css">
+<style>
+  .intro { display: grid; gap: 24px; padding-block: clamp(48px, 7vw, 96px) 32px; }
+  .intro .lead { max-width: 60ch; }
+  .jump { position: sticky; top: var(--nav-h); z-index: 20; background: color-mix(in srgb, var(--paper) 94%, transparent); backdrop-filter: blur(10px); border-block: 1px solid var(--line); }
+  .jump .wrap { display: flex; gap: 8px; overflow-x: auto; padding-block: 12px; scrollbar-width: none; }
+  .jump a { flex: none; display: inline-flex; align-items: center; min-height: 40px; padding: 0 14px; border-radius: var(--r-chip); background: var(--mist); color: var(--ink); text-decoration: none; font-size: 14px; font-weight: 600; }
+  .jump a:hover { background: var(--mist-2); }
+  .jump a:focus-visible, .btn:focus-visible, .chip:focus-visible, .segmented button:focus-visible, .switch:focus-visible, .tabs a:focus-visible, .step:focus-visible, .guest:focus-visible { outline: 3px solid var(--sky-deep); outline-offset: 3px; }
+  .sec { padding-block: clamp(56px, 7vw, 96px); border-top: 1px solid var(--line); scroll-margin-top: calc(var(--nav-h) + 64px); }
+  .sec-head { display: grid; gap: 12px; margin-bottom: 36px; }
+  .sec-head .lead { max-width: 60ch; }
+  .sub { margin: 44px 0 16px; }
+  .sub:first-of-type { margin-top: 0; }
+  .cap { font-size: 14px; color: var(--ink-2); margin: 0; }
+  .grid-2 { display: grid; gap: 24px; }
+  @media (min-width: 900px) { .grid-2 { grid-template-columns: 1fr 1fr; } }
+  .stage { display: grid; gap: 24px; padding: clamp(24px, 3vw, 36px); border-radius: var(--r-panel); background: var(--mist); }
+  .stage.paper { background: var(--paper); border: 1px solid var(--line); }
+
+  /* Button matrix */
+  .bm { width: 100%; border-collapse: separate; border-spacing: 0 12px; }
+  .bm th { text-align: left; font-size: 13px; font-weight: 700; color: var(--ink-2); padding: 0 12px 0 0; vertical-align: middle; }
+  .bm td { padding: 0 12px 0 0; vertical-align: middle; }
+  .bm th.col { font-size: 13px; }
+  .bm .sz { display: block; font-size: 12px; color: var(--ink-2); font-weight: 500; }
+  .wrapx { overflow-x: auto; }
+  .btn:disabled { opacity: 0.4; cursor: not-allowed; box-shadow: none; transform: none; }
+  .btn.is-hover { --bg: #000; box-shadow: var(--lift-1); }
+  .btn.secondary.is-hover, .btn.ghost.is-hover { --bg: var(--mist); box-shadow: none; }
+  .btn.quiet.is-hover { --bg: var(--mist-2); box-shadow: none; }
+  .btn.light.is-hover { --bg: var(--mist); box-shadow: var(--lift-1); }
+  .btn.danger.is-hover { --bg: #fbd6d2; box-shadow: none; }
+  .btn.is-focus { outline: 3px solid var(--sky-deep); outline-offset: 3px; }
+  .btn.is-pressed { transform: scale(0.97); }
+  .btn.loading { pointer-events: none; }
+  .btn.loading .i { animation: spin 1s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .on-sky { background: var(--sky); color: var(--ink); }
+  .on-sky .lead { color: #16284a; }
+  .btn-on-sky { --bg: #fff; --fg: var(--ink); }
+
+  /* Chip & segment, switch */
+  .chip[aria-pressed="true"] { background: var(--ink); color: #fff; }
+  .chip[aria-pressed="true"] .n { color: #c9ced6; }
+  .chip.is-hover:not([aria-pressed="true"]) { background: var(--mist-2); }
+  .row-wrap { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+  .sw-row { display: flex; align-items: center; gap: 12px; font-size: 15px; font-weight: 600; }
+  .sw-row small { color: var(--ink-2); font-weight: 500; font-size: 14px; }
+
+  /* Status set */
+  .status-grid { display: grid; gap: 12px; grid-template-columns: 1fr; }
+  @media (min-width: 640px) { .status-grid { grid-template-columns: 1fr 1fr; } }
+  .status-row { display: grid; grid-template-columns: 180px 1fr; gap: 12px; align-items: center; padding: 12px 0; border-top: 1px solid var(--line); }
+  .status-row .why { font-size: 14px; color: var(--ink-2); }
+  .status-row code { font: 13px ui-monospace, Consolas, monospace; color: var(--ink-2); }
+
+  /* Fields */
+  .fields { display: grid; gap: 24px; }
+  @media (min-width: 900px) { .fields { grid-template-columns: 1fr 1fr; } }
+  .field .control.is-focus { border-color: var(--sky-deep); box-shadow: 0 0 0 4px var(--sky-soft); }
+  .field.disabled .control { cursor: not-allowed; }
+  .field.invalid .err { margin-top: 2px; }
+  .field.disabled input { cursor: not-allowed; }
+
+  /* Guests and tiles */
+  .guest-list { display: grid; gap: 10px; }
+  .guest.sel-look { border-color: var(--ink); }
+  .guest .who b small { font-weight: 500; color: var(--ink-2); font-size: 13px; margin-left: 6px; }
+  .tiles { display: grid; gap: 14px; }
+  @media (min-width: 900px) { .tiles { grid-template-columns: 1fr 1fr; } }
+  .tile.is-hover { border-color: var(--ink-2); transform: translateY(-2px); }
+
+  /* Date picker */
+  .cal { width: min(100%, 360px); display: grid; gap: 14px; padding: 18px; border-radius: var(--r-card); background: var(--paper); border: 1px solid var(--line); box-shadow: var(--lift-1); }
+  .cal header { display: flex; align-items: center; justify-content: space-between; }
+  .cal header b { font-size: 16px; font-weight: 700; }
+  .cal .icon-btn { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; border: 0; background: var(--mist); cursor: pointer; }
+  .cal .dows, .cal .days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; text-align: center; }
+  .cal .dows span { font-size: 12px; font-weight: 700; color: var(--ink-2); padding: 4px 0; }
+  .cal .d { height: 44px; border-radius: 50%; display: grid; place-items: center; font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; border: 0; background: none; color: var(--ink); cursor: pointer; }
+  .cal .d.muted { color: var(--ink-3); }
+  .cal .d:disabled { color: var(--line-strong); cursor: not-allowed; text-decoration: line-through; }
+  .cal .d.today { box-shadow: inset 0 0 0 1.5px var(--sky-deep); }
+  .cal .d.sel { background: var(--ink); color: #fff; }
+  .cal .d:hover:not(:disabled):not(.sel) { background: var(--mist); }
+  .cal footer { font-size: 13px; color: var(--ink-2); display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+
+  /* Presets */
+  .thumbs { display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-end; }
+  .thumbs figure { margin: 0; display: grid; gap: 10px; }
+  .thumbs figcaption { font-size: 14px; color: var(--ink-2); display: grid; gap: 2px; }
+  .thumbs figcaption b { color: var(--ink); font-size: 15px; }
+  .thumbs img { display: block; border-radius: 8px; box-shadow: var(--lift-1); }
+  .thumbs .sel-ring { outline: 2px solid var(--ink); outline-offset: 4px; border-radius: 8px; }
+
+  /* Phone frame */
+  .phone-wrap { display: flex; flex-wrap: wrap; gap: 32px; align-items: flex-start; }
+  .phone { position: relative; width: 300px; height: 520px; border-radius: 28px; border: 1.5px solid var(--ink); background: var(--paper); overflow: hidden; }
+  .phone .body { padding: 20px 18px; display: grid; gap: 12px; }
+  .phone .tabbar { position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%); display: flex; }
+  .phone .tabbar a { min-width: 44px; height: 44px; padding: 0 10px; font-size: 13px; }
+  .phone .tabbar a[aria-current="page"] { padding: 0 14px; }
+  .phone .tabbar a.new { padding: 0 12px; }
+  .phone .body .guest { padding: 12px; }
+  .phone .body .tile { grid-template-columns: 84px 1fr; }
+  .phone .body .tile .thumb { --w: 64px; }
+
+  /* Overlays */
+  .overlay-demo { position: relative; min-height: 380px; border-radius: var(--r-panel); background: var(--mist); overflow: hidden; display: grid; place-items: center; padding: 20px; }
+  .overlay-demo .scrim { position: absolute; inset: 0; }
+  .overlay-demo .scrim.sheet-on-phone { align-items: end; }
+  .overlay-demo .toasts { position: absolute; right: 16px; bottom: 16px; left: auto; }
+  .toast-stack { display: grid; gap: 10px; justify-items: start; }
+  .menu-row { position: relative; min-height: 300px; }
+  .menu.in-demo { position: absolute; top: 0; left: 0; }
+
+  /* Skeleton, empty, bars */
+  .sk-list { display: grid; gap: 12px; }
+  .sk-line { height: 14px; }
+  .sk-card { height: 88px; border-radius: var(--r-card); }
+  .bars-demo { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; align-items: end; height: 200px; }
+  .bars-demo .b { height: 100%; }
+  .table-demo td .status { font-size: 12px; }
+  .meter { max-width: 520px; }
+  .spark { max-width: 520px; }
+  .note-demo { display: flex; flex-wrap: wrap; gap: 24px; padding: 24px; border-radius: var(--r-panel); background: var(--sky-soft); }
+  .note-demo .note { min-width: 180px; }
+
+  @media (max-width: 767px) {
+    .status-row { grid-template-columns: 1fr; gap: 6px; }
+    .stage { padding: 20px; }
+    .bars-demo { height: 160px; }
+  }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand wordmark" href="index.html" aria-label="Invite Me design home">Invite Me</a>
+  <nav class="pillnav" aria-label="Design files">
+    <a href="foundations.html"><i data-i="palette" class="i sm"></i><span class="lbl">Foundations</span></a>
+    <a href="components.html" aria-current="page"><i data-i="layout" class="i sm"></i><span class="lbl">Components</span></a>
+    <a href="screens.html"><i data-i="menu" class="i sm"></i><span class="lbl">Screens</span></a>
+  </nav>
+  <div class="end"><a class="btn" href="screens/landing.html">Landing</a></div>
+</header>
+
+<div class="jump" role="navigation" aria-label="Component groups">
+  <div class="wrap">
+    <a href="#buttons">Buttons</a>
+    <a href="#chips">Chips and segments</a>
+    <a href="#status">Status</a>
+    <a href="#fields">Fields</a>
+    <a href="#guests">Guests and tiles</a>
+    <a href="#dates">Date picker</a>
+    <a href="#presets">Preset thumbs</a>
+    <a href="#bars">Bars and meters</a>
+    <a href="#overlays">Overlays</a>
+    <a href="#states">Empty and loading</a>
+    <a href="#phone">Phone tab bar</a>
+  </div>
+</div>
+
+<main class="wrap">
+  <header class="intro">
+    <h1 class="hero-title">Components</h1>
+    <p class="lead">The parts the screens are assembled from, each in the states it actually shows. Every control here is real, so press through the matrix and the forms. The states that only appear on hover or focus are drawn with the same classes the screens use.</p>
+  </header>
+
+  <section id="buttons" class="sec">
+    <div class="sec-head">
+      <h2 class="display">Buttons</h2>
+      <p class="lead">Black pill for the main action, white outline for a second one, grey for a quiet one, and a ghost for a tertiary one. Every button is at least 44px tall at its default size, and the small size is for dense tables only.</p>
+    </div>
+    <div class="stage paper wrapx">
+      <table class="bm" aria-label="Button states by size">
+        <thead>
+          <tr>
+            <th></th>
+            <th>Default</th>
+            <th>Hover</th>
+            <th>Focus</th>
+            <th>Pressed</th>
+            <th>Disabled</th>
+            <th>Loading</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">Primary <span class="sz">lg · 52px</span></th>
+            <td><button class="btn lg" type="button">Send invitation</button></td>
+            <td><button class="btn lg is-hover" type="button">Send invitation</button></td>
+            <td><button class="btn lg is-focus" type="button">Send invitation</button></td>
+            <td><button class="btn lg is-pressed" type="button">Send invitation</button></td>
+            <td><button class="btn lg" type="button" disabled>Send invitation</button></td>
+            <td><button class="btn lg loading" type="button"><i data-i="loader" class="i"></i>Sending</button></td>
+          </tr>
+          <tr>
+            <th scope="row">Primary <span class="sz">md · 44px</span></th>
+            <td><button class="btn" type="button">Add a family</button></td>
+            <td><button class="btn is-hover" type="button">Add a family</button></td>
+            <td><button class="btn is-focus" type="button">Add a family</button></td>
+            <td><button class="btn is-pressed" type="button">Add a family</button></td>
+            <td><button class="btn" type="button" disabled>Add a family</button></td>
+            <td><button class="btn loading" type="button"><i data-i="loader" class="i"></i>Saving</button></td>
+          </tr>
+          <tr>
+            <th scope="row">Primary <span class="sz">sm · 36px</span></th>
+            <td><button class="btn sm" type="button">Copy link</button></td>
+            <td><button class="btn sm is-hover" type="button">Copy link</button></td>
+            <td><button class="btn sm is-focus" type="button">Copy link</button></td>
+            <td><button class="btn sm is-pressed" type="button">Copy link</button></td>
+            <td><button class="btn sm" type="button" disabled>Copy link</button></td>
+            <td><button class="btn sm loading" type="button"><i data-i="loader" class="i sm"></i>Copying</button></td>
+          </tr>
+          <tr>
+            <th scope="row">Secondary <span class="sz">md</span></th>
+            <td><button class="btn secondary" type="button">Preview</button></td>
+            <td><button class="btn secondary is-hover" type="button">Preview</button></td>
+            <td><button class="btn secondary is-focus" type="button">Preview</button></td>
+            <td><button class="btn secondary is-pressed" type="button">Preview</button></td>
+            <td><button class="btn secondary" type="button" disabled>Preview</button></td>
+            <td><button class="btn secondary loading" type="button"><i data-i="loader" class="i"></i>Loading</button></td>
+          </tr>
+          <tr>
+            <th scope="row">Quiet <span class="sz">md</span></th>
+            <td><button class="btn quiet" type="button">Edit wording</button></td>
+            <td><button class="btn quiet is-hover" type="button">Edit wording</button></td>
+            <td><button class="btn quiet is-focus" type="button">Edit wording</button></td>
+            <td><button class="btn quiet is-pressed" type="button">Edit wording</button></td>
+            <td><button class="btn quiet" type="button" disabled>Edit wording</button></td>
+            <td><button class="btn quiet loading" type="button"><i data-i="loader" class="i"></i>Loading</button></td>
+          </tr>
+          <tr>
+            <th scope="row">Ghost <span class="sz">md</span></th>
+            <td><button class="btn ghost" type="button">Skip for now</button></td>
+            <td><button class="btn ghost is-hover" type="button">Skip for now</button></td>
+            <td><button class="btn ghost is-focus" type="button">Skip for now</button></td>
+            <td><button class="btn ghost is-pressed" type="button">Skip for now</button></td>
+            <td><button class="btn ghost" type="button" disabled>Skip for now</button></td>
+            <td><button class="btn ghost loading" type="button"><i data-i="loader" class="i"></i>Loading</button></td>
+          </tr>
+          <tr>
+            <th scope="row">Danger <span class="sz">md</span></th>
+            <td><button class="btn danger" type="button">Remove family</button></td>
+            <td><button class="btn danger is-hover" type="button">Remove family</button></td>
+            <td><button class="btn danger is-focus" type="button">Remove family</button></td>
+            <td><button class="btn danger is-pressed" type="button">Remove family</button></td>
+            <td><button class="btn danger" type="button" disabled>Remove family</button></td>
+            <td><button class="btn danger loading" type="button"><i data-i="loader" class="i"></i>Removing</button></td>
+          </tr>
+          <tr>
+            <th scope="row">Icon <span class="sz">44px</span></th>
+            <td><button class="btn icon secondary" type="button" aria-label="Add a seat"><i data-i="plus" class="i"></i></button></td>
+            <td><button class="btn icon secondary is-hover" type="button" aria-label="Add a seat"><i data-i="plus" class="i"></i></button></td>
+            <td><button class="btn icon secondary is-focus" type="button" aria-label="Add a seat"><i data-i="plus" class="i"></i></button></td>
+            <td><button class="btn icon secondary is-pressed" type="button" aria-label="Add a seat"><i data-i="plus" class="i"></i></button></td>
+            <td><button class="btn icon secondary" type="button" disabled aria-label="Add a seat"><i data-i="plus" class="i"></i></button></td>
+            <td><button class="btn icon secondary loading" type="button" aria-label="Saving"><i data-i="loader" class="i"></i></button></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="sub"><h3 class="title">On a sky panel</h3></div>
+    <div class="panel sky on-sky row-wrap" style="gap:16px">
+      <button class="btn btn-on-sky" type="button">Open your invitation</button>
+      <button class="btn light" type="button">Reply now</button>
+      <button class="btn ghost" type="button" style="--fg:#fff">Not now</button>
+    </div>
+    <p class="cap" style="margin-top:12px">Light buttons only sit on a colour panel; on paper use the primary or secondary.</p>
+  </section>
+
+  <section id="chips" class="sec">
+    <div class="sec-head">
+      <h2 class="display">Chips and segments</h2>
+      <p class="lead">Chips filter lists by reply. A pressed chip is ink. A segment switches between two or three views of the same data.</p>
+    </div>
+    <div class="stage">
+      <div class="row-wrap" role="group" aria-label="Filter by reply">
+        <button class="chip" type="button" aria-pressed="true">All <span class="n">40</span></button>
+        <button class="chip" type="button" aria-pressed="false">Coming <span class="n">24</span></button>
+        <button class="chip" type="button" aria-pressed="false">Maybe <span class="n">4</span></button>
+        <button class="chip" type="button" aria-pressed="false">Can’t come <span class="n">3</span></button>
+        <button class="chip" type="button" aria-pressed="false">No reply <span class="n">9</span></button>
+      </div>
+      <div class="row-wrap">
+        <span class="cap" style="min-width:90px">Hover</span>
+        <button class="chip is-hover" type="button" aria-pressed="false">Coming <span class="n">24</span></button>
+        <span class="cap" style="min-width:90px;margin-left:20px">Focus</span>
+        <button class="chip is-focus" type="button" aria-pressed="false" style="outline:3px solid var(--sky-deep);outline-offset:3px">Maybe <span class="n">4</span></button>
+      </div>
+      <div class="row-wrap">
+        <div class="segmented" role="group" aria-label="View">
+          <button type="button" aria-pressed="true">Families</button>
+          <button type="button" aria-pressed="false">Seats</button>
+          <button type="button" aria-pressed="false">Tables</button>
+        </div>
+        <label class="sw-row"><button class="switch" type="button" role="switch" aria-checked="true" aria-label="Link is on"></button> Link on for this family</label>
+        <label class="sw-row"><button class="switch" type="button" role="switch" aria-checked="false" aria-label="Link is off"></button> <span>Link off <small>Nothing opens</small></span></label>
+      </div>
+    </div>
+    <div class="sub"><h3 class="title">Tabs</h3></div>
+    <div class="stage paper">
+      <div class="tabs" role="tablist">
+        <button role="tab" aria-selected="true" type="button">Details</button>
+        <button role="tab" aria-selected="false" type="button">Wording</button>
+        <button role="tab" aria-selected="false" type="button">Guests <span class="n" style="color:var(--ink-2)">40</span></button>
+        <button role="tab" aria-selected="false" type="button">Replies</button>
+      </div>
+    </div>
+    <div class="sub"><h3 class="title">Steps</h3></div>
+    <div class="stage paper">
+      <div class="steps" style="max-width:360px">
+        <a class="step done" href="#fields"><span class="dot"><i data-i="check" class="i sm"></i></span><span>Names<small>Done</small></span></a>
+        <a class="step done" href="#fields"><span class="dot"><i data-i="check" class="i sm"></i></span><span>Date and venue<small>Done</small></span></a>
+        <a class="step error" href="#fields"><span class="dot">!</span><span>Contacts<small>Two numbers need a fix</small></span></a>
+        <a class="step" aria-current="step" href="#fields"><span class="dot">4</span><span>Wording<small>Editing now</small></span></a>
+        <a class="step" href="#fields"><span class="dot">5</span><span>Design and look</span></a>
+      </div>
+    </div>
+  </section>
+
+  <section id="status" class="sec">
+    <div class="sec-head">
+      <h2 class="display">Status</h2>
+      <p class="lead">Seven statuses. Each one carries its icon and its words, so the colour is never the only signal. The host sees these on every guest row, and the guest never sees them.</p>
+    </div>
+    <div class="stage paper">
+      <div class="status-row"><span class="status coming"><i data-i="check-circle" class="i"></i>Coming</span><span class="why">Replied yes. The seat count is set and counted in the 24.</span></div>
+      <div class="status-row"><span class="status maybe"><i data-i="help" class="i"></i>Maybe</span><span class="why">Replied not sure. Counted apart from yes and no.</span></div>
+      <div class="status-row"><span class="status declined"><i data-i="x-circle" class="i"></i>Can’t come</span><span class="why">Replied no. Kept in the list, out of the seat count.</span></div>
+      <div class="status-row"><span class="status opened"><i data-i="eye" class="i"></i>Opened, no reply</span><span class="why">The family opened their page and has not answered yet.</span></div>
+      <div class="status-row"><span class="status"><i data-i="mail" class="i"></i>Not opened</span><span class="why">The link was sent. Nothing has been opened.</span></div>
+      <div class="status-row"><span class="status"><i data-i="send" class="i"></i>Not sent</span><span class="why">No link has gone out to this family yet.</span></div>
+      <div class="status-row"><span class="status off"><i data-i="link-off" class="i"></i>Link turned off</span><span class="why">The box is closed. The page shows a short note, and the replies stay.</span></div>
+    </div>
+    <div class="sub"><h3 class="title">In a row</h3></div>
+    <div class="stage paper">
+      <div class="row-wrap">
+        <span class="box-no">Box 4821</span>
+        <span class="status coming"><i data-i="check-circle" class="i"></i>Coming</span>
+        <span class="status opened"><i data-i="eye" class="i"></i>Opened, no reply</span>
+        <span class="status"><i data-i="send" class="i"></i>Not sent</span>
+      </div>
+    </div>
+  </section>
+
+  <section id="fields" class="sec">
+    <div class="sec-head">
+      <h2 class="display">Fields</h2>
+      <p class="lead">Fields are labelled above the control, and the hint sits under it. A problem shows in words and an outline, and the message says what to do next. Inputs are 16px so phones do not zoom in.</p>
+    </div>
+    <div class="fields">
+      <div class="field">
+        <label for="f-default">Family name</label>
+        <div class="control"><input id="f-default" type="text" value="Silva family"></div>
+        <span class="hint">As the guests know them.</span>
+      </div>
+      <div class="field">
+        <label for="f-focus">Seats</label>
+        <div class="control is-focus"><input id="f-focus" type="number" value="4" min="1"></div>
+        <span class="hint">Include the family. 1 to 20.</span>
+      </div>
+      <div class="field invalid">
+        <label for="f-invalid">WhatsApp number</label>
+        <div class="control"><i data-i="phone" class="i"></i><input id="f-invalid" type="tel" value="077 12"></div>
+        <span class="err"><i data-i="alert" class="i sm"></i>This number is too short. Add the full mobile number.</span>
+      </div>
+      <div class="field disabled">
+        <label for="f-dis">Box number</label>
+        <div class="control"><input id="f-dis" type="text" value="4821" disabled></div>
+        <span class="hint">Made for you. It cannot be changed.</span>
+      </div>
+      <div class="field">
+        <label for="f-search">Find a family</label>
+        <div class="control"><i data-i="search" class="i"></i><input id="f-search" type="search" placeholder="Name or box number"></div>
+      </div>
+      <div class="field">
+        <label for="f-venue">Venue</label>
+        <div class="control"><i data-i="pin" class="i"></i><select id="f-venue"><option>The Kingsbury, Colombo</option><option>Galle Face Hotel</option></select><i data-i="chevron-down" class="i"></i></div>
+      </div>
+      <div class="field" style="grid-column:1 / -1">
+        <label for="f-note">A note for the guests</label>
+        <div class="control" style="align-items:flex-start;padding-top:12px"><textarea id="f-note" rows="3">We’ll come early to help with the poruwa.</textarea></div>
+        <span class="hint">Shown on their page after they reply.</span>
+      </div>
+    </div>
+  </section>
+
+  <section id="guests" class="sec">
+    <div class="sec-head">
+      <h2 class="display">Guests and tiles</h2>
+      <p class="lead">A guest row is one family and one box. The status sits beside the seat count, and the row is the link to the family. Tiles show one invitation with its count of replies.</p>
+    </div>
+    <div class="grid-2">
+      <div class="stage paper guest-list" style="gap:10px">
+        <div class="guest" aria-selected="false" tabindex="0">
+          <span class="avatar leaf">SF</span>
+          <div class="who"><b>Silva family<small>Box 4821</small></b><span>4 seats · Hall B, table 4</span><div class="tags"><span class="status coming"><i data-i="check-circle" class="i"></i>Coming</span></div></div>
+          <div class="acts"><button class="btn icon ghost" type="button" aria-label="More for Silva family"><i data-i="more" class="i"></i></button></div>
+        </div>
+        <div class="guest sel-look" aria-selected="true" tabindex="0">
+          <span class="avatar">AN</span>
+          <div class="who"><b>Aunty Nirmala<small>Box 4822</small></b><span>2 seats · replied 2 min ago</span><div class="tags"><span class="status coming"><i data-i="check-circle" class="i"></i>Coming</span></div></div>
+          <div class="acts"><button class="btn icon ghost" type="button" aria-label="More for Aunty Nirmala"><i data-i="more" class="i"></i></button></div>
+        </div>
+        <div class="guest is-hover" aria-selected="false" tabindex="0">
+          <span class="avatar maybe">JF</span>
+          <div class="who"><b>Jayasinghe family<small>Box 4827</small></b><span>5 seats · replied 1 h ago</span><div class="tags"><span class="status maybe"><i data-i="help" class="i"></i>Maybe</span></div></div>
+          <div class="acts"><button class="btn icon ghost" type="button" aria-label="More for Jayasinghe family"><i data-i="more" class="i"></i></button></div>
+        </div>
+        <div class="guest" aria-selected="false" tabindex="0">
+          <span class="avatar mist">MF</span>
+          <div class="who"><b>Mahesh Fernando<small>Box 4824</small></b><span>1 seat</span><div class="tags"><span class="status"><i data-i="send" class="i"></i>Not sent</span></div></div>
+          <div class="acts"><button class="btn icon ghost" type="button" aria-label="More for Mahesh Fernando"><i data-i="more" class="i"></i></button></div>
+        </div>
+      </div>
+      <div class="stage paper">
+        <p class="cap">Guest row, with a status for each reply state, the sheet in the editor, and a loading placeholder.</p>
+        <div class="guest" aria-selected="false" tabindex="0" style="grid-template-columns:auto 1fr">
+          <span class="avatar sky-ish" style="background:var(--sky-soft);color:var(--sky-ink)">WF</span>
+          <div class="who"><b>Wickramasinghe family<small>Box 4829</small></b><span>3 seats · opened last week</span><div class="tags"><span class="status opened"><i data-i="eye" class="i"></i>Opened, no reply</span></div></div>
+        </div>
+        <div class="sk-list" aria-hidden="true">
+          <div class="sk sk-card"></div>
+          <div class="sk sk-line" style="width:60%"></div>
+        </div>
+      </div>
+    </div>
+    <div class="sub"><h3 class="title">Invitation tiles</h3></div>
+    <div class="tiles">
+      <a class="tile" href="screens/invitation.html">
+        <div class="art"><img class="thumb" src="assets/presets/th-golden-caller-ivory.png" alt="Golden Caller, ivory preset"></div>
+        <div class="body"><b class="title">Binuri &amp; Sameera</b><span class="meta">Sat 23 Jan 2027 · The Kingsbury</span><span class="count">24 coming · 9 no reply</span></div>
+      </a>
+      <a class="tile is-hover" href="screens/invitation.html">
+        <div class="art leaf"><img class="thumb" src="assets/presets/th-beira-dusk-dusk.png" alt="Beira Dusk, dusk preset"></div>
+        <div class="body"><b class="title">Kasun’s 60th</b><span class="meta">Sun 14 Mar 2027 · Galle Face Hotel</span><span class="meta">No guests yet</span></div>
+      </a>
+    </div>
+  </section>
+
+  <section id="dates" class="sec">
+    <div class="sec-head">
+      <h2 class="display">Date picker</h2>
+      <p class="lead">Weeks start on Monday, which is how a Sri Lankan family plans a wedding. Days before today are disabled. The selected day is ink, and today has a ring.</p>
+    </div>
+    <div class="stage paper" style="grid-template-columns:1fr">
+      <div class="cal" id="cal" aria-label="Pick the wedding date">
+        <header>
+          <button class="icon-btn" type="button" aria-label="Previous month"><i data-i="chevron-left" class="i"></i></button>
+          <b>January 2027</b>
+          <button class="icon-btn" type="button" aria-label="Next month"><i data-i="chevron-right" class="i"></i></button>
+        </header>
+        <div class="dows"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span></div>
+        <div class="days" id="cal-days"></div>
+        <footer><span class="status coming"><i data-i="calendar" class="i"></i>Saturday 23 January</span><span>Greyed days are before the wedding’s booking window.</span></footer>
+      </div>
+    </div>
+  </section>
+
+  <section id="presets" class="sec">
+    <div class="sec-head">
+      <h2 class="display">Preset thumbs</h2>
+      <p class="lead">Each preset draws its own edges and colour. A thumb is shown at three sizes: 96px in a list, 160px in a grid, 240px on a detail page. The ring marks the chosen one.</p>
+    </div>
+    <div class="stage paper">
+      <div class="thumbs">
+        <figure><img src="assets/presets/th-golden-caller-ivory.png" width="96" height="171" alt="Golden Caller, ivory" style="width:96px;height:auto"><figcaption><b>Golden Caller</b>Ivory · 96px</figcaption></figure>
+        <figure><img src="assets/presets/th-golden-caller-midnight.png" width="160" height="284" alt="Golden Caller, midnight" style="width:160px;height:auto" class="sel-ring"><figcaption><b>Golden Caller</b>Midnight · 160px, chosen</figcaption></figure>
+        <figure><img src="assets/presets/th-beira-dusk-dusk.png" width="240" height="427" alt="Beira Dusk, dusk" style="width:240px;height:auto"><figcaption><b>Beira Dusk</b>Dusk · 240px</figcaption></figure>
+        <figure><img src="assets/presets/th-beira-dusk-golden.png" width="160" height="284" alt="Beira Dusk, golden" style="width:160px;height:auto"><figcaption><b>Beira Dusk</b>Golden · 160px</figcaption></figure>
+        <figure><img src="assets/presets/th-ceylon-block-print-crimson.png" width="96" height="171" alt="Ceylon Block Print, crimson" style="width:96px;height:auto"><figcaption><b>Ceylon Block Print</b>Crimson · 96px</figcaption></figure>
+        <figure><img src="assets/presets/th-sanni-tiles-teal.png" width="160" height="284" alt="Sanni Tiles, teal" style="width:160px;height:auto"><figcaption><b>Sanni Tiles</b>Teal · 160px</figcaption></figure>
+      </div>
+    </div>
+  </section>
+
+  <section id="bars" class="sec">
+    <div class="sec-head">
+      <h2 class="display">Bars and meters</h2>
+      <p class="lead">Reply bars are the only chart on the reply side. A meter splits the seats by status, and a spark shows replies per day.</p>
+    </div>
+    <div class="grid-2">
+      <div class="stage paper">
+        <p class="cap">Reply bars, out of 40 seats</p>
+        <div class="bars-demo bars rise" style="align-items:flex-end">
+          <span class="b leaf" style="height:60%"></span>
+          <span class="b maybe" style="height:10%;background:var(--maybe)"></span>
+          <span class="b" style="height:7.5%;background:var(--declined)"></span>
+          <span class="b" style="height:22.5%"></span>
+        </div>
+        <div class="row-wrap cap" style="gap:18px"><span>24 coming</span><span>4 maybe</span><span>3 can’t come</span><span>9 no reply</span></div>
+      </div>
+      <div class="stage paper">
+        <p class="cap">Meter, seats by reply</p>
+        <div class="meter">
+          <div class="track" role="img" aria-label="24 coming, 4 maybe, 3 can’t come, 9 no reply, out of 40">
+            <i style="width:60%;background:var(--leaf)"></i><i style="width:10%;background:var(--maybe)"></i><i style="width:7.5%;background:var(--declined)"></i><i style="width:22.5%;background:var(--bar)"></i>
+          </div>
+          <div class="legend">
+            <span><span class="key" style="background:var(--leaf)"></span>Coming <b>24</b></span>
+            <span><span class="key" style="background:var(--maybe)"></span>Maybe <b>4</b></span>
+            <span><span class="key" style="background:var(--declined)"></span>Can’t come <b>3</b></span>
+            <span><span class="key" style="background:var(--bar)"></span>No reply <b>9</b></span>
+          </div>
+        </div>
+        <p class="cap" style="margin-top:24px">Replies per day</p>
+        <div class="spark" aria-hidden="true">
+          <span style="height:30%"><i style="height:100%"></i></span>
+          <span style="height:55%"><i style="height:100%"></i></span>
+          <span style="height:20%"><i style="height:100%"></i></span>
+          <span style="height:80%"><i style="height:100%"></i></span>
+          <span style="height:45%"><i style="height:100%"></i></span>
+          <span style="height:95%"><i style="height:100%"></i></span>
+          <span style="height:60%"><i style="height:100%"></i></span>
+        </div>
+        <div class="spark-labels"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span></div>
+      </div>
+    </div>
+    <div class="sub"><h3 class="title">Table</h3></div>
+    <div class="stage paper wrapx" style="padding:0;background:none;border:0">
+      <table class="table table-demo">
+        <thead><tr><th>Family</th><th>Seats</th><th>Status</th><th class="r">Box</th></tr></thead>
+        <tbody>
+          <tr><td>Silva family</td><td class="num">4</td><td><span class="status coming"><i data-i="check-circle" class="i"></i>Coming</span></td><td class="r"><span class="box-no">4821</span></td></tr>
+          <tr><td>Nimal &amp; Dilani Perera</td><td class="num">2</td><td><span class="status opened"><i data-i="eye" class="i"></i>Opened, no reply</span></td><td class="r"><span class="box-no">4823</span></td></tr>
+          <tr><td>Mahesh Fernando</td><td class="num">1</td><td><span class="status"><i data-i="send" class="i"></i>Not sent</span></td><td class="r"><span class="box-no">4824</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="sub"><h3 class="title">Notes</h3></div>
+    <div class="note-demo">
+      <div class="note"><span class="dot" style="background:var(--leaf)"></span><b>24</b>coming</div>
+      <div class="note leaf"><span class="dot" style="background:var(--sky)"></span><b>30</b>links sent</div>
+      <div class="note"><span class="dot" style="background:var(--maybe)"></span><b>38</b>days to go</div>
+    </div>
+    <p class="cap" style="margin-top:12px">Floating notes sit over a panel with one lift. Use them for a single number, and at most three per panel.</p>
+  </section>
+
+  <section id="overlays" class="sec">
+    <div class="sec-head">
+      <h2 class="display">Overlays</h2>
+      <p class="lead">A dialog for a decision, a sheet for a phone choice, a menu for a row, and a toast for something that already happened. Toasts can be undone.</p>
+    </div>
+    <div class="grid-2">
+      <div class="overlay-demo">
+        <div class="dialog" role="dialog" aria-label="Remove a family" style="position:relative;width:min(100%,400px)">
+          <header><b class="title">Remove Mahesh Fernando?</b></header>
+          <p class="meta" style="margin:0">Box 4824 stops working. Nothing already sent is recalled.</p>
+          <footer><button class="btn secondary" type="button">Keep family</button><button class="btn danger" type="button">Remove</button></footer>
+        </div>
+      </div>
+      <div class="overlay-demo">
+        <div class="sheet" role="dialog" aria-label="Share this box" style="width:100%;max-width:360px">
+          <div class="grabber" aria-hidden="true"></div>
+          <b class="title">Share box 4821</b>
+          <button class="btn" type="button"><i data-i="whatsapp" class="i"></i>Send on WhatsApp</button>
+          <button class="btn secondary" type="button"><i data-i="copy" class="i"></i>Copy link</button>
+          <button class="btn ghost" type="button">Cancel</button>
+        </div>
+      </div>
+    </div>
+    <div class="grid-2" style="margin-top:24px">
+      <div class="stage paper menu-row">
+        <div class="menu in-demo" role="menu" aria-label="Guest actions">
+          <button role="menuitem" type="button"><i data-i="pencil" class="i"></i>Edit family</button>
+          <button role="menuitem" type="button"><i data-i="copy" class="i"></i>Copy link</button>
+          <button role="menuitem" type="button"><i data-i="send" class="i"></i>Send again</button>
+          <hr>
+          <button role="menuitem" type="button" class="danger"><i data-i="trash" class="i"></i>Remove family</button>
+        </div>
+      </div>
+      <div class="stage paper">
+        <p class="cap">Toasts. The action is text, and the message is short.</p>
+        <div class="toast-stack">
+          <div class="toast ok" role="status"><i data-i="check-circle" class="i"></i><div><b>Link sent to Silva family</b><p>WhatsApp opened with their box.</p></div><button class="act" type="button">Undo</button></div>
+          <div class="toast err" role="alert"><i data-i="alert" class="i"></i><div><b>Couldn’t send to Mahesh</b><p>Check the number and try again.</p></div><button class="act" type="button">Retry</button></div>
+          <div class="toast info" role="status"><i data-i="info" class="i"></i><div><b>Link turned off</b><p>Nothing opens for box 4825 now.</p></div><button class="act" type="button">Undo</button></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="states" class="sec">
+    <div class="sec-head">
+      <h2 class="display">Empty and loading</h2>
+      <p class="lead">An empty state says what to do next and gives one button. A loading list keeps its shape, so nothing jumps when it arrives.</p>
+    </div>
+    <div class="grid-2">
+      <div class="empty">
+        <div class="bars" aria-hidden="true" style="width:160px;height:64px"><span class="b" style="height:40%"></span><span class="b" style="height:70%"></span><span class="b" style="height:25%"></span><span class="b" style="height:55%"></span></div>
+        <b class="title">No replies yet</b>
+        <p>Send a family their link on WhatsApp, and their reply will show up here in their own row.</p>
+        <a class="btn" href="screens/guests.html">Add a family</a>
+      </div>
+      <div class="stage paper">
+        <p class="cap">Loading the guest list</p>
+        <div class="sk-list" aria-hidden="true">
+          <div class="sk sk-card"></div>
+          <div class="sk sk-card"></div>
+          <div class="sk sk-card"></div>
+        </div>
+        <p class="cap">Loading a line of text</p>
+        <div class="sk sk-line" style="width:70%"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="phone" class="sec">
+    <div class="sec-head">
+      <h2 class="display">Phone tab bar</h2>
+      <p class="lead">On phones the pill nav becomes a bottom tab bar, with the current page in white. The new-invitation button is leaf. The tab bar sits inside the phone frame below.</p>
+    </div>
+    <div class="phone-wrap">
+      <div class="phone" aria-label="Phone preview, invitations list">
+        <div class="body">
+          <div class="tile"><div class="art"><img class="thumb" src="assets/presets/th-golden-caller-ivory.png" alt=""></div><div class="body"><b class="title">Binuri &amp; Sameera</b><span class="meta">Sat 23 Jan 2027</span><span class="count">24 coming</span></div></div>
+          <div class="guest" tabindex="0"><span class="avatar leaf">SF</span><div class="who"><b>Silva family</b><span>4 seats</span></div></div>
+        </div>
+        <nav class="tabbar" aria-label="Main">
+          <a href="screens/invitations.html" aria-current="page"><i data-i="inbox" class="i sm"></i>Invitations</a>
+          <a href="screens/guests.html"><i data-i="users" class="i sm"></i>Guests</a>
+          <a href="screens/new.html" class="new"><i data-i="plus" class="i sm"></i>New</a>
+        </nav>
+      </div>
+      <div class="stage paper" style="max-width:420px">
+        <p class="cap">Tab bar at phone width, 44px targets, current page in white, new in leaf. The tab bar floats, so content keeps 96px of space under it.</p>
+        <p class="cap">Hidden from 768px up, where the pill nav takes over.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script src="ui.js"></script>
+<script>
+(() => {
+  // Calendar: January 2027, Monday first. Jan 1 2027 is a Friday.
+  const grid = document.getElementById('cal-days');
+  const lead = [28, 29, 30, 31];
+  const cells = [];
+  lead.forEach(d => cells.push({ d, muted: true }));
+  for (let d = 1; d <= 31; d++) cells.push({ d });
+  while (cells.length % 7) cells.push({ d: cells.length - 35 + 1, muted: true, next: true });
+  grid.innerHTML = cells.map(c => {
+    const disabled = !c.muted && c.d <= 3;
+    const cls = ['d', c.muted ? 'muted' : '', c.d === 23 && !c.muted ? 'sel' : '', c.d === 4 && !c.muted ? 'today' : ''].filter(Boolean).join(' ');
+    return `<button class="${cls}" type="button"${disabled || c.muted ? ' disabled' : ''} aria-label="${c.d} January 2027">${c.d}</button>`;
+  }).join('');
+
+  // Jump links and the sticky nav: highlight the group in view.
+  const links = [...document.querySelectorAll('.jump a')];
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (!e.isIntersecting) return;
+      links.forEach(a => a.removeAttribute('aria-current'));
+      const l = links.find(a => a.getAttribute('href') === '#' + e.target.id);
+      if (l) l.setAttribute('aria-current', 'true');
+    });
+  }, { rootMargin: '-40% 0px -55% 0px' });
+  document.querySelectorAll('section.sec').forEach(s => io.observe(s));
+
+  // Switches, chips, segments and tabs toggle on click so the states can be tried.
+  document.querySelectorAll('.switch').forEach(s => s.addEventListener('click', () => {
+    s.setAttribute('aria-checked', s.getAttribute('aria-checked') === 'true' ? 'false' : 'true');
+  }));
+  const group = sel => document.querySelectorAll(sel).forEach(el => el.addEventListener('click', () => {
+    el.parentElement.querySelectorAll(':scope > *').forEach(s => s.setAttribute(el.hasAttribute('role') ? 'aria-selected' : 'aria-pressed', 'false'));
+    el.setAttribute(el.hasAttribute('role') ? 'aria-selected' : 'aria-pressed', 'true');
+  }));
+  group('.segmented button');
+  group('.tabs [role="tab"]');
+  document.querySelectorAll('.chip[aria-pressed]').forEach(c => c.addEventListener('click', () => {
+    c.setAttribute('aria-pressed', c.getAttribute('aria-pressed') === 'true' ? 'false' : 'true');
+  }));
+})();
+</script>
+</body>
+</html>

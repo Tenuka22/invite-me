@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reply for the Silva family · Binuri &amp; Sameera</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="../ui.css">
+<style>
+  /* Golden Caller palette, owned by this preset's reply sheet. */
+  :root {
+    --gc-paper: #fbf6e9;
+    --gc-ink: #2f2a22;
+    --gc-muted: #6b6252;
+    --gc-maroon: #7a2331;
+    --gc-gold: #cdbf9a;
+  }
+  html { scroll-behavior: smooth; }
+  body { background: #2f2a22; color: var(--gc-ink); }
+
+  .strip {
+    display: flex; align-items: center; min-height: 36px;
+    padding-inline: var(--gutter); background: var(--mist); color: var(--ink-2);
+    font-size: 13px; font-weight: 700;
+  }
+
+  /* Each state is a full-screen section with the render behind it. */
+  .state { position: relative; isolation: isolate; min-height: 100svh; display: grid; overflow: hidden; }
+  .state > picture { position: absolute; inset: 0; z-index: -2; }
+  .state picture img { width: 100%; height: 100%; object-fit: cover; object-position: center top; }
+  .dim { position: absolute; inset: 0; z-index: -1; background: rgb(47 42 34 / 0.55); }
+
+  /* Phone: the sheet rises from the bottom. Tablet and desktop: a centred dialog. */
+  .reply {
+    align-self: end; width: 100%;
+    background: var(--gc-paper); color: var(--gc-ink);
+    border-radius: 28px 28px 0 0; padding: 12px 22px calc(24px + env(safe-area-inset-bottom));
+    box-shadow: var(--lift-2);
+  }
+  .grab { width: 44px; height: 5px; border-radius: 999px; background: var(--gc-gold); margin: 0 auto 14px; }
+  .reply-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+  .reply h1 {
+    margin: 0; font-family: "Cormorant Garamond", Georgia, serif; font-weight: 600;
+    font-size: 40px; line-height: 1.02; letter-spacing: -0.01em;
+  }
+  .who { margin: 8px 0 0; font-size: 16px; line-height: 1.5; color: var(--gc-muted); }
+  .x {
+    flex: none; width: 48px; height: 48px; display: grid; place-items: center;
+    border-radius: 999px; border: 1px solid var(--gc-gold); color: var(--gc-ink); background: transparent;
+  }
+
+  .qlabel { display: block; margin: 22px 0 10px; font-size: 16px; font-weight: 700; }
+
+  /* Answers are radio-style rows. The pressed row is the selected one. */
+  .answers { display: grid; gap: 8px; }
+  .answers button {
+    display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 0 18px;
+    border-radius: 999px; border: 1px solid var(--gc-gold); background: transparent;
+    color: var(--gc-ink); font: inherit; font-size: 16px; font-weight: 600; text-align: left; cursor: pointer;
+  }
+  .answers button .dot {
+    width: 20px; height: 20px; flex: none; border-radius: 999px; border: 1.5px solid var(--gc-muted);
+    display: grid; place-items: center;
+  }
+  .answers button[aria-pressed="true"] { background: var(--gc-maroon); border-color: var(--gc-maroon); color: #fbf6e9; }
+  .answers button[aria-pressed="true"] .dot { border-color: #fbf6e9; background: #fbf6e9; color: var(--gc-maroon); }
+  .answers button[aria-pressed="true"] .dot i { width: 12px; height: 12px; }
+
+  /* Seat stepper: two 48px buttons around the count. */
+  .stepper { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .stepper .count { display: flex; align-items: baseline; gap: 8px; }
+  .stepper output {
+    min-width: 40px; text-align: center; font-family: "Cormorant Garamond", Georgia, serif;
+    font-size: 36px; font-weight: 600; line-height: 1;
+  }
+  .stepper .hint { font-size: 15px; color: var(--gc-muted); }
+  .step {
+    width: 48px; height: 48px; display: grid; place-items: center; border-radius: 999px;
+    border: 1px solid var(--gc-gold); background: transparent; color: var(--gc-ink); cursor: pointer;
+  }
+  .step[aria-disabled="true"] { opacity: 0.4; cursor: default; }
+
+  .note { display: grid; gap: 8px; margin-top: 22px; }
+  .note label { font-size: 16px; font-weight: 700; }
+  .note textarea {
+    width: 100%; min-height: 96px; padding: 14px 16px; resize: vertical;
+    border-radius: 18px; border: 1px solid var(--gc-gold); background: #fffdf5;
+    color: var(--gc-ink); font: inherit; font-size: 16px; line-height: 1.5;
+  }
+  .note textarea::placeholder { color: var(--gc-muted); }
+
+  .send {
+    display: flex; align-items: center; justify-content: center; width: 100%; min-height: 52px;
+    margin-top: 22px; border-radius: 999px; background: var(--gc-maroon); color: #fbf6e9;
+    font-size: 16px; font-weight: 700; text-decoration: none;
+  }
+  .reassure { margin: 12px 0 0; text-align: center; font-size: 15px; color: var(--gc-muted); }
+
+  /* Reply sent: a toast-like ivory card over the dimmed render. */
+  .thanks {
+    align-self: end; justify-self: center; width: min(100%, 440px); box-sizing: border-box;
+    background: var(--gc-paper); color: var(--gc-ink); border: 1px solid var(--gc-gold);
+    border-radius: 24px; padding: 22px 24px 24px; box-shadow: var(--lift-2); text-align: center;
+  }
+  .rings { display: block; width: 120px; height: 64px; margin: 0 auto 10px; }
+  .rings path {
+    fill: none; stroke-width: 3; stroke-linecap: round;
+    stroke-dasharray: 1; stroke-dashoffset: 1;
+    animation: draw 900ms var(--ease, cubic-bezier(.2,.7,.2,1)) both;
+  }
+  .rings path:nth-child(1) { stroke: #a38a55; animation-delay: 0ms; }
+  .rings path:nth-child(2) { stroke: #b99a5b; animation-delay: 120ms; }
+  .rings path:nth-child(3) { stroke: var(--gc-gold); animation-delay: 240ms; }
+  @keyframes draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+  @media (prefers-reduced-motion: reduce) {
+    .rings path { animation: none; stroke-dashoffset: 0; }
+  }
+  .thanks h2 {
+    margin: 0; font-family: "Cormorant Garamond", Georgia, serif; font-weight: 600;
+    font-size: 36px; line-height: 1.05;
+  }
+  .thanks p { margin: 10px 0 0; font-size: 16px; line-height: 1.5; color: var(--gc-muted); }
+  .thanks a { display: inline-block; margin-top: 16px; font-size: 16px; font-weight: 700; color: var(--gc-maroon); }
+
+  @media (min-width: 768px) {
+    .state { align-items: center; justify-items: center; padding: 40px var(--gutter); }
+    .reply { align-self: center; width: min(100%, 520px); border-radius: 32px; padding: 28px 32px 32px; }
+    .grab { display: none; }
+    .reply h1 { font-size: 48px; }
+    .state.sent { align-items: end; }
+  }
+  @media (min-width: 1024px) {
+    .state.sent { align-items: center; }
+  }
+</style>
+</head>
+<body>
+
+<div class="strip">Reply sheet open</div>
+<section class="state" id="reply-open" aria-labelledby="reply-title">
+  <picture>
+    <source media="(min-width: 1024px)" srcset="../assets/presets/p-traditional-golden-caller-d.png">
+    <source media="(min-width: 768px)" srcset="../assets/presets/p-traditional-golden-caller-t.png">
+    <img src="../assets/presets/p-traditional-golden-caller-m.png" alt="">
+  </picture>
+  <div class="dim"></div>
+
+  <form class="reply" onsubmit="return false">
+    <div class="grab" aria-hidden="true"></div>
+    <div class="reply-head">
+      <div>
+        <h1 id="reply-title">Will you attend?</h1>
+        <p class="who">Silva family · 4 seats · Hall B, table 4</p>
+      </div>
+      <a class="x" href="guest.html" aria-label="Back to the invitation"><i data-i="x"></i></a>
+    </div>
+
+    <span class="qlabel" id="answer-label">Your answer</span>
+    <div class="answers" data-toggle-group role="group" aria-labelledby="answer-label">
+      <button type="button" aria-pressed="true"><span class="dot"><i data-i="check"></i></span>Yes, we'll be there</button>
+      <button type="button" aria-pressed="false"><span class="dot"></span>Maybe</button>
+      <button type="button" aria-pressed="false"><span class="dot"></span>Sorry, we can't come</button>
+    </div>
+
+    <span class="qlabel" id="seats-label">How many are coming?</span>
+    <div class="stepper" role="group" aria-labelledby="seats-label">
+      <div class="count">
+        <output id="seats" aria-live="polite">4</output>
+        <span class="hint">of 4 seats</span>
+      </div>
+      <div style="display:flex; gap:10px">
+        <button type="button" class="step" id="fewer" aria-label="One fewer seat"><i data-i="minus"></i></button>
+        <button type="button" class="step" id="more" aria-label="One more seat" aria-disabled="true"><i data-i="plus"></i></button>
+      </div>
+    </div>
+
+    <div class="note">
+      <label for="note">Note for the couple (optional)</label>
+      <textarea id="note" placeholder="Anything you'd like Binuri and Sameera to know"></textarea>
+    </div>
+
+    <a class="send" href="#reply-sent">Send reply</a>
+    <p class="reassure">You can change your answer anytime from this link.</p>
+  </form>
+</section>
+
+<div class="strip">Reply sent</div>
+<section class="state sent" id="reply-sent" aria-label="Reply sent">
+  <picture>
+    <source media="(min-width: 1024px)" srcset="../assets/presets/p-traditional-golden-caller-d.png">
+    <source media="(min-width: 768px)" srcset="../assets/presets/p-traditional-golden-caller-t.png">
+    <img src="../assets/presets/p-traditional-golden-caller-m.png" alt="">
+  </picture>
+  <div class="dim"></div>
+
+  <div class="thanks" role="status">
+    <svg class="rings" viewBox="0 0 120 64" aria-hidden="true">
+      <path pathLength="1" d="M 8 60 A 52 52 0 0 1 112 60"></path>
+      <path pathLength="1" d="M 22 60 A 38 38 0 0 1 98 60"></path>
+      <path pathLength="1" d="M 36 60 A 24 24 0 0 1 84 60"></path>
+    </svg>
+    <h2>Thank you, Silva family.</h2>
+    <p>4 seats saved. Binuri and Sameera will see your reply now.</p>
+    <a href="#reply-open">Change your answer</a>
+  </div>
+</section>
+
+<script src="../ui.js"></script>
+<script>
+  // Seat stepper: clamps between 1 and the 4 seats invited.
+  (function () {
+    var max = 4, n = 4;
+    var out = document.getElementById('seats');
+    var fewer = document.getElementById('fewer');
+    var more = document.getElementById('more');
+    function paint() {
+      out.textContent = n;
+      fewer.setAttribute('aria-disabled', n <= 1 ? 'true' : 'false');
+      more.setAttribute('aria-disabled', n >= max ? 'true' : 'false');
+    }
+    fewer.addEventListener('click', function () { if (n > 1) { n--; paint(); } });
+    more.addEventListener('click', function () { if (n < max) { n++; paint(); } });
+  })();
+</script>
+</body>
+</html>

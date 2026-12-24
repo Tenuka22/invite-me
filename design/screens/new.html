@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>New invitation · Invite Me</title>
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="../ui.css">
+<style>
+  .page-head { display: grid; gap: 12px; padding-block: clamp(28px, 5vw, 56px) clamp(24px, 3vw, 36px); }
+  .make-grid { display: grid; gap: 40px; align-items: start; }
+  @media (min-width: 1000px) {
+    .make-grid { grid-template-columns: minmax(0, 2fr) minmax(300px, 1fr); gap: 56px; }
+    .summary { position: sticky; top: 96px; }
+  }
+  .picker { display: grid; gap: 48px; }
+  .section { display: grid; gap: 20px; }
+
+  .presets { display: grid; gap: 12px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  @media (min-width: 1000px) { .presets { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  .preset { position: relative; display: grid; gap: 14px; align-content: start; padding: 12px; text-align: left; font: inherit; color: inherit; background: var(--paper); border: 1px solid var(--line); border-radius: var(--r-card); cursor: pointer; }
+  .preset .ped { height: 232px; border-radius: 18px; display: grid; place-items: center; background: var(--sky-soft); }
+  .preset .ped .thumb { --w: 124px; }
+  .preset:nth-child(1) .ped { background: var(--leaf-soft); }
+  .preset:nth-child(3) .ped { background: var(--mist); }
+  .preset .pbody { display: grid; gap: 4px; padding: 0 4px 4px; }
+  .preset .pbody b { font-size: 16px; }
+  .preset .looks { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+  .preset .chip { cursor: default; }
+  .preset .chip.on { background: var(--ink); color: #fff; }
+  .preset .chip.on:hover { background: var(--ink); }
+  .preset .pick { display: none; position: absolute; top: 20px; right: 20px; gap: 6px; align-items: center; padding: 6px 10px; border-radius: 999px; background: var(--ink); color: #fff; font-size: 13px; font-weight: 600; }
+  .preset[aria-pressed="true"] { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
+  .preset[aria-pressed="true"] .pick { display: inline-flex; }
+
+  .fields { display: grid; gap: 20px; }
+  .fields-2 { display: grid; gap: 20px; align-items: start; }
+  @media (min-width: 640px) { .fields-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+  .cal { display: grid; gap: 12px; padding: 16px; background: var(--paper); border: 1px solid var(--line); border-radius: var(--r-card); box-shadow: var(--lift-2); justify-self: start; }
+  .cal-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .cal-head .title { font-size: 17px; }
+  .cal-week, .cal-days { display: grid; grid-template-columns: repeat(7, 44px); justify-content: space-between; }
+  .cal-week span { display: grid; place-items: center; height: 32px; font-size: 13px; color: var(--ink-2); }
+  .cal-days { row-gap: 4px; }
+  .cal-days > span { height: 44px; }
+  .cal-days button { width: 44px; height: 44px; border: 0; border-radius: 50%; background: none; font: inherit; font-weight: 600; color: var(--ink); cursor: pointer; }
+  .cal-days button:hover { background: var(--mist); }
+  .cal-days button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+
+  .summary .card { display: grid; gap: 20px; }
+  .summary .poster { --w: 220px; justify-self: center; }
+  .facts { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px 16px; margin: 0; font-size: 15px; }
+  .facts dt { color: var(--ink-2); }
+  .facts dd { margin: 0; }
+  .summary .hint { font-size: 14px; color: var(--ink-2); margin: 0; }
+  .summary .make { width: 100%; }
+
+  .dock { display: none; }
+  @media (max-width: 999px) { .summary .card { order: 0; } }
+  @media (max-width: 767px) {
+    body.has-tabbar { padding-bottom: 170px; }
+    .topbar .end .btn { width: 44px; padding: 0; }
+    .topbar .end .lbl { display: none; }
+    .summary .make { display: none; }
+    .summary .poster { --w: 180px; }
+    .dock { display: block; position: fixed; left: var(--gutter); right: var(--gutter); bottom: 84px; z-index: 29; }
+    .dock .btn { width: 100%; }
+    .tabbar a.new[aria-current="page"] { background: var(--leaf); color: var(--ink); }
+  }
+</style>
+</head>
+<body class="has-tabbar">
+<header class="topbar">
+  <a class="brand wordmark" href="dashboard.html" aria-label="Invite Me home">Invite Me</a>
+  <nav class="pillnav" aria-label="App">
+    <a href="dashboard.html" aria-label="Home"><i data-i="home" class="sm"></i><span class="lbl">Home</span></a>
+    <a href="invitations.html" aria-label="Invitations"><i data-i="layout" class="sm"></i><span class="lbl">Invitations</span></a>
+    <span class="sep"></span>
+    <a href="#" aria-label="Profile"><i data-i="user" class="sm"></i><span class="lbl">Profile</span></a>
+  </nav>
+  <div class="end"><a class="btn" href="new.html" aria-current="page" aria-label="New invitation"><i data-i="plus" class="sm"></i><span class="lbl">New invitation</span></a></div>
+</header>
+
+<main class="wrap">
+  <section class="page-head">
+    <h1 class="display">Let’s make your invitation.</h1>
+    <p class="lead">Pick a design, then add the names and date. Everything can be changed in the editor.</p>
+  </section>
+
+  <div class="make-grid">
+    <div class="picker">
+      <section class="section" aria-labelledby="design-title">
+        <h2 id="design-title" class="heading">Choose a design</h2>
+        <div class="presets" data-toggle-group>
+          <button type="button" class="preset" aria-pressed="true">
+            <span class="ped"><img class="thumb" src="../assets/presets/th-golden-caller-ivory.png" alt=""></span>
+            <span class="pbody"><b>Traditional Golden Caller</b><span class="meta">Ivory paper and a gold mandala.</span><span class="looks"><span class="chip on">Ivory</span><span class="chip">Midnight</span></span></span>
+            <span class="pick"><i data-i="check" class="sm"></i>Selected</span>
+          </button>
+          <button type="button" class="preset" aria-pressed="false">
+            <span class="ped"><img class="thumb" src="../assets/presets/th-beira-dusk-dusk.png" alt=""></span>
+            <span class="pbody"><b>Beira Dusk</b><span class="meta">A sunset over the lake.</span><span class="looks"><span class="chip on">Dusk</span><span class="chip">Golden</span></span></span>
+            <span class="pick"><i data-i="check" class="sm"></i>Selected</span>
+          </button>
+          <button type="button" class="preset" aria-pressed="false">
+            <span class="ped"><img class="thumb" src="../assets/presets/th-ceylon-block-print-crimson.png" alt=""></span>
+            <span class="pbody"><b>Ceylon Block Print</b><span class="meta">Island motifs in red ink.</span><span class="looks"><span class="chip on">Crimson</span></span></span>
+            <span class="pick"><i data-i="check" class="sm"></i>Selected</span>
+          </button>
+          <button type="button" class="preset" aria-pressed="false">
+            <span class="ped"><img class="thumb" src="../assets/presets/th-sanni-tiles-teal.png" alt=""></span>
+            <span class="pbody"><b>Sanni Tiles</b><span class="meta">Heavy capitals over flat tiles.</span><span class="looks"><span class="chip on">Teal</span></span></span>
+            <span class="pick"><i data-i="check" class="sm"></i>Selected</span>
+          </button>
+        </div>
+      </section>
+
+      <section class="section" aria-labelledby="details-title">
+        <h2 id="details-title" class="heading">Names and date</h2>
+        <div class="fields">
+          <div class="field">
+            <label for="names">Names on the card</label>
+            <div class="control"><input id="names" type="text" value="Binuri &amp; Sameera"></div>
+          </div>
+          <div class="fields-2">
+            <div class="field">
+              <label for="date">Wedding date</label>
+              <div class="control"><i data-i="calendar"></i><input id="date" type="text" value="Saturday 23 January 2027"></div>
+              <div class="cal" role="group" aria-label="January 2027" style="margin-top: 12px;">
+                <div class="cal-head">
+                  <button type="button" class="btn icon ghost" aria-label="Previous month"><i data-i="chevron-left"></i></button>
+                  <b class="title">January 2027</b>
+                  <button type="button" class="btn icon ghost" aria-label="Next month"><i data-i="chevron-right"></i></button>
+                </div>
+                <div class="cal-week" aria-hidden="true"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span></div>
+                <div class="cal-days" data-toggle-group>
+                  <span></span><span></span><span></span><span></span>
+                  <button type="button" aria-pressed="false">1</button>
+                  <button type="button" aria-pressed="false">2</button>
+                  <button type="button" aria-pressed="false">3</button>
+                  <button type="button" aria-pressed="false">4</button>
+                  <button type="button" aria-pressed="false">5</button>
+                  <button type="button" aria-pressed="false">6</button>
+                  <button type="button" aria-pressed="false">7</button>
+                  <button type="button" aria-pressed="false">8</button>
+                  <button type="button" aria-pressed="false">9</button>
+                  <button type="button" aria-pressed="false">10</button>
+                  <button type="button" aria-pressed="false">11</button>
+                  <button type="button" aria-pressed="false">12</button>
+                  <button type="button" aria-pressed="false">13</button>
+                  <button type="button" aria-pressed="false">14</button>
+                  <button type="button" aria-pressed="false">15</button>
+                  <button type="button" aria-pressed="false">16</button>
+                  <button type="button" aria-pressed="false">17</button>
+                  <button type="button" aria-pressed="false">18</button>
+                  <button type="button" aria-pressed="false">19</button>
+                  <button type="button" aria-pressed="false">20</button>
+                  <button type="button" aria-pressed="false">21</button>
+                  <button type="button" aria-pressed="false">22</button>
+                  <button type="button" aria-pressed="true">23</button>
+                  <button type="button" aria-pressed="false">24</button>
+                  <button type="button" aria-pressed="false">25</button>
+                  <button type="button" aria-pressed="false">26</button>
+                  <button type="button" aria-pressed="false">27</button>
+                  <button type="button" aria-pressed="false">28</button>
+                  <button type="button" aria-pressed="false">29</button>
+                  <button type="button" aria-pressed="false">30</button>
+                  <button type="button" aria-pressed="false">31</button>
+                </div>
+              </div>
+            </div>
+            <div class="field">
+              <label for="venue">Venue</label>
+              <div class="control"><i data-i="pin"></i><input id="venue" type="text" value="The Kingsbury, Colombo"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <aside class="summary" aria-labelledby="summary-title">
+      <div class="card">
+        <h2 id="summary-title" class="sr">Summary</h2>
+        <img class="thumb poster" src="../assets/presets/th-golden-caller-ivory.png" alt="Traditional Golden Caller invitation, ivory">
+        <dl class="facts">
+          <dt>Design</dt><dd>Traditional Golden Caller, ivory</dd>
+          <dt>Names</dt><dd>Binuri &amp; Sameera</dd>
+          <dt>Date</dt><dd>Saturday 23 January 2027</dd>
+          <dt>Venue</dt><dd>The Kingsbury, Colombo</dd>
+        </dl>
+        <p class="hint">Nothing is sent until you add families and send their links.</p>
+        <a class="btn lg make" href="editor.html"><i data-i="pencil" class="sm"></i>Create invitation</a>
+      </div>
+    </aside>
+  </div>
+</main>
+
+<div class="dock">
+  <a class="btn lg" href="editor.html"><i data-i="pencil" class="sm"></i>Create invitation</a>
+</div>
+
+<nav class="tabbar" aria-label="App">
+  <a href="dashboard.html" aria-label="Home"><i data-i="home"></i></a>
+  <a href="invitations.html" aria-label="Invitations"><i data-i="layout"></i></a>
+  <a class="new" href="new.html" aria-current="page"><i data-i="plus"></i>New</a>
+  <a href="#" aria-label="Profile"><i data-i="user"></i></a>
+</nav>
+<script src="../ui.js"></script>
+</body>
+</html>

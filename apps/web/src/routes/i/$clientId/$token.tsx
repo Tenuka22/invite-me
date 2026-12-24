@@ -36,7 +36,8 @@ export const Route = createFileRoute("/i/$clientId/$token")({
   // than a free Worker allows a request.
   ssr: "data-only",
   // One guest's page: no cache may keep it.
-  headers: () => ({ "Cache-Control": "private, no-store" }),
+  // The link secret is in the path; never send it as a Referer to map tiles or other sites.
+  headers: () => ({ "Cache-Control": "private, no-store", "Referrer-Policy": "no-referrer" }),
   loader: async ({ params, context }) => {
     const input = inputFrom(params);
     if (input) await context.queryClient.prefetchQuery(inviteQuery(input));

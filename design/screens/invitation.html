@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Binuri &amp; Sameera · Invite Me</title>
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="../ui.css">
+<style>
+
+  .back { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin-top: 8px; font-size: 15px; font-weight: 700; color: var(--ink-2); text-decoration: none; justify-self: start; border-radius: 99px; }
+  .back:hover { color: var(--ink); }
+
+  /* Header panel */
+  .head { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: clamp(20px, 3vw, 40px); align-items: start; margin-top: 12px; }
+  .head .thumb { --w: 104px; }
+  .head-copy { display: grid; gap: 14px; min-width: 0; }
+  .head h1 { font-size: clamp(2.25rem, 4.5vw, 3.5rem); line-height: 1.02; letter-spacing: -0.03em; font-weight: 600; }
+  .facts { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; font-size: 16px; color: var(--ink-2); }
+  .facts li { display: flex; align-items: center; gap: 10px; }
+  .facts .i { width: 18px; height: 18px; flex: none; }
+  .head .note { justify-self: start; }
+  .head-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 4px; }
+  .more { position: relative; }
+  .more-menu { position: absolute; right: 0; top: calc(100% + 8px); z-index: 40; min-width: 240px; }
+  .tabs { margin-top: 20px; }
+
+  /* Overview layout */
+  .ov { display: grid; gap: 24px; padding-block: 24px 96px; align-items: start; }
+  .ov-side { display: grid; gap: 24px; }
+  .sec-h { font-size: 22px; font-weight: 600; letter-spacing: -0.01em; line-height: 1.2; }
+  .big { font-size: 18px; font-weight: 600; color: var(--ink-2); }
+  .big .figure { color: var(--ink); }
+
+  /* Reply chart */
+  .chart-card { display: grid; gap: 24px; }
+  .chart-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 16px; }
+  .chart-key { display: flex; flex-wrap: wrap; gap: 8px 16px; font-size: 14px; color: var(--ink-2); }
+  .chart-key span { display: inline-flex; align-items: center; gap: 8px; }
+  .chart-key .key { width: 12px; height: 12px; border-radius: 4px; }
+  .chart { --u: 34px; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: clamp(4px, 1vw, 12px); align-items: end; height: 220px; border-bottom: 1px solid var(--line); }
+  .day { display: flex; flex-direction: column; justify-content: flex-end; gap: 3px; height: 100%; }
+  .day i { display: block; border-radius: 8px; height: calc(var(--n) * var(--u)); }
+  .day .g { background: var(--bar); }
+  .day .s { background: var(--sky); }
+  .day .l { background: var(--leaf); }
+  .chart-x { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: clamp(4px, 1vw, 12px); margin-top: 8px; font-size: 12px; font-weight: 600; color: var(--ink-2); text-align: center; }
+
+  /* Stat panels */
+  .stats { display: grid; gap: 16px; grid-template-columns: 1fr; }
+  .stat { display: grid; gap: 8px; align-content: end; min-height: 200px; }
+  .stat h3 { font-size: 16px; font-weight: 700; }
+  .stat .figure { font-size: clamp(2.25rem, 4vw, 3rem); line-height: 1; letter-spacing: -0.02em; }
+  .stat p { font-size: 15px; }
+
+  /* Waiting list */
+  .waiting { display: grid; gap: 14px; }
+  .waiting-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 12px; }
+  .waiting-head .meta { margin-top: 4px; }
+  .wait-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+  .wait-list .guest { grid-template-columns: auto minmax(0, 1fr) auto; }
+  .wait-list .tags { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; margin-top: 4px; }
+  .wait-list .who span { font-size: 14px; color: var(--ink-2); }
+
+  /* Share + danger */
+  .share { display: grid; gap: 16px; }
+  .qr { width: 132px; height: 132px; border-radius: 24px; background: var(--ink); color: #fff; display: grid; place-items: center; }
+  .qr .i { width: 84px; height: 84px; stroke-width: 1.5; }
+  .share-row { display: flex; flex-wrap: wrap; gap: 10px; }
+  .danger-zone { display: grid; gap: 12px; }
+
+  @media (min-width: 768px) {
+    .head { grid-template-columns: auto minmax(0, 1fr); }
+    .head .thumb { --w: 128px; }
+    .stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .tabs { margin-top: 28px; }
+  }
+
+  @media (min-width: 1024px) {
+    .head .thumb { --w: 150px; }
+    .ov { grid-template-columns: minmax(0, 1fr) 340px; gap: 32px; }
+    .chart { --u: 34px; }
+  }
+
+  @media (max-width: 767px) {
+    .head { grid-template-columns: 96px minmax(0, 1fr); }
+    .head .thumb { --w: 96px; }
+    .head h1 { font-size: 2.25rem; }
+    .head-actions .btn { flex: 1 1 auto; }
+    .topbar .end .btn { width: 44px; padding: 0; }
+    .topbar .end .btn .lbl { display: none; }
+    .wait-list .guest { grid-template-columns: auto minmax(0, 1fr); }
+    .wait-list .acts { grid-column: 1 / -1; }
+    .wait-list .acts .btn { width: 100%; }
+    .chart { height: 180px; --u: 26px; }
+  }
+</style>
+</head>
+<body class="has-tabbar">
+<header class="topbar">
+  <a class="brand wordmark" href="dashboard.html" aria-label="Invite Me home">Invite Me</a>
+  <nav class="pillnav" aria-label="App">
+    <a href="dashboard.html"><i data-i="home" class="sm"></i><span class="lbl">Home</span></a>
+    <a href="invitations.html" aria-current="page"><i data-i="inbox" class="sm"></i><span class="lbl">Invitations</span></a>
+    <a href="#"><i data-i="user" class="sm"></i><span class="lbl">Profile</span></a>
+  </nav>
+  <div class="end"><a class="btn" href="new.html"><i data-i="plus" class="sm"></i><span class="lbl">New invitation</span></a></div>
+</header>
+
+<main class="wrap">
+  <a class="back" href="invitations.html"><i data-i="arrow-left" class="sm"></i>Invitations</a>
+
+  <section class="panel mist head" aria-labelledby="inv-title">
+    <img class="thumb" src="../assets/presets/th-golden-caller-ivory.png" alt="Golden Caller ivory design">
+    <div class="head-copy">
+      <div class="note leaf"><span class="row"><i data-i="clock" class="sm"></i>Wedding in</span><b>38 days</b></div>
+      <h1 id="inv-title" class="display">Binuri &amp; Sameera</h1>
+      <ul class="facts">
+        <li><i data-i="calendar" class="sm"></i>Saturday 23 January 2027, 9.30 am to 2.30 pm</li>
+        <li><i data-i="pin" class="sm"></i>The Kingsbury, Colombo</li>
+        <li><i data-i="clock" class="sm"></i>Poruwa 10.15 am</li>
+      </ul>
+      <div class="head-actions">
+        <a class="btn" href="guests.html"><i data-i="plus" class="sm"></i>Add a family</a>
+        <a class="btn secondary" href="editor.html"><i data-i="pencil" class="sm"></i>Edit card</a>
+        <a class="btn secondary" href="print.html"><i data-i="printer" class="sm"></i>Print or PDF</a>
+        <div class="more">
+          <button type="button" class="btn icon secondary" data-open="inv-more" aria-haspopup="menu" aria-controls="inv-more" aria-label="More actions"><i data-i="more"></i></button>
+          <div class="menu more-menu" id="inv-more" role="menu" hidden data-overlay>
+            <a role="menuitem" href="guest.html"><i data-i="eye" class="sm"></i>Preview as a guest</a>
+            <button type="button" role="menuitem" data-toast="Link copied|Sample link is on your clipboard."><i data-i="copy" class="sm"></i>Copy sample link</button>
+            <button type="button" role="menuitem" data-toast="Invitation copied|A copy is in your list."><i data-i="layout" class="sm"></i>Duplicate invitation</button>
+            <button type="button" role="menuitem" class="danger" data-open="delete-dialog" data-close><i data-i="trash" class="sm"></i>Delete invitation</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <nav class="tabs" aria-label="Invitation sections">
+    <a href="invitation.html" aria-current="page">Overview</a>
+    <a href="guests.html">Guests</a>
+    <a href="editor.html">Design</a>
+    <a href="print.html">Print</a>
+  </nav>
+
+  <div class="ov">
+    <div class="ov-main" style="display:grid;gap:24px">
+      <section class="card chart-card" aria-labelledby="chart-title">
+        <div class="chart-top">
+          <div>
+            <h2 id="chart-title" class="sec-h">Replies</h2>
+            <p class="big" style="margin-top:6px"><span class="figure">24 of 40</span> seats coming</p>
+            <p class="meta">Across 32 families. Replies per day, 2 to 15 December.</p>
+          </div>
+          <div class="chart-key">
+            <span><i class="key" style="background:var(--leaf)"></i>Coming</span>
+            <span><i class="key" style="background:var(--sky)"></i>Opened, no reply</span>
+            <span><i class="key" style="background:var(--bar)"></i>Maybe or can't come</span>
+          </div>
+        </div>
+
+        <div>
+          <div class="chart" role="img" aria-label="Replies per day from 2 to 15 December. Coming in green, opened without a reply in blue, maybe or can't come in grey.">
+            <div class="day"><i class="s" style="--n:2"></i><i class="l" style="--n:0"></i></div>
+            <div class="day"><i class="s" style="--n:1"></i><i class="l" style="--n:1"></i></div>
+            <div class="day"><i class="g" style="--n:1"></i><i class="s" style="--n:3"></i></div>
+            <div class="day"><i class="s" style="--n:1"></i><i class="l" style="--n:2"></i></div>
+            <div class="day"><i class="s" style="--n:2"></i><i class="l" style="--n:1"></i></div>
+            <div class="day"><i class="g" style="--n:1"></i><i class="s" style="--n:1"></i></div>
+            <div class="day"><i class="s" style="--n:2"></i><i class="l" style="--n:3"></i></div>
+            <div class="day"><i class="g" style="--n:1"></i><i class="s" style="--n:2"></i><i class="l" style="--n:2"></i></div>
+            <div class="day"><i class="l" style="--n:1"></i></div>
+            <div class="day"><i class="s" style="--n:2"></i></div>
+            <div class="day"><i class="g" style="--n:1"></i><i class="s" style="--n:1"></i><i class="l" style="--n:2"></i></div>
+            <div class="day"><i class="s" style="--n:3"></i><i class="l" style="--n:1"></i></div>
+            <div class="day"><i class="s" style="--n:1"></i><i class="l" style="--n:4"></i></div>
+            <div class="day"><i class="s" style="--n:1"></i><i class="l" style="--n:2"></i></div>
+          </div>
+          <div class="chart-x" aria-hidden="true">
+            <span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>10</span><span>11</span><span>12</span><span>13</span><span>14</span><span>15</span>
+          </div>
+        </div>
+
+        <div class="meter">
+          <div class="track" role="img" aria-label="24 coming, 4 maybe, 3 can't come, 9 no reply, out of 40 seats">
+            <i style="width:60%;background:var(--leaf)"></i><i style="width:10%;background:var(--maybe)"></i><i style="width:7.5%;background:var(--declined)"></i><i style="width:22.5%;background:var(--bar)"></i>
+          </div>
+          <div class="legend">
+            <span><i class="key" style="background:var(--leaf)"></i>Coming <b>24</b></span>
+            <span><i class="key" style="background:var(--maybe)"></i>Maybe <b>4</b></span>
+            <span><i class="key" style="background:var(--declined)"></i>Can't come <b>3</b></span>
+            <span><i class="key" style="background:var(--bar)"></i>No reply <b>9</b></span>
+          </div>
+        </div>
+      </section>
+
+      <div class="stats">
+        <article class="panel sky stat">
+          <h3>Links sent</h3>
+          <b class="figure">30 of 32</b>
+          <p>Families with a link on WhatsApp.</p>
+        </article>
+        <article class="panel leaf stat">
+          <h3>Opened</h3>
+          <b class="figure">26</b>
+          <p>Families who opened their page.</p>
+        </article>
+        <article class="panel mist stat">
+          <h3>Not sent</h3>
+          <b class="figure">2</b>
+          <p>Families still waiting for their link.</p>
+        </article>
+      </div>
+
+      <section class="waiting" aria-labelledby="wait-title">
+        <div class="waiting-head">
+          <div>
+            <h2 id="wait-title" class="sec-h">Waiting on 9 families</h2>
+            <p class="meta">Send each one their link, or copy it and send it yourself.</p>
+          </div>
+          <a class="btn quiet" href="guests.html">Show all 9</a>
+        </div>
+        <ul class="wait-list">
+          <li class="guest">
+            <span class="avatar mist">NP</span>
+            <div class="who">
+              <b>Nimal &amp; Dilani Perera</b>
+              <div class="tags"><span class="box-no">Box 4823</span><span class="status opened"><i data-i="eye" class="sm"></i>Opened, no reply</span></div>
+              <span>Opened 3 h ago</span>
+            </div>
+            <div class="acts"><button type="button" class="btn quiet" data-toast="Link copied|Paste it into WhatsApp for Nimal and Dilani."><i data-i="copy" class="sm"></i>Copy link</button></div>
+          </li>
+          <li class="guest">
+            <span class="avatar mist">MF</span>
+            <div class="who">
+              <b>Mahesh Fernando</b>
+              <div class="tags"><span class="box-no">Box 4824</span><span class="status"><i data-i="send" class="sm"></i>Not sent</span></div>
+              <span>1 seat</span>
+            </div>
+            <div class="acts"><button type="button" class="btn sm" data-toast="Link ready|Open WhatsApp to send Mahesh his link."><i data-i="send" class="sm"></i>Send link</button></div>
+          </li>
+          <li class="guest">
+            <span class="avatar mist">KD</span>
+            <div class="who">
+              <b>Kasun &amp; Dilini</b>
+              <div class="tags"><span class="box-no">Box 4826</span><span class="status"><i data-i="mail" class="sm"></i>Not opened</span></div>
+              <span>Shared 2 days ago</span>
+            </div>
+            <div class="acts"><button type="button" class="btn quiet" data-toast="Link copied|Paste it into WhatsApp for Kasun and Dilini."><i data-i="copy" class="sm"></i>Copy link</button></div>
+          </li>
+          <li class="guest">
+            <span class="avatar mist">DB</span>
+            <div class="who">
+              <b>Dinesh &amp; Ruwani Bandara</b>
+              <div class="tags"><span class="box-no">Box 4831</span><span class="status"><i data-i="send" class="sm"></i>Not sent</span></div>
+              <span>2 seats</span>
+            </div>
+            <div class="acts"><button type="button" class="btn sm" data-toast="Link ready|Open WhatsApp to send Dinesh and Ruwani their link."><i data-i="send" class="sm"></i>Send link</button></div>
+          </li>
+        </ul>
+      </section>
+    </div>
+
+    <div class="ov-side">
+      <section class="card share" aria-labelledby="share-title">
+        <h2 id="share-title" class="sec-h">Share</h2>
+        <p class="meta">Anyone with this link sees the invitation with sample names. Families get their own box link from the guest list.</p>
+        <div class="qr" aria-hidden="true"><i data-i="qr"></i></div>
+        <div class="field">
+          <label for="sample-link">Sample link</label>
+          <div class="control"><input id="sample-link" type="text" readonly value="invite.me/binuri-sameera"></div>
+        </div>
+        <div class="share-row">
+          <button type="button" class="btn quiet" data-toast="Link copied|Paste it anywhere you share."><i data-i="copy" class="sm"></i>Copy link</button>
+          <button type="button" class="btn secondary"><i data-i="whatsapp" class="sm"></i>Share on WhatsApp</button>
+        </div>
+      </section>
+
+      <section class="card danger-zone" aria-labelledby="danger-title">
+        <h2 id="danger-title" class="sec-h">Delete invitation</h2>
+        <p class="meta">Every family's link stops working and their replies are deleted. This cannot be undone.</p>
+        <div><button type="button" class="btn danger" data-open="delete-dialog"><i data-i="trash" class="sm"></i>Delete invitation</button></div>
+      </section>
+    </div>
+  </div>
+</main>
+
+<div class="scrim" id="delete-dialog" hidden data-overlay>
+  <div class="dialog" role="alertdialog" aria-modal="true" aria-labelledby="del-title" aria-describedby="del-desc">
+    <header class="sheet-head">
+      <h2 id="del-title" class="title">Delete Binuri &amp; Sameera?</h2>
+      <button type="button" class="btn icon ghost" data-close aria-label="Close"><i data-i="x"></i></button>
+    </header>
+    <p id="del-desc">Every family's link stops working and their replies are deleted.</p>
+    <footer class="dialog-foot">
+      <button type="button" class="btn secondary" data-close>Cancel</button>
+      <a class="btn danger" href="invitations.html">Delete invitation</a>
+    </footer>
+  </div>
+</div>
+
+<nav class="tabbar" aria-label="App">
+  <a href="dashboard.html" aria-label="Home"><i data-i="home"></i></a>
+  <a href="invitations.html" aria-current="page"><i data-i="inbox"></i>Invites</a>
+  <a class="new" href="new.html" aria-label="New invitation"><i data-i="plus"></i></a>
+  <a href="#" aria-label="Profile"><i data-i="user"></i></a>
+</nav>
+<script src="../ui.js"></script>
+</body>
+</html>

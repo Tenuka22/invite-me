@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Invite Me design</title>
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="ui.css">
+<style>
+  .hero { display: grid; gap: 48px; align-items: end; padding-block: clamp(48px, 7vw, 104px) clamp(40px, 5vw, 72px); }
+  .hero-title { max-width: 9ch; }
+  .hero .lead { margin-top: 24px; max-width: 40ch; }
+  .hero-art { position: relative; height: clamp(260px, 30vw, 380px); }
+  .hero-art .bars { position: absolute; inset: 0; gap: clamp(8px, 1.4vw, 16px); }
+  .hero-art .bars .b { flex: 1; }
+  .hero-art .note { position: absolute; left: 4%; top: 10%; z-index: 2; }
+  .hero-art .box-no { position: absolute; right: 2%; top: 0; z-index: 2; height: 32px; font-size: 14px; padding: 0 12px; background: var(--paper); }
+  @media (min-width: 900px) { .hero { grid-template-columns: 1.05fr 0.95fr; } }
+
+  .doors { display: grid; gap: 16px; padding-bottom: clamp(56px, 8vw, 112px); }
+  @media (min-width: 900px) { .doors { grid-template-columns: repeat(3, 1fr); } }
+  .door { display: flex; flex-direction: column; justify-content: space-between; gap: 32px; text-decoration: none; min-height: 360px; transition: transform var(--d-base) var(--ease); }
+  .door:hover { transform: translateY(-3px); }
+  .door .display { font-size: clamp(2rem, 1.4rem + 2.2vw, 3rem); }
+  .door .lead { font-size: 16px; }
+  .door .btn { align-self: flex-start; }
+  .door .art { position: relative; height: 150px; }
+  .door.foundations, .door.landing { min-height: 440px; }
+  @media (min-width: 900px) { .door.foundations, .door.landing { grid-column: span 2; } }
+  .door.components .art { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; align-content: center; }
+  .door.screens .art { display: flex; align-items: flex-end; gap: 14px; }
+  .door.landing .art { display: flex; align-items: flex-end; gap: 16px; }
+
+  .sw-row { display: flex; gap: 10px; align-items: flex-end; height: 100%; }
+  .sw-row i { display: block; width: 46px; border-radius: var(--r-control); }
+  .frames { display: flex; gap: 12px; align-items: flex-end; height: 100%; }
+  .frames i { display: block; border-radius: 10px; border: 1.5px solid var(--ink); background: var(--paper); }
+
+  .rules-sec { display: grid; gap: 40px; padding-block: clamp(56px, 8vw, 112px); border-top: 1px solid var(--line); }
+  .rules-sec .head { display: grid; gap: 16px; }
+  .rules-sec .head .lead { max-width: 56ch; }
+  .rules-cols { display: grid; gap: 48px; }
+  @media (min-width: 900px) { .rules-cols { grid-template-columns: 1fr 1fr; } }
+  .rules-cols h3 { font-size: var(--t-title); font-weight: 700; margin-bottom: 8px; }
+  .rules { display: grid; }
+  .rules li { padding: 14px 0; border-top: 1px solid var(--line); font-size: 16px; line-height: 1.5; }
+  .rules li:last-child { border-bottom: 1px solid var(--line); }
+
+  .site-footer { border-top: 1px solid var(--line); }
+  .site-footer .wrap { display: grid; gap: 16px; }
+  .site-footer .meta { max-width: 60ch; }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand wordmark" href="index.html" aria-label="Invite Me design home">Invite Me</a>
+  <nav class="pillnav" aria-label="Design files">
+    <a href="foundations.html"><i data-i="palette" class="sm"></i><span class="lbl">Foundations</span></a>
+    <a href="components.html"><i data-i="layout" class="sm"></i><span class="lbl">Components</span></a>
+    <a href="screens.html"><i data-i="menu" class="sm"></i><span class="lbl">Screens</span></a>
+  </nav>
+  <div class="end"><a class="btn" href="screens/landing.html">Landing</a></div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <div class="stack" style="--gap:0">
+      <h1 class="hero-title">Invite Me design</h1>
+      <p class="lead">White paper, two signal colours, and reply bars that rise as families answer. Every family gets a box number of their own.</p>
+    </div>
+    <div class="hero-art" aria-hidden="true">
+      <div class="bars rise">
+        <span class="b sky-ghost" style="height:18%"></span>
+        <span class="b sky" style="height:56%"></span>
+        <span class="b" style="height:34%;animation-delay:60ms"></span>
+        <span class="b leaf" style="height:78%;animation-delay:120ms"></span>
+        <span class="b" style="height:12%;animation-delay:180ms"></span>
+        <span class="b leaf-ghost" style="height:40%;animation-delay:240ms"></span>
+        <span class="b sky" style="height:66%;animation-delay:300ms"></span>
+        <span class="b" style="height:26%;animation-delay:360ms"></span>
+      </div>
+      <span class="box-no">Box 4821</span>
+      <div class="note leaf"><span class="row" style="gap:6px"><i data-i="chart" class="sm"></i>Seats coming</span><b>24 of 40</b></div>
+    </div>
+  </section>
+
+  <section class="doors" aria-label="Design files">
+    <a class="panel sky door foundations" href="foundations.html">
+      <div class="art" aria-hidden="true">
+        <div class="sw-row">
+          <i style="height:150px;background:var(--paper);box-shadow:inset 0 0 0 1px var(--line)"></i>
+          <i style="height:118px;background:var(--mist)"></i>
+          <i style="height:96px;background:var(--sky-soft)"></i>
+          <i style="height:150px;background:var(--leaf)"></i>
+          <i style="height:72px;background:var(--ink)"></i>
+          <i style="height:124px;background:var(--bar)"></i>
+        </div>
+      </div>
+      <div class="stack" style="--gap:14px">
+        <h2 class="display">Foundations</h2>
+        <p class="lead">Colour, type, space, shape, depth, motion and the grid. Every value is read from tokens.css when the page opens.</p>
+      </div>
+      <span class="btn light">Open foundations</span>
+    </a>
+
+    <a class="panel leaf door components" href="components.html">
+      <div class="art" aria-hidden="true">
+        <span class="btn light" style="pointer-events:none">Send link</span>
+        <span class="status coming"><i data-i="check-circle"></i>Coming</span>
+        <span class="status opened"><i data-i="eye"></i>Opened, no reply</span>
+        <span class="box-no">Box 4822</span>
+      </div>
+      <div class="stack" style="--gap:14px">
+        <h2 class="display">Components</h2>
+        <p class="lead">Every control in every state, with its size and where it is used.</p>
+      </div>
+      <span class="btn">Open components</span>
+    </a>
+
+    <a class="panel mist door screens" href="screens.html">
+      <div class="art" aria-hidden="true">
+        <span class="frames" style="height:100%"><i style="width:120px;height:84px"></i><i style="width:72px;height:104px"></i><i style="width:44px;height:94px"></i></span>
+      </div>
+      <div class="stack" style="--gap:14px">
+        <h2 class="display">Screens</h2>
+        <p class="lead">All twelve screens at desktop, tablet and phone, side by side.</p>
+      </div>
+      <span class="btn">Open the board</span>
+    </a>
+
+    <a class="panel soft-leaf door landing" href="screens/landing.html">
+      <div class="art" aria-hidden="true">
+        <img class="thumb" style="--w:104px" src="assets/presets/th-golden-caller-ivory.png" alt="">
+        <img class="thumb" style="--w:118px;margin-bottom:12px" src="assets/presets/th-beira-dusk-dusk.png" alt="">
+        <img class="thumb" style="--w:96px" src="assets/presets/th-sanni-tiles-teal.png" alt="">
+      </div>
+      <div class="stack" style="--gap:14px">
+        <h2 class="display">Landing, the live reference</h2>
+        <p class="lead">The page that sets the bar. Open it at full size and check the rest of the set against it.</p>
+      </div>
+      <span class="btn">Open landing</span>
+    </a>
+  </section>
+
+  <section class="rules-sec" aria-labelledby="rules-title">
+    <div class="head">
+      <h2 id="rules-title" class="heading">Rules</h2>
+      <p class="lead">The short version of the voice and the bans. Every screen and component in these files follows them.</p>
+    </div>
+    <div class="rules-cols">
+      <div>
+        <h3>Do</h3>
+        <ul class="rules">
+          <li>Write in sentence case, to the host, with names wherever you know them.</li>
+          <li>Start every button with a verb and name the object: “Send link”, “Add a family”, “Download PDF”.</li>
+          <li>Say what happened and what to do, in every error.</li>
+          <li>Show every status as a word, an icon and a colour together.</li>
+          <li>Keep tap targets at 44px or more, and body text at 16px or more on phones.</li>
+          <li>Label every input with visible text, and show a focus ring on everything you can tab to.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Don’t</h3>
+        <ul class="rules">
+          <li>Put an eyebrow label above a heading, or a section number.</li>
+          <li>Use gradient text, glass cards, side-stripe borders or hard offset shadows.</li>
+          <li>Nest cards, or use emoji as icons.</li>
+          <li>Write exclamation marks. The RSVP thank-you is the one exception.</li>
+          <li>Use lorem ipsum, or a placeholder as the only label.</li>
+          <li>Claim prices, user numbers, ratings, “free” or testimonials.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <p class="meta">Design files for Invite Me. Static HTML, no build step: open any file in a browser.</p>
+  </div>
+  <p class="big wordmark" aria-hidden="true">Invite Me</p>
+</footer>
+<script src="ui.js"></script>
+</body>
+</html>

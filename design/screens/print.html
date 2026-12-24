@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Print or save as PDF · Binuri &amp; Sameera</title>
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="../ui.css">
+<style>
+  .wrap { padding-top: 24px; padding-bottom: 120px; }
+  .back { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-weight: 700; color: var(--ink-2); text-decoration: none; }
+  .head h1 { margin: 12px 0 0; font-size: clamp(36px, 5vw, 52px); line-height: 1.03; letter-spacing: -0.02em; }
+  .head p { margin: 10px 0 0; max-width: 58ch; font-size: 17px; line-height: 1.55; color: var(--ink-2); }
+
+  .layout { display: grid; gap: 24px; margin-top: 32px; }
+  @media (min-width: 900px) { .layout { grid-template-columns: minmax(320px, 400px) 1fr; align-items: start; } }
+
+  .card { background: #fff; border: 1px solid var(--line); border-radius: 24px; padding: 24px; display: grid; gap: 22px; }
+  .group { display: grid; gap: 10px; }
+  .group > .k { font-size: 16px; font-weight: 700; }
+
+  /* Paper tiles: the pressed tile is the chosen sheet size. */
+  .papers { display: grid; gap: 8px; }
+  .papers button {
+    display: grid; align-items: center;
+    min-height: 60px; padding: 10px 16px; border-radius: 16px; border: 1px solid var(--line);
+    background: #fff; color: var(--ink); font: inherit; text-align: left; cursor: pointer;
+  }
+  .papers button strong { display: block; font-size: 16px; }
+  .papers button small { display: block; margin-top: 2px; font-size: 14px; color: var(--ink-2); }
+  .papers button[aria-pressed="true"] { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
+
+  .row { display: flex; flex-wrap: nowrap; align-items: center; justify-content: space-between; gap: 16px; min-height: 56px; }
+  .row .t { flex: 1; min-width: 0; display: grid; gap: 2px; }
+  .row .t strong { font-size: 16px; }
+  .row .t small { font-size: 14px; color: var(--ink-2); }
+  .row .switch { flex: none; }
+  .note-line { margin: 0; font-size: 15px; line-height: 1.5; color: var(--ink-2); }
+
+  .actions { display: grid; gap: 10px; }
+  .actions .btn { justify-content: center; min-height: 52px; }
+
+  /* Preview: a mist stage with an A4 sheet of four A6 cards. */
+  .stage { background: var(--mist); border-radius: 24px; padding: 28px 20px; display: grid; gap: 18px; justify-items: center; }
+  .sheet {
+    container-type: inline-size; --mm: calc(100cqw / 210);
+    width: min(100%, 380px); aspect-ratio: 210 / 297; background: #fff;
+    display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr;
+    box-shadow: var(--lift-1); position: relative;
+  }
+  .cell {
+    position: relative; overflow: visible; --mm: calc(100cqw / 210);
+    background: #fbf6e9 url("../assets/presets/th-golden-caller-ivory.png") center / contain no-repeat;
+    box-shadow: inset 0 0 0 calc(3 * var(--mm)) rgb(122 35 49 / 0.10);
+  }
+  .cell::after {
+    content: ""; position: absolute; inset: calc(-3 * var(--mm)); pointer-events: none;
+    --t: 0.25px;
+    background:
+      linear-gradient(#1d1d1d, #1d1d1d) 0 calc(3 * var(--mm)) / calc(3 * var(--mm)) var(--t) no-repeat,
+      linear-gradient(#1d1d1d, #1d1d1d) calc(3 * var(--mm)) 0 / var(--t) calc(3 * var(--mm)) no-repeat,
+      linear-gradient(#1d1d1d, #1d1d1d) calc(100% - 3 * var(--mm)) calc(3 * var(--mm)) / calc(3 * var(--mm)) var(--t) no-repeat,
+      linear-gradient(#1d1d1d, #1d1d1d) calc(100% - 3 * var(--mm)) 0 / var(--t) calc(3 * var(--mm)) no-repeat,
+      linear-gradient(#1d1d1d, #1d1d1d) 0 calc(100% - 3 * var(--mm)) / calc(3 * var(--mm)) var(--t) no-repeat,
+      linear-gradient(#1d1d1d, #1d1d1d) calc(3 * var(--mm)) calc(100% - 3 * var(--mm)) / var(--t) calc(3 * var(--mm)) no-repeat,
+      linear-gradient(#1d1d1d, #1d1d1d) calc(100% - 3 * var(--mm)) calc(100% - 3 * var(--mm)) / calc(3 * var(--mm)) var(--t) no-repeat,
+      linear-gradient(#1d1d1d, #1d1d1d) calc(100% - 3 * var(--mm)) calc(100% - 3 * var(--mm)) / var(--t) calc(3 * var(--mm)) no-repeat;
+  }
+  .pager { display: flex; align-items: center; gap: 12px; width: 100%; max-width: 420px; justify-content: space-between; }
+  .pager span { flex: 1; text-align: center; font-size: 15px; color: var(--ink-2); }
+  .pager .step { width: 48px; height: 48px; display: grid; place-items: center; border-radius: 999px; border: 1px solid var(--line); background: #fff; color: var(--ink); }
+  .pager .step[disabled] { opacity: 0.4; }
+
+  .sizes { margin-top: 36px; --mm: 0.9px; }
+  .sizes h2 { margin: 0; font-size: 22px; line-height: 1.2; }
+  .sizes > p { margin: 6px 0 0; font-size: 15px; color: var(--ink-2); }
+  .sizes .row-of { margin-top: 20px; display: flex; flex-wrap: wrap; align-items: flex-end; gap: 28px; }
+  .sizes figure { margin: 0; display: grid; gap: 8px; }
+  .sizes .paper {
+    width: calc(var(--w) * var(--mm)); height: calc(var(--h) * var(--mm));
+    background: #fff; box-shadow: var(--lift-1); overflow: hidden;
+  }
+  .sizes .paper { background: #fbf6e9; }
+  .sizes .paper img { width: 100%; height: 100%; object-fit: contain; display: block; }
+  .sizes figcaption { font-size: 14px; color: var(--ink-2); line-height: 1.35; }
+  .sizes figcaption strong { display: block; color: var(--ink); font-size: 15px; }
+
+  @media (max-width: 899px) {
+    .sizes { --mm: 0.55px; }
+    .card { padding: 20px; }
+  }
+</style>
+</head>
+<body class="has-tabbar">
+
+<header class="topbar">
+  <a class="brand wordmark" href="dashboard.html">Invite Me</a>
+  <nav class="pillnav" aria-label="Main">
+    <a href="dashboard.html"><i data-i="home"></i><span class="lbl">Home</span></a>
+    <a href="invitations.html" aria-current="page"><i data-i="mail"></i><span class="lbl">Invitations</span></a>
+    <a href="#"><i data-i="user"></i><span class="lbl">Profile</span></a>
+  </nav>
+  <div class="end"><a class="btn" href="new.html"><i data-i="plus"></i>New invitation</a></div>
+</header>
+
+<main class="wrap">
+  <a class="back" href="invitation.html"><i data-i="chevron-left"></i>Back to invitation</a>
+  <div class="head">
+    <h1>Print or save as PDF</h1>
+    <p>Choose the sheet size and what goes on it. Print at 100% scale and do not fit to page.</p>
+  </div>
+
+  <div class="layout">
+    <section class="card" aria-label="Print settings">
+      <div class="group">
+        <span class="k" id="paper-label">Paper size</span>
+        <div class="papers" data-toggle-group role="group" aria-labelledby="paper-label">
+          <button type="button" aria-pressed="true"><span><strong>A6 card</strong><small>105 × 148 mm</small></span></button>
+          <button type="button" aria-pressed="false"><span><strong>A5 invitation</strong><small>148 × 210 mm</small></span></button>
+          <button type="button" aria-pressed="false"><span><strong>A4 poster</strong><small>210 × 297 mm</small></span></button>
+        </div>
+      </div>
+
+      <div class="group">
+        <span class="k" id="orient-label">Orientation</span>
+        <div class="segmented" data-toggle-group role="group" aria-labelledby="orient-label">
+          <button type="button" aria-pressed="true">Portrait</button>
+          <button type="button" aria-pressed="false">Landscape</button>
+        </div>
+      </div>
+
+      <div class="group">
+        <div class="row">
+          <span class="t"><strong id="l-each">All guests, one page each</strong><small>One page for every guest family</small></span>
+          <button class="switch" type="button" role="switch" aria-checked="true" aria-labelledby="l-each"></button>
+        </div>
+        <div class="row">
+          <span class="t"><strong id="l-blank">Blank template</strong><small>A page with no names filled in</small></span>
+          <button class="switch" type="button" role="switch" aria-checked="false" aria-labelledby="l-blank"></button>
+        </div>
+        <div class="row">
+          <span class="t"><strong id="l-bleed">Bleed and crop marks</strong><small>3 mm bleed for the print shop</small></span>
+          <button class="switch" type="button" role="switch" aria-checked="true" aria-labelledby="l-bleed"></button>
+        </div>
+        <div class="row">
+          <span class="t"><strong id="l-bg">Background graphics</strong><small>Include the design's background art</small></span>
+          <button class="switch" type="button" role="switch" aria-checked="true" aria-labelledby="l-bg"></button>
+        </div>
+      </div>
+
+      <p class="note-line">Margins: none. Scale: 100%. Do not fit to page.</p>
+
+      <div class="actions">
+        <button class="btn" type="button" data-toast="PDF ready|Your sheets are ready to download."><i data-i="download"></i>Download PDF</button>
+        <button class="btn ghost" type="button"><i data-i="printer"></i>Print</button>
+      </div>
+    </section>
+
+    <section class="stage" aria-label="Print preview">
+      <div class="sheet" role="img" aria-label="A4 sheet with four A6 cards, each a Golden Caller invitation">
+        <div class="cell"></div>
+        <div class="cell"></div>
+        <div class="cell"></div>
+        <div class="cell"></div>
+      </div>
+      <nav class="pager" aria-label="Sheets">
+        <button class="step" type="button" aria-label="Previous sheet" disabled><i data-i="chevron-left"></i></button>
+        <span>Sheet 1 of 8 · Silva family, Aunty Nirmala, Perera family, Mahesh Fernando</span>
+        <button class="step" type="button" aria-label="Next sheet"><i data-i="chevron-right"></i></button>
+      </nav>
+    </section>
+  </div>
+
+  <section class="sizes" aria-labelledby="sizes-title">
+    <h2 id="sizes-title">Sheet sizes</h2>
+    <p>Shown at the same relative scale.</p>
+    <div class="row-of">
+      <figure>
+        <div class="paper" style="--w:105; --h:148"><img src="../assets/presets/th-golden-caller-ivory.png" alt=""></div>
+        <figcaption><strong>A6 card</strong>105 × 148 mm</figcaption>
+      </figure>
+      <figure>
+        <div class="paper" style="--w:148; --h:210"><img src="../assets/presets/th-golden-caller-ivory.png" alt=""></div>
+        <figcaption><strong>A5 invitation</strong>148 × 210 mm, portrait</figcaption>
+      </figure>
+      <figure>
+        <div class="paper" style="--w:210; --h:297"><img src="../assets/presets/th-golden-caller-ivory.png" alt=""></div>
+        <figcaption><strong>A4 poster</strong>210 × 297 mm, portrait</figcaption>
+      </figure>
+      <figure>
+        <div class="paper" style="--w:210; --h:148"><img src="../assets/presets/p-traditional-golden-caller-d.png" alt=""></div>
+        <figcaption><strong>A5 invitation</strong>210 × 148 mm, landscape</figcaption>
+      </figure>
+    </div>
+  </section>
+</main>
+
+<nav class="tabbar" aria-label="Mobile">
+  <a href="dashboard.html"><i data-i="home"></i><span class="sr">Home</span></a>
+  <a href="invitations.html" aria-current="page"><i data-i="mail"></i><span class="lbl">Invites</span></a>
+  <a class="new" href="new.html" aria-label="New invitation"><i data-i="plus"></i></a>
+  <a href="#"><i data-i="user"></i><span class="sr">Profile</span></a>
+</nav>
+
+<script src="../ui.js"></script>
+</body>
+</html>

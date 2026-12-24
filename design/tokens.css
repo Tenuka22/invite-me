@@ -1,0 +1,115 @@
+/*
+ * Invite Me design tokens.
+ * World: white paper, ink-grey type, two flat signal colours (sky blue, leaf green) and soft grey
+ * "reply bars" that rise as families answer. Every guest party carries a box number.
+ */
+@import url("https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Archivo:wdth,wght@125,900&family=Noto+Sans+Sinhala:wght@400;500;600&display=swap");
+
+:root {
+  color-scheme: light;
+
+  /* Ground */
+  --paper: #ffffff;
+  --mist: #f4f6f8;        /* quiet panels, table heads, tracks */
+  --mist-2: #eceff3;      /* pressed mist, bar ghosts */
+  --line: #e4e7ec;        /* hairline separators */
+  --line-strong: #c9ced6; /* control outlines at rest (3:1 on paper) */
+
+  /* Ink */
+  --ink: #1f232a;
+  --ink-2: #565d69;       /* secondary text, 6.6:1 on paper */
+  --ink-3: #687080;       /* placeholder, 4.6:1 on paper */
+  --on-dark: #ffffff;
+
+  /* Signals: the two colours the page is built from */
+  --sky: #5b95f9;
+  --sky-ink: #1f5fd6;     /* sky as text on paper, 5.1:1 */
+  --sky-soft: #e7f0fe;
+  --sky-deep: #3f7ff0;
+  --leaf: #10a56a;
+  --leaf-ink: #0b7a4e;    /* leaf as text on paper, 5.3:1 */
+  --leaf-soft: #e2f5ec;
+  --leaf-deep: #0b8f5b;
+  --bar: #d9dce1;         /* the grey reply bar */
+
+  /* Status: a word, an icon and a colour, always together */
+  --coming: var(--leaf);
+  --coming-ink: var(--leaf-ink);
+  --maybe: #f0b23e;
+  --maybe-ink: #8a5a00;
+  --maybe-soft: #fdf3dd;
+  --declined: #9aa1ad;
+  --declined-ink: #565d69;
+  --danger: #d6453d;
+  --danger-ink: #b3261e;
+  --danger-soft: #fde8e6;
+
+  /* Type */
+  --font-ui: "Manrope", "Noto Sans Sinhala", ui-sans-serif, system-ui, sans-serif;
+  --font-mark: "Archivo", "Manrope", sans-serif; /* wordmark and the box number only */
+
+  --t-hero: clamp(3rem, 1.6rem + 5.2vw, 5.75rem); /* 48 -> 92 */
+  --t-display: clamp(2.25rem, 1.5rem + 3vw, 3.75rem); /* 36 -> 60 */
+  --t-heading: clamp(1.625rem, 1.3rem + 1.2vw, 2.25rem); /* 26 -> 36 */
+  --t-title: 1.25rem;
+  --t-lead: 1.125rem;
+  --t-body: 1rem;
+  --t-meta: 0.875rem;
+  --t-caption: 0.75rem;
+  --t-figure: clamp(2rem, 1.6rem + 1.6vw, 3rem);
+
+  --track-hero: -0.035em;
+  --track-display: -0.03em;
+  --track-heading: -0.02em;
+
+  /* Space: 4px base */
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 20px; --s6: 24px;
+  --s8: 32px; --s10: 40px; --s12: 48px; --s16: 64px; --s20: 80px; --s24: 96px; --s32: 128px;
+
+  /* Shape */
+  --r-chip: 999px;     /* pills: buttons, chips, nav */
+  --r-control: 14px;   /* inputs, selects, rows */
+  --r-card: 24px;      /* cards, tables, menus */
+  --r-panel: 32px;     /* colour panels, dialogs, sheets */
+  --r-bar: 22px;       /* top corners of a reply bar */
+
+  /* Depth: flat by default; floating chips and overlays only */
+  --lift-1: 0 6px 18px rgb(31 35 42 / 0.08);
+  --lift-2: 0 18px 48px rgb(31 35 42 / 0.16);
+
+  /* Motion */
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-sheet: cubic-bezier(0.32, 0.72, 0, 1);
+  --d-fast: 120ms; --d-base: 200ms; --d-slow: 420ms; --d-rise: 900ms;
+
+  /* Layout */
+  --max: 1280px;
+  --gutter: 16px;
+  --nav-h: 72px;
+}
+@media (min-width: 768px) { :root { --gutter: 24px; } }
+@media (min-width: 1024px) { :root { --gutter: 40px; } }
+
+/* Hosts only. Guest pages never take this class. */
+.dark {
+  color-scheme: dark;
+  --paper: #15181d;
+  --mist: #1d2128;
+  --mist-2: #252a32;
+  --line: #2c323b;
+  --line-strong: #47505c;
+  --ink: #f2f4f7;
+  --ink-2: #b4bbc6;
+  --ink-3: #8f98a5;
+  --bar: #353b45;
+  --sky-ink: #8db6ff;
+  --sky-soft: #1c2a44;
+  --leaf-ink: #5fd5a2;
+  --leaf-soft: #15332a;
+  --maybe-soft: #3a2f17;
+  --maybe-ink: #f4c46a;
+  --danger-soft: #3d1c1a;
+  --danger-ink: #ff8f87;
+}
+
+:lang(si) { line-height: 1.75; }

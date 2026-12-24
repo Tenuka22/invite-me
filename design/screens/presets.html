@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Choose a design · Binuri &amp; Sameera</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&family=Fraunces:wght@600&family=Gloock&family=Hanken+Grotesk:wght@500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="../ui.css">
+<style>
+  .wrap { padding-top: 32px; padding-bottom: 120px; }
+  .head h1 { margin: 0; font-size: clamp(36px, 5vw, 56px); line-height: 1.02; letter-spacing: -0.02em; }
+  .head p { margin: 12px 0 0; max-width: 56ch; font-size: 17px; line-height: 1.55; color: var(--ink-2); }
+
+  .choose { display: grid; gap: 24px; margin-top: 36px; }
+  @media (min-width: 900px) { .choose { grid-template-columns: minmax(300px, 380px) 1fr; align-items: start; } }
+
+  /* Selectable list: the pressed row is the current design. */
+  .presets { display: grid; gap: 10px; }
+  .presets button {
+    display: grid; grid-template-columns: 56px 1fr auto; align-items: center; gap: 14px;
+    width: 100%; padding: 12px 16px 12px 12px; min-height: 76px; border-radius: 20px;
+    border: 1px solid var(--line); background: #fff; color: var(--ink); font: inherit; text-align: left; cursor: pointer;
+  }
+  .presets button[aria-pressed="true"] { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
+  .presets .swatch {
+    width: 56px; height: 56px; border-radius: 14px; display: grid; place-items: center; overflow: hidden;
+    background: var(--ground); flex: none;
+  }
+  .presets .swatch img { width: 34px; height: auto; }
+  .presets strong { display: block; font-size: 17px; font-weight: 700; }
+  .presets .blurb { display: block; margin-top: 2px; font-size: 15px; line-height: 1.4; color: var(--ink-2); }
+  .presets .badge { display: none; padding: 4px 10px; border-radius: 999px; background: var(--ink); color: #fff; font-size: 13px; font-weight: 700; }
+  .presets button[aria-pressed="true"] .badge { display: inline-flex; }
+
+  /* Beira Dusk stage: this area is painted in the preset's own night colour. */
+  .stage {
+    background: #251d3e; color: #fbf3e4; border-radius: 32px; padding: 28px;
+    display: grid; gap: 22px; justify-items: center;
+  }
+  .stage-top { width: 100%; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; }
+  .stage h2 { margin: 0; font-family: "Gloock", Georgia, serif; font-weight: 400; font-size: 32px; line-height: 1.1; }
+  .stage .lbl-row { width: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; justify-content: space-between; }
+  .stage .lbl-row > span { font-size: 16px; font-weight: 700; }
+  .stage .segmented { background: rgb(251 243 228 / 0.12); }
+  .stage .segmented button { color: #fbf3e4; min-height: 44px; }
+  .stage .segmented button[aria-pressed="true"] { background: #fbf3e4; color: #251d3e; }
+  .stage .switch[aria-checked="true"] { background: #f3a96b; }
+  .shots { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: center; gap: 24px; }
+  .shots .main { width: 280px; max-width: 100%; height: auto; box-shadow: var(--lift-2); }
+  .shots figure { margin: 0; display: grid; gap: 8px; justify-items: center; }
+  .shots figure img { width: 96px; height: auto; box-shadow: var(--lift-1); }
+  .shots figcaption { font-size: 14px; font-weight: 700; color: rgb(251 243 228 / 0.8); }
+  .actions { width: 100%; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px; }
+  .stage .use { background: #fbf3e4; color: #251d3e; min-height: 52px; }
+  .stage .ghost { color: #fbf3e4; min-height: 52px; display: inline-flex; align-items: center; padding: 0 20px; border-radius: 999px; border: 1px solid rgb(251 243 228 / 0.5); font-weight: 700; text-decoration: none; }
+
+  /* Identity cards: each painted in its own ground and type. */
+  .identity { margin-top: 72px; }
+  .identity h2 { margin: 0; font-size: clamp(28px, 3.6vw, 40px); line-height: 1.1; letter-spacing: -0.01em; }
+  .identity > p { margin: 10px 0 0; max-width: 60ch; font-size: 16px; line-height: 1.55; color: var(--ink-2); }
+  .idents { margin-top: 28px; display: grid; gap: 16px; grid-template-columns: 1fr; }
+  @media (min-width: 620px) { .idents { grid-template-columns: 1fr 1fr; } }
+  @media (min-width: 1100px) { .idents { grid-template-columns: repeat(4, 1fr); } }
+  .ident {
+    background: var(--ground); color: var(--ink); border-radius: 24px; padding: 20px;
+    display: grid; gap: 14px; align-content: start;
+  }
+  .ident img { width: 100%; max-width: 150px; height: auto; box-shadow: var(--lift-1); }
+  .ident h3 { margin: 0; font-size: 22px; line-height: 1.15; }
+  .ident p { margin: 0; font-size: 15px; line-height: 1.45; opacity: 0.85; }
+  .ident .sw { display: flex; gap: 8px; }
+  .ident .sw span { width: 26px; height: 26px; border-radius: 999px; box-shadow: inset 0 0 0 1.5px rgb(127 127 127 / 0.7); }
+  .ident .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .ident .chips span { padding: 6px 12px; border-radius: 999px; border: 1px solid currentColor; font-size: 14px; font-weight: 700; }
+  .ident.beira h3 { font-family: "Gloock", Georgia, serif; font-weight: 400; }
+  .ident.sanni h3 { font-family: "Hanken Grotesk", sans-serif; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; font-size: 20px; }
+  .ident.golden h3 { font-family: "Cormorant Garamond", Georgia, serif; font-weight: 600; font-size: 28px; }
+  .ident.ceylon h3 { font-family: "Fraunces", Georgia, serif; font-weight: 600; }
+
+  /* Phone: the list is first, the preview follows, and Use docks above the tab bar. */
+  @media (max-width: 767px) {
+    .stage { padding: 22px; }
+    .dock { position: fixed; left: 0; right: 0; bottom: 84px; z-index: 5; padding: 12px var(--gutter); background: #251d3e; }
+    .dock .use { width: 100%; }
+    .stage .actions { display: grid; gap: 10px; }
+    .stage .actions .ghost { justify-self: center; }
+  }
+  @media (min-width: 768px) {
+    .stage .actions { padding-bottom: 0; }
+  }
+  @media (min-width: 768px) {
+    .dock { display: contents; }
+  }
+</style>
+</head>
+<body class="has-tabbar">
+
+<header class="topbar">
+  <a class="brand wordmark" href="dashboard.html">Invite Me</a>
+  <nav class="pillnav" aria-label="Main">
+    <a href="dashboard.html"><i data-i="home"></i><span class="lbl">Home</span></a>
+    <a href="invitations.html" aria-current="page"><i data-i="mail"></i><span class="lbl">Invitations</span></a>
+    <a href="#"><i data-i="user"></i><span class="lbl">Profile</span></a>
+  </nav>
+  <div class="end"><a class="btn" href="new.html"><i data-i="plus"></i>New invitation</a></div>
+</header>
+
+<main class="wrap">
+  <div class="head">
+    <h1>Choose a design</h1>
+    <p>Pick the look for Binuri and Sameera's invitation. Each design keeps its own type, colours and art.</p>
+  </div>
+
+  <div class="choose">
+    <div class="presets" data-toggle-group role="group" aria-label="Designs">
+      <button type="button" aria-pressed="true">
+        <span class="swatch" style="--ground:#251d3e"><img class="thumb" src="../assets/presets/th-beira-dusk-dusk.png" alt=""></span>
+        <span><strong>Beira Dusk</strong><span class="blurb">Sunset over a pavilion, warm dusk ground</span></span>
+        <span class="badge">Selected</span>
+      </button>
+      <button type="button" aria-pressed="false">
+        <span class="swatch" style="--ground:#16282b"><img class="thumb" src="../assets/presets/th-sanni-tiles-teal.png" alt=""></span>
+        <span><strong>Sanni Tiles</strong><span class="blurb">Teal tiles and a bold grotesk</span></span>
+        <span class="badge">Selected</span>
+      </button>
+      <button type="button" aria-pressed="false">
+        <span class="swatch" style="--ground:#fbf6e9"><img class="thumb" src="../assets/presets/th-golden-caller-ivory.png" alt=""></span>
+        <span><strong>Traditional Golden Caller</strong><span class="blurb">Ivory paper, gold frame, Cormorant serif</span></span>
+        <span class="badge">Selected</span>
+      </button>
+      <button type="button" aria-pressed="false">
+        <span class="swatch" style="--ground:#e8e1d3"><img class="thumb" src="../assets/presets/th-ceylon-block-print-crimson.png" alt=""></span>
+        <span><strong>Ceylon Block Print</strong><span class="blurb">Crimson block-print motifs on linen</span></span>
+        <span class="badge">Selected</span>
+      </button>
+    </div>
+
+    <section class="stage" aria-labelledby="stage-title">
+      <div class="stage-top">
+        <h2 id="stage-title">Beira Dusk</h2>
+      </div>
+
+      <div class="lbl-row">
+        <span id="look-label">Look</span>
+        <div class="segmented" data-toggle-group role="group" aria-labelledby="look-label">
+          <button type="button" aria-pressed="false">Golden hour</button>
+          <button type="button" aria-pressed="true">Dusk</button>
+        </div>
+      </div>
+      <div class="lbl-row">
+        <span id="music-label">Offer music</span>
+        <button class="switch" type="button" role="switch" aria-checked="true" aria-labelledby="music-label"></button>
+      </div>
+
+      <div class="shots">
+        <img class="main" src="../assets/presets/p-beira-dusk-m.png" alt="Beira Dusk invitation for Binuri and Sameera, Dusk look">
+        <figure>
+          <img src="../assets/presets/th-beira-dusk-golden.png" alt="Beira Dusk, Golden hour look">
+          <figcaption>Golden hour</figcaption>
+        </figure>
+      </div>
+
+      <div class="actions">
+        <div class="dock">
+          <button class="btn use" type="button" data-toast="Design chosen|Beira Dusk is set for this invitation.">Use Beira Dusk</button>
+        </div>
+        <a class="ghost" href="guest.html">Open full preview</a>
+      </div>
+    </section>
+  </div>
+
+  <section class="identity" aria-labelledby="identity-title">
+    <h2 id="identity-title">Every design keeps its own look</h2>
+    <p>Each card is painted in its own ground and type. The host colours do not apply inside them.</p>
+    <div class="idents">
+      <article class="ident beira" style="--ground:#251d3e; --ink:#fbf3e4">
+        <img src="../assets/presets/th-beira-dusk-dusk.png" alt="">
+        <h3>Beira Dusk</h3>
+        <p>Gloock with Hanken Grotesk</p>
+        <div class="sw"><span style="background:#f3a96b"></span><span style="background:#c4512d"></span><span style="background:#fbf3e4"></span></div>
+        <div class="chips"><span>Dusk</span><span>Golden hour</span></div>
+      </article>
+      <article class="ident sanni" style="--ground:#16282b; --ink:#dcd8c0">
+        <img src="../assets/presets/th-sanni-tiles-teal.png" alt="">
+        <h3>Sanni Tiles</h3>
+        <p>Hanken Grotesk in capitals</p>
+        <div class="sw"><span style="background:#16282b"></span><span style="background:#dcd8c0"></span></div>
+        <div class="chips"><span>Teal</span></div>
+      </article>
+      <article class="ident golden" style="--ground:#fbf6e9; --ink:#2f2a22">
+        <img src="../assets/presets/th-golden-caller-ivory.png" alt="">
+        <h3>Traditional Golden Caller</h3>
+        <p>Cormorant Garamond on ivory</p>
+        <div class="sw"><span style="background:#7a2331"></span><span style="background:#cdbf9a"></span><span style="background:#2f2a22"></span></div>
+        <div class="chips"><span>Ivory</span><span>Midnight</span></div>
+      </article>
+      <article class="ident ceylon" style="--ground:#e8e1d3; --ink:#7a0d20">
+        <img src="../assets/presets/th-ceylon-block-print-crimson.png" alt="">
+        <h3>Ceylon Block Print</h3>
+        <p>Fraunces with Hanken Grotesk</p>
+        <div class="sw"><span style="background:#7a0d20"></span><span style="background:#e8e1d3"></span></div>
+        <div class="chips"><span>Crimson</span></div>
+      </article>
+    </div>
+  </section>
+</main>
+
+<nav class="tabbar" aria-label="Mobile">
+  <a href="dashboard.html"><i data-i="home"></i><span class="sr">Home</span></a>
+  <a href="invitations.html" aria-current="page"><i data-i="mail"></i><span class="lbl">Invites</span></a>
+  <a class="new" href="new.html" aria-label="New invitation"><i data-i="plus"></i></a>
+  <a href="#"><i data-i="user"></i><span class="sr">Profile</span></a>
+</nav>
+
+<script src="../ui.js"></script>
+</body>
+</html>

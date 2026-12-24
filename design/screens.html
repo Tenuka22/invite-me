@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Screens · Invite Me design</title>
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="ui.css">
+<style>
+  .intro { display: grid; gap: 24px; padding-block: clamp(48px, 7vw, 96px) 32px; }
+  .intro .lead { max-width: 60ch; }
+  .bar-tools { position: sticky; top: var(--nav-h); z-index: 20; background: color-mix(in srgb, var(--paper) 94%, transparent); backdrop-filter: blur(10px); border-block: 1px solid var(--line); }
+  .bar-tools .wrap { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; padding-block: 12px; }
+  .bar-tools .count { font-size: 14px; color: var(--ink-2); }
+  .segmented button:focus-visible, .btn:focus-visible, .row-link:focus-visible, .frame:focus-visible { outline: 3px solid var(--sky-deep); outline-offset: 3px; }
+
+  .board { padding-block: 40px 96px; display: grid; gap: 0; }
+  .shot-row { display: grid; gap: 20px; padding-block: 40px; border-top: 1px solid var(--line); scroll-margin-top: calc(var(--nav-h) + 72px); }
+  .shot-row:first-child { border-top: 0; }
+  .row-head { display: flex; flex-wrap: wrap; gap: 12px; align-items: baseline; justify-content: space-between; }
+  .row-head h2 { margin: 0; font-size: 26px; font-weight: 700; letter-spacing: -0.02em; }
+  .row-head .file { font: 14px ui-monospace, Consolas, monospace; color: var(--ink-2); }
+  .row-link { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 18px; border-radius: var(--r-chip); background: var(--ink); color: #fff; text-decoration: none; font-weight: 600; font-size: 15px; }
+  .row-link:hover { background: #000; }
+  .row-note { font-size: 14px; color: var(--ink-2); margin: 0; }
+
+  .frames { display: grid; gap: 24px; align-items: start; }
+  .board[data-filter="desktop"] .frames > .f-tab, .board[data-filter="desktop"] .frames > .f-phone,
+  .board[data-filter="tablet"] .frames > .f-desk, .board[data-filter="tablet"] .frames > .f-phone,
+  .board[data-filter="phone"] .frames > .f-desk, .board[data-filter="phone"] .frames > .f-tab { display: none; }
+  .board[data-filter="desktop"] .frames, .board[data-filter="tablet"] .frames, .board[data-filter="phone"] .frames { grid-template-columns: 1fr; }
+  .board[data-filter="phone"] .frames { grid-template-columns: 1fr; }
+  .board[data-filter="phone"] .frames > .f-phone { display: grid; }
+
+  .frame-wrap { display: grid; gap: 10px; min-width: 0; }
+  .frame-wrap .cap { font-size: 13px; color: var(--ink-2); display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .frame-wrap .cap b { color: var(--ink); font-weight: 700; }
+  .frame-box { position: relative; width: 100%; overflow: hidden; border-radius: var(--r-card); background: var(--mist); box-shadow: inset 0 0 0 1px var(--line); }
+  .frame-box iframe { position: absolute; top: 0; left: 0; border: 0; background: var(--paper); transform: scale(var(--k)); transform-origin: 0 0; pointer-events: none; }
+  .frame-box.missing { display: grid; place-items: center; padding: 24px; text-align: center; }
+  .frame-box.missing p { margin: 0; font-size: 14px; color: var(--ink-2); max-width: 28ch; }
+  .frame-box.missing b { display: block; color: var(--ink); margin-bottom: 4px; font-size: 15px; }
+  .f-desk .frame-box { aspect-ratio: 1440 / 900; }
+  .f-tab .frame-box { aspect-ratio: 820 / 1180; }
+  .f-phone .frame-box { aspect-ratio: 390 / 844; }
+  .board[data-stack="1"] .f-phone .frame-box { max-width: 390px; }
+
+  .lbl-cap { font-size: 12px; color: var(--ink-2); }
+  .empty-filter { display: none; padding: 40px; border-radius: var(--r-card); background: var(--mist); color: var(--ink-2); text-align: center; }
+
+  @media (min-width: 1000px) {
+    .board[data-stack="0"] .frames { grid-template-columns: minmax(0, 1fr) auto auto; }
+    .board[data-stack="0"] .frames > .f-desk { grid-column: 1; }
+    .board[data-stack="0"] .frames > .f-tab { width: 220px; }
+    .board[data-stack="0"] .frames > .f-phone { width: 150px; }
+  }
+  @media (max-width: 999px) {
+    .frames { grid-template-columns: 1fr; }
+    .f-tab, .f-phone { width: min(100%, 360px); }
+  }
+  @media (max-width: 767px) {
+    .bar-tools .count { order: 2; width: 100%; }
+    .row-head h2 { font-size: 22px; }
+  }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand wordmark" href="index.html" aria-label="Invite Me design home">Invite Me</a>
+  <nav class="pillnav" aria-label="Design files">
+    <a href="foundations.html"><i data-i="palette" class="i sm"></i><span class="lbl">Foundations</span></a>
+    <a href="components.html"><i data-i="layout" class="i sm"></i><span class="lbl">Components</span></a>
+    <a href="screens.html" aria-current="page"><i data-i="menu" class="i sm"></i><span class="lbl">Screens</span></a>
+  </nav>
+  <div class="end"><a class="btn" href="screens/landing.html">Landing</a></div>
+</header>
+
+<div class="bar-tools">
+  <div class="wrap">
+    <div class="segmented" role="group" aria-label="Show sizes">
+      <button type="button" aria-pressed="true" data-f="all">All</button>
+      <button type="button" aria-pressed="false" data-f="desktop">Desktop</button>
+      <button type="button" aria-pressed="false" data-f="tablet">Tablet</button>
+      <button type="button" aria-pressed="false" data-f="phone">Phone</button>
+    </div>
+    <span class="count" id="count">12 screens · 3 sizes each</span>
+  </div>
+</div>
+
+<main class="wrap">
+  <header class="intro">
+    <h1 class="hero-title">Screens</h1>
+    <p class="lead">Every screen at desktop, tablet and phone size, live. Each frame is the real file, scaled to fit. Click a screen name to open it at full size and click through the set as a prototype.</p>
+  </header>
+
+  <div class="board" id="board" data-filter="all" data-stack="0">
+    <div class="empty-filter" id="empty"></div>
+  </div>
+</main>
+
+<script src="ui.js"></script>
+<script>
+(() => {
+  const SCREENS = [
+    { file: 'landing', title: 'Landing', note: 'The marketing page. Hero, the four-step flow, the reply bars panel and the wordmark footer.' },
+    { file: 'sign-in', title: 'Sign in', note: 'Passwordless sign in by WhatsApp or email, with a check-your-messages state.' },
+    { file: 'dashboard', title: 'Dashboard', note: 'Today at a glance: the reply bars, the days to go, and the next thing to do.' },
+    { file: 'invitations', title: 'Invitations', note: 'Every invitation as a tile, with its count of replies, and an empty state.' },
+    { file: 'new', title: 'New invitation', note: 'Starting one: name, date, venue and a preset, with the first step in view.' },
+    { file: 'editor', title: 'Editor', note: 'The steps down the side, the live invitation preview, and the Design and look controls.' },
+    { file: 'invitation', title: 'Invitation', note: 'One invitation with its guests, reply bars, links to send and the print entry point.' },
+    { file: 'guests', title: 'Guests', note: 'The families list: one family, one box, one status, with filters and the add action.' },
+    { file: 'guest', title: 'Guest', note: 'One family’s box: seats, table, link on or off, and the reply they sent.' },
+    { file: 'rsvp', title: 'RSVP (guest page)', note: 'What the family sees on their own page, drawn by the preset, with the reply buttons.' },
+    { file: 'presets', title: 'Presets', note: 'Choosing a design look, with the thumbs at three sizes and a live preview.' },
+    { file: 'print', title: 'Print', note: 'A6, A5 and A4, portrait or landscape, all guests on one page each, bleed and crop marks.' }
+  ];
+  const SIZES = [
+    { cls: 'f-desk', label: 'Desktop', w: 1440, h: 900 },
+    { cls: 'f-tab', label: 'Tablet', w: 820, h: 1180 },
+    { cls: 'f-phone', label: 'Phone', w: 390, h: 844 }
+  ];
+  const board = document.getElementById('board');
+  const empty = document.getElementById('empty');
+
+  board.insertAdjacentHTML('afterbegin', SCREENS.map(s => `
+    <article class="shot-row" data-file="${s.file}">
+      <div class="row-head">
+        <div>
+          <h2>${s.title}</h2>
+          <p class="row-note">${s.note}</p>
+        </div>
+        <div class="row-head" style="gap:16px;align-items:center">
+          <span class="file">screens/${s.file}.html</span>
+          <a class="row-link" href="screens/${s.file}.html">Open ${s.title.toLowerCase()}</a>
+        </div>
+      </div>
+      <div class="frames">
+        ${SIZES.map(z => `
+          <div class="frame-wrap ${z.cls}">
+            <span class="cap"><b>${z.label}</b><span>${z.w} × ${z.h}</span></span>
+            <div class="frame-box" data-w="${z.w}" data-h="${z.h}">
+              <iframe title="${s.title}, ${z.label.toLowerCase()} ${z.w} by ${z.h}" src="screens/${s.file}.html" width="${z.w}" height="${z.h}" tabindex="-1"></iframe>
+            </div>
+          </div>`).join('')}
+      </div>
+    </article>`).join(''));
+
+  const fit = () => {
+    const stack = window.innerWidth < 1000 ? '1' : '0';
+    board.dataset.stack = stack;
+    document.querySelectorAll('.frame-box').forEach(box => {
+      const w = +box.dataset.w, h = +box.dataset.h;
+      const avail = box.clientWidth;
+      const k = Math.min(0.42, avail / w);
+      const frame = box.querySelector('iframe');
+      frame.style.setProperty('--k', k);
+      frame.style.transform = `scale(${k})`;
+      box.style.height = (h * k) + 'px';
+      box.style.aspectRatio = 'auto';
+    });
+  };
+  // Scale is clamped to 0.42 so a 1440px page fits in a column; the outer box is sized to match.
+  fit();
+  window.addEventListener('resize', fit);
+
+  const seg = [...document.querySelectorAll('.segmented button')];
+  seg.forEach(btn => btn.addEventListener('click', () => {
+    seg.forEach(b => b.setAttribute('aria-pressed', 'false'));
+    btn.setAttribute('aria-pressed', 'true');
+    board.dataset.filter = btn.dataset.f;
+    fit();
+  }));
+
+  // Iframes that failed to load (screen not written yet) show a plain note in their place.
+  document.querySelectorAll('.shot-row iframe').forEach(frame => {
+    frame.addEventListener('error', () => markMissing(frame));
+  });
+  const markMissing = frame => {
+    const box = frame.closest('.frame-box');
+    if (!box || box.classList.contains('missing')) return;
+    box.classList.add('missing');
+    box.innerHTML = '<div><b>Not written yet</b><p>This screen file is still in progress.</p></div>';
+  };
+  document.querySelectorAll('.shot-row iframe').forEach(frame => {
+    frame.addEventListener('load', () => {
+      try {
+        const doc = frame.contentDocument;
+        if (doc && doc.title === '' && !doc.body.innerHTML.trim()) markMissing(frame);
+      } catch (e) { /* cross-origin: leave as is */ }
+    });
+  });
+})();
+</script>
+</body>
+</html>

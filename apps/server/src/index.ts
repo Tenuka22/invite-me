@@ -25,6 +25,8 @@ app.use("*", async (c, next) => {
   c.header("X-Content-Type-Options", "nosniff");
   c.header("Referrer-Policy", "strict-origin-when-cross-origin");
   c.header("X-Frame-Options", "DENY");
+  c.header("Content-Security-Policy", "frame-ancestors 'none'; base-uri 'none'");
+  c.header("Cross-Origin-Opener-Policy", "same-origin");
   c.header("Permissions-Policy", "camera=(), microphone=(), geolocation=()");
 });
 app.use(
@@ -85,12 +87,21 @@ app.post("/api/auth/email-otp/send-verification-otp", async (c, next) => {
 
 app.on(["POST", "GET"], "/api/auth/*", async (c) => (await createAuth()).handler(c.req.raw));
 
+// The public docs load Scalar from a CDN on the API origin, so keep them local-only.
+const LOCAL_DOCS = /^https?:\/\/(localhost|127\.0\.0\.1)(:|$)/.test(ENV.BETTER_AUTH_URL);
+app.use("/api-reference*", async (c, next) => {
+  if (!LOCAL_DOCS) return c.notFound();
+  await next();
+});
+
 export const apiHandler = new OpenAPIHandler(appRouter, {
-  plugins: [
-    new OpenAPIReferencePlugin({
-      schemaConverters: [new ZodToJsonSchemaConverter()],
-    }),
-  ],
+  plugins: LOCAL_DOCS
+    ? [
+        new OpenAPIReferencePlugin({
+          schemaConverters: [new ZodToJsonSchemaConverter()],
+        }),
+      ]
+    : [],
   interceptors: [
     onError((error) => {
       console.error(error);

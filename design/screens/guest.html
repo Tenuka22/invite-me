@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Binuri &amp; Sameera · Invitation for the Silva family</title>
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="../ui.css">
+<style>
+  /* Guest page: the preset owns the whole screen. No host chrome. */
+  body { background: #251d3e; color: #fbf3e4; min-height: 100svh; }
+
+  /* The frame holds the render at its own proportions. The answer button sits over the
+     render's bottom action bar, so its position is a percentage of the artwork. */
+  .frame {
+    --r: calc(390 / 844);
+    --l: 4.1%; --t: 91%; --w: 73.3%; --h: 7.1%;
+    position: relative; width: 100%; aspect-ratio: var(--r);
+    margin-inline: auto; overflow: hidden; background: #251d3e;
+  }
+  @media (min-width: 768px) {
+    .frame { --r: calc(820 / 1180); --l: 24.6%; --t: 93.6%; --w: 50.7%; --h: 5.1%;
+      width: min(100%, calc((100svh - 44px) * var(--r))); }
+  }
+  @media (min-width: 1024px) {
+    .frame { --r: calc(1440 / 900); --l: 34.5%; --t: 88.9%; --w: 26%; --h: 6.7%; }
+  }
+  .frame picture { position: absolute; inset: 0; display: block; }
+  .frame img { width: 100%; height: 100%; object-fit: cover; }
+
+  .ask { position: absolute; left: var(--l); top: var(--t); width: var(--w); height: var(--h); border-radius: var(--r-chip); }
+  .ask:focus-visible { outline-color: #fbf3e4; }
+
+  .made { min-height: 44px; display: block; padding: 12px var(--gutter); text-align: center; font-size: 13px; font-weight: 600; color: rgb(251 243 228 / 0.72); }
+  .made a { color: #fbf3e4; }
+</style>
+</head>
+<body>
+<main>
+  <div class="frame">
+    <picture>
+      <source media="(min-width: 1024px)" srcset="../assets/presets/p-beira-dusk-d.png">
+      <source media="(min-width: 768px)" srcset="../assets/presets/p-beira-dusk-t.png">
+      <img src="../assets/presets/p-beira-dusk-m.png" alt="Invitation to the wedding of Binuri and Sameera, Saturday 23 January 2027, 9.30 am to 2.30 pm at The Kingsbury, Colombo. Invited: Silva family, 4 seats, Hall B, table 4.">
+    </picture>
+    <a class="ask" href="rsvp.html" aria-label="Will you attend? Reply for the Silva family"></a>
+  </div>
+  <p class="made">Made with <a href="landing.html">Invite Me</a></p>
+</main>
+<script src="../ui.js"></script>
+</body>
+</html>

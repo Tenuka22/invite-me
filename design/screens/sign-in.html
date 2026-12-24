@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sign in · Invite Me</title>
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="../ui.css">
+<style>
+  .signin { display: grid; gap: 40px; align-items: center; padding-block: clamp(24px, 5vw, 64px) clamp(56px, 8vw, 96px); }
+  @media (min-width: 900px) { .signin { grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: clamp(40px, 5vw, 80px); } }
+
+  .form { display: grid; gap: 32px; max-width: 460px; width: 100%; }
+  .form .copy { display: grid; gap: 20px; }
+  .form .providers { display: grid; gap: 12px; }
+  .form .providers .btn { width: 100%; }
+  .form .providers .i { width: 20px; height: 20px; }
+  .form .meta { max-width: 42ch; }
+
+  /* Art: the sky panel with reply bars and the Beira Dusk guest page standing on the tallest one */
+  .art { display: block; min-height: 680px; padding: 0; }
+  .art .note { position: absolute; top: 32px; left: 32px; z-index: 2; }
+  .art .stage { position: absolute; left: 32px; right: 32px; bottom: 32px; height: 560px; }
+  .art .stage .bars { height: 100%; }
+  .art .b.top { background: #fff; }
+  .art .stand { position: absolute; bottom: 100%; left: 50%; transform: translateX(-50%); width: 150px; height: auto; box-shadow: var(--lift-2); }
+  .art .b.ghost { background: var(--sky-soft); }
+  .art .b.leaf-ghost { background: var(--leaf-soft); }
+  .art .b.quiet { background: rgb(255 255 255 / 0.28); }
+
+  @media (max-width: 899px) {
+    .art { order: -1; min-height: 480px; }
+    .art .stage { left: 24px; right: 24px; bottom: 24px; height: 380px; }
+    .art .stand { width: 100px; }
+    .art .note { top: 24px; left: 24px; }
+  }
+  @media (max-width: 599px) {
+    .art { min-height: 340px; border-radius: var(--r-card); }
+    .art .stage { left: 20px; right: 20px; bottom: 20px; height: 230px; }
+    .art .stand { width: 84px; }
+    .art .note { display: none; }
+  }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand wordmark" href="landing.html" aria-label="Invite Me home">Invite Me</a>
+  <nav class="pillnav" aria-label="Site">
+    <a href="presets.html"><i data-i="menu" class="sm"></i><span class="lbl">Designs</span></a>
+    <span class="sep"></span>
+    <button type="button" aria-label="Switch to dark"><i data-i="moon" class="sm"></i></button>
+    <button type="button" aria-label="Language: English. Switch to Sinhala">EN</button>
+  </nav>
+  <div class="end"><a class="btn" href="sign-in.html" aria-current="page">Sign in</a></div>
+</header>
+
+<main class="wrap signin">
+  <section class="form" aria-labelledby="signin-title">
+    <div class="copy">
+      <h1 id="signin-title" class="display">Sign in to send your invitations.</h1>
+      <p class="lead">Beira Dusk is ready for your names. Use your Google or GitHub account. We never see your password.</p>
+    </div>
+    <div class="providers">
+      <a class="btn secondary lg" href="dashboard.html"><i data-i="google"></i>Continue with Google</a>
+      <a class="btn secondary lg" href="dashboard.html"><i data-i="github"></i>Continue with GitHub</a>
+    </div>
+    <p class="meta">Guests never need an account. They open their own box link from WhatsApp and reply on the page.</p>
+  </section>
+
+  <figure class="art panel sky">
+    <div class="note"><span class="row"><i data-i="check-circle" class="sm"></i>Coming</span><b>Box 4821</b><span>Silva family, 4 seats</span></div>
+    <div class="stage" aria-hidden="true">
+      <div class="bars rise">
+        <span class="b sky-ghost" style="height:22%"></span>
+        <span class="b leaf-ghost" style="height:34%"></span>
+        <span class="b ghost" style="height:16%"></span>
+        <span class="b top" style="height:50%;animation-delay:120ms"><img class="stand" src="../assets/presets/p-beira-dusk-m.png" alt="Beira Dusk invitation as a guest sees it on a phone"></span>
+        <span class="b quiet" style="height:38%;animation-delay:180ms"></span>
+        <span class="b ghost" style="height:24%;animation-delay:240ms"></span>
+      </div>
+    </div>
+  </figure>
+</main>
+<script src="../ui.js"></script>
+</body>
+</html>

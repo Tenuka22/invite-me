@@ -52,6 +52,8 @@ const SECURITY_HEADERS = {
   "x-content-type-options": "nosniff",
   "referrer-policy": "strict-origin-when-cross-origin",
   "x-frame-options": "SAMEORIGIN",
+  "content-security-policy": "frame-ancestors 'self'; base-uri 'none'",
+  "cross-origin-opener-policy": "same-origin",
   "permissions-policy": "camera=(), microphone=(), geolocation=()",
 };
 
@@ -59,12 +61,13 @@ async function page(path: string) {
   const res = await app.fetch(new Request(SITE_URL + path));
   check(res.status === 200, `${path} returned ${res.status}`);
   for (const [name, value] of Object.entries(SECURITY_HEADERS)) {
-    check(res.headers.get(name) === value, `${path} ${name} is ${res.headers.get(name)}`);
+    const expected = path.startsWith("/i/") && name === "referrer-policy" ? "no-referrer" : value;
+    check(res.headers.get(name) === expected, `${path} ${name} is ${res.headers.get(name)}`);
   }
   return head(await res.text());
 }
 
-const publicPaths = ["/", "/designs", ...PRESETS.map((id) => `/designs/${id}`)];
+const publicPaths = ["/", "/designs", "/privacy", "/terms", ...PRESETS.map((id) => `/designs/${id}`)];
 const checkedImages = new Set<string>();
 
 for (const path of publicPaths) {
@@ -106,12 +109,19 @@ check(login.meta.get("og:image") === `${SITE_URL}/og/home.jpg?v=${OG_VERSION}`, 
 check(login.meta.get("twitter:card") === "summary_large_image", "/login has no fallback twitter card");
 check(login.meta.get("robots") === "noindex, follow", "/login robots");
 
+// Legal pages are linked from the landing footer.
+const home = await page("/");
+check(home.meta.size > 0 && (await (await app.fetch(new Request(SITE_URL + "/"))).text()).includes('href="/privacy"'), "home has no privacy link");
+check((await (await app.fetch(new Request(SITE_URL + "/"))).text()).includes('href="/terms"'), "home has no terms link");
+
 // Private invite links must show the generic card and never leak the couple or a canonical URL.
 const invite = await page("/i/sample/sample");
 check(invite.meta.get("robots") === "noindex, nofollow", "private invite is not noindex, nofollow");
 check(invite.meta.get("og:image") === `${SITE_URL}/og/invited.jpg?v=${OG_VERSION}`, "private invite wrong share card");
 check(!invite.canonical, "private invite has a canonical link");
 check(!invite.meta.get("description")?.includes(HOME_DESCRIPTION), "private invite leaks home description");
+const inviteRes = await app.fetch(new Request(SITE_URL + "/i/sample/sample"));
+check(inviteRes.headers.get("referrer-policy") === "no-referrer", "private invite leaks Referer");
 
 const manifest = await Bun.file(join(PUBLIC, "manifest.webmanifest")).json();
 check(manifest.short_name === SITE_NAME, "manifest short_name");
