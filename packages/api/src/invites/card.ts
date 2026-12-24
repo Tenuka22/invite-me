@@ -6,7 +6,7 @@ const line = (max: number) => z.string().max(max);
 export const HOST_MODES = ["parents", "parent", "families", "host", "none"] as const;
 export type HostMode = (typeof HOST_MODES)[number];
 
-export const PRESETS = ["traditional-golden-caller", "beira-dusk", "ceylon-block-print", "sanni-tiles", "poppy-press", "palace-doors"] as const;
+export const PRESETS = ["traditional-golden-caller", "beira-dusk", "ceylon-block-print", "sanni-tiles", "poppy-press", "palace-doors", "ran-poruwa", "nelum", "mayura-raathri"] as const;
 export type PresetId = (typeof PRESETS)[number];
 
 /** Card content for one wedding event. Text is stored as typed; layout handles case. */

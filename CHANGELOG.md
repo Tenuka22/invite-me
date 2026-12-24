@@ -14,6 +14,7 @@ entries are grouped by the period they describe. The format follows
 - A QR code for each guest's link, to show on screen or save as a picture.
 - A public Designs page: anyone can open a design, try it live and change its colours before signing in. Designs are listed with the most chosen first, and the look you pick is kept when you start the invitation.
 - Two new guest designs: Poppy Press, a die-cut card with letterpressed poppies, and Palace Doors, painted doors that open on a lamplit palace hall.
+- Three painted, animated guest designs: Ran Poruwa (gold hansa and oil lamps), Nelum (a lotus lake at dawn) and Mayura Raathri (a peacock on a sapphire night).
 - Beira Dusk has a third colour, Full moon.
 - Every page has a loading screen in its own shape.
 - A note from the maker, on the landing page and in Profile.
@@ -45,7 +46,7 @@ These are the capabilities the app has today, described by area rather than by d
 - Sign in with Google or GitHub. A provider appears only when its credentials are set.
 - Create and edit a card: names, date, times, venue (with a map link), host lines, RSVP contacts and house rules.
   The card has a live preview.
-- Choose one of the six designs, with look options per design.
+- Choose one of the nine designs, with look options on most of them.
 - Add guest parties with seat counts. Revoke a party's link.
 - See totals for allotted, confirmed, maybe, declined and not-yet-opened seats.
 - Print cards on A4, A5 or A6 sheets, in portrait or landscape, with optional cut marks, or download a PDF.

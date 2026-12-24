@@ -31,7 +31,7 @@ Links travel through WhatsApp. Guests read on small phones, often outdoors or in
 - Email sign-in (one-time code) is designed but stays behind a feature flag that is off until the email sender is wired. Social sign-in is the default.
 - Co-hosts (a bride or groom sharing an invitation) have a schema table but no API; the IA reserves a slot for them and no UI ships until the API exists.
 - Dark mode is for hosts only. Guest pages never go dark.
-- No pictures on the guest page: no photos or picture illustrations. Geometry, pattern and type only.
+- No photos on the guest page. Most designs use geometry, pattern and type only; the painted designs (Ran Poruwa, Nelum, Mayura Raathri) are built on picture illustrations that move.
 - Calm, quiet background music per preset is allowed; it must never autoplay with sound before the guest chooses it.
 - Guest pages carry no InviteMe branding except a small footer (InviteMe, "Built by Tenu22").
 

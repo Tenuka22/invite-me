@@ -7,11 +7,11 @@
 [![CI and Deploy](https://github.com/Tenuka22/invite-me/actions/workflows/deploy.yml/badge.svg)](https://github.com/Tenuka22/invite-me/actions/workflows/deploy.yml)
 [![License: AGPL-3.0-or-later](https://img.shields.io/badge/license-AGPL--3.0--or--later-2E7D3A.svg)](LICENSE)
 
-![The six designs: Golden Caller, Palace Doors, Beira Dusk, Ceylon Block Print, Sanni Tiles and Poppy Press](docs/images/designs.webp)
+![Six of the nine designs: Golden Caller, Palace Doors, Beira Dusk, Ceylon Block Print, Sanni Tiles and Poppy Press](docs/images/designs.webp)
 
 ## What it does
 
-- **Six designs.** Each has its own opening, colours to choose from, and something to tap: necklaces that swing, doors that open on a lamplit hall, lamps you float on Beira Lake.
+- **Nine designs.** Each has its own opening. Six have colours to choose from and something to tap: necklaces that swing, doors that open on a lamplit hall, lamps you float on Beira Lake. Three are painted scenes: a gold poruwa, a lotus lake and a peacock by moonlight.
 - **A private link for every family.** Guests open it from WhatsApp, see who invited them and how many seats they have, and answer yes, maybe or no. No app and no account.
 - **One leaf, one seat.** In Sri Lanka, close family are traditionally invited with a sheaf of betel leaves. Here each seat is a leaf, and it changes as the family answers.
 - **A guest list that keeps up.** Paste a whole list at once, edit or remove a guest, turn a link off and on, show its QR code, and export to CSV.

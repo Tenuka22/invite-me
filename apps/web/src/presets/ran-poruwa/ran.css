@@ -1,0 +1,232 @@
+.tone-ran {
+  --st-bg: #4a0e12;
+  --st-ink: #f8e7be;
+  --st-muted: #ecd9ae;
+  --st-accent: #e8bf6c;
+  --st-on-accent: #3d0a0f;
+  --st-line: #7d3a32;
+  --st-gold: #d9a94e;
+  --st-gold-text: #f3d58b;
+  --st-font: "Cormorant Garamond", Georgia, serif;
+  --st-map: sepia(0.35) saturate(0.9);
+}
+.sc-ran {
+  --head: 126;
+  --foot: 838;
+  --show: 140;
+  --wide: 452;
+  font-family: var(--st-font);
+  font-weight: 500;
+}
+
+/* The painted border is cut into nine: the corners keep their shape on any screen and the lacquer stretches. */
+.ran-lacquer {
+  position: absolute;
+  inset: 0;
+  border: calc(var(--u) * 46) solid transparent;
+  border-image: url("./art/ran.webp") 90 fill / calc(var(--u) * 46) stretch;
+}
+.ran-arch {
+  position: absolute;
+  left: calc(50% - var(--u) * 185);
+  top: calc(var(--u) * 26);
+  width: calc(var(--u) * 370);
+  max-width: none;
+  height: auto;
+  animation:
+    sc-show 1s ease-out both,
+    ran-settle 1.8s ease-out both;
+}
+@keyframes ran-settle {
+  from {
+    scale: 1.14;
+  }
+}
+
+/* Under the arch: the hosts keep to the space between its pillars. */
+.sc-ran .sc-hosts {
+  width: calc(var(--u) * 246 / var(--fit, 1));
+}
+.sc-ran .sc-request {
+  width: calc(var(--u) * 252 / var(--fit, 1));
+  max-width: none;
+  margin-top: 0.5em;
+}
+.sc-ran .sc-host {
+  color: var(--st-gold-text);
+}
+.sc-ran .sc-names,
+.sc-ran .sc-poster-names {
+  font-weight: 300;
+}
+.sc-ran .sc-names {
+  width: calc(var(--u) * 336 / var(--fit, 1));
+  font-size: min(calc(var(--u) * 68), calc(var(--u) * 336 / (var(--len) * 0.5)));
+  line-height: 0.92;
+}
+.sc-ran .sc-names i {
+  margin-block: -0.12em 0;
+  font-size: 0.6em;
+  font-weight: 500;
+  color: var(--st-gold);
+}
+/* The lamps stand beside the last lines. */
+.sc-ran .sc-when {
+  width: calc(var(--u) * 268 / var(--fit, 1));
+}
+.sc-ran .sc-date {
+  width: max-content;
+  max-width: calc(94cqw / var(--fit, 1));
+  font-family: Cinzel, var(--st-font);
+  font-weight: 400;
+  font-size: var(--body);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--st-gold-text);
+}
+
+/* ---- Lamps and flames ---- */
+.ran-lamp {
+  --from: calc(var(--su) * 30);
+  animation:
+    sc-show 900ms 500ms ease-out both,
+    sc-rise 900ms 500ms ease-out both;
+}
+.ran-lamp > .ran-flame {
+  --a: -5deg;
+  position: absolute;
+  left: calc(var(--su) * (var(--fx) - 6));
+  top: calc(var(--su) * 18);
+  width: calc(var(--su) * 12);
+  height: calc(var(--su) * 22);
+  transform-origin: 50% 100%;
+  animation:
+    sc-show 400ms calc(600ms + var(--i) * 150ms) ease-out both,
+    sc-sway calc(900ms + var(--i) * 100ms) ease-in-out infinite,
+    ran-narrow calc(660ms + var(--i) * 50ms) ease-in-out infinite;
+}
+.ran-flame::before {
+  content: "";
+  position: absolute;
+  inset: calc(var(--su) * -14);
+  background: radial-gradient(closest-side, rgb(255 179 71 / 0.55), transparent);
+}
+.ran-flame svg {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform-origin: 50% 100%;
+  animation: ran-tall calc(500ms + var(--i) * 70ms) ease-in-out infinite;
+}
+@keyframes ran-narrow {
+  25% {
+    scale: 0.9 1;
+  }
+  75% {
+    scale: 1.1 1;
+  }
+}
+@keyframes ran-tall {
+  25% {
+    scale: 1 1.18;
+  }
+  75% {
+    scale: 1 0.82;
+  }
+}
+
+/* ---- Hansa: --k is 1 for the left bird and -1 for the right ---- */
+.ran-swan {
+  animation:
+    sc-show 1s 800ms ease-out both,
+    ran-glide 2s 800ms ease-in-out both,
+    ran-bow 5.2s 2.8s ease-in-out infinite,
+    ran-lean 5.2s 2.8s ease-in-out infinite;
+}
+.ran-swan > img {
+  --a: -4;
+  scale: var(--k) 1;
+  animation: sc-bob 2.6s 2.8s ease-in-out infinite;
+}
+@keyframes ran-glide {
+  from {
+    translate: calc(var(--su) * var(--k) * -90) 0;
+  }
+}
+/* They draw back a little as they bow, so the beaks meet and never cross. */
+@keyframes ran-lean {
+  31% {
+    translate: calc(var(--su) * var(--k) * -6) 0;
+  }
+  62%,
+  100% {
+    translate: 0 0;
+  }
+}
+@keyframes ran-bow {
+  31% {
+    rotate: calc(var(--k) * 7deg);
+  }
+  62% {
+    rotate: 0deg;
+  }
+  81% {
+    rotate: calc(var(--k) * -2deg);
+  }
+}
+
+/* ---- Petals: only while they fall ---- */
+.ran-petal {
+  position: absolute;
+  left: var(--left);
+  top: var(--top);
+  width: calc(var(--u) * var(--size));
+  height: calc(var(--u) * (var(--size) + 2));
+  border-radius: 50%;
+  background: #fff4dc;
+  opacity: 0;
+  animation: ran-fall calc(8s - var(--s)) var(--s) linear infinite;
+}
+.ran-petal:nth-child(even) {
+  background: #f3d58b;
+}
+@keyframes ran-fall {
+  0% {
+    opacity: 0;
+    translate: 0 calc(var(--u) * -60);
+    rotate: 0deg;
+  }
+  8% {
+    opacity: 0.85;
+  }
+  20% {
+    translate: calc(var(--u) * 14) calc(var(--u) * 44);
+  }
+  40% {
+    translate: calc(var(--u) * -10) calc(var(--u) * 148);
+  }
+  90% {
+    opacity: 0.6;
+  }
+  100% {
+    opacity: 0;
+    translate: calc(var(--u) * 8) calc(var(--u) * 460);
+    rotate: -300deg;
+  }
+}
+
+/* On short phones the pillars reach down beside the request. */
+@container stage (max-height: 42rem) and (max-aspect-ratio: 5/4) {
+  .stage .sc.sc-ran .sc-request {
+    width: calc(60cqw / var(--fit, 1));
+  }
+}
+
+@container stage (min-aspect-ratio: 5/4) {
+  .sc-ran .ran-arch {
+    left: calc(23cqw - var(--su) * 185);
+    top: calc(var(--su) * 10);
+    width: calc(var(--su) * 370);
+  }
+}

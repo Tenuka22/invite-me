@@ -14,12 +14,13 @@ Every preset is one folder in `apps/web/src/presets/<id>/`, with these files:
 | `thumb.tsx` | `<Name>Thumb` of type `ComponentType<ThumbArtProps>` | Static poster art for the design picker |
 | `*.css` | (none) | Styles for the artwork. Import them from `art.tsx`. |
 
-The six current presets are `traditional-golden-caller`, `beira-dusk`, `ceylon-block-print`, `sanni-tiles`, `poppy-press` and `palace-doors`.
+The nine current presets are `traditional-golden-caller`, `beira-dusk`, `ceylon-block-print`, `sanni-tiles`, `poppy-press`, `palace-doors`, `ran-poruwa`, `nelum` and `mayura-raathri`.
 
 Shared pieces you can reuse:
 
 - `presets/types.ts`: `GuestPageProps` (the card, the party, the reply state and the `lite` and `print` flags) and `Preset`.
 - `presets/stage.tsx` and `stage.css`: the stage that holds a guest page, including the floating action bar.
+- `presets/scene.tsx` and `scene.css`: `SceneCard` and `SceneThumb`, the frame of the painted designs (`ran-poruwa`, `nelum`, `mayura-raathri`). Words above, a scene of moving picture layers below; a design supplies the layers, colours and fonts.
 - `presets/fit.ts`: `useFit`, which keeps the card on one screen.
 - `presets/thumb-text.ts`: `thumbText`, which sizes names in thumbnails.
 - `presets/look.ts`: `LookOption` and `resolveLook`, which fill defaults and drop unknown values.

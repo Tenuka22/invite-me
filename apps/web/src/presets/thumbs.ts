@@ -7,6 +7,9 @@ import { GoldenThumb } from "./traditional-golden-caller/thumb";
 import { SanniThumb } from "./sanni-tiles/thumb";
 import { PoppyThumb } from "./poppy-press/thumb";
 import { PalaceThumb } from "./palace-doors/thumb";
+import { RanThumb } from "./ran-poruwa/thumb";
+import { NelumThumb } from "./nelum/thumb";
+import { MayuraThumb } from "./mayura-raathri/thumb";
 import type { ThumbArtProps } from "./thumb-text";
 
 /** Static poster art for each preset, used by the invitation thumbnail. */
@@ -17,6 +20,9 @@ export const THUMBS: Record<PresetId, ComponentType<ThumbArtProps>> = {
   "sanni-tiles": SanniThumb,
   "poppy-press": PoppyThumb,
   "palace-doors": PalaceThumb,
+  "ran-poruwa": RanThumb,
+  nelum: NelumThumb,
+  "mayura-raathri": MayuraThumb,
 };
 
 /** The colours of each look choice, for the swatch dots. Choices without a colour (music) have none. */
@@ -55,4 +61,7 @@ export const SWATCHES: Record<PresetId, Record<string, readonly string[]>> = {
     leaf: ["#e8ecdf", "#2e5b3a"],
     ink: ["#e5e8ee", "#2f3b78"],
   },
+  "ran-poruwa": {},
+  nelum: {},
+  "mayura-raathri": {},
 };
