@@ -1,5 +1,8 @@
 export const SITE_URL = "https://invite-me.tenu22.dev";
 export const SITE_NAME = "Invite Me";
+/** Bump when share images change so Discord, WhatsApp and Slack drop cached previews. */
+export const OG_VERSION = 2;
+const ogImage = (image: string) => `${SITE_URL}/og/${image}.jpg?v=${OG_VERSION}`;
 /** The maker's own site, linked from every structured-data block so search engines connect the two. */
 export const AUTHOR = { "@type": "Person", name: "Tenuka Omaljith", url: "https://tenu22.dev", sameAs: ["https://github.com/Tenuka22"] } as const;
 
@@ -7,23 +10,30 @@ export const HOME_TITLE = "Invite Me: Sri Lankan wedding invitations online, wit
 export const HOME_DESCRIPTION = "Free online wedding invitations for Sri Lanka. Send every family a private link on WhatsApp, in English or Sinhala, and see who is coming. Nine designs, printable too.";
 
 /** Title, description, canonical and share-card tags for one public page. `image` is a 1200x630 file under `/og`. */
-export function pageHead({ title, description, path, image = "home", jsonLd }: { title: string; description: string; path: string; image?: string; jsonLd?: object }) {
+export function pageHead({ title, description, path, image = "home", imageAlt = title, jsonLd }: { title: string; description: string; path: string; image?: string; imageAlt?: string; jsonLd?: object }) {
   const url = SITE_URL + path;
-  const picture = `${SITE_URL}/og/${image}.jpg`;
+  const picture = ogImage(image);
   return {
     meta: [
       { title },
       { name: "description", content: description },
       { property: "og:type", content: "website" },
       { property: "og:site_name", content: SITE_NAME },
+      { property: "og:locale", content: "en_LK" },
       { property: "og:url", content: url },
       { property: "og:title", content: title },
       { property: "og:description", content: description },
       { property: "og:image", content: picture },
+      { property: "og:image:secure_url", content: picture },
+      { property: "og:image:type", content: "image/jpeg" },
       { property: "og:image:width", content: "1200" },
       { property: "og:image:height", content: "630" },
+      { property: "og:image:alt", content: imageAlt },
       { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:title", content: title },
+      { name: "twitter:description", content: description },
       { name: "twitter:image", content: picture },
+      { name: "twitter:image:alt", content: imageAlt },
     ],
     links: [{ rel: "canonical", href: url }],
     scripts: jsonLd ? [{ type: "application/ld+json", children: JSON.stringify(jsonLd) }] : [],
@@ -32,17 +42,29 @@ export function pageHead({ title, description, path, image = "home", jsonLd }: {
 
 /** The share card of a private link: it must say nothing about the wedding, and stays out of search. */
 export function privateLinkHead(title: string, description: string) {
-  const picture = `${SITE_URL}/og/invited.jpg`;
+  const picture = ogImage("invited");
+  const alt = "You're invited. Open your invitation and tell them if you're coming.";
   return {
     meta: [
       { title },
       { name: "description", content: description },
       { name: "robots", content: "noindex, nofollow" },
+      { property: "og:type", content: "website" },
       { property: "og:site_name", content: SITE_NAME },
+      { property: "og:locale", content: "en_LK" },
       { property: "og:title", content: title },
       { property: "og:description", content: description },
       { property: "og:image", content: picture },
+      { property: "og:image:secure_url", content: picture },
+      { property: "og:image:type", content: "image/jpeg" },
+      { property: "og:image:width", content: "1200" },
+      { property: "og:image:height", content: "630" },
+      { property: "og:image:alt", content: alt },
       { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:title", content: title },
+      { name: "twitter:description", content: description },
+      { name: "twitter:image", content: picture },
+      { name: "twitter:image:alt", content: alt },
     ],
   };
 }
@@ -70,7 +92,7 @@ export const HOME_JSON_LD = {
       operatingSystem: "Web",
       inLanguage: ["en", "si"],
       areaServed: "LK",
-      image: `${SITE_URL}/og/home.jpg`,
+      image: ogImage("home"),
       offers: { "@type": "Offer", price: 0, priceCurrency: "LKR" },
       author: AUTHOR,
     },

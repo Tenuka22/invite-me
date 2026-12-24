@@ -1,3 +1,7 @@
 # Built files carry a hash in their name, so a browser may keep them for good.
 /assets/*
   Cache-Control: public, max-age=31536000, immutable
+
+# Share images are versioned by ?v= in the metadata, so a bump busts caches.
+/og/*
+  Cache-Control: public, max-age=86400
