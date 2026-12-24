@@ -31,8 +31,10 @@ import {
 } from "@invite-me/ui/components";
 import { useParties } from "@/lib/use-parties";
 import { orpc } from "@/utils/orpc";
+import { prefetchInvitation } from "@/lib/prefetch";
 
 export const Route = createFileRoute("/_auth/invitations/$id/")({
+  loader: ({ context, params }) => prefetchInvitation(context.queryClient, params.id, { parties: true }),
   component: InvitationPage,
 });
 

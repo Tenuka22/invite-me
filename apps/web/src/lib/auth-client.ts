@@ -22,12 +22,15 @@ function rememberHost(signedIn: boolean) {
 
 let cached: { at: number; result: SessionResult } | null = null;
 
+/** As long as the signed cookie that carries the session, so asking again also renews it. */
+const SESSION_MS = 5 * 60_000;
+
 /**
- * The session, fetched at most once a minute. Every route guard asks for it, and each ask is a
+ * The session, fetched at most once in five minutes. Every route guard asks for it, and each ask is a
  * round trip to the server, so repeat asks within a navigation reuse the first answer.
  */
 export function getSession(): SessionResult {
-  if (!cached || Date.now() - cached.at > 60_000) {
+  if (!cached || Date.now() - cached.at > SESSION_MS) {
     const result = authClient.getSession();
     cached = { at: Date.now(), result };
     // A failed lookup must not stick around for a minute.

@@ -2,8 +2,9 @@ import { beforeEach, describe, expect, test } from "bun:test";
 
 import type { Database } from "@invite-me/db";
 
+import { DEFAULT_CARD } from "./card";
 import { MAX_BULK } from "./party";
-import { createInvitation, createPartiesFor, createPartyFor, deleteParty, editParty, ensureClient, listParties, recordReply, resolveGuest, respondGuest, setPartyRevoked } from "./store";
+import { createInvitation, createPartiesFor, createPartyFor, deleteParty, editParty, ensureClient, listInvitations, listParties, recordReply, resolveGuest, respondGuest, setPartyRevoked } from "./store";
 import { testDb } from "./test-db";
 
 const KEY = "test-key-that-is-long-enough-for-hmac";
@@ -115,4 +116,19 @@ describe("adding many guests", () => {
     await expect(createPartiesFor(db, KEY, stranger, eventId, [family(2)])).rejects.toThrow("not found");
     expect(await listParties(db, KEY, host, eventId)).toEqual([]);
   });
+});
+
+test("the invitation list counts guests and answers, leaving out links turned off", async () => {
+  const { db, addUser } = testDb();
+  const userId = addUser();
+  const clientId = await ensureClient(db, userId);
+  const invitation = await createInvitation(db, clientId, DEFAULT_CARD.preset, {});
+  const [answered, , off] = await createPartiesFor(db, KEY, clientId, invitation.id, [
+    { displayName: "Silva", invitedAs: "single", locale: "en" },
+    { displayName: "Perera", invitedAs: "single", locale: "en" },
+    { displayName: "Fernando", invitedAs: "single", locale: "en" },
+  ]);
+  await recordReply(db, KEY, clientId, answered!.id, "no");
+  await setPartyRevoked(db, KEY, clientId, off!.id, true);
+  expect((await listInvitations(db, userId))[0]?.guests).toEqual({ total: 2, replied: 1 });
 });

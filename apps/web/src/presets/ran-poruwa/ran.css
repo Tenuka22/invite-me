@@ -1,4 +1,5 @@
 .tone-ran {
+  --st-round: 0.25rem;
   --st-bg: #4a0e12;
   --st-ink: #f8e7be;
   --st-muted: #ecd9ae;
@@ -14,7 +15,6 @@
   --head: 126;
   --foot: 838;
   --show: 140;
-  --wide: 452;
   font-family: var(--st-font);
   font-weight: 500;
 }
@@ -76,7 +76,7 @@
 }
 .sc-ran .sc-date {
   width: max-content;
-  max-width: calc(94cqw / var(--fit, 1));
+  max-width: calc(94 * var(--cqw) / var(--fit, 1));
   font-family: Cinzel, var(--st-font);
   font-weight: 400;
   font-size: var(--body);
@@ -219,14 +219,187 @@
 /* On short phones the pillars reach down beside the request. */
 @container stage (max-height: 42rem) and (max-aspect-ratio: 5/4) {
   .stage .sc.sc-ran .sc-request {
-    width: calc(60cqw / var(--fit, 1));
+    width: calc(60 * var(--cqw) / var(--fit, 1));
   }
 }
 
+/* ---- Wide screens: one poruwa. Arch, lamps and hansa stand on one line, --low above the foot of the page.
+   --aw and --ah are the arch, --ax its middle, --side the room beside it for a lamp. ---- */
 @container stage (min-aspect-ratio: 5/4) {
-  .sc-ran .ran-arch {
-    left: calc(23cqw - var(--su) * 185);
-    top: calc(var(--su) * 10);
-    width: calc(var(--su) * 370);
+  .stage .sc.sc-ran {
+    --full: calc(100cqh + 5.5rem + env(safe-area-inset-bottom));
+    --aw: 36cqw;
+    --ah: calc(var(--aw) / 1.5);
+    --ax: 23cqw;
+    --side: calc(var(--ax) - var(--aw) / 2);
+    --low: calc((var(--full) - var(--ah)) / 2);
+    --lamp: min(var(--ah), calc(var(--side) * 3.5));
+    --hansa: calc(var(--aw) * 0.33);
   }
+  .sc-ran .ran-arch {
+    left: calc(var(--ax) - var(--aw) / 2);
+    top: auto;
+    bottom: var(--low);
+    width: var(--aw);
+  }
+  .sc-ran .sc-scene {
+    inset: auto auto var(--low) 0;
+    width: calc(var(--ax) * 2);
+    height: var(--ah);
+  }
+  .sc-ran .ran-lamp {
+    --su: calc(var(--lamp) / 180);
+    left: calc(var(--side) / 2 - var(--su) * 60);
+    top: auto;
+    bottom: calc(var(--su) * -4);
+  }
+  .sc-ran .ran-lamp + .ran-lamp {
+    left: auto;
+    right: calc(var(--side) / 2 - var(--su) * 60);
+  }
+  /* Drawn this large, the flames must sit on the dish. */
+  .sc-ran .ran-lamp > .ran-flame {
+    top: calc(var(--su) * 33);
+  }
+  /* 61 of the 128 units, so the beaks meet in the middle. */
+  .sc-ran .ran-swan {
+    --su: calc(var(--hansa) / 128);
+    left: calc(var(--ax) - var(--su) * (64 + 61 * var(--k)));
+    top: auto;
+    bottom: calc(var(--su) * -9);
+  }
+}
+/* Beside the words of a landscape phone, the petals keep to the scene. */
+@container stage (min-aspect-ratio: 5/4) and (max-height: 31.99rem) {
+  .ran-petal:nth-of-type(even) {
+    left: calc(var(--left) - 54%);
+  }
+}
+
+/* Computers: the arch spans the screen with the words inside it, and the hansa meet under the names. */
+@container stage (min-aspect-ratio: 5/4) and (min-height: 32rem) {
+  .stage .sc.sc-ran {
+    --aw: min(calc((100cqh - 1rem) * 1.5), 84cqw);
+    --ax: 50cqw;
+    --low: calc(5.5rem + env(safe-area-inset-bottom) + (100cqh - var(--ah)) / 3);
+    --lamp: min(calc(var(--ah) * 0.74), calc(var(--side) * 3.6));
+    --hansa: calc(var(--aw) * 0.125);
+    --u: calc(var(--aw) / 940);
+    /* The frame's wide layout keeps words to the right 54% of the card (limits in ../scene.tsx). The card
+       runs on past the left edge, unseen, so that the whole screen lies inside that part. */
+    left: -60cqw;
+    transform-origin: 68.75% 50%;
+    justify-content: space-between;
+    padding: calc(var(--full) - var(--low) - var(--ah) * 0.575) 0 var(--low) 60cqw;
+  }
+  .stage.is-lite .sc.sc-ran {
+    --aw: min(calc((var(--full) - 3rem) * 1.5), 84cqw);
+    --low: calc((var(--full) - var(--ah)) / 2);
+  }
+  .sc-ran .sc-back,
+  .sc-ran .sc-art {
+    inset: 0 0 0 auto;
+    width: 100cqw;
+  }
+  .stage .sc.sc-ran .sc-hosts {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: center;
+    column-gap: 0.4em;
+    width: calc(var(--aw) * 0.46 / var(--fit, 1));
+  }
+  .stage .sc.sc-ran .sc-greeting {
+    width: 100%;
+  }
+  .stage .sc.sc-ran .sc-request {
+    margin-top: 0.2em;
+  }
+  .stage .sc.sc-ran .sc-names {
+    width: calc(var(--aw) * 0.66 / var(--fit, 1));
+    font-size: min(calc(var(--u) * 58), calc(var(--aw) * 0.62 / (var(--len) * 0.5)));
+  }
+  .stage .sc.sc-ran .sc-names[data-row] {
+    font-size: min(calc(var(--u) * 104), calc(var(--aw) * 0.64 / (var(--row) * 0.45)));
+  }
+  /* When on the left of the hansa, where and who on the right. */
+  .stage .sc.sc-ran .sc-when {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-auto-rows: max-content;
+    align-content: end;
+    column-gap: calc(var(--aw) * 0.27 / var(--fit, 1));
+    width: calc(var(--aw) * 0.66 / var(--fit, 1));
+    min-height: calc(var(--hansa) / var(--fit, 1));
+    flex-shrink: 0;
+  }
+  .sc-ran .sc-when > * {
+    grid-column: 1;
+  }
+  .sc-ran .sc-when > .sc-date {
+    width: auto;
+    max-width: 100%;
+  }
+  .sc-ran .sc-when > .sc-venue {
+    grid-area: 1 / 2;
+  }
+  .sc-ran .sc-when > .sc-invited {
+    grid-area: 2 / 2 / span 4;
+  }
+}
+/* The buttons stand in the middle, under the hansa. */
+@media (min-aspect-ratio: 5/4) and (min-height: 37.5rem) {
+  .stage.tone-ran:has(.sc-ran) .stage-bar {
+    left: 0;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 20rem) auto minmax(0, 1fr);
+  }
+  .stage.tone-ran:has(.sc-ran) .stage-cta {
+    grid-column: 3;
+    padding-inline: 1rem;
+  }
+  .stage.tone-ran:has(.sc-ran) .stage-more {
+    grid-column: 4;
+  }
+  .stage.tone-ran:has(.sc-ran) .stage-more.stage-lang {
+    grid-column: 2;
+  }
+}
+@media (min-aspect-ratio: 5/4) and (min-height: 37.5rem) and (max-width: 68rem) {
+  .stage.tone-ran:has(.sc-ran) .stage-bar {
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 16rem) auto minmax(0, 1fr);
+  }
+}
+
+/* The buttons are beaten gold, pointed at the ends like the arch's finial. */
+.stage.tone-ran :is(.stage-cta, .stage-more) {
+  --cut: polygon(1.5rem 0, calc(100% - 1.5rem) 0, 100% 50%, calc(100% - 1.5rem) 100%, 1.5rem 100%, 0 50%);
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  filter: drop-shadow(0 5px 6px rgb(20 0 0 / 0.55));
+}
+.stage.tone-ran .stage-more {
+  --cut: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+}
+.stage.tone-ran :is(.stage-cta, .stage-more)::before {
+  content: "";
+  background: linear-gradient(165deg, #fff0bf, #b57d25 42%, #7c4d10 58%, #f0cd80);
+  clip-path: var(--cut);
+}
+.stage.tone-ran :is(.stage-cta, .stage-more)::after {
+  content: "";
+  inset: 4px 7px;
+  background: linear-gradient(180deg, #f7dd9a, #d49f42);
+  clip-path: var(--cut);
+}
+.stage.tone-ran .stage-cta {
+  font-family: Cinzel, var(--si), Georgia, serif;
+  font-size: 1.125rem;
+  font-weight: 700;
+  color: #4a0e12;
+  text-shadow: 0 1px 0 rgb(255 245 210 / 0.7);
+}
+.stage.tone-ran .stage-more::after {
+  inset: 5px;
+  background: linear-gradient(180deg, #6d161b, #3d0a0f);
 }

@@ -4,7 +4,7 @@ type Limits = { top: number; bottom: number; left: number; right: number; avoid?
 
 /** The smallest scale a large screen may shrink the card to; below it the stage scrolls instead. */
 const MIN_FIT = 0.5;
-/** Clear space kept between card text and the floating bar (its hint line and button). */
+/** Clear space kept between card text and the floating buttons. */
 const GAP = 12;
 
 /** The rectangle the text of a leaf actually fills: a stretched grid cell is wider than its words. */

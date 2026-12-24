@@ -30,7 +30,8 @@ export function useSway(reach: readonly number[], enabled: boolean) {
         angle.current[i] = Math.max(-LIMIT, Math.min(LIMIT, angle.current[i]! + speed.current[i]! * dt));
         if (Math.abs(angle.current[i]!) > 0.01 || Math.abs(speed.current[i]!) > 0.05) moving = true;
         const node = nodes.current[i];
-        const turn = `rotate(${angle.current[i]!.toFixed(3)}deg)`;
+        // Long strands sweep far at the sides of a wide screen, so that layout calms the swing (`--sway`).
+        const turn = `rotate(calc(var(--sway, 1) * ${angle.current[i]!.toFixed(3)}deg))`;
         if (node) node.style.transform = turn;
         if (i === reach.length - 1 && pendant.current) pendant.current.style.transform = turn;
       }

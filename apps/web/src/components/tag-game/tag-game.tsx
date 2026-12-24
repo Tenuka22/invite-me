@@ -43,7 +43,7 @@ function useArrivals(parties: readonly PartyView[]) {
 /** The game between the couple's two sides: the score, the leaf they chase each other on, and the result. */
 export function TagGame({ eventId, couple, title, parties }: { eventId: string; couple: Couple; title: string; parties: readonly PartyView[] }) {
   const queryClient = useQueryClient();
-  const people = useQuery({ ...orpc.partners.list.queryOptions({ input: { eventId } }), refetchInterval: 10_000 });
+  const people = useQuery({ ...orpc.partners.list.queryOptions({ input: { eventId } }), refetchInterval: 60_000 });
   const chooseSide = useMutation(
     orpc.partners.chooseSide.mutationOptions({
       onSuccess: () => Promise.all([queryClient.invalidateQueries({ queryKey: orpc.partners.key() }), queryClient.invalidateQueries({ queryKey: orpc.parties.key() })]),

@@ -6,7 +6,7 @@
  *     .pp-tip                 tips under a finger (tip.ts)
  *       .pp-stock             the thickness of the board
  *       .pp-cut               everything the wavy die cuts off
- *         .pp-text            the words; the second poppy hangs on the second name
+ *         .pp-text            the words; on an upright sheet the second poppy hangs on the second name
  *         .pp-flower.is-a|b|c one poppy: .pp-stem and .pp-bloom, whose .pp-slice parts fan open
  *         .pp-bevel, .pp-glow, .pp-dusk   the rounded edge and the light while the sheet tips
  *         .pp-platen          the shadow of the press as it comes down
@@ -125,12 +125,23 @@ const SOLID: [string, [number, number, number, number][]][] = [
     ],
   ],
 ];
+/** The middle poppy, on a wide sheet. On an upright one it may touch a name. */
+const SOLID_WIDE: typeof SOLID = [
+  ...SOLID,
+  [
+    ".is-b .pp-bloom",
+    [
+      [0.08, 0.1, 0.92, 0.75],
+      [0.3, 0.75, 0.75, 0.95],
+    ],
+  ],
+];
 
-/** Words stay inside the wavy edge and off the first and last poppy; the middle one may touch a name. */
+/** Words stay inside the wavy edge and off the poppies. */
 function limits(el: HTMLElement) {
   const r = (el.querySelector(".pp-cut") ?? el).getBoundingClientRect();
   const pad = Math.max(12, Math.min(r.width, r.height) * 0.04);
-  const avoid = SOLID.flatMap(([bloom, parts]) => {
+  const avoid = (r.width > r.height ? SOLID_WIDE : SOLID).flatMap(([bloom, parts]) => {
     const b = el.querySelector(bloom)!.getBoundingClientRect();
     return parts.map(
       ([x, y, right, bottom]) =>
@@ -187,7 +198,7 @@ function PressFilter({ id, depth }: { id: string; depth: number }) {
 
 /**
  * One thick die-cut sheet of cotton board on a lit table, letterpressed in a single ink: huge roman
- * capitals between three poppies that the wavy edge cuts off. The sheet lands, the press comes down and
+ * capitals between three poppies; an upright sheet's wavy edge cuts them off, a wide one holds them whole. The sheet lands, the press comes down and
  * lifts, and the poppies fan open. Tap one and it opens again; press the sheet and it tips in the light.
  */
 export function PoppyGuestPage(props: GuestPageProps) {

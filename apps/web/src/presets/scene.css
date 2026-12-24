@@ -74,7 +74,7 @@
   --small: max(calc(var(--t-floor, 0px) / var(--fit, 1)), calc(var(--u) * 15));
   --body: max(calc(var(--b-floor, 0px) / var(--fit, 1)), calc(var(--u) * 17));
   position: relative;
-  max-width: calc(94cqw / var(--fit, 1));
+  max-width: calc(94 * var(--cqw) / var(--fit, 1));
   zoom: var(--fit, 1);
 }
 .sc-hosts,
@@ -96,7 +96,7 @@
   text-wrap: balance;
 }
 .sc-greeting {
-  font-family: "Abhaya Libre", "Noto Sans Sinhala Variable", serif;
+  font-family: "Abhaya Libre", var(--si), serif;
   font-size: calc(var(--body) * 1.2);
   line-height: 1.25;
   color: var(--st-gold-text);
@@ -198,7 +198,7 @@
   .sc-hosts,
   .sc-when,
   .stage .sc .sc-request {
-    width: calc(82cqw / var(--fit, 1));
+    width: calc(82 * var(--cqw) / var(--fit, 1));
   }
   .sc-greeting {
     line-height: 1.1;
@@ -232,18 +232,18 @@
   .stage .sc .sc-hosts,
   .stage .sc .sc-names,
   .stage .sc .sc-when {
-    width: calc(50cqw / var(--fit, 1));
+    width: calc(50 * var(--cqw) / var(--fit, 1));
     max-width: none;
   }
   .stage .sc .sc-request {
     width: 100%;
   }
   .stage .sc .sc-names {
-    font-size: min(calc(var(--u) * 60), calc(48cqw / (var(--len) * var(--em, 0.5))));
+    font-size: min(calc(var(--u) * 60), calc(48 * var(--cqw) / (var(--len) * var(--em, 0.5))));
   }
   /* Two short names share a line. */
   .stage .sc .sc-names[data-row] {
-    font-size: min(calc(var(--u) * 60), calc(48cqw / (var(--row) * var(--em, 0.5))));
+    font-size: min(calc(var(--u) * 60), calc(48 * var(--cqw) / (var(--row) * var(--em, 0.5))));
     grid-auto-flow: column;
     align-items: baseline;
     justify-content: center;
@@ -251,27 +251,36 @@
   }
 }
 
-/* On a landscape phone the buttons stand under the words, clear of the scene. */
-@media (orientation: landscape) and (min-aspect-ratio: 5/4) and (max-height: 37.49rem) {
+/* On wide screens the buttons stand under the words, clear of the scene. */
+@media (min-aspect-ratio: 5/4) {
   .stage:has(.sc) .stage-bar {
     left: 46%;
-    grid-template-columns: auto minmax(0, 1fr) auto;
-    padding-bottom: calc(0.75rem + env(safe-area-inset-bottom));
+    grid-template-columns: auto minmax(0, 26rem) auto;
+    justify-content: center;
+  }
+  .stage:has(.sc)[data-scroll] .stage-bar {
+    left: 0;
   }
   .stage:has(.sc) .stage-cta {
     grid-column: 2;
-    height: 3rem;
   }
   .stage:has(.sc) .stage-more {
     grid-column: 3;
-    width: 3rem;
-    height: 3rem;
   }
   .stage:has(.sc) .stage-more.stage-lang {
     grid-column: 1;
   }
-  .stage:has(.sc) .stage-bar > .tour {
-    display: none;
+}
+@media (min-aspect-ratio: 5/4) and (max-height: 37.49rem) {
+  .stage:has(.sc) .stage-bar {
+    padding-bottom: calc(0.75rem + env(safe-area-inset-bottom));
+  }
+  .stage:has(.sc) .stage-cta {
+    height: 3rem;
+  }
+  .stage:has(.sc) .stage-more {
+    width: 3rem;
+    height: 3rem;
   }
 }
 

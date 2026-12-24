@@ -1,5 +1,5 @@
 import type { Card, PresetId } from "@invite-me/api/invites/card";
-import type { Role } from "@invite-me/api/invites/store";
+import type { ListedInvitation } from "@invite-me/api/invites/store";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { CheckCircle2, Copy, MailOpen, MoreHorizontal, Pencil, Plus, Printer, Send, TriangleAlert, Trash2 } from "lucide-react";
@@ -28,8 +28,6 @@ import {
   buttonStyles,
 } from "@invite-me/ui/components";
 import { orpc } from "@/utils/orpc";
-
-type Invitation = { id: string; card: Card; role: Role };
 
 /** Whole days from today (host's local date) to a YYYY-MM-DD card date; both read as UTC so DST cannot shift it. */
 export function daysUntil(date: string, now = new Date()) {
@@ -74,29 +72,17 @@ export function useCreateInvitation() {
   );
 }
 
-/**
- * What the host sees at a glance, worked out from the guest list:
- * no guests = Draft, guests but no replies = Shared, at least one reply = Replies in.
- */
-export function useSummary(eventId: string) {
-  const parties = useQuery(orpc.parties.list.queryOptions({ input: { eventId } }));
-  if (!parties.data) return { loading: !parties.isError, total: 0, replied: 0 };
-  const active = parties.data.filter((p) => p.status !== "revoked");
-  return { loading: false, total: active.length, replied: active.filter((p) => p.status === "responded").length };
-}
-
-export function StatusBadge({ loading, total, replied }: { loading: boolean; total: number; replied: number }) {
-  if (loading) return null;
+/** What the host sees at a glance: no guests = Draft, guests but no replies = Shared, at least one reply = Replies in. */
+export function StatusBadge({ total, replied }: ListedInvitation["guests"]) {
   if (total === 0) return <Badge tone="neutral" icon={Pencil}>Draft</Badge>;
   if (replied === 0) return <Badge tone="ceremony" icon={Send}>Shared</Badge>;
   return <Badge tone="success" icon={CheckCircle2}>Replies in</Badge>;
 }
 
 
-export function InvitationTile({ invitation }: { invitation: Invitation }) {
-  const { id, card, role } = invitation;
+export function InvitationTile({ invitation }: { invitation: ListedInvitation }) {
+  const { id, card, role, guests } = invitation;
   const queryClient = useQueryClient();
-  const summary = useSummary(id);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const title = invitationTitle(card);
   const venue = venueLine(card);
@@ -140,7 +126,7 @@ export function InvitationTile({ invitation }: { invitation: Invitation }) {
     }
   }
 
-  const replies = summary.loading ? "Counting replies…" : summary.total === 0 ? "No guests yet" : `${summary.replied} of ${summary.total} replied`;
+  const replies = guests.total === 0 ? "No guests yet" : `${guests.replied} of ${guests.total} replied`;
   return (
     <li className="group relative grid grid-cols-[7rem_minmax(0,1fr)] gap-5 border-t-[3px] border-text pb-6 pt-5 has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-2 has-[a:focus-visible]:outline-focus-ring">
       <div style={{ viewTransitionName: `card-${id}` }}>
@@ -157,7 +143,7 @@ export function InvitationTile({ invitation }: { invitation: Invitation }) {
         {venue ? <p className="truncate text-label text-text-muted">{venue}</p> : null}
         <p className="text-label font-bold">{daysLabel(card.date)}</p>
         <div className="mt-auto flex flex-wrap items-center gap-x-3 gap-y-2 pt-2 text-label">
-          <StatusBadge {...summary} />
+          <StatusBadge {...guests} />
           <span className="text-text-muted">{replies}</span>
           {role === "partner" ? <span className="text-text-muted">You're a partner</span> : null}
         </div>

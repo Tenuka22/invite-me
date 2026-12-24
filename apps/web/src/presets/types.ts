@@ -26,7 +26,7 @@ export type GuestPageProps = {
   pending?: RsvpAnswer;
   onAnswer: (status: RsvpAnswer, headCount: number) => void;
   /**
-   * Light version for previews: no map, music, motion or first-visit guide, so it paints fast.
+   * Light version for previews: no map, music or motion, so it paints fast.
    * The full version is the same page without this flag.
    */
   lite?: boolean;

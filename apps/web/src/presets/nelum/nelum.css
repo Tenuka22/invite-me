@@ -1,4 +1,5 @@
 .tone-nelum {
+  --st-round: 1.75rem 0.6rem;
   --st-bg: #f8f0e6;
   --st-ink: #3a4534;
   --st-muted: #4a5745;
@@ -47,7 +48,7 @@
   font-size: 0.8em;
 }
 .sc-nelum .sc-day {
-  font-family: Jost, "Noto Sans Sinhala Variable", ui-sans-serif, sans-serif;
+  font-family: Jost, var(--si), ui-sans-serif, sans-serif;
   font-weight: 400;
   font-size: var(--small);
   letter-spacing: 0.3em;
@@ -164,4 +165,84 @@
   50% {
     rotate: var(--turn);
   }
+}
+
+/* ---- Computer screens: one wide lake. The picture is tall, so it stands on the left at close to its own size, and
+   its mirror carries the hills and the water on from its right edge. Mist lies over that far shore, behind the words. ---- */
+@container stage (min-aspect-ratio: 5/4) {
+  .sc-nelum {
+    --wide: 440;
+  }
+  .sc-nelum .sc-back {
+    --lake: round(down, max(min(72cqw, 132cqh), 92cqh), 1px);
+    /* The shoreline is 76.7% of the way down the picture, and stands 52% of the way down the screen. */
+    --lake-h: calc(var(--lake) * 1792 / 768);
+    --lake-top: calc(52cqh - var(--lake-h) * 0.767);
+    container-type: size;
+  }
+  .sc-nelum .sc-back::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 0 var(--lake);
+    scale: -1 1;
+    opacity: 0.5;
+    /* 0.34 of the picture: up to the sun, which must not show twice. */
+    background: url("./art/lake.webp") 100% var(--lake-top) / calc((100cqw - var(--lake)) / 0.34) var(--lake-h) no-repeat;
+  }
+  .sc-nelum .nel-lake {
+    inset: var(--lake-top) auto auto 0;
+    width: var(--lake);
+    height: var(--lake-h);
+    mask-image: linear-gradient(to right, #000 66%, rgb(0 0 0 / 0.5));
+  }
+  .sc-nelum .sc-request {
+    max-width: 27em;
+  }
+  /* The right-hand butterfly comes in over the water, not over the words. */
+  .nel-bloom + .nel-fly {
+    --fx: 20 !important;
+  }
+}
+/* A little less height for the names keeps every line of the day on screen. */
+@container stage (min-aspect-ratio: 5/4) and (min-height: 32rem) {
+  .stage .sc-nelum .sc-names[data-row] {
+    font-size: min(calc(var(--u) * 52), calc(48 * var(--cqw) / (var(--row) * var(--em))));
+  }
+}
+
+/* The buttons are off the lake: a lotus leaf, and a petal on either side. */
+.stage.tone-nelum :is(.stage-cta, .stage-more) {
+  border: 0;
+  background: none;
+  box-shadow: none;
+  filter: drop-shadow(0 6px 8px rgb(70 60 50 / 0.3));
+}
+.stage.tone-nelum .stage-cta {
+  border-radius: 2.6rem 0.75rem;
+  font-family: "Cormorant Garamond", var(--si), Georgia, serif;
+  font-size: 1.5rem;
+  font-style: italic;
+  font-weight: 500;
+}
+.stage.tone-nelum :is(.stage-cta, .stage-more)::before {
+  content: "";
+  background: linear-gradient(120deg, #6b7d57, #45563b 45%, #37452f);
+}
+.stage.tone-nelum .stage-cta::after {
+  content: "";
+  inset: 4px;
+  border: 1px solid rgb(226 214 170 / 0.55);
+}
+.stage.tone-nelum .stage-more {
+  border-radius: 100% 0.5rem 100% 100%;
+  color: #6b2438;
+}
+.stage.tone-nelum .stage-lang {
+  border-radius: 0.5rem 100% 100% 100%;
+}
+.stage.tone-nelum .stage-more::before {
+  background: linear-gradient(200deg, #e88aa4, #f7cdd4 45%, #fdf1ee);
+}
+.stage.tone-nelum .stage-lang::before {
+  background: linear-gradient(160deg, #e88aa4, #f7cdd4 45%, #fdf1ee);
 }

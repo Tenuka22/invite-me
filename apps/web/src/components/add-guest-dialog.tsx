@@ -11,6 +11,7 @@ import { InviteFields, SideField } from "@/components/invite-fields";
 import { ReplyChoices } from "@/components/reply-dialog";
 import { toast } from "@invite-me/ui/components/toast";
 import { Button, Checkbox, Collapsible, Dialog, DialogClose, DialogContent, Field, FilterChips, Input, SegmentedControl, buttonStyles } from "@invite-me/ui/components";
+import { keepGuests } from "@/lib/guest-writes";
 import { type Language, NOT_SAID, RELATION_OPTIONS, answerText } from "@/lib/guest-labels";
 import { orpc } from "@/utils/orpc";
 
@@ -110,7 +111,7 @@ function GuestForm({ eventId, party, like, onSaved, returnFocus }: { eventId: st
   async function saved(next: PartyView) {
     toast.success(party ? "Guest saved" : "Guest added");
     onSaved(next);
-    await queryClient.invalidateQueries({ queryKey: orpc.parties.list.queryKey({ input: { eventId } }) });
+    await keepGuests(queryClient, eventId, [next]);
   }
   function failed(error: Error) {
     setErrors(fieldErrors(error.message));
@@ -121,6 +122,8 @@ function GuestForm({ eventId, party, like, onSaved, returnFocus }: { eventId: st
 
   function onSubmit(e: FormEvent) {
     e.preventDefault();
+    // Enter pressed twice must not add the guest twice.
+    if (create.isPending || update.isPending) return;
     if (!displayName.trim()) {
       setErrors({ name: "Enter the guest's name." });
       return;

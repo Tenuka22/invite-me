@@ -11,7 +11,7 @@
   inset: 0;
   overflow: hidden;
   color: var(--text);
-  font-family: Eczar, "Abhaya Libre", Georgia, serif;
+  font-family: Eczar, var(--si), Georgia, serif;
   font-weight: 500;
 }
 .cp-sheet {
@@ -78,7 +78,7 @@
 .cp-names {
   display: grid;
   margin-left: -0.08em;
-  font-size: min(calc(var(--u) * 6.3), calc(84cqw / var(--len) / 0.53));
+  font-size: min(calc(var(--u) * 6.3), calc(84 * var(--cqw) / var(--len) / 0.53));
   line-height: 0.88;
   padding: 0.08em 0.1em 0.26em 0.05em;
   margin-bottom: -0.2em;
@@ -263,47 +263,145 @@
   }
 }
 
-/* ---- Landscape: the words take the left in two columns, the birds stand one above the other on the right ---- */
+/* ---- Wide: the names and the details take the left, the birds stand one above the other at full height on the right,
+   and the border runs under both. The buttons lie on the table below the tassels, on the left edge of the words. ---- */
 @container stage (min-aspect-ratio: 5/4) {
   .cp {
     --u: min(2.05cqh, 1.3cqw);
-    --ph: calc(var(--u) * 7);
-    --c: calc(var(--u) * 21);
+    --bar: 5.5rem;
+    --ph: calc(var(--u) * 5.6);
+    --c: calc(var(--u) * 22.6);
+    --gap: calc(var(--u) * 1.2);
+    --art: var(--c);
+    --hang: calc(var(--c) * 0.1);
+    /* The cloth, less its margins, the birds' column and the margins of the words. */
+    --measure: calc(100 * var(--cqw) - var(--u) * 1.9 - var(--art) - var(--pad) * 4.9);
   }
   .cp-sheet {
+    bottom: calc(var(--bar) + var(--hang));
     grid-template: "words frieze" minmax(0, 1fr) "panel panel" auto / minmax(0, 1fr) auto;
+  }
+  .cp .bp-cloth > :is(.bp-fringe, .bp-fringe-shade) {
+    height: var(--hang);
   }
   .cp-frieze {
     flex-direction: column;
     justify-content: center;
-    gap: calc(var(--u) * 1.2);
-    padding: calc(var(--u) * 1.6) calc(var(--pad) * 1.2) calc(var(--u) * 0.4);
+    gap: var(--gap);
+    padding: calc(var(--u) * 2) calc(var(--pad) * 1.7) calc(var(--u) * 0.8) calc(var(--pad) * 1.2);
   }
   .cp-beads {
     display: none;
+  }
+  /* The fit measures each letter's full box, which the display face draws larger than its ink: the box runs a little
+     past the lines on the left and down to the border below. */
+  .cp-words {
+    margin: calc(var(--u) * 2.2) var(--pad) 0 calc(var(--pad) * 0.7);
+    padding: 0 0 calc(var(--u) * 0.6) calc(var(--pad) * 0.3);
+  }
+  .cp-intro {
+    font-size: max(calc(var(--b-floor, 0px) / var(--fit, 1)), calc(var(--u) * 1.4));
+  }
+  .cp-hosts {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 0.3em;
+  }
+  .cp-request {
+    max-width: none;
+    text-wrap: balance;
+    font-size: max(calc(var(--t-floor, 0px) / var(--fit, 1)), calc(var(--u) * 1.3));
+  }
+  .cp-names {
+    font-size: min(calc(var(--u) * 10.4), calc(var(--measure) / var(--len) / 0.53));
+  }
+  .cp-when {
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 0 calc(var(--u) * 2.4);
+    font-size: max(calc(var(--b-floor, 0px) / var(--fit, 1)), calc(var(--u) * 1.4));
+  }
+  .cp-day {
+    grid-row: 1 / span 5;
+    align-self: center;
+    margin: 0;
+    font-size: calc(var(--u) * 2.1);
+  }
+  .cp-block {
+    --rest: translate3d(3%, 3%, 0) rotateX(15deg) rotateY(-12deg) rotateZ(-5deg) scale(1);
+    --near: translate(5%, 7%) rotate(-5deg);
+    --far: translate(8%, 14%) rotate(-5deg);
+    /* Put aside on the table at the lower right corner, off the finished print. */
+    --aside: translate3d(36%, 90%, 0) rotateX(15deg) rotateY(-12deg) rotateZ(8deg) scale(1);
+    --aside-near: translate(38%, 94%) rotate(8deg);
+    --aside-far: translate(42%, 101%) rotate(8deg);
+    --hx: 0px;
+    --hy: calc(var(--c) * -0.7732 - var(--gap));
+    top: calc(50% + var(--u) * 0.6 + var(--gap) / 2 - var(--c) * 0.055);
+    right: calc(var(--pad) * 1.7 - var(--c) * 0.06);
+  }
+}
+
+/* Very wide windows: the two impressions stand side by side, as on a phone, and larger. */
+@container stage (min-aspect-ratio: 12/5) and (min-height: 32rem) {
+  .cp {
+    --c: calc(var(--u) * 28);
+    --gap: calc(var(--u) * 2);
+    --art: calc(var(--c) * 2 + var(--gap));
+    --hang: calc(var(--c) * 0.08);
+  }
+  .cp-frieze {
+    flex-direction: row;
+    align-items: center;
+  }
+  .cp-block {
+    --hx: calc(var(--c) * -1 - var(--gap));
+    --hy: 0px;
+    top: calc(50% + var(--u) * 0.6 - var(--c) * 0.4416);
+  }
+}
+
+/* A phone on its side: too short for one column, so the details stand beside the names. */
+@container stage (min-aspect-ratio: 5/4) and (max-height: 31.99rem) {
+  .cp {
+    --bar: 5.2rem;
+    --ph: calc(var(--u) * 7);
+    --c: calc(var(--u) * 21);
+    --hang: calc(var(--c) * 0.14);
   }
   .cp-words {
     grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
     align-content: center;
     align-items: center;
     column-gap: calc(var(--pad) * 1.5);
-    margin-block: calc(var(--u) * 1.8) calc(var(--u) * 0.6);
+    margin-block: calc(var(--u) * 1.8) 0;
   }
-  .cp-when {
-    grid-area: 1 / 2 / span 2;
+  .cp-hosts {
+    display: grid;
+  }
+  .cp-request {
+    max-width: 36ch;
   }
   .cp-names {
     margin-top: 0.12em;
-    font-size: min(calc(var(--u) * 8.4), calc(37cqw / var(--len) / 0.53));
+    font-size: min(calc(var(--u) * 8.4), calc(37 * var(--cqw) / var(--len) / 0.53));
   }
-  .cp-block {
-    --aside: translate3d(66%, 34%, 0) rotateX(15deg) rotateY(-12deg) rotateZ(11deg) scale(1);
-    --aside-near: translate(68%, 38%) rotate(11deg);
-    --aside-far: translate(72%, 45%) rotate(11deg);
-    --hx: 0px;
-    --hy: calc(var(--c) * -0.7732 - var(--u) * 1.2);
-    top: calc(50% + var(--u) * 1.2 - var(--c) * 0.055);
-    right: calc(var(--pad) * 1.2 - var(--c) * 0.06);
+  .cp-when {
+    grid-area: 1 / 2 / span 2;
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: calc(var(--u) * 0.25);
+  }
+  .cp-day {
+    grid-row: auto;
+    margin-bottom: 0.15em;
+    font-size: 1.12em;
+  }
+}
+
+/* The bar sits outside the container: its left edge repeats the margin of the words. */
+@media (min-aspect-ratio: 5/4) {
+  :is(.tone-ceylon-crimson, .tone-ceylon-coral) .stage-bar {
+    grid-template-columns: auto minmax(0, 24rem) auto minmax(0, 1fr);
+    padding-inline: calc(min((100svh - 5.5rem) * 0.0205, 1.3vw) * 3.05);
   }
 }
 
@@ -321,4 +419,38 @@
 }
 .stage[data-scroll] .cp-words {
   gap: calc(var(--u) * 2);
+}
+
+/* The buttons are small teak blocks' prints: square, dotted inside the edge as the cloth's border is. */
+.stage:is(.tone-ceylon-crimson, .tone-ceylon-coral) :is(.stage-cta, .stage-more) {
+  border: 0;
+  border-radius: 3px;
+  background: none;
+  box-shadow: none;
+  filter: drop-shadow(0 3px 4px rgb(20 0 6 / 0.45));
+}
+.stage:is(.tone-ceylon-crimson, .tone-ceylon-coral) :is(.stage-cta, .stage-more)::before {
+  content: "";
+  background: url("./ink/cloth.webp") 0 0 / 14rem, var(--st-accent);
+  background-blend-mode: multiply;
+}
+.stage:is(.tone-ceylon-crimson, .tone-ceylon-coral) :is(.stage-cta, .stage-more)::after {
+  content: "";
+  inset: 5px;
+  border: 3px dotted color-mix(in oklab, var(--st-on-accent) 70%, transparent);
+  border-width: 3px 0;
+}
+.stage:is(.tone-ceylon-crimson, .tone-ceylon-coral) .stage-cta {
+  font-family: Rakkas, var(--si), Georgia, serif;
+  font-size: 1.5rem;
+  font-weight: 400;
+}
+.stage:is(.tone-ceylon-crimson, .tone-ceylon-coral) .stage-more {
+  color: var(--st-accent);
+}
+.stage:is(.tone-ceylon-crimson, .tone-ceylon-coral) .stage-more::before {
+  background-color: var(--st-bg);
+}
+.stage:is(.tone-ceylon-crimson, .tone-ceylon-coral) .stage-more::after {
+  border-color: var(--st-accent);
 }

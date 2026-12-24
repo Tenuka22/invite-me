@@ -1,5 +1,6 @@
 import type { Card as CardData } from "@invite-me/api/invites/card";
 import { parseLinkToken } from "@invite-me/api/invites/token";
+import { Button } from "@invite-me/ui/components";
 import { GuestSkeleton } from "@/components/skeletons";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
@@ -31,13 +32,17 @@ export const Route = createFileRoute("/i/$clientId/$token")({
   head: () => ({
     meta: [{ title: "You're invited" }, { name: "robots", content: "noindex, nofollow" }],
   }),
-  // Start the invitation request as soon as the router matches, before the component mounts.
-  // Skipped on the server: that request would count against one shared IP rate limit.
+  // The invitation is read while the page is made and travels inside it, so a guest's browser makes one
+  // request, not two and a preflight. The card is only drawn in the browser: its art would cost more CPU
+  // than a free Worker allows a request.
+  ssr: "data-only",
+  // One guest's page: no cache may keep it.
+  headers: () => ({ "Cache-Control": "private, no-store" }),
   loader: async ({ params, context }) => {
     const input = inputFrom(params);
-    if (!input || typeof window === "undefined") return;
-    await context.queryClient.prefetchQuery(inviteQuery(input));
+    if (input) await context.queryClient.prefetchQuery(inviteQuery(input));
   },
+  pendingComponent: GuestSkeleton,
   component: GuestInvite,
 });
 
@@ -56,7 +61,9 @@ function GuestLoader({ input }: { input: LinkInput }) {
       <GuestSkeleton />
     );
   }
-  if (!invite.data || invite.data.state === "closed") return <Closed />;
+  // Not reaching the server says nothing about the link, so don't call it closed.
+  if (!invite.data) return <Unreachable message={invite.error?.message} busy={invite.isFetching} onRetry={() => void invite.refetch()} />;
+  if (invite.data.state === "closed") return <Closed />;
 
   return <Open input={input} party={invite.data.party} card={invite.data.card} />;
 }
@@ -68,9 +75,19 @@ function Open({ input, party, card }: { input: LinkInput; party: GuestPartyView 
   const { clientId, partyId, secret } = input;
   const rsvp = useMutation(
     orpc.invite.rsvp.mutationOptions({
-      // A read still on its way would put the old answer back.
-      onMutate: () => queryClient.cancelQueries({ queryKey: inviteQuery(input).queryKey }),
+      // One at a time, in the order tapped, so the last answer is the one that stays.
+      scope: { id: `rsvp-${partyId}` },
+      // The answer shows at once, and goes back if the server doesn't take it.
+      onMutate: async ({ status }) => {
+        const { queryKey } = inviteQuery(input);
+        // A read still on its way would put the old answer back.
+        await queryClient.cancelQueries({ queryKey });
+        const before = queryClient.getQueryData(queryKey);
+        queryClient.setQueryData(queryKey, (data) => (data?.state === "open" ? { ...data, party: { ...data.party, rsvp: status } } : data));
+        return { before };
+      },
       onSuccess: (saved) => queryClient.setQueryData(inviteQuery(input).queryKey, saved),
+      onError: (_error, _input, context) => queryClient.setQueryData(inviteQuery(input).queryKey, context?.before),
     }),
   );
 
@@ -100,6 +117,23 @@ function Open({ input, party, card }: { input: LinkInput; party: GuestPartyView 
       answerError={rsvp.error?.message ?? null}
       latestAnswer={latestAnswer}
     />
+  );
+}
+
+function Unreachable({ message, busy, onRetry }: { message: string | undefined; busy: boolean; onRetry: () => void }) {
+  return (
+    <main className="grid min-h-dvh place-content-center justify-items-center gap-5 bg-background px-6 py-8 text-center text-text">
+      <h1 className="max-w-[18ch] font-ceremony text-display font-medium">We couldn&apos;t open your invitation just now.</h1>
+      <p aria-live="polite" className="max-w-[34ch] text-lead text-text-muted">
+        {message ?? "Check your connection and try again."}
+      </p>
+      <p lang="si" className="max-w-[34ch] text-body leading-relaxed text-text-muted">
+        ආරාධනා පත දැන් විවෘත කළ නොහැකි විය. නැවත උත්සාහ කරන්න.
+      </p>
+      <Button variant="secondary" loading={busy} onClick={onRetry}>
+        Try again
+      </Button>
+    </main>
   );
 }
 

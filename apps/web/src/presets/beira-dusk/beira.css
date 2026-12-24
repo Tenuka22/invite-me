@@ -13,7 +13,7 @@
   overflow: hidden;
   isolation: isolate;
   text-align: center;
-  font-family: "Hanken Grotesk", "Noto Sans Sinhala Variable", ui-sans-serif, system-ui, sans-serif;
+  font-family: "Hanken Grotesk", var(--si), ui-sans-serif, system-ui, sans-serif;
   line-height: 1.35;
   color: #fff4de;
   background: linear-gradient(var(--s0) 50%, var(--w2) 50%);
@@ -265,6 +265,9 @@
 }
 
 /* ---- Lamps: set down on the water, then they rock. A new one sends out a ring. ---- */
+.bd .bd-lamp {
+  left: calc(var(--x) * 1%);
+}
 .bd .bd-lamp svg {
   transform-origin: 50% 85%;
   animation:
@@ -312,88 +315,202 @@
   }
 }
 
-/* ---- Landscape: words on the left, the lake on the right ---- */
+/* ---- Wide: one panorama. The water, the far bank and the front sheet of sky run the whole width; the words hang on
+   the sheet at the left and the lake opens round the sun at the right. --k is one scene unit, --air the height of sky. ---- */
 @container stage (min-aspect-ratio: 5/4) {
   .bd {
-    --u: min(100cqh / 316, 100cqw / 780);
+    --wide: 1;
+    --u: min(100cqh / 588, 100cqw / 1000);
+    --h: calc(100cqh + 5.5rem + env(safe-area-inset-bottom));
+    --k: max(min(var(--h) * 0.18 / 70, 100cqw / 620), 100cqw / 1085);
+    --air: calc(var(--h) - var(--k) * 70);
     display: grid;
-    grid-template-columns: 50cqw;
+    grid-template-columns: 42cqw;
     justify-content: start;
     align-content: center;
     justify-items: center;
-    padding: 0 0 calc(var(--bar-h, 4.75rem) + var(--u) * 14);
+    padding: calc(var(--u) * 16) 0 calc(var(--k) * 70 + var(--air) * 0.18) 4.5cqw;
   }
-  .bd > .bd-view {
-    position: absolute;
-    right: 0;
-    bottom: calc(var(--u) * 6);
-    width: 47cqw;
-    height: calc(var(--u) * 316);
-    max-height: none;
+  .is-lite .bd {
+    padding-bottom: calc(var(--k) * 70 + var(--air) * 0.18);
   }
   .bd-words,
+  .bd-names,
   .bd-when {
-    width: calc(100% - 32px);
+    width: 100%;
+    max-width: 100%;
   }
-  /* A short screen: hosts and names run on one line for as long as they fit. */
-  .bd-hosts {
-    margin-top: 0.15em;
+  .bd-names {
+    font-size: min(calc(var(--u) * 72), calc(var(--u) * 760 / var(--len, 8) / var(--fit, 1)));
   }
-  .bd-hosts :is(span, i),
-  .bd-names :is(span, i) {
+  .bd-request {
+    width: 28em;
+  }
+  .bd-hosts :is(span, i) {
     display: inline;
   }
   .bd-hosts i {
-    padding-inline: 0.4em;
+    padding-inline: 0.3em;
+  }
+
+  .bd > .bd-view {
+    position: absolute;
+    inset: 0;
+    min-height: 0;
+    max-height: none;
+    container-type: normal;
+  }
+  /* The sheets of sky stretch to the card, down to the far waterline. */
+  .bd .bd-plane:is(.bd-plane-s4, .bd-plane-s3, .bd-plane-s2, .bd-plane-s1, .bd-plane-s0) {
+    bottom: auto;
+    height: calc((var(--air) + var(--dip, 0px)) * 285 / 215);
+  }
+  .bd .bd-plane:is(.bd-plane-s3, .bd-plane-s2, .bd-plane-s1) > svg {
+    transform-origin: 71% 45%;
+  }
+  /* What has a true shape keeps it, set out round the hall. */
+  .bd .bd-plane:is(.bd-plane-city, .bd-plane-trees, .bd-plane-small, .bd-plane-hall, .bd-plane-w0, .bd-plane-w1, .bd-plane-w2, .bd-plane-light0, .bd-plane-light1) {
+    inset: auto auto 0 calc(73.5% - var(--k) * 225);
+    width: calc(var(--k) * 390);
+    height: calc(var(--k) * 285);
+  }
+  .bd .bd-plane-city {
+    margin-left: calc(var(--k) * 62);
+  }
+  /* The leftmost block has no foot of its own and would hang under the front sheet. */
+  .bd .bd-plane-city > svg {
+    clip-path: inset(-100% -100% 0 9%);
+  }
+  /* The bank sits lower, so the evening shows between it and the front sheet. */
+  .bd .bd-plane-trees {
+    margin-bottom: calc(var(--k) * -20);
+  }
+  .bd .bd-plane-palm {
+    inset: auto 0 0 auto;
+    width: calc(var(--k) * 390);
+    height: calc(var(--k) * 285);
+  }
+  .bd .bd-plane-sun {
+    inset: calc(var(--air) * 0.585 - var(--k) * 196.5) auto auto calc(71.5% - var(--k) * 220.5);
+    width: calc(var(--k) * 585);
+    height: calc(var(--k) * 427.5);
+  }
+  .bd .bd-plane-lamps {
+    top: auto;
+    height: calc(var(--k) * 285);
+  }
+  .bd .bd-lamp {
+    width: calc((13 + var(--reach, 1) * 20) * var(--k));
+  }
+  /* The lamps that are out already keep to the open water beside the words. */
+  .bd .bd-lamp:not(.is-new) {
+    left: calc(48% + var(--x) * 0.5%);
+  }
+  .bd .bd-tap {
+    inset: auto 0 0;
+    height: calc(var(--k) * 70);
+  }
+}
+
+/* A short screen: the names run on one line, and the front sheet hangs down to the water behind the words. */
+@container stage (min-aspect-ratio: 5/4) and (max-height: 32rem) {
+  .bd {
+    --u: min(100cqh / 316, 100cqw / 780);
+    --dip: calc(var(--air) * 0.14);
+    padding-top: 8px;
+    padding-bottom: calc(var(--k) * 70 + var(--air) * 0.05);
+  }
+  .is-lite .bd {
+    padding-bottom: calc(var(--k) * 70 + var(--air) * 0.05);
+  }
+  .bd-hosts {
+    margin-top: 0.15em;
   }
   .bd-request {
     margin-top: 0.2em;
   }
+  .bd-names :is(span, i) {
+    display: inline;
+  }
   .bd-names {
     margin: calc(var(--u) * 8) 0 calc(var(--u) * 4);
-    font-size: min(calc(var(--u) * 46), calc(var(--u) * 700 / var(--len, 8) / var(--fit, 1)));
+    font-size: min(calc(var(--u) * 41), calc(var(--u) * 700 / var(--len, 8) / var(--fit, 1)));
   }
   .bd-names i {
     padding-inline: 0.3em;
-    font-size: 0.5em;
+    font-size: max(calc(var(--t-floor, 0px) / var(--fit, 1)), 0.5em);
   }
   .bd-when {
     margin: 0;
   }
 }
 
-/* A short screen keeps the buttons under the words, so the lake is clear to the bottom edge. The bar itself stays the
-   same size when the card scrolls: the fit hook measures again whenever that size changes. */
-@media (orientation: landscape) and (min-aspect-ratio: 5/4) and (max-height: 37.49rem) {
-  .tone-beira .stage-bar {
-    grid-template-columns: minmax(0, 1fr) auto minmax(0, 20rem) auto minmax(0, 1fr) 49%;
-    padding-bottom: calc(0.75rem + env(safe-area-inset-bottom));
+/* The buttons float on the water under the words, so the hall and its lamps stay clear. */
+@media (min-aspect-ratio: 5/4) {
+  .tone-beira:not([data-scroll]) .stage-bar {
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 26rem) auto minmax(0, 1fr);
+    padding-inline: 4.5vw 53.5vw;
   }
-  .tone-beira[data-scroll] .stage-bar {
-    grid-template-columns: minmax(0, 1fr) auto minmax(0, 20rem) auto minmax(0, 1fr);
-  }
-  .tone-beira .stage-more.stage-lang {
+  .tone-beira:not([data-scroll]) .stage-more.stage-lang {
     grid-column: 2;
   }
-  .tone-beira .stage-cta {
+  .tone-beira:not([data-scroll]) .stage-cta {
     grid-column: 3;
-    height: 3rem;
   }
-  .tone-beira .stage-more:not(.stage-lang) {
+  .tone-beira:not([data-scroll]) .stage-more:not(.stage-lang) {
     grid-column: 4;
-    width: 3rem;
-    height: 3rem;
   }
 }
-
-/* The one-line hint above the button needs a taller screen; the invitation comes first. */
-@media (max-height: 42rem) {
-  .tone-beira .stage-bar > .tour {
-    display: none;
+@media (min-aspect-ratio: 5/4) and (max-height: 37.49rem) {
+  .tone-beira .stage-bar {
+    padding-bottom: calc(0.75rem + env(safe-area-inset-bottom));
+  }
+  .tone-beira .stage-cta {
+    height: 3rem;
+    padding-inline: 1rem;
+  }
+  .tone-beira .stage-more {
+    width: 3rem;
+    height: 3rem;
   }
 }
 
 /* Too much to say for one screen: the card scrolls, so the words take the full width again. */
 .stage[data-scroll] .bd {
   --u: min(100cqw / 390, 1.15px);
+}
+
+/* The buttons are cut from the same paper as the sky, one sheet laid on another. */
+.tone-beira.stage :is(.stage-cta, .stage-more) {
+  border: 0;
+  background: none;
+  box-shadow: none;
+  border-radius: 1.6rem 2.4rem 1.4rem 2.2rem / 2.1rem 1.5rem 2.4rem 1.6rem;
+}
+.tone-beira.stage :is(.stage-cta, .stage-more)::before {
+  content: "";
+  inset: -3px -5px -6px -4px;
+  border-radius: 2.4rem 1.5rem 2.1rem 1.6rem / 1.6rem 2.3rem 1.5rem 2.2rem;
+  background: url("./paper.webp") 0 0 / 12rem, #6d3a4f;
+  background-blend-mode: soft-light;
+  box-shadow: 0 4px 7px rgb(6 18 26 / 0.55);
+}
+.tone-beira.stage :is(.stage-cta, .stage-more)::after {
+  content: "";
+  background: url("./paper.webp") 0 0 / 12rem, var(--st-accent);
+  background-blend-mode: soft-light;
+  box-shadow:
+    0 2px 4px rgb(6 18 26 / 0.5),
+    inset 0 1px 0 rgb(255 255 255 / 0.18);
+}
+.tone-beira.stage .stage-cta {
+  font-family: Gloock, var(--si), Georgia, serif;
+  font-size: 1.3125rem;
+  font-weight: 400;
+}
+.tone-beira.stage .stage-more {
+  color: #3b1f33;
+}
+.tone-beira.stage .stage-more::after {
+  background-color: #f7d489;
 }

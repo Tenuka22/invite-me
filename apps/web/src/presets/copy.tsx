@@ -56,12 +56,9 @@ export type Catalogue = {
   call: (name: string) => string;
   share: string;
   shareText: (name: string) => string;
-  showAround: string;
   beginsAt: (place: string) => string;
   begins: string;
   ends: string;
-  changeAnytime: string;
-  dismiss: string;
   invited: string;
   seats: (n: number) => string;
   invitation: string;
@@ -134,12 +131,9 @@ const EN: Catalogue = {
   call: (name) => `Call ${name}`,
   share: "Share this invitation",
   shareText: (name) => `${name}, you're invited.`,
-  showAround: "Show me around again",
   beginsAt: (place) => `Celebration begins at ${place}`,
   begins: "Celebration begins",
   ends: "Celebration ends",
-  changeAnytime: "Change your answer anytime",
-  dismiss: "Dismiss",
   invited: "Invited",
   seats: (n) => `${n}\u00a0seats`,
   invitation: "Invitation",
@@ -210,12 +204,9 @@ const SI: Catalogue = {
   call: (name) => `${name} අමතන්න`,
   share: "ආරාධනාව බෙදාගන්න",
   shareText: (name) => (name ? `${name}, ඔබට ආරාධනයකි.` : "ඔබට ආරාධනයකි."),
-  showAround: "මඟපෙන්වීම නැවත බලන්න",
   beginsAt: (place) => `${place} හිදී උත්සවය ඇරඹේ`,
   begins: "උත්සවය ඇරඹේ",
   ends: "උත්සවය නිමවේ",
-  changeAnytime: "පිළිතුර ඕනෑම විටෙක වෙනස් කළ හැක",
-  dismiss: "වසන්න",
   invited: "ආරාධිත",
   seats: (n) => `ආසන\u00a0${n}`,
   invitation: "ආරාධනා පත්‍රය",

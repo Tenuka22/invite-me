@@ -52,7 +52,8 @@ Headlines use `font-ceremony` with a leading of 0.84 to 0.95. Put the `leading-*
 ## Layout
 
 - Lists and sections sit on rules: 3px ink above a section, hairlines between rows. No cards around list items.
-- Wide screens split 7 to 5 and align left.
+- Wide screens split 7 to 5 and align left. From 1536px every `rem` grows with the window, so a large monitor shows the same page larger, not wider gaps.
+- The gallery and the landing carousel stand cards on a colour from the design itself (`fieldFor` in `presets/thumbs.ts`).
 - Invitation posters are never cropped, rounded or outlined.
 - The app itself is flat; the invitation is the one object with depth. Every poster and preview uses `.paper`: a visible cut edge, light from the top left, a shadow in three parts. `paper-sm` and `paper-md` lower it for small cards. Hovering picks the card up. Never add another shadow to it.
 
@@ -69,6 +70,7 @@ Headlines use `font-ceremony` with a leading of 0.84 to 0.95. Put the `leading-*
 | A reply changes | Its leaves pop and the count runs |
 | Page change | The poster and the active tab glide to their new place |
 | Cards and papers | Dealt or spread once when reached |
+| Design carousel | A hand of cards that turns every few seconds; it stops under the pointer, on focus or with its pause button |
 
 With reduced motion on, these moments are instant or left out.
 

@@ -2,6 +2,7 @@ import type { PartyView } from "@invite-me/api/invites/store";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 
 import { toast } from "@invite-me/ui/components/toast";
+import { keepGuests, patchGuest } from "@/lib/guest-writes";
 import { orpc } from "@/utils/orpc";
 
 export function guestLink(party: Pick<PartyView, "guestPath">) {
@@ -27,7 +28,12 @@ export function useGuestShare(eventId: string) {
   const queryClient = useQueryClient();
   const markShared = useMutation(
     orpc.parties.markShared.mutationOptions({
-      onSuccess: () => queryClient.invalidateQueries({ queryKey: orpc.parties.list.queryKey({ input: { eventId } }) }),
+      onMutate: async ({ id }) => ({ undo: await patchGuest(queryClient, eventId, id, { shared: true }) }),
+      onSuccess: (party) => keepGuests(queryClient, eventId, [party]),
+      onError: (error, _input, context) => {
+        context?.undo();
+        toast.error("Couldn't mark the link as sent", { description: error.message });
+      },
     }),
   );
   function noteShared(party: PartyView) {

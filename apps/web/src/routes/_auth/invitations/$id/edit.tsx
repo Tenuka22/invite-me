@@ -18,12 +18,15 @@ import { Button, Dialog, DialogContent, EmptyState, Field, PageHeader, Textarea,
 import { cn } from "@invite-me/ui/lib/utils";
 import { BackLink } from "@/components/back-link";
 import { client, orpc } from "@/utils/orpc";
+import { prefetchInvitation } from "@/lib/prefetch";
 
 export const Route = createFileRoute("/_auth/invitations/$id/edit")({
+  loader: ({ context, params }) => prefetchInvitation(context.queryClient, params.id),
   component: CardEditor,
 });
 
-const AUTOSAVE_MS = 800;
+/** A pause in typing before saving. Longer means fewer writes against the daily allowance. */
+const AUTOSAVE_MS = 1200;
 
 function CardEditor() {
   const { id } = Route.useParams();
@@ -90,6 +93,9 @@ function Editor({ id, initial, rev, onReload }: { id: string; initial: Card; rev
     mutationFn: (card: Card) => {
       const request = client.invitations.save({ id, card, rev: baseRev.current }).then((saved) => {
         baseRev.current = saved.rev;
+        // The server sent the saved card back, so nothing has to be read again.
+        queryClient.setQueryData(orpc.invitations.get.queryKey({ input: { id } }), saved);
+        void queryClient.invalidateQueries({ queryKey: orpc.invitations.list.queryKey() });
       });
       inFlight.current = request.catch(() => undefined);
       return request;
@@ -129,7 +135,6 @@ function Editor({ id, initial, rev, onReload }: { id: string; initial: Card; rev
           onSuccess: () => {
             setSavedKey(key);
             setFailedKey(null);
-            void queryClient.invalidateQueries({ queryKey: orpc.invitations.key() });
           },
           onError: (error) => {
             if (isConflict(error)) return setConflict(true);
@@ -140,7 +145,7 @@ function Editor({ id, initial, rev, onReload }: { id: string; initial: Card; rev
       );
     }, AUTOSAVE_MS);
     return () => clearTimeout(timer);
-  }, [parsed, key, savedKey, failedKey, save.isPending, save, conflict, queryClient]);
+  }, [parsed, key, savedKey, failedKey, save.isPending, save, conflict]);
 
   // Leaving within the pause must not lose the last edits.
   const latest = useRef({ key, savedKey, conflict, card: parsed.success ? parsed.data : null });
@@ -170,7 +175,6 @@ function Editor({ id, initial, rev, onReload }: { id: string; initial: Card; rev
         await inFlight.current;
         await save.mutateAsync(parsed.data);
         setSavedKey(key!);
-        await queryClient.invalidateQueries({ queryKey: orpc.invitations.key() });
       } catch (error) {
         if (isConflict(error)) return setConflict(true);
         setFailedKey(key);

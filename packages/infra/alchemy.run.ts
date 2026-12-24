@@ -8,6 +8,10 @@ export const database = Cloudflare.D1.Database("db", {
   migrations: "../../packages/db/src/migrations",
 });
 
+/** Workers rate limiting: counted at the edge, with no D1 writes. Numbers match `RULES` in packages/api. */
+const perMinute = (name: string, namespaceId: number, limit: number) =>
+  Cloudflare.RateLimit(name, { namespaceId, simple: { limit, period: 60 } });
+
 export const server = Cloudflare.Worker("server", {
   main: "../../apps/server/src/index.ts",
   compatibility: {
@@ -15,6 +19,11 @@ export const server = Cloudflare.Worker("server", {
   },
   env: {
     DB: database,
+    RL_GUEST_IP: perMinute("RL_GUEST_IP", 41001, 240),
+    RL_GUEST_LINK: perMinute("RL_GUEST_LINK", 41002, 30),
+    RL_HOST: perMinute("RL_HOST", 41003, 120),
+    RL_MAPS: perMinute("RL_MAPS", 41004, 20),
+    RL_AUTH: perMinute("RL_AUTH", 41005, 30),
     CORS_ORIGIN: Config.String("CORS_ORIGIN"),
     BETTER_AUTH_SECRET: Config.Redacted("BETTER_AUTH_SECRET"),
     INVITE_LINK_KEY: Config.Redacted("INVITE_LINK_KEY"),
@@ -53,6 +62,8 @@ export default Alchemy.Stack(
       },
       env: {
         VITE_SERVER_URL: serverWorker.url.as<string>(),
+        // Server renders call the API through this binding: no second billed request.
+        API: serverWorker,
       },
       dev: {
         port: 4001,

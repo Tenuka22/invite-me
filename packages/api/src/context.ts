@@ -1,6 +1,9 @@
 import type { Database } from "@invite-me/db";
 
+import type { Limiter } from "./invites/rate-limit";
+
 export type Context = {
+  limit: Limiter;
   /** Logged-in user id from the better-auth session, or null. Per-invitation access goes through `event_admin`. */
   userId: string | null;
   db: Database;

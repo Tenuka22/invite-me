@@ -1,5 +1,6 @@
 import { PRESETS as PRESET_IDS, type PresetId } from "@invite-me/api/invites/card";
-import { createFileRoute, redirect } from "@tanstack/react-router";
+import { queryOptions, useQuery } from "@tanstack/react-query";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { TriangleAlert } from "lucide-react";
 import { useEffect, useState } from "react";
 
@@ -12,10 +13,10 @@ import { Button, Skeleton } from "@invite-me/ui/components";
 
 import { HeroSheaf } from "@/components/betel";
 import { PeopleGroup } from "@/components/person-avatar";
-import { ENV } from "@/env.public";
-import { getUser } from "@/functions/get-user";
-import { authClient } from "@/lib/auth-client";
+import { authClient, getSession } from "@/lib/auth-client";
+import { loadVisitor } from "@/lib/visitor";
 import { PRESETS } from "@/presets";
+import { API_URL, apiFetch } from "@/utils/orpc";
 
 export const Route = createFileRoute("/login")({
   head: () => ({ meta: [{ title: "Sign in · Invite Me" }] }),
@@ -25,20 +26,13 @@ export const Route = createFileRoute("/login")({
         ? search.next
         : undefined,
   }),
-  beforeLoad: async ({ search }) => {
-    let signedIn = false;
-    try {
-      signedIn = Boolean((await getUser())?.session);
-    } catch {
-      // The account service is unreachable. Show the sign-in page anyway: an error screen here is a
-      // dead end, and the page itself tells the visitor what is happening.
-    }
-    if (signedIn) throw redirect({ href: search.next ?? "/invitations" });
+  // Fetched with the page. On a client navigation it isn't waited for: the page has its own placeholder.
+  loader: async ({ context }) => {
+    const methods = context.queryClient.prefetchQuery(methodsQuery);
+    if (typeof window === "undefined") await methods;
   },
   component: LoginPage,
   pendingComponent: LoginSkeleton,
-  pendingMs: 0,
-  pendingMinMs: 250,
 });
 
 type Provider = "google" | "github";
@@ -49,13 +43,15 @@ const PROVIDER_NAME: Record<Provider, string> = { google: "Google", github: "Git
 /** Ask the server which providers have credentials. If it can't be reached, offer none rather than a button that fails. */
 async function fetchMethods(): Promise<Methods> {
   try {
-    const response = await fetch(`${ENV.VITE_SERVER_URL.replace(/\/$/, "")}/api/methods`);
+    const response = await apiFetch(new Request(`${API_URL}/api/methods`));
     if (!response.ok) throw new Error("methods unavailable");
     return (await response.json()) as Methods;
   } catch {
     return { google: false, github: false, email: false };
   }
 }
+
+const methodsQuery = queryOptions({ queryKey: ["sign-in-methods"], queryFn: fetchMethods, staleTime: 5 * 60_000, refetchOnWindowFocus: false });
 
 /** The design a visitor tapped "Use this design" on, carried through sign-in in the return path. */
 function pickedDesign(returnTo: string): PresetId | null {
@@ -66,17 +62,19 @@ function pickedDesign(returnTo: string): PresetId | null {
 function LoginPage() {
   const { next: returnTo = "/invitations" } = Route.useSearch();
   const design = pickedDesign(returnTo);
-  const [methods, setMethods] = useState<Methods | null>(null);
+  const signInMethods = useQuery(methodsQuery);
+  // Kept while it is fetched again, so the email form is never taken away mid-code.
+  const methods = signInMethods.data ?? null;
+  const navigate = useNavigate();
+  // Someone already signed in has no use for this page. Only a browser that has been a host's asks.
   useEffect(() => {
-    void fetchMethods().then(setMethods);
-  }, []);
+    void loadVisitor().then(async (visitor) => {
+      if (visitor.checking && (await getSession()).data) await navigate({ href: returnTo, replace: true });
+    });
+  }, [navigate, returnTo]);
   const [busy, setBusy] = useState<Provider>();
   const available = (Object.keys(PROVIDER_NAME) as Provider[]).filter((provider) => methods?.[provider]);
 
-  function retryMethods() {
-    setMethods(null);
-    void fetchMethods().then(setMethods);
-  }
   async function signIn(provider: Provider) {
     setBusy(provider);
     const { error } = await authClient.signIn.social({
@@ -92,7 +90,7 @@ function LoginPage() {
 
   return (
     <main className="grid min-h-svh md:grid-cols-2">
-      <div className="grid content-center justify-items-start gap-8 px-6 py-12 md:px-14 lg:px-24">
+      <div className="mx-auto grid w-full max-w-lg content-center justify-items-start gap-8 px-6 py-12 lg:max-w-xl">
         <Brand withName />
         <div className="grid max-w-md gap-4">
           <h1 className="text-balance font-ceremony text-[clamp(3rem,6.5vw,5.5rem)] leading-[0.88] tracking-[-0.025em]">Sign in to send your invitations.</h1>
@@ -101,7 +99,7 @@ function LoginPage() {
           </p>
         </div>
 
-        <div className="grid w-full max-w-sm gap-3">
+        <div className="grid w-full max-w-md gap-3">
           {methods === null ? (
             <div role="status" aria-busy="true" aria-label="Checking sign-in options">
               <Skeleton className="h-12 w-full" />
@@ -130,13 +128,13 @@ function LoginPage() {
         </div>
 
         {methods && available.length === 0 && !methods.email ? (
-          <div className="grid w-full max-w-sm justify-items-start gap-4 border-t-[3px] border-text pt-5">
+          <div className="grid w-full max-w-md justify-items-start gap-4 border-t-[3px] border-text pt-5">
             <TriangleAlert className="size-6" strokeWidth={2} aria-hidden />
             <div className="grid gap-1">
               <h2 className="font-ceremony text-heading leading-tight">Sign-in isn't available</h2>
               <p className="text-pretty text-label text-text-muted">We could not find a sign-in method on this server. Please try again in a moment.</p>
             </div>
-            <Button variant="secondary" onClick={retryMethods}>
+            <Button variant="secondary" loading={signInMethods.isFetching} onClick={() => void signInMethods.refetch()}>
               Try again
             </Button>
           </div>

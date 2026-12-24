@@ -24,7 +24,7 @@ Shared pieces you can reuse:
 - `presets/fit.ts`: `useFit`, which keeps the card on one screen.
 - `presets/thumb-text.ts`: `thumbText`, which sizes names in thumbnails.
 - `presets/look.ts`: `LookOption` and `resolveLook`, which fill defaults and drop unknown values.
-- `presets/invited.tsx`, `time-range.tsx`, `calendar.ts`, `venue-map.tsx`, `tour.tsx`: the invited line, times, calendar download, map and first-visit guide.
+- `presets/invited.tsx`, `time-range.tsx`, `calendar.ts`, `venue-map.tsx`: the invited line, times, calendar download and map.
 
 ## Where a preset is registered
 
@@ -52,7 +52,7 @@ The API lists every preset for the template picker (`invitations.templates`) and
 
 ## Languages
 
-Guest pages are in English or Sinhala. Every fixed word, including screen reader labels, lives in `presets/copy.tsx`; a key missing in either language is a type error. Read it with `useCopy()`, wrap dates and times with `datePartsFor` and `formatTimeFor`, and take the host lines from `hostsFor`. Mark typed text with `lang={langOf(text)}` and size names with `nameUnits`. Sinhala faces and line heights are in `presets/sinhala.css`; never letter-space or uppercase Sinhala.
+Guest pages are in English or Sinhala. Every fixed word, including screen reader labels, lives in `presets/copy.tsx`; a key missing in either language is a type error. Read it with `useCopy()`, wrap dates and times with `datePartsFor` and `formatTimeFor`, and take the host lines from `hostsFor`. Mark typed text with `lang={langOf(text)}` and size names with `nameUnits`. Sinhala faces and line heights are in `presets/sinhala.css`: put `var(--si)` in a font list for the design's Sinhala reading face; never letter-space or uppercase Sinhala.
 
 ## Leaving reminder
 
@@ -85,10 +85,12 @@ unknown values, so an old or hand-edited card still renders. Always read the loo
 - **One screen.** Each orientation (portrait centred, landscape split left and right) must fit without scrolling
   at normal sizes. `useFit` hides optional lines first, then scales the card down to 50%. If the content still does
   not fit, the stage scrolls.
+- **Fill a computer screen.** From a 5:4 window up, the design's own wide layout runs edge to edge. Never a phone-shaped card on an empty backdrop.
+- **Its own buttons.** Cut the three floating buttons from the design's material with `::before` (shape) and `::after` (inner line), and set the lettering. `--st-round` gives the reply sheet the same corners.
+- **Units under the fit.** Firefox does not scale `cqw` and `cqh` inside zoomed text. There, use `var(--cqw)`, `var(--cqh)` or a length registered in `stage.css`.
 - **Text floors.** Body text is at least 16 px, secondary text 14 px, and nothing goes below 12 px. The scale does
   not override these floors.
-- **Respect `lite`.** The lite version (`?lite=1`, used for small previews) skips the map, music, motion and the
-  first-visit guide. It must still show the card.
+- **Respect `lite`.** The lite version (`?lite=1`, used for small previews) skips the map, music and motion. It must still show the card.
 - **Respect `print`.** Printed copy has no buttons. When no guest is chosen, show the blank "Invited" line.
 - **Music is opt-in.** Never start audio on its own.
 - **Keep the RSVP reachable.** The yes, maybe and no buttons must stay visible and have touch targets of at least 44 px.

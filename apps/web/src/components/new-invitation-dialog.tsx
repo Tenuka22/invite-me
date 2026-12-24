@@ -184,6 +184,8 @@ export function NewInvitationDialog({ open, onOpenChange, signedIn }: { open: bo
   );
 
   function use(id: PresetId) {
+    // A second tap while the first is on its way must not make a second invitation.
+    if (create.isPending) return;
     if (signedIn) {
       create.mutate({ preset: id });
       return;

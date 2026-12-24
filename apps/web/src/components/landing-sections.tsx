@@ -1,19 +1,18 @@
-import { PRESETS as PRESET_IDS } from "@invite-me/api/invites/card";
 import { AnimatedNumber } from "@invite-me/ui/components/animated-number";
 import { cn } from "@invite-me/ui/lib/utils";
 import { Link } from "@tanstack/react-router";
+import { ArrowRight } from "lucide-react";
 import { motion, useInView, useReducedMotion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 
 import { AuthorNote } from "@/components/author-note";
-import { HeroSheaf, Leaf, type LeafState } from "@/components/betel";
+import { HeroSheaf, Leaf, type LeafCounts, type LeafState, Sheaf, Sprig } from "@/components/betel";
+import { DesignCarousel } from "@/components/design-carousel";
 import { GitHubMark, REPO_URL } from "@/components/github-mark";
 import { InvitationCard } from "@/components/invitation-card";
-import { InvitationThumb } from "@/components/invitation-thumb";
 import { PeopleGroup, PersonAvatar } from "@/components/person-avatar";
 import { type SizeId, SIZES, SheetPreview, layoutFor } from "@/components/print-sheet";
 import { Tilt } from "@/components/tilt";
-import { PRESETS } from "@/presets";
 import { NO_GUEST, SAMPLE_PARTY, sampleCard } from "@/presets/sample";
 import type { GuestPartyView } from "@/presets/types";
 
@@ -63,41 +62,60 @@ export function HomeHero() {
   );
 }
 
-const STATES: { state: LeafState; name: string; text: string }[] = [
-  { state: "coming", name: "Coming", text: "The leaf turns green." },
-  { state: "maybe", name: "Maybe", text: "Half filled, so you know to ask again." },
-  { state: "declined", name: "Can't come", text: "The leaf dries, and the seat is free." },
-  { state: "waiting", name: "No reply", text: "A dotted leaf, still waiting." },
+/** The four answers, with how many of the 40 sample seats gave each. */
+const STATES: { state: LeafState; name: string; text: string; seats: number }[] = [
+  { state: "coming", name: "Coming", text: "The leaf turns green.", seats: 24 },
+  { state: "maybe", name: "Maybe", text: "Half filled, so you know to ask again.", seats: 6 },
+  { state: "declined", name: "Can't come", text: "The leaf dries, and the seat is free.", seats: 4 },
+  { state: "waiting", name: "No reply", text: "A dotted leaf, still waiting.", seats: 6 },
 ];
+const SAMPLE_COUNTS = Object.fromEntries(STATES.map((s) => [s.state, s.seats])) as LeafCounts;
 
-/** Where the leaf comes from and how to read it. */
+/** Where the leaf comes from and how to read it: a sample list as one sheaf, and a key that picks its leaves out. */
 export function Betel() {
+  const sheaf = useRef<HTMLDivElement>(null);
+  const seen = useInView(sheaf, { once: true, amount: 0.3 });
+  const [only, setOnly] = useState<LeafState | null>(null);
   return (
     <section aria-labelledby="betel-title" className="bg-betel">
-      <div className={SECTION}>
-        <div className="grid gap-8 lg:grid-cols-[7fr_5fr] lg:items-end lg:gap-16">
-          <h2 id="betel-title" className={TITLE}>
-            A sheaf of betel is how you ask.
-          </h2>
-          <p className="max-w-[44ch] text-pretty text-lead">
-            In Sri Lanka, close family are traditionally invited to a wedding with a sheaf of betel leaves. Here, every seat you offer is a leaf.
-          </p>
+      <div className={cn(SECTION, "grid gap-12 md:py-24")}>
+        <div className="grid items-center gap-10 lg:grid-cols-[5fr_7fr] lg:gap-16">
+          <div className="grid gap-6">
+            <h2 id="betel-title" className={TITLE}>
+              A sheaf of betel is how you ask.
+            </h2>
+            <p className="max-w-[44ch] text-pretty text-lead">
+              In Sri Lanka, close family are traditionally invited to a wedding with a sheaf of betel leaves. Here, every seat you offer is a leaf.
+            </p>
+          </div>
+          <div ref={sheaf} className="aspect-[2/1.12] w-full">
+            {/* Drawn when it is reached, so the leaves open in front of the reader. */}
+            {seen ? <Sheaf counts={SAMPLE_COUNTS} only={only} label="A sample guest list of 40 seats: 24 coming, 6 maybe, 4 can't come and 6 with no reply" /> : null}
+          </div>
         </div>
-        <ul className="mt-14 grid grid-cols-2 gap-x-6 gap-y-12 md:mt-24 lg:grid-cols-4">
-          {STATES.map((s, i) => (
-            <li key={s.state} className="grid content-start gap-1.5">
-              <motion.div
-                className="mb-4 w-full max-w-36 origin-bottom"
-                initial={{ rotate: -40, scale: 0.4 }}
-                whileInView={{ rotate: 0, scale: 1 }}
-                whileHover={{ rotate: 8 }}
-                viewport={{ once: true, amount: 0.4 }}
-                transition={{ ...SPRING, delay: i * 0.09 }}
+        <ul className="grid border-t-[3px] border-text sm:grid-cols-2 lg:grid-cols-4" onPointerLeave={() => setOnly(null)}>
+          {STATES.map((s) => (
+            <li key={s.state} className="border-b border-border sm:odd:border-r lg:border-b-0 lg:border-r lg:last:border-r-0">
+              <button
+                type="button"
+                aria-pressed={only === s.state}
+                onPointerEnter={(event) => event.pointerType === "mouse" && setOnly(s.state)}
+                onClick={(event) => {
+                  // A mouse already picked it out by pointing.
+                  if ((event.nativeEvent as PointerEvent).pointerType !== "mouse") setOnly((now) => (now === s.state ? null : s.state));
+                }}
+                onBlur={() => setOnly(null)}
+                className={cn("group grid h-full w-full grid-cols-[3.25rem_minmax(0,1fr)] items-start gap-4 px-4 py-5 text-left transition-colors duration-(--duration-base)", only === s.state && "bg-[#1b4a38]")}
               >
-                <Leaf state={s.state} className="w-full" />
-              </motion.div>
-              <h3 className="font-ceremony text-heading leading-tight">{s.name}</h3>
-              <p className="max-w-[26ch] text-body text-text-muted">{s.text}</p>
+                <Leaf state={s.state} className="w-full origin-bottom transition-transform duration-(--duration-slow) group-hover:-rotate-12" />
+                <span className="grid gap-0.5">
+                  <span className="flex items-baseline justify-between gap-3 font-ceremony text-heading leading-tight">
+                    {s.name}
+                    <span className="tabular-nums">{s.seats}</span>
+                  </span>
+                  <span className="text-pretty text-body text-text-muted">{s.text}</span>
+                </span>
+              </button>
             </li>
           ))}
         </ul>
@@ -106,40 +124,17 @@ export function Betel() {
   );
 }
 
-/** The real designs, dealt onto the page like cards. */
+/** The real designs, held like a hand of cards that turns. */
 export function Designs() {
   return (
-    <section aria-labelledby="designs-title" className={cn(SECTION, "overflow-x-clip")}>
-      <div className="grid gap-6 lg:grid-cols-[7fr_5fr] lg:items-end lg:gap-16">
+    <section aria-labelledby="designs-title" className="py-20 md:py-24">
+      <div className={cn(WRAP, "grid gap-6 pb-6 lg:grid-cols-[7fr_5fr] lg:items-end lg:gap-16")}>
         <h2 id="designs-title" className={TITLE}>
           Choose the card they open.
         </h2>
         <p className="max-w-[44ch] text-pretty text-lead text-text-muted">Open any design and try it as a guest would. When one feels right, add your names, date and venue.</p>
       </div>
-      <ul className="mt-12 grid grid-cols-2 gap-x-4 gap-y-10 md:mt-16 md:gap-x-8 lg:grid-cols-4">
-        {PRESET_IDS.map((id, i) => (
-          <li key={id} data-tilt-area className="group relative grid content-start gap-6">
-            <motion.div
-              initial={{ y: 90, rotate: ((i % 4) - 1.5) * 7 }}
-              whileInView={{ y: 0, rotate: 0 }}
-              viewport={{ once: true, amount: 0.2 }}
-              transition={{ ...SPRING, delay: (i % 4) * 0.05 }}
-            >
-              <Tilt>
-                <InvitationThumb card={sampleCard(id)} size="lg" className="w-full" />
-              </Tilt>
-            </motion.div>
-            <div className="grid gap-1">
-              <h3 className="font-ceremony text-title leading-tight">
-                <Link to="/designs/$preset" params={{ preset: id }} className="after:absolute after:inset-0">
-                  {PRESETS[id].name}
-                </Link>
-              </h3>
-              <p className="text-pretty text-label text-text-muted">{PRESETS[id].blurb}</p>
-            </div>
-          </li>
-        ))}
-      </ul>
+      <DesignCarousel />
     </section>
   );
 }
@@ -152,6 +147,7 @@ const DEMO: { name: string; seats: number; answer: LeafState }[] = [
   { name: "Uncle Ranjith", seats: 1, answer: "declined" },
   { name: "Perera family", seats: 3, answer: "coming" },
 ];
+const NO_LEAVES: LeafCounts = { coming: 0, maybe: 0, declined: 0, waiting: 0 };
 const DEMO_SEATS = DEMO.reduce((sum, family) => sum + family.seats, 0);
 const NEXT: Record<LeafState, LeafState> = { waiting: "coming", coming: "maybe", maybe: "declined", declined: "waiting" };
 const NAME = Object.fromEntries(STATES.map((s) => [s.state, s.name])) as Record<LeafState, string>;
@@ -163,7 +159,7 @@ export function ReplyDemo() {
   const still = useReducedMotion();
   const touched = useRef(new Set<number>());
   const [answers, setAnswers] = useState<LeafState[]>(() => DEMO.map(() => "waiting"));
-  const coming = DEMO.reduce((sum, family, i) => sum + (answers[i] === "coming" ? family.seats : 0), 0);
+  const seats = (state: LeafState) => DEMO.reduce((sum, family, i) => sum + (answers[i] === state ? family.seats : 0), 0);
 
   function answer(index: number, to: (now: LeafState) => LeafState) {
     setAnswers((all) => all.map((now, i) => (i === index ? to(now) : now)));
@@ -184,60 +180,57 @@ export function ReplyDemo() {
 
   return (
     <section id="manage" aria-labelledby="manage-title" className="scroll-mt-16 bg-young">
-      <div className={cn(SECTION, "grid gap-12 lg:grid-cols-[5fr_7fr] lg:gap-20")}>
-        <div className="flex flex-col justify-between gap-10">
+      <div className={cn(SECTION, "grid gap-12 md:gap-16 md:py-24")}>
+        <div className="grid gap-10 lg:grid-cols-[7fr_5fr] lg:items-end lg:gap-16">
           <div className="grid gap-6">
             <h2 id="manage-title" className={TITLE}>
               Know who is coming, without asking.
             </h2>
             <p className="max-w-[40ch] text-pretty text-lead">Each reply turns that family&apos;s leaves and moves your count.</p>
           </div>
-          <p className="grid gap-3 text-lead font-bold" aria-live="polite">
-            <AnimatedNumber value={coming} duration={0.6} startOnView={false} className="font-ceremony text-[clamp(8rem,16vw,14rem)] leading-[0.74] tracking-[-0.05em]" />
-            of {DEMO_SEATS} seats coming
-          </p>
+          <div className="flex items-end gap-5" aria-live="polite">
+            <AnimatedNumber value={seats("coming")} duration={0.6} startOnView={false} className="min-w-[0.55em] font-ceremony text-[clamp(8rem,17vw,15rem)] leading-[0.72] tracking-[-0.05em]" />
+            <p className="grid text-lead">
+              <span className="font-ceremony text-heading leading-tight">of {DEMO_SEATS} seats coming</span>
+              <span>
+                {seats("maybe")} maybe, {seats("declined")} can&apos;t come
+              </span>
+              <span>{seats("waiting") ? `${seats("waiting")} still to reply` : "Everyone has replied"}</span>
+            </p>
+          </div>
         </div>
         <div>
-          <ul ref={list} className="border-b-2 border-text">
+          <ul ref={list} className="grid border-y-[3px] border-text lg:grid-cols-5">
             {DEMO.map((family, i) => {
               const state = answers[i]!;
               return (
-                <li key={family.name} className="border-t-2 border-text">
+                <li key={family.name} className="border-border max-lg:border-b max-lg:last:border-b-0 lg:border-r lg:last:border-r-0">
                   <button
                     type="button"
                     onClick={() => {
                       touched.current.add(i);
                       answer(i, (now) => NEXT[now]);
                     }}
-                    aria-label={`${family.name}, ${NAME[state]}. Change their answer`}
-                    className="group grid w-full grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-4 py-4 text-left md:gap-6 md:py-5"
+                    aria-label={`${family.name}, ${family.seats} ${family.seats === 1 ? "seat" : "seats"}, ${NAME[state]}. Change their answer`}
+                    className="group grid w-full grid-cols-[auto_minmax(0,1fr)_7rem] items-center gap-x-4 py-3 text-left transition-colors duration-(--duration-base) hover:bg-[#dbe9a3] sm:px-3 lg:h-full lg:grid-cols-1 lg:justify-items-center lg:px-3 lg:pb-7 lg:pt-8 lg:text-center"
                   >
-                    <span aria-hidden className="transition-transform duration-(--duration-base) group-hover:-rotate-6 group-active:scale-90 max-sm:[&>*]:size-12!">
-                      <PersonAvatar name={family.name} size={72} />
+                    {/* Each family holds its own sprig: a leaf for every seat. */}
+                    <Sprig counts={{ ...NO_LEAVES, [state]: family.seats }} className="order-3 w-full lg:order-none lg:w-[92%]" />
+                    <span aria-hidden className="transition-transform duration-(--duration-base) group-hover:-rotate-6 group-active:scale-90 lg:-mt-1">
+                      <PersonAvatar name={family.name} size={64} />
                     </span>
-                    <span className="min-w-0">
-                      <span className="block font-ceremony text-[clamp(1.625rem,3.6vw,2.875rem)] font-extrabold leading-[0.95] tracking-[-0.02em]">{family.name}</span>
-                      <span className="mt-1 block text-body font-semibold">{NAME[state]}</span>
-                    </span>
-                    <span aria-hidden className="flex">
-                      {Array.from({ length: family.seats }, (_, seat) => (
-                        <motion.span
-                          key={`${seat}-${state}`}
-                          className="-ml-1 block origin-bottom sm:ml-0"
-                          initial={{ rotate: -60, scale: 0.3 }}
-                          animate={{ rotate: 0, scale: 1 }}
-                          transition={{ type: "spring", stiffness: 260, damping: 14, delay: seat * 0.07 }}
-                        >
-                          <Leaf state={state} className="w-6 sm:w-9 md:w-12" />
-                        </motion.span>
-                      ))}
+                    <span className="min-w-0 lg:mt-4">
+                      <span className="block font-ceremony text-heading leading-none lg:text-[1.75rem]">{family.name}</span>
+                      <motion.span key={state} initial={{ y: 6, opacity: 0 }} animate={{ y: 0, opacity: 1 }} className="mt-1.5 block text-body font-semibold">
+                        {NAME[state]}
+                      </motion.span>
                     </span>
                   </button>
                 </li>
               );
             })}
           </ul>
-          <p className="mt-4 text-label font-semibold">Sample families. Tap one to change their answer.</p>
+          <p className="mt-4 text-label font-semibold">Sample families. Press one to change their answer.</p>
         </div>
       </div>
     </section>
@@ -333,7 +326,11 @@ const CROWD = ["Silva family", "Aunty Nirmala", "Uncle Ranjith", "Kasun & Dilini
 
 export function StartBand() {
   return (
-    <section aria-labelledby="start-title" className="bg-young">
+    <section aria-labelledby="start-title" className="relative isolate overflow-hidden bg-young">
+      {/* Everyone has said yes: the whole sheaf is green. */}
+      <div aria-hidden className="absolute -bottom-px right-[-6vw] -z-1 w-[min(54vw,64rem)] max-lg:hidden">
+        <Sheaf counts={{ ...NO_LEAVES, coming: 44 }} label="" />
+      </div>
       <div className={cn(SECTION, "grid justify-items-start gap-8")}>
         <div className="max-sm:[zoom:0.75]">
           <PeopleGroup names={CROWD} size={72} max={7} />
@@ -348,14 +345,33 @@ export function StartBand() {
   );
 }
 
+const FOOTER_PAGES = [
+  { label: "Designs", to: "/designs" },
+  { label: "Guest list", to: "/", hash: "manage" },
+  { label: "Sign in", to: "/login" },
+] as const satisfies readonly { label: string; to: string; hash?: string }[];
+
 export function SiteFooter() {
   return (
     <footer className="bg-betel">
-      <AuthorNote className={cn(WRAP, "py-16 md:py-24")} />
+      <div className={cn(WRAP, "grid gap-12 py-16 md:py-24 lg:grid-cols-[7fr_5fr] lg:items-end lg:gap-16")}>
+        <AuthorNote />
+        <nav aria-label="Pages">
+          <ul className="border-t-[3px] border-text text-lead font-bold">
+            {FOOTER_PAGES.map((page) => (
+              <li key={page.label} className="border-b border-border">
+                <Link to={page.to} hash={"hash" in page ? page.hash : undefined} className="group flex min-h-14 items-center justify-between gap-4">
+                  {page.label}
+                  <ArrowRight className="size-5 transition-transform duration-(--duration-base) group-hover:translate-x-1" strokeWidth={1.75} aria-hidden />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      </div>
       <div className={cn(WRAP, "flex flex-wrap items-center justify-between gap-x-8 gap-y-4 border-t border-border py-8 text-label")}>
         <span className="font-ceremony text-heading">Invite Me</span>
         <nav aria-label="Footer" className="flex flex-wrap gap-x-6">
-          <a className="inline-flex min-h-11 items-center" href="#manage">Guest list</a>
           <a className="inline-flex min-h-11 items-center gap-2 font-bold" href={REPO_URL} target="_blank" rel="noreferrer">
             <GitHubMark className="size-5" /> GitHub
           </a>

@@ -18,6 +18,8 @@ export const getRouter = () => {
     defaultPreload: "intent",
     // Hover/touch preloads stay fresh for 30s so the click that follows reuses them instead of refetching.
     defaultPreloadStaleTime: 30_000,
+    // A pointer only passing over a link shouldn't cost a request.
+    defaultPreloadDelay: 150,
     context: { orpc, queryClient },
     defaultPendingComponent: PageSkeleton,
     // Show the skeleton only when a route is actually slow, and never hold it past the data.

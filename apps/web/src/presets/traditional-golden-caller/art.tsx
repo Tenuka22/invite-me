@@ -28,8 +28,17 @@ function limits(el: HTMLElement) {
   const bar = el.closest(".stage")?.querySelector(".stage-bar")?.getBoundingClientRect();
   const bottom = (bar && bar.height > 0 ? Math.min(bar.top, r.bottom) : r.bottom) - 8;
   const sides = { bottom, left: r.left + 10, right: r.right - 10 };
-  // Same switch as the @container stage (min-aspect-ratio: 5/4) layout in art.css.
-  if (r.width / r.height >= 5 / 4) return { ...sides, top: r.top + 10, left: r.left + r.width * 0.46 + 10 };
+  // Set by the landscape layouts in art.css.
+  const layout = getComputedStyle(el).getPropertyValue("--layout").trim();
+  if (layout === "split") return { ...sides, top: r.top + 10, left: r.left + r.width * 0.46 + 10 };
+  if (layout === "wide") {
+    // Under the necklaces where they run to the sides, and beside them and the pendant where they hang.
+    const neck = el.querySelector(".ga-neck")!.getBoundingClientRect();
+    const unit = neck.width / 390;
+    const mid = neck.left + neck.width / 2;
+    const hanging = (half: number, low: number) => new DOMRect(mid - half * unit, neck.top, 2 * half * unit, low * unit);
+    return { ...sides, top: neck.top + 4 * unit, avoid: [hanging(130, 18), hanging(58, 190)] };
+  }
   return { ...sides, top: r.top + (el.querySelector(".ga-head .kb")!.getBoundingClientRect().width * 112) / 390 };
 }
 
@@ -83,6 +92,7 @@ export function GoldenGuestPage(props: GuestPageProps) {
   const names = [calm(card.name1, "names"), calm(card.name2, "names")] as const;
   const request = calm(host.lines, "sentence");
   const longest = Math.max(...names.flatMap((name, i) => name.split(" ").map((word, k) => nameUnits(word) + (i === 1 && k === 0 ? 2 : 0))));
+  const line = Math.max(...names.map(nameUnits));
   const { pendant, strandRef, push, pushAll, brush } = useSway(HANG, !lite);
   const saidYes = useJustSaidYes(props.answer);
   const root = useRef<HTMLElement>(null);
@@ -101,6 +111,7 @@ export function GoldenGuestPage(props: GuestPageProps) {
       >
         <div className="ga-head">
           <Headpiece />
+          <Headpiece broad />
         </div>
 
         <header className="ga-hosts">
@@ -111,7 +122,7 @@ export function GoldenGuestPage(props: GuestPageProps) {
         </header>
 
         <div className="ga-couple">
-          <h1 className="ga-names" style={{ "--len": Math.max(longest, 6) } as CSSProperties}>
+          <h1 className="ga-names" style={{ "--len": Math.max(longest, 6), "--line": Math.max(line, 6) } as CSSProperties}>
             <span lang={langOf(names[0])}>{names[0]}</span>
             <span lang={langOf(names[1])}>
               <i>&amp;</i> {names[1]}

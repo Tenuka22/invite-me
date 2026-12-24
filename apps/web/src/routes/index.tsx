@@ -8,6 +8,8 @@ import { loadVisitor, useVisitor } from "@/lib/visitor";
 
 export const Route = createFileRoute("/")({
   component: HomePage,
+  // What this page draws depends on who is asking.
+  headers: () => ({ "Cache-Control": "private, no-store" }),
   pendingComponent: () => (
     <HostShell>
       <PageSkeleton />

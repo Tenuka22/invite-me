@@ -1,4 +1,4 @@
-import { and, desc, eq, isNotNull, or, sql } from "drizzle-orm";
+import { and, count, desc, eq, inArray, isNotNull, ne, or, sql } from "drizzle-orm";
 
 import type { Database } from "@invite-me/db";
 import { client, event, eventAdmin, party as partyTable } from "@invite-me/db/schema/invites";
@@ -171,8 +171,11 @@ async function loadEvent(db: Database, clientId: string, eventId: string): Promi
   return rows[0];
 }
 
+/** An invitation in a list, with how many guests it has and how many have answered. Links turned off are left out. */
+export type ListedInvitation = InvitationView & { guests: { total: number; replied: number } };
+
 /** Every invitation a user manages, their own and those a partner shared, newest first. */
-export async function listInvitations(db: Database, userId: string): Promise<InvitationView[]> {
+export async function listInvitations(db: Database, userId: string): Promise<ListedInvitation[]> {
   const rows = await db
     .select({ event, ownerId: client.userId })
     .from(event)
@@ -180,7 +183,18 @@ export async function listInvitations(db: Database, userId: string): Promise<Inv
     .leftJoin(eventAdmin, and(eq(eventAdmin.eventId, event.id), eq(eventAdmin.userId, userId)))
     .where(or(eq(client.userId, userId), isNotNull(eventAdmin.id)))
     .orderBy(desc(event.createdAt));
-  return rows.map((row) => toInvitation(row.event, row.ownerId === userId ? "owner" : "partner"));
+  if (rows.length === 0) return [];
+  // One grouped count, so a list of invitations doesn't ask for every guest list.
+  const counts = await db
+    .select({ eventId: partyTable.eventId, total: count(), replied: sql<number>`sum(${ne(partyTable.rsvp, "pending")})` })
+    .from(partyTable)
+    .where(and(inArray(partyTable.clientId, [...new Set(rows.map((row) => row.event.clientId))]), eq(partyTable.revoked, false)))
+    .groupBy(partyTable.eventId);
+  const byEvent = new Map(counts.map((c) => [c.eventId, { total: c.total, replied: c.replied }]));
+  return rows.map((row) => ({
+    ...toInvitation(row.event, row.ownerId === userId ? "owner" : "partner"),
+    guests: byEvent.get(row.event.id) ?? { total: 0, replied: 0 },
+  }));
 }
 
 export async function getInvitation(db: Database, { clientId, role }: Access, eventId: string): Promise<InvitationView> {

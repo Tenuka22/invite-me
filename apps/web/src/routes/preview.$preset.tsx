@@ -12,11 +12,14 @@ import { NO_GUEST, SAMPLE_PARTY, sampleCard } from "@/presets/sample";
  * previews. Inside the card editor's iframe the parent sends the host's draft as they type.
  */
 export const Route = createFileRoute("/preview/$preset")({
+  // Drawn in the browser only: every preview frame is a request, and rendering art on the server costs CPU.
+  ssr: false,
   validateSearch: z.object({ lite: z.coerce.boolean().optional(), print: z.coerce.boolean().optional(), look: z.record(z.string(), z.string()).optional() }),
   head: () => ({ meta: [{ title: "Preview" }, { name: "robots", content: "noindex, nofollow" }] }),
   beforeLoad: ({ params }) => {
     if (!(PRESET_IDS as readonly string[]).includes(params.preset)) throw notFound();
   },
+  pendingComponent: () => null,
   component: Preview,
 });
 
