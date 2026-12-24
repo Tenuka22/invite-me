@@ -14,7 +14,15 @@ const WEB = join(ROOT, "apps/web");
 const PUBLIC = join(WEB, "public");
 const DIST = join(WEB, "dist");
 
-const build = Bun.spawnSync({ cmd: ["bun", "x", "vite", "build"], cwd: WEB, stdout: "ignore", stderr: "pipe" });
+// The public pages call no API, but the built bundle still needs a URL for its preconnect/auth client.
+process.env.VITE_SERVER_URL ??= "https://invite-me-api.tenu22.dev";
+const build = Bun.spawnSync({
+  cmd: ["bun", "x", "vite", "build"],
+  cwd: WEB,
+  env: process.env,
+  stdout: "ignore",
+  stderr: "pipe",
+});
 if (build.exitCode !== 0) throw new Error(`Web build failed:\n${new TextDecoder().decode(build.stderr)}`);
 
 const app = (await import(pathToFileURL(join(DIST, "server/server.js")).href)).default;
