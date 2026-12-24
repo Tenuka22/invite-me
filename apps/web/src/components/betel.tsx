@@ -11,10 +11,10 @@ export type LeafState = "coming" | "maybe" | "declined" | "waiting";
 export type LeafCounts = Record<LeafState, number>;
 
 // Leaf artwork: "paan" (betel leaf) from IconOven, https://iconoven.com/icons, MIT licence, © Appic Marketing.
-const LEAF = "M12 7.5c-1.75-2.75-7.75-3-7.75 2.5c0 3.75 2.75 5.75 5.25 7.75c1.25 1 2 2 2.5 3.5c.5-1.5 1.25-2.5 2.5-3.5c2.5-2 5.25-4 5.25-7.75c0-5.5-6-5.25-7.75-2.5";
+export const LEAF = "M12 7.5c-1.75-2.75-7.75-3-7.75 2.5c0 3.75 2.75 5.75 5.25 7.75c1.25 1 2 2 2.5 3.5c.5-1.5 1.25-2.5 2.5-3.5c2.5-2 5.25-4 5.25-7.75c0-5.5-6-5.25-7.75-2.5";
 const HALF = "M12 7.5c-1.75-2.75-7.75-3-7.75 2.5c0 3.75 2.75 5.75 5.25 7.75c1.25 1 2 2 2.5 3.5z";
-const STEM = "M12 7.5c0-1.75.5-3.25 1.75-4.5";
-const RIB = "M12 10.25V17";
+export const STEM = "M12 7.5c0-1.75.5-3.25 1.75-4.5";
+export const RIB = "M12 10.25V17";
 
 /** Leaf size in drawing units once turned so its stem sits at 0,0 and its tip points up. */
 const LEAF_WIDTH = 120;

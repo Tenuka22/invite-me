@@ -3,11 +3,11 @@ import "@fontsource/cormorant-garamond/latin-600.css";
 import "@fontsource/cormorant-garamond/latin-700.css";
 import "@fontsource/hanken-grotesk/latin-400.css";
 import "@fontsource/hanken-grotesk/latin-600.css";
-import { cardDateParts, formatTime, hostBlock } from "@invite-me/api/invites/card";
 import { type CSSProperties, useEffect, useRef, useState } from "react";
 
 import { mapsLinkFor } from "../calendar";
 import { useFit } from "../fit";
+import { datePartsFor, formatTimeFor, hostsFor, langOf, nameUnits, useCopy } from "../copy";
 import { calm, daysLeft, useJustSaidYes } from "../guest-kit";
 import { Invited } from "../invited";
 import { GuestStage } from "../stage";
@@ -35,16 +35,20 @@ function limits(el: HTMLElement) {
 
 /** The date on the great pendant; a tap turns it over to the days left. */
 function DatePendant({ iso }: { iso: string }) {
-  const date = cardDateParts(iso);
+  const { locale, c } = useCopy();
+  const date = datePartsFor(iso, locale);
+  // Sinhala words cannot be cut short without breaking a letter, so the month stands whole and the weekday is left to the lines below.
+  const short = (word: string) => (locale === "en" ? calm(word, "names").slice(0, 3) : word);
   // Worked out on the first tap, so the server and the browser draw the same page.
   const [left, setLeft] = useState(0);
   const [turned, setTurned] = useState(false);
+  const [lead, count, tail] = c.pendant(left);
   return (
     <button
       type="button"
       className="ga-coin"
       aria-pressed={turned}
-      title="Tap for the days left"
+      title={c.tapForDays}
       onClick={() => {
         setLeft(daysLeft(iso));
         setTurned((t) => !t);
@@ -52,12 +56,11 @@ function DatePendant({ iso }: { iso: string }) {
     >
       <span className="ga-face ga-face-front" aria-hidden={turned}>
         <Padakkam />
-        <span>{calm(date.weekday, "names").slice(0, 3)}</span> <b>{date.day}</b> <span>{calm(date.month, "names").slice(0, 3)}</span>
+        {locale === "en" ? <span>{short(date.weekday)}</span> : null} <b>{date.day}</b> <span>{short(date.month)}</span>
       </span>
       <span className="ga-face ga-face-back" aria-hidden={!turned}>
         <Padakkam />
-        <span>{left > 0 ? "In" : left < 0 ? "Days" : ""}</span> <b>{left === 0 ? "" : Math.abs(left)}</b>{" "}
-        <span className="ga-unit">{left === 0 ? "Today" : left < 0 ? "ago" : left === 1 ? "day" : "days"}</span>
+        <span>{lead}</span> <b>{count}</b> <span className="ga-unit">{tail}</span>
       </span>
     </button>
   );
@@ -71,18 +74,19 @@ function DatePendant({ iso }: { iso: string }) {
 export function GoldenGuestPage(props: GuestPageProps) {
   const { card, party, lite = false, print = false } = props;
   const look = resolveLook(card.look);
-  const date = cardDateParts(card.date);
-  const host = hostBlock(card);
+  const { locale, c } = useCopy();
+  const host = hostsFor(card, locale);
+  const date = datePartsFor(card.date, locale);
   const venue = calm(card.venueName, "names");
   const city = calm(card.city, "names");
   const map = lite ? "" : mapsLinkFor(card);
   const names = [calm(card.name1, "names"), calm(card.name2, "names")] as const;
-  const request = calm(`${host.request} ${host.occasion}`, "sentence");
-  const longest = Math.max(...names.flatMap((name, i) => name.split(" ").map((word, k) => word.length + (i === 1 && k === 0 ? 2 : 0))));
+  const request = calm(host.lines, "sentence");
+  const longest = Math.max(...names.flatMap((name, i) => name.split(" ").map((word, k) => nameUnits(word) + (i === 1 && k === 0 ? 2 : 0))));
   const { pendant, strandRef, push, pushAll, brush } = useSway(HANG, !lite);
   const saidYes = useJustSaidYes(props.answer);
   const root = useRef<HTMLElement>(null);
-  useFit(root, ".ga-hosts, .ga-when", limits, [card, party.displayName, party.ageGroup, lite]);
+  useFit(root, ".ga-hosts, .ga-when", limits, [card, party.displayName, party.ageGroup, lite, locale]);
   useEffect(() => {
     if (saidYes) pushAll(46);
   }, [saidYes, pushAll]);
@@ -93,23 +97,23 @@ export function GoldenGuestPage(props: GuestPageProps) {
         ref={root}
         className={`ga kb-${look.backdrop} ${GEMS[look.gem!]}`}
         data-age={party.ageGroup ?? "adult"}
-        aria-label={party.displayName ? `Invitation for ${party.displayName}` : "Invitation"}
+        aria-label={party.displayName ? c.invitationFor(party.displayName) : c.invitation}
       >
         <div className="ga-head">
           <Headpiece />
         </div>
 
         <header className="ga-hosts">
-          {host.hosts[0] ? <p className="ga-host">{calm(host.hosts[0], "names")}</p> : null}
+          {host.hosts[0] ? <p className="ga-host" lang={langOf(host.hosts[0])}>{calm(host.hosts[0], "names")}</p> : null}
           {host.connector ? <p className="ga-soft">{calm(host.connector, "sentence")}</p> : null}
-          {host.hosts[1] ? <p className="ga-host">{calm(host.hosts[1], "names")}</p> : null}
+          {host.hosts[1] ? <p className="ga-host" lang={langOf(host.hosts[1])}>{calm(host.hosts[1], "names")}</p> : null}
           <p className="ga-request">{host.hosts.length ? request : request.charAt(0).toUpperCase() + request.slice(1)}</p>
         </header>
 
         <div className="ga-couple">
           <h1 className="ga-names" style={{ "--len": Math.max(longest, 6) } as CSSProperties}>
-            <span>{names[0]}</span>
-            <span>
+            <span lang={langOf(names[0])}>{names[0]}</span>
+            <span lang={langOf(names[1])}>
               <i>&amp;</i> {names[1]}
             </span>
           </h1>
@@ -140,18 +144,18 @@ export function GoldenGuestPage(props: GuestPageProps) {
           </p>
           {card.subEvents.slice(0, CARD_EVENTS).map((s, i) => (
             <p key={i} className="ga-soft" data-fit-optional>
-              {[calm(s.label, "names"), formatTime(s.time)].filter(Boolean).join(" at ")}
+              {c.eventAt(calm(s.label, "names"), formatTimeFor(s.time, locale))}
             </p>
           ))}
           {card.subEvents.length > CARD_EVENTS ? (
             <p className="ga-soft" data-fit-optional>
-              + {card.subEvents.length - CARD_EVENTS} more in the schedule
+              {c.moreInSchedule(card.subEvents.length - CARD_EVENTS)}
             </p>
           ) : null}
           {venue ? (
             <p className="ga-venue">
               {map ? (
-                <a href={map} target="_blank" rel="noopener noreferrer" title="Open in Google Maps">
+                <a href={map} target="_blank" rel="noopener noreferrer" title={c.openMaps}>
                   {venue}
                 </a>
               ) : (

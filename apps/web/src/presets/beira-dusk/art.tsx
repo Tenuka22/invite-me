@@ -1,15 +1,16 @@
 import "@fontsource/gloock/latin-400.css";
 import "@fontsource/hanken-grotesk/latin-400.css";
 import "@fontsource/hanken-grotesk/latin-600.css";
-import { cardDateParts, formatTime, hostBlock, joinPlace, tidyText } from "@invite-me/api/invites/card";
+import { joinPlace, tidyText } from "@invite-me/api/invites/card";
 import { Music2, VolumeX } from "lucide-react";
 import { type CSSProperties, useEffect, useRef, useState } from "react";
 
 import { useFit } from "../fit";
+import { datePartsFor, formatTimeFor, hostsFor, langOf, nameUnits, useCopy } from "../copy";
 import { Invited } from "../invited";
 import { GuestStage } from "../stage";
 import { TimeRange } from "../time-range";
-import type { GuestPageProps, GuestPartyView } from "../types";
+import type { GuestPageProps } from "../types";
 import "./beira.css";
 import { resolveLook } from "./config";
 import { LakeView } from "./lake";
@@ -26,20 +27,10 @@ function calm(text: string, mode: "names" | "sentence") {
 }
 
 /** How the card greets this party, by the age group the host chose. */
-function salutation(name: string, age: string | null) {
-  if (age === "teen") return `Hi ${name},`;
-  if (age === "elder") return `Respected ${name},`;
-  return `Dear ${name},`;
-}
-
-/** The seats kept for a named guest. Their name is already in the greeting. */
-function seating(party: GuestPartyView) {
-  return [party.seats > 1 ? `${party.seats} seats` : "", party.seatLabel ?? ""].filter(Boolean).join(", ");
-}
-
 /** Quiet music the guest switches on themselves. It never plays on its own. */
 function MusicToggle() {
   const music = useRef<Music | null>(null);
+  const { c } = useCopy();
   const [on, setOn] = useState(false);
   useEffect(() => () => music.current?.stop(), []);
   return (
@@ -58,7 +49,7 @@ function MusicToggle() {
       }}
     >
       {on ? <VolumeX className="size-5" aria-hidden /> : <Music2 className="size-5" aria-hidden />}
-      {on ? "Turn the music off" : "Play quiet music"}
+      {on ? c.musicOff : c.musicOn}
     </button>
   );
 }
@@ -79,15 +70,16 @@ function limits(el: HTMLElement) {
 export function BeiraGuestPage(props: GuestPageProps) {
   const { card, party, lite = false, print = false } = props;
   const look = resolveLook(card.look);
-  const date = cardDateParts(card.date);
-  const host = hostBlock(card);
+  const { locale, c } = useCopy();
+  const host = hostsFor(card, locale);
+  const date = datePartsFor(card.date, locale);
   const names = [calm(card.name1, "names"), calm(card.name2, "names")] as const;
-  const request = calm(`${host.request} ${host.occasion}`, "sentence");
+  const request = calm(host.lines, "sentence");
   const place = joinPlace(calm(card.venueName, "names"), calm(card.city, "names"));
-  const seats = seating(party);
-  const longest = Math.max(6, ...names.flatMap((n) => n.split(/\s+/).map((w) => w.length)));
+  const seats = [party.seats > 1 ? c.seats(party.seats) : "", party.seatLabel ?? ""].filter(Boolean).join(", ");
+  const longest = Math.max(6, ...names.flatMap((n) => n.split(/\s+/).map(nameUnits)));
   const root = useRef<HTMLElement>(null);
-  useFit(root, ".bd-words, .bd-names, .bd-when", limits, [card, party.displayName, party.ageGroup, lite]);
+  useFit(root, ".bd-words, .bd-names, .bd-when", limits, [card, party.displayName, party.ageGroup, lite, locale]);
 
   return (
     <GuestStage {...props} toneClass="tone-beira" infoExtra={look.music === "offer" && !lite ? <MusicToggle /> : null}>
@@ -95,24 +87,24 @@ export function BeiraGuestPage(props: GuestPageProps) {
         ref={root}
         className={`bd bd-hour bd-hour-${look.hour}`}
         data-age={party.ageGroup ?? "adult"}
-        aria-label={party.displayName ? `Invitation for ${party.displayName}` : "Invitation"}
+        aria-label={party.displayName ? c.invitationFor(party.displayName) : c.invitation}
       >
         <header className="bd-words">
-          {party.displayName ? <p className="bd-hello">{salutation(party.displayName, party.ageGroup)}</p> : null}
+          {party.displayName ? <p className="bd-hello">{c.greet(party.displayName, party.ageGroup)}</p> : null}
           {host.hosts.length ? (
             <p className="bd-hosts">
-              {host.hosts[0] ? <span>{calm(host.hosts[0], "names")}</span> : null}
+              {host.hosts[0] ? <span lang={langOf(host.hosts[0])}>{calm(host.hosts[0], "names")}</span> : null}
               {host.connector ? <i> {calm(host.connector, "sentence")} </i> : null}
-              {host.hosts[1] ? <span>{calm(host.hosts[1], "names")}</span> : null}
+              {host.hosts[1] ? <span lang={langOf(host.hosts[1])}>{calm(host.hosts[1], "names")}</span> : null}
             </p>
           ) : null}
           <p className="bd-request">{host.hosts.length ? request : request.charAt(0).toUpperCase() + request.slice(1)}</p>
         </header>
 
         <h1 className="bd-names" style={{ "--len": longest } as CSSProperties}>
-          <span>{names[0]}</span>
-          <i> and </i>
-          <span>{names[1]}</span>
+          <span lang={langOf(names[0])}>{names[0]}</span>
+          <i> {c.nameJoin} </i>
+          <span lang={langOf(names[1])}>{names[1]}</span>
         </h1>
 
         <LakeView root={root} yes={!print && props.answer === "yes"} still={lite} />
@@ -127,7 +119,7 @@ export function BeiraGuestPage(props: GuestPageProps) {
           {place ? <p className="bd-place">{place}</p> : null}
           {card.subEvents.slice(0, CARD_EVENTS).map((s, i) => (
             <p key={i} data-fit-optional>
-              {[calm(s.label, "names"), formatTime(s.time)].filter(Boolean).join(" at ")}
+              {c.eventAt(calm(s.label, "names"), formatTimeFor(s.time, locale))}
             </p>
           ))}
           {party.displayName ? seats ? <p>{seats}</p> : null : <Invited party={party} print={print} />}

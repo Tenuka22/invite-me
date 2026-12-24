@@ -13,7 +13,7 @@
   overflow: hidden;
   isolation: isolate;
   text-align: center;
-  font-family: "Hanken Grotesk", ui-sans-serif, system-ui, sans-serif;
+  font-family: "Hanken Grotesk", "Noto Sans Sinhala Variable", ui-sans-serif, system-ui, sans-serif;
   line-height: 1.35;
   color: #fff4de;
   background: linear-gradient(var(--s0) 50%, var(--w2) 50%);
@@ -76,7 +76,7 @@
 /* The names are letters cut from cream card and laid on the sheet. */
 .bd-names {
   margin-top: calc(var(--u) * 14);
-  font-family: Gloock, Georgia, serif;
+  font-family: Gloock, "Noto Serif Sinhala", Georgia, serif;
   /* The second size fits the longest word to the card; the zoom is divided out because it would shrink it twice. */
   width: calc(100% - 20px);
   max-width: calc(100% / var(--fit, 1) - 20px);
@@ -106,7 +106,7 @@
   margin-top: calc(var(--u) * 6);
 }
 .bd-date {
-  font-family: Gloock, Georgia, serif;
+  font-family: Gloock, "Noto Serif Sinhala", Georgia, serif;
   font-size: max(calc(var(--b-floor, 0px) * 1.25 / var(--fit, 1)), calc(var(--u) * 26));
   line-height: 1.2;
 }
@@ -366,18 +366,21 @@
    same size when the card scrolls: the fit hook measures again whenever that size changes. */
 @media (orientation: landscape) and (min-aspect-ratio: 5/4) and (max-height: 37.49rem) {
   .tone-beira .stage-bar {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 20rem) auto minmax(0, 1fr) 49%;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 20rem) auto minmax(0, 1fr) 49%;
     padding-bottom: calc(0.75rem + env(safe-area-inset-bottom));
   }
   .tone-beira[data-scroll] .stage-bar {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 20rem) auto minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 20rem) auto minmax(0, 1fr);
+  }
+  .tone-beira .stage-more.stage-lang {
+    grid-column: 2;
   }
   .tone-beira .stage-cta {
-    grid-column: 2;
+    grid-column: 3;
     height: 3rem;
   }
-  .tone-beira .stage-more {
-    grid-column: 3;
+  .tone-beira .stage-more:not(.stage-lang) {
+    grid-column: 4;
     width: 3rem;
     height: 3rem;
   }

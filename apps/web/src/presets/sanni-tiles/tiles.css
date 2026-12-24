@@ -59,7 +59,7 @@
   flex-direction: column;
   overflow: hidden;
   isolation: isolate;
-  font-family: "Hanken Grotesk", ui-sans-serif, system-ui, sans-serif;
+  font-family: "Hanken Grotesk", "Noto Sans Sinhala Variable", ui-sans-serif, system-ui, sans-serif;
   line-height: 1.35;
   background: var(--wall);
 }
@@ -232,7 +232,7 @@
 .st-names {
   display: grid;
   gap: 0.02em;
-  font-family: "Gemunu Libre", "Hanken Grotesk", sans-serif;
+  font-family: "Gemunu Libre", "Hanken Grotesk", "Noto Sans Sinhala Variable", sans-serif;
   /* the names never drop to the size of the lines around them */
   --least: calc(var(--b-floor, 0px) * 1.35 / var(--fit, 1));
   font-size: max(var(--least), min(calc(var(--u) * 78), calc(100cqw * 1.54 / var(--len, 9))));
@@ -333,7 +333,7 @@
   align-items: center;
   gap: calc(var(--u) * 13);
   margin-bottom: calc(var(--u) * 3);
-  font-family: "Gemunu Libre", "Hanken Grotesk", sans-serif;
+  font-family: "Gemunu Libre", "Hanken Grotesk", "Noto Sans Sinhala Variable", sans-serif;
   font-weight: 800;
   text-transform: uppercase;
 }
@@ -488,7 +488,7 @@
   cursor: inherit;
 }
 .st-poster-names {
-  font-family: "Gemunu Libre", "Hanken Grotesk", sans-serif;
+  font-family: "Gemunu Libre", "Hanken Grotesk", "Noto Sans Sinhala Variable", sans-serif;
   font-weight: 800;
   line-height: 0.92;
   text-transform: uppercase;
@@ -507,7 +507,7 @@
   display: flex;
   align-items: center;
   gap: 3cqw;
-  font-family: "Gemunu Libre", "Hanken Grotesk", sans-serif;
+  font-family: "Gemunu Libre", "Hanken Grotesk", "Noto Sans Sinhala Variable", sans-serif;
   font-weight: 800;
   line-height: 0.95;
   text-transform: uppercase;

@@ -12,6 +12,7 @@ import { invitationTitle } from "@/components/invitation-card";
 import { InvitationHeading } from "@/components/invitation-heading";
 import { InvitationTile, daysUntil } from "@/components/invitation-tile";
 import { HomeSkeleton, RepliesSkeleton } from "@/components/skeletons";
+import { TagEntry } from "@/components/tag-game/tag-entry";
 import { useParties } from "@/lib/use-parties";
 import { orpc } from "@/utils/orpc";
 
@@ -107,7 +108,10 @@ function Replies({ eventId }: { eventId: string }) {
   if (active.length === 0) return <div className="border-t-[3px] border-text pt-8">{count}</div>;
   return (
     <div className="grid border-t-[3px] border-text lg:grid-cols-[7fr_5fr]">
-      <div className="py-8 lg:pr-14">{count}</div>
+      <div className="py-8 lg:pr-14">
+        {count}
+        <TagEntry eventId={eventId} className="mt-8" />
+      </div>
       <div className="border-border lg:border-l lg:pl-10 lg:pt-8">
         <h3 className="font-ceremony text-heading leading-tight">Families</h3>
         <FamilyList parties={active.slice(0, SHOWN_FAMILIES)} className="mt-2" />

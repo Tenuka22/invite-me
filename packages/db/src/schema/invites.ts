@@ -35,6 +35,8 @@ export const event = sqliteTable(
     /** SHA-256 of the open partner link's secret; null when there is none. A link works once. */
     partnerInvite: text("partner_invite"),
     partnerInviteExpiresAt: integer("partner_invite_expires_at", { mode: "timestamp_ms" }),
+    /** Which of the couple the owner is: 1 for the card's first name, 2 for the second. Null until they say. */
+    ownerSide: integer("owner_side"),
     createdAt: integer("created_at", { mode: "timestamp_ms" }).default(now).notNull(),
   },
   (table) => [index("event_clientId_idx").on(table.clientId)],
@@ -57,6 +59,18 @@ export const party = sqliteTable(
     seats: integer("seats").notNull(),
     seatLabel: text("seat_label"),
     rules: text("rules"),
+    /** The user who added this guest. Null on guests from before this was kept; the owner added those. */
+    invitedBy: text("invited_by"),
+    /** Whose guest this is: 1 for the card's first name, 2 for the second. Null when nobody has said. */
+    side: integer("side"),
+    /** How the couple know them: family | friend | work | neighbour | other. */
+    relation: text("relation"),
+    /** A married couple, or a family headed by one. */
+    married: integer("married", { mode: "boolean" }).default(false).notNull(),
+    /** JSON list of the people the seats are for: name, age group and gender, each optional. Null when not filled in. */
+    members: text("members"),
+    /** Invited in person or by phone: they get no link, and the host records their answer. */
+    offline: integer("offline", { mode: "boolean" }).default(false).notNull(),
     locale: text("locale").notNull(),
     shared: integer("shared", { mode: "boolean" }).default(false).notNull(),
     revoked: integer("revoked", { mode: "boolean" }).default(false).notNull(),
@@ -64,6 +78,8 @@ export const party = sqliteTable(
     firstOpenedAt: integer("first_opened_at", { mode: "timestamp_ms" }),
     lastOpenedAt: integer("last_opened_at", { mode: "timestamp_ms" }),
     rsvp: text("rsvp").default("pending").notNull(),
+    /** Who gave the current answer: guest | host. Null while there is none, and on answers from before this was kept. */
+    rsvpBy: text("rsvp_by"),
     confirmedSeats: integer("confirmed_seats").default(0).notNull(),
     createdAt: integer("created_at", { mode: "timestamp_ms" }).default(now).notNull(),
   },
@@ -85,6 +101,8 @@ export const eventAdmin = sqliteTable(
       .notNull()
       .references(() => user.id),
     role: text("role").notNull().default("admin"),
+    /** Which of the couple this partner stands with, as `event.owner_side`. */
+    side: integer("side"),
     grantedAt: integer("granted_at", { mode: "timestamp_ms" }).default(now).notNull(),
   },
   (table) => [uniqueIndex("event_admin_event_user_uq").on(table.eventId, table.userId)],

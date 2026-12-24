@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, test } from "bun:test";
 import type { Database } from "@invite-me/db";
 
 import { MAX_BULK } from "./party";
-import { createInvitation, createPartiesFor, createPartyFor, deleteParty, editParty, ensureClient, listParties, resolveGuest, respondGuest, setPartyRevoked } from "./store";
+import { createInvitation, createPartiesFor, createPartyFor, deleteParty, editParty, ensureClient, listParties, recordReply, resolveGuest, respondGuest, setPartyRevoked } from "./store";
 import { testDb } from "./test-db";
 
 const KEY = "test-key-that-is-long-enough-for-hmac";
@@ -73,6 +73,33 @@ test("a link that was turned off works again with its reply once turned back on"
   const back = await setPartyRevoked(db, KEY, host, party.id, false);
   expect(back).toMatchObject({ guestPath: party.guestPath, rsvp: "yes", confirmedSeats: 4 });
   expect((await open(party.guestPath)).state).toBe("open");
+});
+
+describe("who is invited", () => {
+  const wife = { name: "Nimali", age: "forties" as const, gender: "female" as const };
+  const blank = { name: " ", age: null, gender: null };
+
+  test("keeps the people, how they are known and that they are married", async () => {
+    const party = await createPartyFor(db, KEY, host, { ...family(4), eventId, relation: "family", married: true, members: [wife, blank, { ...blank, age: "child" }] });
+    expect(party).toMatchObject({ relation: "family", married: true, members: [wife, { name: null, age: "child", gender: null }] });
+    const edited = await editParty(db, KEY, host, party.id, { displayName: "Silva family", invitedAs: "group", groupSize: 4, relation: "friend", members: [wife] });
+    expect(edited).toMatchObject({ relation: "friend", married: false, members: [wife], locale: "en" });
+    expect((await editParty(db, KEY, host, party.id, { displayName: "Silva family", invitedAs: "couple", locale: "si" })).locale).toBe("si");
+  });
+
+  test("refuses more people than seats", async () => {
+    await expect(createPartyFor(db, KEY, host, { ...family(1), eventId, members: [wife, { ...blank, age: "child" }] })).rejects.toThrow("2 people but 1 seat");
+  });
+});
+
+test("the host records an answer given in person, changes it and clears it", async () => {
+  const party = await createPartyFor(db, KEY, host, { ...family(4), eventId, offline: true });
+  expect(await recordReply(db, KEY, host, party.id, "yes", 3)).toMatchObject({ offline: true, rsvp: "yes", rsvpBy: "host", confirmedSeats: 3 });
+  await expect(recordReply(db, KEY, host, party.id, "yes", 5)).rejects.toThrow("Only 4 seat(s) were reserved");
+  expect(await recordReply(db, KEY, host, party.id, "no")).toMatchObject({ rsvp: "no", confirmedSeats: 0 });
+  expect(await recordReply(db, KEY, host, party.id, "pending")).toMatchObject({ rsvp: "pending", rsvpBy: null });
+  await respondGuest(db, KEY, ...link(party.guestPath), "yes", 2);
+  expect((await listParties(db, KEY, host, eventId))[0]).toMatchObject({ rsvpBy: "guest", confirmedSeats: 2 });
 });
 
 describe("adding many guests", () => {

@@ -9,6 +9,12 @@ entries are grouped by the period they describe. The format follows
 
 ### Added
 
+- Guest pages in Sinhala, with a one-tap switch to English. The host picks each guest's card language.
+- A game of tag between the couple's two sides: the faces of the people coming chase each other, and the side with more people coming wins.
+- Record who each guest is: family members, ages, married, how you know them and whose guest they are.
+- Guests invited in person, with their answers recorded by the host.
+- Final arrangements for the caterer and seating, to print or download as CSV.
+- Guests who have not replied are asked once before they leave their invitation.
 - Manage an invitation together: send your partner a link and they can edit the card, add guests and see replies. If you both change the card at once, the app asks which version to keep.
 - Sign in with a code sent by email, on deployments that can send email.
 - "Download PDF" works everywhere: the file is made in your browser at 300 dpi, with cut marks for a print shop.

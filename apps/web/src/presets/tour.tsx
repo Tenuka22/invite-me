@@ -1,6 +1,8 @@
 import { X } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 
+import { useCopy } from "./copy";
+
 const KEY = "invite.tour.v1";
 
 /** True the first time this browser opens a guest page; `markSeen` remembers it. */
@@ -30,6 +32,7 @@ export function useFirstVisit(enabled: boolean) {
  * fit keeps the card's words clear of it. Escape or the × dismisses it.
  */
 export function Tour({ onDone }: { onDone: () => void }) {
+  const { c } = useCopy();
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") onDone();
@@ -40,8 +43,8 @@ export function Tour({ onDone }: { onDone: () => void }) {
 
   return (
     <div className="tour" role="status">
-      <p className="tour-text">Change your answer anytime</p>
-      <button type="button" className="tour-dismiss" aria-label="Dismiss" onClick={onDone}>
+      <p className="tour-text">{c.changeAnytime}</p>
+      <button type="button" className="tour-dismiss" aria-label={c.dismiss} onClick={onDone}>
         <X className="size-4" aria-hidden />
       </button>
     </div>

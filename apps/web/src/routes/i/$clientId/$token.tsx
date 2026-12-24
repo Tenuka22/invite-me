@@ -1,9 +1,9 @@
 import type { Card as CardData } from "@invite-me/api/invites/card";
 import { parseLinkToken } from "@invite-me/api/invites/token";
 import { GuestSkeleton } from "@/components/skeletons";
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef } from "react";
 
 import { presetFor } from "@/presets";
 import type { GuestPartyView } from "@/presets/types";
@@ -64,10 +64,13 @@ function GuestLoader({ input }: { input: LinkInput }) {
 function Open({ input, party, card }: { input: LinkInput; party: GuestPartyView & { rsvp: string }; card: CardData }) {
   const recordOpen = useMutation(orpc.invite.recordOpen.mutationOptions());
   const counted = useRef(false);
-  const [answer, setAnswer] = useState(party.rsvp);
+  const queryClient = useQueryClient();
+  const { clientId, partyId, secret } = input;
   const rsvp = useMutation(
     orpc.invite.rsvp.mutationOptions({
-      onSuccess: (_data, vars) => setAnswer(vars.status),
+      // A read still on its way would put the old answer back.
+      onMutate: () => queryClient.cancelQueries({ queryKey: inviteQuery(input).queryKey }),
+      onSuccess: (saved) => queryClient.setQueryData(inviteQuery(input).queryKey, saved),
     }),
   );
 
@@ -78,17 +81,24 @@ function Open({ input, party, card }: { input: LinkInput; party: GuestPartyView 
     recordOpen.mutate(input);
   }, [input, recordOpen]);
 
+  // The answer may have been given since on another phone, or the link turned off by the host.
+  const latestAnswer = useCallback(async () => {
+    const saved = await queryClient.fetchQuery({ ...inviteQuery({ clientId, partyId, secret }), staleTime: 0 });
+    return saved.state === "open" ? saved.party.rsvp : "closed";
+  }, [queryClient, clientId, partyId, secret]);
+
   const { GuestPage } = presetFor(card.preset);
   return (
     <GuestPage
       card={card}
       party={party}
-      answer={answer}
+      answer={party.rsvp}
       pending={rsvp.isPending ? rsvp.variables?.status : undefined}
       onAnswer={(status, headCount) =>
         rsvp.mutate(status === "yes" ? { ...input, status, headCount } : { ...input, status })
       }
       answerError={rsvp.error?.message ?? null}
+      latestAnswer={latestAnswer}
     />
   );
 }
@@ -106,6 +116,10 @@ function Closed() {
         </svg>
         <h1 className="max-w-[18ch] font-ceremony text-display font-medium md:text-display-lg">This invitation link isn&apos;t available.</h1>
         <p className="max-w-[34ch] text-lead text-text-muted">Please ask the host for a fresh link.</p>
+        {/* A closed link says nothing about its guest, so it speaks both languages. */}
+        <p lang="si" className="max-w-[34ch] text-body leading-relaxed text-text-muted">
+          මෙම ආරාධනා සබැඳිය දැන් විවෘත කළ නොහැක. කරුණාකර ආරාධනා කළ අයගෙන් නව සබැඳියක් ඉල්ලාගන්න.
+        </p>
       </div>
       <p className="text-label text-text-muted">InviteMe · Built by Tenu22</p>
     </main>

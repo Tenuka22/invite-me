@@ -13,6 +13,14 @@ export const AGE_GROUPS = ["teen", "adult", "forties", "elder", "family"] as con
 export type AgeGroup = (typeof AGE_GROUPS)[number];
 export const GENDERS = ["female", "male"] as const;
 export type Gender = (typeof GENDERS)[number];
+export const RELATIONS = ["family", "friend", "work", "neighbour", "other"] as const;
+export type Relation = (typeof RELATIONS)[number];
+export const MEMBER_AGES = ["child", "teen", "adult", "forties", "elder"] as const;
+export type MemberAge = (typeof MEMBER_AGES)[number];
+/** One person among a guest's seats. Everything is optional: hosts fill in what they know. */
+export type Member = { name: string | null; age: MemberAge | null; gender: Gender | null };
+/** One of the couple, by their place on the card: 1 is the first name, 2 the second. */
+export type Side = 1 | 2;
 export type RsvpStatus = "pending" | "yes" | "maybe" | "no";
 export type PartyStatus = "created" | "shared" | "opened" | "responded" | "revoked";
 
@@ -29,12 +37,24 @@ export type Party = {
   seats: number;
   seatLabel: string | null;
   rules: string | null;
+  /** The user who added them. Null on older guests, which the owner added. */
+  invitedBy: string | null;
+  side: Side | null;
+  relation: Relation | null;
+  /** A married couple, or a family headed by one. */
+  married: boolean;
+  /** The people the seats are for, as far as the host knows; never more than `seats`. */
+  members: Member[];
+  /** Invited in person or by phone: no link is sent, and the host records their answer. */
+  offline: boolean;
   locale: string;
   shared: boolean;
   opens: number;
   firstOpenedAt: number | null;
   lastOpenedAt: number | null;
   rsvp: RsvpStatus;
+  /** Who gave the answer. Null without one, and on older answers. */
+  rsvpBy: "guest" | "host" | null;
   confirmedSeats: number;
   revoked: boolean;
 };
@@ -49,9 +69,13 @@ export type PartyDetails = {
   groupSize?: number;
   seatLabel?: string | null;
   rules?: string | null;
+  relation?: Relation | null;
+  married?: boolean;
+  members?: readonly Member[];
+  offline?: boolean;
 };
 
-export type CreatePartyInput = PartyDetails & { id: string; eventId: string; locale: string };
+export type CreatePartyInput = PartyDetails & { id: string; eventId: string; locale: string; invitedBy?: string | null; side?: Side | null };
 
 const MAX_NAME = 80;
 const MAX_LABEL = 80;
@@ -92,7 +116,22 @@ export function partyDetails(input: PartyDetails) {
     seats: seatsFor(input.invitedAs, input.groupSize),
     seatLabel: trimmedOrNull(input.seatLabel, MAX_LABEL, "Seat label"),
     rules: trimmedOrNull(input.rules, MAX_RULES, "Rules"),
+    relation: input.relation ?? null,
+    married: input.invitedAs !== "single" && (input.married ?? false),
+    members: members(input),
+    offline: input.offline ?? false,
   };
+}
+
+function members({ members: list = [], invitedAs, groupSize }: PartyDetails): Member[] {
+  const tidy = list.map((m) => ({ name: trimmedOrNull(m.name, MAX_NAME, "A family member's name"), age: m.age, gender: m.gender }));
+  // Rows left blank say nothing.
+  const filled = tidy.filter((m) => m.name !== null || m.age !== null || m.gender !== null);
+  const seats = seatsFor(invitedAs, groupSize);
+  if (filled.length > seats) {
+    throw new InviteError("INVALID_INPUT", `There are ${filled.length} people but ${seats} ${seats === 1 ? "seat" : "seats"}. Add seats or remove people.`);
+  }
+  return filled;
 }
 
 export function createParty(input: CreatePartyInput): Party {
@@ -100,12 +139,15 @@ export function createParty(input: CreatePartyInput): Party {
     id: input.id,
     eventId: input.eventId,
     ...partyDetails(input),
+    invitedBy: input.invitedBy ?? null,
+    side: input.side ?? null,
     locale: input.locale,
     shared: false,
     opens: 0,
     firstOpenedAt: null,
     lastOpenedAt: null,
     rsvp: "pending",
+    rsvpBy: null,
     confirmedSeats: 0,
     revoked: false,
   };
@@ -135,18 +177,18 @@ export function recordOpen(party: Party, now: number): Party {
  * `yes` must carry a head-count of 1..seats. `maybe` and `no` carry none.
  * Calling again replaces the previous answer.
  */
-export function setRsvp(party: Party, status: Exclude<RsvpStatus, "pending">, headCount?: number): Party {
-  assertActive(party);
+export function setRsvp(party: Party, status: Exclude<RsvpStatus, "pending">, headCount?: number, by: "guest" | "host" = "guest"): Party {
+  if (by === "guest") assertActive(party);
   if (status !== "yes") {
-    return { ...party, rsvp: status, confirmedSeats: 0 };
+    return { ...party, rsvp: status, rsvpBy: by, confirmedSeats: 0 };
   }
   if (!Number.isInteger(headCount) || headCount! < 1) {
     throw new InviteError("INVALID_INPUT", "Please enter how many people are coming");
   }
   if (headCount! > party.seats) {
-    throw new InviteError("SEATS_EXCEEDED", `Only ${party.seats} seat(s) were reserved for you`);
+    throw new InviteError("SEATS_EXCEEDED", `Only ${party.seats} seat(s) were reserved${by === "guest" ? " for you" : ""}`);
   }
-  return { ...party, rsvp: "yes", confirmedSeats: headCount! };
+  return { ...party, rsvp: "yes", rsvpBy: by, confirmedSeats: headCount! };
 }
 
 export function statusOf(party: Party): PartyStatus {

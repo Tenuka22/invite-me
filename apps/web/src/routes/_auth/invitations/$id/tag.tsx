@@ -1,0 +1,51 @@
+import { Button, EmptyState } from "@invite-me/ui/components";
+import { useQuery } from "@tanstack/react-query";
+import { createFileRoute } from "@tanstack/react-router";
+import { RotateCw } from "lucide-react";
+
+import { BackLink } from "@/components/back-link";
+import { invitationTitle } from "@/components/invitation-card";
+import { TagGame, TagGameSkeleton } from "@/components/tag-game/tag-game";
+import { useCouple } from "@/lib/guest-labels";
+import { useParties } from "@/lib/use-parties";
+import { orpc } from "@/utils/orpc";
+
+export const Route = createFileRoute("/_auth/invitations/$id/tag")({
+  component: TagPage,
+});
+
+function TagPage() {
+  const { id } = Route.useParams();
+  const invitation = useQuery(orpc.invitations.get.queryOptions({ input: { id } }));
+  const couple = useCouple(id);
+  const parties = useParties(id);
+  const failed = (invitation.isError && !invitation.data) || (parties.isError && !parties.data);
+
+  return (
+    <div className="grid gap-3">
+      <BackLink to="/invitations/$id" params={{ id }} label="Back to invitation" />
+      {failed ? (
+        <EmptyState
+          title="Couldn't load the game"
+          description="Check your connection and try again."
+          action={
+            <Button
+              variant="secondary"
+              icon={<RotateCw className="size-5" aria-hidden />}
+              onClick={() => {
+                void invitation.refetch();
+                void parties.refetch();
+              }}
+            >
+              Retry
+            </Button>
+          }
+        />
+      ) : invitation.data && couple && parties.data ? (
+        <TagGame key={id} eventId={id} couple={couple} title={invitationTitle(invitation.data.card)} parties={parties.data} />
+      ) : (
+        <TagGameSkeleton />
+      )}
+    </div>
+  );
+}

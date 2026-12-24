@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, test } from "bun:test";
 import type { Database } from "@invite-me/db";
 
 import { DEFAULT_CARD } from "./card";
-import { acceptPartnerLink, accessInvitation, accessParty, createPartnerLink, listPeople, ownInvitation, readPartnerLink, removePartner } from "./partners";
+import { acceptPartnerLink, accessInvitation, accessParty, chooseSide, createPartnerLink, listPeople, ownInvitation, readPartnerLink, removePartner } from "./partners";
 import { createInvitation, createPartyFor, deleteInvitation, ensureClient, getInvitation, listInvitations, listParties, saveInvitation } from "./store";
 import { testDb } from "./test-db";
 
@@ -84,6 +84,41 @@ describe("a partner", () => {
     await removePartner(db, owner, eventId, partner);
     await expect(acceptPartnerLink(db, partner, eventId, secretOf(path))).rejects.toThrow("expired");
     await expect(accessInvitation(db, partner, eventId)).rejects.toThrow("not found");
+  });
+});
+
+describe("sides", () => {
+  const sides = async (who: string) => (await listPeople(db, who, eventId)).map((p) => p.side);
+  const add = async (who: string, displayName: string) => {
+    const { clientId, side } = await accessInvitation(db, who, eventId);
+    return createPartyFor(db, KEY, clientId, { displayName, invitedAs: "single", locale: "en", eventId, invitedBy: who, side });
+  };
+  const guests = async () => {
+    const { clientId } = await accessInvitation(db, owner, eventId);
+    return Object.fromEntries((await listParties(db, KEY, clientId, eventId)).map((p) => [p.displayName, p.side]));
+  };
+
+  test("picking one gives the other person the other, and each one's guests follow them", async () => {
+    await letIn(partner);
+    await add(owner, "Kasun");
+    await add(partner, "Nimal");
+    await chooseSide(db, partner, eventId, 1);
+    expect(await sides(owner)).toEqual([2, 1]);
+    expect(await guests()).toEqual({ Kasun: 2, Nimal: 1 });
+    await add(partner, "Aunty Nirmala");
+    expect((await guests())["Aunty Nirmala"]).toBe(1);
+  });
+
+  test("a partner who joins later stands across from the owner, and a choice already made is kept", async () => {
+    await chooseSide(db, owner, eventId, 1);
+    await letIn(partner);
+    expect(await sides(owner)).toEqual([1, 2]);
+    await chooseSide(db, owner, eventId, 2);
+    expect(await sides(owner)).toEqual([2, 2]);
+  });
+
+  test("only someone who manages the invitation can pick", async () => {
+    await expect(chooseSide(db, stranger, eventId, 1)).rejects.toThrow("not found");
   });
 });
 

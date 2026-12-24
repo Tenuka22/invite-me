@@ -3,6 +3,7 @@ import { cn } from "@invite-me/ui/lib/utils";
 import { useRouterState } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 
+import { ArrangementsSkeleton } from "@/components/arrangements";
 import { HeroSheaf, Sheaf } from "@/components/betel";
 
 /*
@@ -326,6 +327,13 @@ export function PageSkeleton() {
   if (path.startsWith("/designs/")) return <DesignSkeleton />;
   if (path.startsWith("/profile")) return <ProfileSkeleton />;
   if (path.endsWith("/guests")) return <GuestsSkeleton />;
+  if (path.endsWith("/arrangements")) {
+    return (
+      <TitleAnd>
+        <ArrangementsSkeleton />
+      </TitleAnd>
+    );
+  }
   if (path.endsWith("/edit")) return <EditorSkeleton />;
   if (path.endsWith("/print")) {
     return (

@@ -12,10 +12,14 @@ import {
   type Gender,
   InviteError,
   type InvitedAs,
+  type Member,
   type Party,
   type PartyDetails,
   type PartyStatus,
+  RELATIONS,
+  type Relation,
   type RsvpStatus,
+  type Side,
   createParty,
   markShared,
   partyDetails,
@@ -46,6 +50,10 @@ export type GuestResult = { state: "open"; party: GuestParty; card: Card } | { s
 
 const CLOSED: GuestResult = { state: "closed" };
 
+export function toSide(value: number | null): Side | null {
+  return value === 1 || value === 2 ? value : null;
+}
+
 function toDomain(row: PartyRow): Party {
   return {
     id: row.id,
@@ -57,12 +65,19 @@ function toDomain(row: PartyRow): Party {
     seats: row.seats,
     seatLabel: row.seatLabel,
     rules: row.rules,
+    invitedBy: row.invitedBy,
+    side: toSide(row.side),
+    relation: RELATIONS.includes(row.relation as Relation) ? (row.relation as Relation) : null,
+    married: row.married,
+    members: row.members ? (JSON.parse(row.members) as Member[]) : [],
+    offline: row.offline,
     locale: row.locale,
     shared: row.shared,
     opens: row.opens,
     firstOpenedAt: row.firstOpenedAt?.getTime() ?? null,
     lastOpenedAt: row.lastOpenedAt?.getTime() ?? null,
     rsvp: row.rsvp as RsvpStatus,
+    rsvpBy: row.rsvpBy === "guest" || row.rsvpBy === "host" ? row.rsvpBy : null,
     confirmedSeats: row.confirmedSeats,
     revoked: row.revoked,
   };
@@ -233,8 +248,10 @@ async function cardForParty(db: Database, clientId: string, party: Party, joined
   return first[0] ? cardOf(first[0]) : DEFAULT_CARD;
 }
 
-/** D1 takes at most 100 bound values per statement, and one guest uses up to 16. */
-const ROWS_PER_INSERT = 6;
+/** D1 takes at most 100 bound values per statement, and one guest uses up to 23. */
+const ROWS_PER_INSERT = 4;
+
+const storeMembers = (members: readonly Member[]) => (members.length > 0 ? JSON.stringify(members) : null);
 
 /** Adds guests to one invitation: all of them, or none when any is invalid. */
 export async function createPartiesFor(
@@ -279,6 +296,12 @@ function toRow(clientId: string, domain: Party): typeof partyTable.$inferInsert 
     seats: domain.seats,
     seatLabel: domain.seatLabel,
     rules: domain.rules,
+    invitedBy: domain.invitedBy,
+    side: domain.side,
+    relation: domain.relation,
+    married: domain.married,
+    members: storeMembers(domain.members),
+    offline: domain.offline,
     locale: domain.locale,
   };
 }
@@ -315,12 +338,22 @@ async function updateParty(
 }
 
 /** Changes who is invited. Their link and reply stay; a reply for more people than the new seats is lowered to fit. */
-export function editParty(db: Database, key: string, clientId: string, partyId: string, input: PartyDetails): Promise<PartyView> {
+export function editParty(db: Database, key: string, clientId: string, partyId: string, { side, locale, ...input }: PartyDetails & { side?: Side | null; locale?: string }): Promise<PartyView> {
   const details = partyDetails(input);
   return updateParty(db, key, clientId, partyId, {
     ...details,
+    members: storeMembers(details.members),
+    ...(locale === undefined ? {} : { locale }),
+    ...(side === undefined ? {} : { side }),
     confirmedSeats: sql`min(${partyTable.confirmedSeats}, ${details.seats})`,
   });
+}
+
+/** The host records an answer a guest gave in person or by phone, or takes it back with `pending`. */
+export async function recordReply(db: Database, key: string, clientId: string, partyId: string, status: RsvpStatus, headCount?: number): Promise<PartyView> {
+  if (status === "pending") return updateParty(db, key, clientId, partyId, { rsvp: "pending", rsvpBy: null, confirmedSeats: 0 });
+  const { rsvp, rsvpBy, confirmedSeats } = setRsvp(toDomain(await loadParty(db, clientId, partyId)), status, headCount, "host");
+  return updateParty(db, key, clientId, partyId, { rsvp, rsvpBy, confirmedSeats });
 }
 
 /** Removes a guest and their reply. Their link stops working. */
@@ -382,6 +415,7 @@ async function persistGuestState(db: Database, clientId: string, next: Party): P
       firstOpenedAt: next.firstOpenedAt === null ? null : new Date(next.firstOpenedAt),
       lastOpenedAt: next.lastOpenedAt === null ? null : new Date(next.lastOpenedAt),
       rsvp: next.rsvp,
+      rsvpBy: next.rsvpBy,
       confirmedSeats: next.confirmedSeats,
     })
     .where(and(eq(partyTable.id, next.id), eq(partyTable.clientId, clientId)));

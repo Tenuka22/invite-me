@@ -15,6 +15,7 @@ import { InvitationSkeleton, RepliesSkeleton } from "@/components/skeletons";
 import { invitationTitle } from "@/components/invitation-card";
 import { PartnerDialog } from "@/components/partner-dialog";
 import { PrintDialog } from "@/components/print-dialog";
+import { TagEntry } from "@/components/tag-game/tag-entry";
 import { toast } from "@invite-me/ui/components/toast";
 import type { PartyView } from "@invite-me/api/invites/store";
 import {
@@ -194,6 +195,7 @@ function InvitationPage() {
               </NoReplies>
             }
           />
+          <TagEntry eventId={id} className="mt-8" />
         </section>
         {parties.data?.length ? <NeedsNudge parties={parties.data} eventId={id} onSend={sendLink} /> : null}
       </div>
@@ -220,13 +222,16 @@ function InvitationPage() {
 /** Families who have not answered, each with their link one tap away. */
 function NeedsNudge({ parties, eventId, onSend }: { parties: PartyView[]; eventId: string; onSend: (party: PartyView) => void }) {
   const pending = parties.filter((p) => NUDGE_STATUSES.includes(guestStatus(p))).sort((a, b) => b.createdAt - a.createdAt);
+  const unmarked = parties.filter((p) => guestStatus(p) === "in-person").length;
   return (
     <section aria-labelledby="needs-nudge" className="border-border lg:border-l lg:pl-10 lg:pt-8">
       <h2 id="needs-nudge" className="font-ceremony text-heading leading-tight">
         Needs a nudge
       </h2>
       {pending.length === 0 ? (
-        <p className="mt-3 text-body text-text-muted">Everyone has replied.</p>
+        <p className="mt-3 text-body text-text-muted">
+          {unmarked === 0 ? "Everyone has replied." : `Nobody needs a reminder. ${unmarked} ${unmarked === 1 ? "guest invited in person has" : "guests invited in person have"} no answer yet.`}
+        </p>
       ) : (
         <FamilyList
           className="mt-2"

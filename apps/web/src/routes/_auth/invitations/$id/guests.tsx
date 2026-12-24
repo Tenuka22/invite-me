@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
-import { createFileRoute } from "@tanstack/react-router";
-import { UserPlus, Users } from "lucide-react";
+import { Link, createFileRoute } from "@tanstack/react-router";
+import { ClipboardList, UserPlus, Users } from "lucide-react";
 import { useRef, useState } from "react";
 
 import { AddGuestDialog } from "@/components/add-guest-dialog";
@@ -9,7 +9,7 @@ import { BackLink } from "@/components/back-link";
 import { GuestList } from "@/components/guest-manager";
 import { ReplyCount } from "@/components/family-list";
 import { invitationTitle } from "@/components/invitation-card";
-import { Button, PageHeader } from "@invite-me/ui/components";
+import { Button, PageHeader, buttonStyles } from "@invite-me/ui/components";
 import { orpc } from "@/utils/orpc";
 
 export const Route = createFileRoute("/_auth/invitations/$id/guests")({
@@ -31,6 +31,9 @@ function GuestsPage() {
         description={invitation.data ? invitationTitle(invitation.data.card) : undefined}
         actions={
           <>
+            <Link to="/invitations/$id/arrangements" params={{ id }} className={buttonStyles({ variant: "ghost" })}>
+              <ClipboardList className="size-5" strokeWidth={1.75} aria-hidden /> Final arrangements
+            </Link>
             <Button variant="secondary" icon={<Users className="size-5" strokeWidth={1.75} aria-hidden />} onClick={() => setAddingMany(true)}>
               Add many
             </Button>

@@ -21,6 +21,7 @@ export function Sheet({
   footer,
   className,
   bodyClassName,
+  closeLabel = "Close",
   style,
   children,
 }: {
@@ -36,6 +37,8 @@ export function Sheet({
   /** On the popup: lets a guest preset re-theme the sheet through its tone class. */
   className?: string;
   bodyClassName?: string;
+  /** The close button's accessible name, for a sheet in another language. */
+  closeLabel?: string;
   style?: CSSProperties;
   children: ReactNode;
 }) {
@@ -62,7 +65,7 @@ export function Sheet({
                 </div>
               </div>
               <Drawer.Close
-                aria-label="Close"
+                aria-label={closeLabel}
                 className="absolute right-2 top-2 grid size-11 place-items-center rounded-md text-text-muted hover:bg-sunken hover:text-text"
               >
                 <X className="size-5" strokeWidth={1.75} aria-hidden />

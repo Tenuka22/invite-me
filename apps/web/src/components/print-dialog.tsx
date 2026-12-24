@@ -124,7 +124,7 @@ export function PrintStudio({ invitationId, guestId, active = true }: { invitati
     const list = people ?? [];
     const chosen = who === "all" ? list : list.filter((p) => p.id === who);
     if (who === "blank" || chosen.length === 0) return [null];
-    return chosen.map((p) => ({ displayName: p.displayName, ageGroup: p.ageGroup, seats: p.seats, seatLabel: p.seatLabel, rules: p.rules }));
+    return chosen.map((p) => ({ displayName: p.displayName, ageGroup: p.ageGroup, seats: p.seats, seatLabel: p.seatLabel, rules: p.rules, locale: p.locale }));
   }, [people, who]);
 
   const layout = layoutFor({ size, landscape, marks });

@@ -10,6 +10,7 @@ import { GuestRow, GuestTableRow } from "@/components/guest-row";
 import { guestStatus, STATUS, STATUS_ORDER, type GuestStatus } from "@/components/guest-status";
 import { PeopleGroup } from "@/components/person-avatar";
 import { PrintDialog } from "@/components/print-dialog";
+import { ReplyDialog } from "@/components/reply-dialog";
 import { GuestRowsSkeleton } from "@/components/skeletons";
 import { toast } from "@invite-me/ui/components/toast";
 import {
@@ -25,29 +26,37 @@ import {
   TableHeader,
   TableRow,
 } from "@invite-me/ui/components";
+import { downloadCsv } from "@/lib/csv";
+import { type Couple, LANGUAGES, RELATION_LABELS, peopleText, useCouple } from "@/lib/guest-labels";
 import { useParties } from "@/lib/use-parties";
 import { orpc } from "@/utils/orpc";
 
 type Filter = "all" | GuestStatus;
 
-/** A spreadsheet cell: quoted, and defanged if it could be read as a formula. */
-function csvCell(value: string | number) {
-  const text = String(value);
-  const safe = /^[=+\-@\t\r]/.test(text) ? `'${text}` : text;
-  return `"${safe.replaceAll('"', '""')}"`;
-}
+const INVITED_AS: Record<PartyView["invitedAs"], string> = { single: "One person", couple: "Couple", group: "Family or group" };
 
-/** Saves the guests on screen as a CSV file. The BOM keeps Sinhala names readable in Excel. */
-function downloadGuestCsv(rows: PartyView[]) {
-  const head = ["Guest", "Seats", "Answer", "Coming", "Table or note", "Opens", "Private link"];
-  const body = rows.map((p) => [p.displayName, p.seats, STATUS[guestStatus(p)].label, p.rsvp === "yes" ? p.confirmedSeats : 0, p.seatLabel ?? "", p.opens, p.revoked ? "" : guestLink(p)]);
-  const csv = [head, ...body].map((r) => r.map(csvCell).join(",")).join("\r\n");
-  const url = URL.createObjectURL(new Blob(["\ufeff", csv], { type: "text/csv;charset=utf-8" }));
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = "guests.csv";
-  a.click();
-  URL.revokeObjectURL(url);
+/** Saves the guests on screen as a CSV file. */
+function downloadGuestCsv(rows: PartyView[], couple: Couple | null) {
+  const head = ["Guest", "Invited as", "Married", "Seats", "People", "Whose guest", "How you know them", "Invited in person", "Answer", "Answer from", "Coming", "Table", "Note", "Card language", "Opens", "Private link"];
+  const body = rows.map((p) => [
+    p.displayName,
+    INVITED_AS[p.invitedAs],
+    p.married ? "Yes" : "",
+    p.seats,
+    peopleText(p),
+    p.side && couple ? couple[p.side - 1]! : "",
+    p.relation ? RELATION_LABELS[p.relation] : "",
+    p.offline ? "Yes" : "",
+    STATUS[guestStatus(p)].label,
+    p.rsvp === "pending" ? "" : p.rsvpBy === "host" ? "Recorded for them" : "Their invitation",
+    p.rsvp === "yes" ? p.confirmedSeats : 0,
+    p.seatLabel ?? "",
+    p.rules ?? "",
+    LANGUAGES.find((l) => l.value === p.locale)?.label ?? p.locale,
+    p.opens,
+    p.revoked ? "" : guestLink(p),
+  ]);
+  downloadCsv("guests.csv", [head, ...body]);
   toast.success(`Saved ${rows.length} ${rows.length === 1 ? "guest" : "guests"}`, { description: "Open guests.csv in Excel or Google Sheets." });
 }
 
@@ -55,6 +64,7 @@ export function GuestList({ eventId, onAddFirst }: { eventId: string; onAddFirst
   const queryClient = useQueryClient();
   const parties = useParties(eventId);
   const share = useGuestShare(eventId);
+  const couple = useCouple(eventId);
   const refresh = () => queryClient.invalidateQueries({ queryKey: orpc.parties.list.queryKey({ input: { eventId } }) });
   const revoke = useMutation(
     orpc.parties.revoke.mutationOptions({
@@ -89,6 +99,7 @@ export function GuestList({ eventId, onAddFirst }: { eventId: string; onAddFirst
   const [filter, setFilter] = useState<Filter>("all");
   const [revoking, setRevoking] = useState<PartyView | null>(null);
   const [removing, setRemoving] = useState<PartyView | null>(null);
+  const [answeringId, setAnsweringId] = useState<string | null>(null);
   const [editing, setEditing] = useState<PartyView | null>(null);
   const [linkOf, setLinkOf] = useState<PartyView | null>(null);
   const [printing, setPrinting] = useState<PartyView | null>(null);
@@ -149,7 +160,9 @@ export function GuestList({ eventId, onAddFirst }: { eventId: string; onAddFirst
     );
   }
 
-  const actions = { copy: share.copy, share: share.share, whatsapp: share.openWhatsapp, showLink: setLinkOf, print: setPrinting, edit: setEditing, revoke: setRevoking, restore: (party: PartyView) => restore.mutate({ id: party.id }), remove: setRemoving };
+  const actions = { copy: share.copy, share: share.share, whatsapp: share.openWhatsapp, showLink: setLinkOf, print: setPrinting, edit: setEditing, revoke: setRevoking, restore: (party: PartyView) => restore.mutate({ id: party.id }), remove: setRemoving, answer: (party: PartyView) => setAnsweringId(party.id) };
+  // Whose guest is only worth a place in each row once the list is split between the two.
+  const split = new Set(parties.data.flatMap((p) => p.side ?? [])).size > 1 ? couple : null;
   const needle = query.trim().toLowerCase();
   const visible = [...parties.data]
     .sort((a, b) => b.createdAt - a.createdAt)
@@ -164,7 +177,7 @@ export function GuestList({ eventId, onAddFirst }: { eventId: string; onAddFirst
     <div ref={root} className="grid grid-cols-[minmax(0,1fr)] gap-4">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <SearchField className="w-full sm:w-80" label="Find a guest (press /)" value={query} onValueChange={setQuery} placeholder="Name, family or table" count={needle ? visible.length : undefined} countText={(n) => `${n} ${n === 1 ? "guest matches" : "guests match"}`} />
-        <Button variant="secondary" icon={<Download className="size-5" strokeWidth={1.75} aria-hidden />} onClick={() => downloadGuestCsv(visible)} disabled={visible.length === 0}>
+        <Button variant="secondary" icon={<Download className="size-5" strokeWidth={1.75} aria-hidden />} onClick={() => downloadGuestCsv(visible, couple)} disabled={visible.length === 0}>
           Export CSV
         </Button>
         <FilterChips className="w-full" aria-label="Show guests" value={filter} onValueChange={(v) => setFilter(v as Filter)} options={chips} />
@@ -190,7 +203,7 @@ export function GuestList({ eventId, onAddFirst }: { eventId: string; onAddFirst
         <>
           <ul className="grid grid-cols-[minmax(0,1fr)] divide-y divide-border border-t-[3px] border-text lg:hidden">
             {visible.map((party) => (
-              <GuestRow key={party.id} party={party} actions={actions} />
+              <GuestRow key={party.id} party={party} actions={actions} couple={split} />
             ))}
           </ul>
           <div className="hidden lg:block">
@@ -209,7 +222,7 @@ export function GuestList({ eventId, onAddFirst }: { eventId: string; onAddFirst
               </TableHeader>
               <TableBody>
                 {visible.map((party) => (
-                  <GuestTableRow key={party.id} party={party} actions={actions} />
+                  <GuestTableRow key={party.id} party={party} actions={actions} couple={split} />
                 ))}
               </TableBody>
             </Table>
@@ -239,6 +252,7 @@ export function GuestList({ eventId, onAddFirst }: { eventId: string; onAddFirst
 
       <EditGuestDialog eventId={eventId} party={editing} onClose={() => setEditing(null)} />
       <GuestLinkDialog party={linkOf} onClose={() => setLinkOf(null)} onCopy={share.copy} />
+      <ReplyDialog eventId={eventId} party={parties.data.find((p) => p.id === answeringId) ?? null} onClose={() => setAnsweringId(null)} />
 
       <PrintDialog
         invitationId={eventId}
