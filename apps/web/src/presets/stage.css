@@ -30,7 +30,7 @@
   --st-line: #cdbf9a;
   --st-gold: #b0862f;
   --st-gold-text: #7a5612;
-  --st-font: "Cormorant Garamond", Georgia, serif;
+  --st-font: "Cormorant Garamond", "Noto Serif Sinhala", Georgia, serif;
   --st-map: sepia(0.25) saturate(0.9);
 }
 .tone-golden-rose {
@@ -42,7 +42,7 @@
   --st-line: #e0bfc0;
   --st-gold: #a5793a;
   --st-gold-text: #7a4f16;
-  --st-font: "Cormorant Garamond", Georgia, serif;
+  --st-font: "Cormorant Garamond", "Noto Serif Sinhala", Georgia, serif;
   --st-map: sepia(0.25) saturate(0.9);
 }
 .tone-golden-midnight {
@@ -54,7 +54,7 @@
   --st-line: #3a4570;
   --st-gold: #d6b05a;
   --st-gold-text: #ecc96f;
-  --st-font: "Cormorant Garamond", Georgia, serif;
+  --st-font: "Cormorant Garamond", "Noto Serif Sinhala", Georgia, serif;
   --st-map: invert(0.92) hue-rotate(190deg) sepia(0.3) brightness(0.9);
 }
 .tone-golden-emerald {
@@ -66,7 +66,7 @@
   --st-line: #2f5a4a;
   --st-gold: #d6b05a;
   --st-gold-text: #ecc96f;
-  --st-font: "Cormorant Garamond", Georgia, serif;
+  --st-font: "Cormorant Garamond", "Noto Serif Sinhala", Georgia, serif;
   --st-map: invert(0.92) hue-rotate(150deg) sepia(0.3) brightness(0.9);
 }
 .tone-beira {
@@ -78,7 +78,7 @@
   --st-line: #35606a;
   --st-gold: #e8be66;
   --st-gold-text: #e8be66;
-  --st-font: Gloock, Georgia, serif;
+  --st-font: Gloock, "Noto Serif Sinhala", Georgia, serif;
   --st-map: invert(0.92) hue-rotate(190deg) sepia(0.35) saturate(0.9) brightness(0.92) contrast(0.92);
 }
 
@@ -103,7 +103,7 @@
   overflow: hidden;
   color: var(--st-ink);
   background: var(--st-bg);
-  font-family: "Hanken Grotesk", "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  font-family: "Hanken Grotesk", "Noto Sans Sinhala Variable", "Inter Variable", ui-sans-serif, system-ui, sans-serif;
 }
 .stage-art {
   position: absolute;
@@ -141,13 +141,16 @@
     bottom: 1.5rem;
     width: var(--card-w);
     transform: translateX(-50%);
-    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-columns: auto minmax(0, 1fr) auto;
   }
   .stage:not(.is-lite) .stage-cta {
-    grid-column: 1;
+    grid-column: 2;
   }
   .stage:not(.is-lite) .stage-more {
-    grid-column: 2;
+    grid-column: 3;
+  }
+  .stage:not(.is-lite) .stage-more.stage-lang {
+    grid-column: 1;
   }
   /* Still too long at the smallest fit: the card scrolls inside its box, the page does not. */
   .stage:not(.is-lite)[data-scroll] {
@@ -442,6 +445,67 @@
   border-color: var(--st-accent);
 }
 
+/* ---- Before you go: the card is set down on the table and a reply slip comes out from under it ---- */
+.stage-art {
+  transition:
+    translate 620ms cubic-bezier(0.22, 0.8, 0.2, 1),
+    scale 620ms cubic-bezier(0.22, 0.8, 0.2, 1),
+    rotate 620ms cubic-bezier(0.22, 0.8, 0.2, 1),
+    border-radius 620ms ease-out;
+  transform-origin: 50% 0;
+}
+.stage {
+  transition: background-color 420ms ease-out;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .stage[data-leaving]:not([data-scroll]) {
+    background-color: color-mix(in oklab, var(--st-bg) 18%, #120e0c);
+  }
+  .stage[data-leaving]:not([data-scroll]) .stage-art {
+    translate: 0 1.1rem;
+    scale: 0.93;
+    rotate: -1.4deg;
+    border-radius: 0.6rem;
+    overflow: hidden;
+    box-shadow: 0 30px 60px -20px rgb(0 0 0 / 0.75);
+  }
+}
+.stage-ask {
+  font-size: 1.125rem;
+  line-height: 1.4;
+  text-wrap: pretty;
+  overflow-wrap: anywhere;
+}
+.stage-ask b {
+  display: block;
+  margin-bottom: 0.15em;
+  font-family: var(--st-font);
+  font-size: 2.125rem;
+  font-weight: 600;
+  line-height: 1.05;
+  color: var(--st-gold-text);
+}
+.stage-sheet .stage-later {
+  justify-self: center;
+  min-height: 2.75rem;
+  padding: 0 1.5rem;
+  border-radius: 999px;
+  font-size: 1.0625rem;
+  font-weight: 600;
+  color: var(--st-muted);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in oklab, currentColor 45%, transparent);
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+.stage-sheet .stage-later:hover {
+  color: var(--st-ink);
+}
+.stage-sheet .stage-later:focus-visible {
+  outline: 3px solid var(--st-gold);
+  outline-offset: 2px;
+}
+
 /* ---- Map ---- */
 .stage-map {
   width: 100%;
@@ -600,7 +664,7 @@
   color: var(--st-gold-text);
 }
 .stage-count-down > span:last-child {
-  font-family: "Hanken Grotesk", sans-serif;
+  font-family: "Hanken Grotesk", "Noto Sans Sinhala Variable", sans-serif;
   font-size: 1rem;
   color: var(--st-muted);
 }
@@ -678,13 +742,15 @@
 }
 @media (max-width: 34rem) {
   .stage-bar {
-    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 0.5rem;
   }
   .stage .stage-cta {
-    grid-column: 1;
+    padding-inline: 0.75rem;
   }
   .stage .stage-more {
-    grid-column: 2;
+    flex-basis: 3.25rem;
+    width: 3.25rem;
   }
 }
 
@@ -693,21 +759,9 @@
   .stage-bar {
     grid-template-columns: minmax(0, 1fr) minmax(0, 20rem) minmax(0, 1fr);
   }
+  /* The language button has the hint's old place, and the card needs its height. */
   .stage-bar > .tour {
-    grid-column: 1;
-    justify-self: end;
-    margin-bottom: 0;
-    font-size: 0.875rem;
-  }
-  .stage-bar > .tour {
-    height: auto;
-    min-height: 2.5rem;
-    padding-block: 0.25rem;
-    border-radius: 1.25rem;
-  }
-  .tour-text {
-    white-space: normal;
-    text-wrap: balance;
+    display: none;
   }
 }
 .tone-golden-ivory .stage-bar,
@@ -734,7 +788,7 @@
   --st-line: #d6c9b4;
   --st-gold: #a50f2b;
   --st-gold-text: #8a0e25;
-  --st-font: Rakkas, Georgia, serif;
+  --st-font: Rakkas, "Abhaya Libre", Georgia, serif;
   --st-map: sepia(0.35) saturate(0.9) hue-rotate(-10deg);
 }
 .tone-ceylon-coral {
@@ -746,7 +800,7 @@
   --st-line: #e2b4a4;
   --st-gold: #b9caa2;
   --st-gold-text: #3f6040;
-  --st-font: Rakkas, Georgia, serif;
+  --st-font: Rakkas, "Abhaya Libre", Georgia, serif;
   --st-map: sepia(0.3) saturate(0.9) hue-rotate(-20deg);
 }
 
@@ -760,7 +814,7 @@
   --st-line: #dfcda4;
   --st-gold: #e09a1a;
   --st-gold-text: #8a4a06;
-  --st-font: "Gemunu Libre", "Hanken Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --st-font: "Gemunu Libre", "Hanken Grotesk", "Noto Sans Sinhala Variable", ui-sans-serif, system-ui, sans-serif;
   --st-map: sepia(0.2) hue-rotate(110deg) saturate(0.7);
 }
 .tone-sanni-clay {
@@ -772,7 +826,7 @@
   --st-line: #e2c8a2;
   --st-gold: #e09a1a;
   --st-gold-text: #8f3a10;
-  --st-font: "Gemunu Libre", "Hanken Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --st-font: "Gemunu Libre", "Hanken Grotesk", "Noto Sans Sinhala Variable", ui-sans-serif, system-ui, sans-serif;
   --st-map: sepia(0.4) saturate(0.9);
 }
 

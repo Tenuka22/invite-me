@@ -1,10 +1,12 @@
-import { MAX_BULK } from "@invite-me/api/invites/party";
+import { type ParsedGuest, isFamily, parseGuests } from "@invite-me/api/invites/parse-guests";
+import { MAX_BULK, type Side } from "@invite-me/api/invites/party";
 import { Button, Dialog, DialogClose, DialogContent, Field, Textarea } from "@invite-me/ui/components";
 import { toast } from "@invite-me/ui/components/toast";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 
-import { type ParsedGuest, parseGuests } from "@invite-me/api/invites/parse-guests";
+import { InviteFields, SideField } from "@/components/invite-fields";
+import type { Language } from "@/lib/guest-labels";
 import { useParties } from "@/lib/use-parties";
 import { orpc } from "@/utils/orpc";
 
@@ -17,14 +19,14 @@ export function AddManyDialog({ eventId, open, onOpenChange }: { eventId: string
   );
 }
 
+/** A pasted line says nothing about age, so none is saved. */
 function toParty({ displayName, seats }: ParsedGuest) {
-  const family = seats > 2 || /\bfamily\b/i.test(displayName);
+  const family = seats > 2 || isFamily(displayName);
   return {
     displayName,
     invitedAs: family ? ("group" as const) : seats === 2 ? ("couple" as const) : ("single" as const),
     groupSize: family ? seats : undefined,
-    ageGroup: family ? ("family" as const) : ("adult" as const),
-    locale: "en" as const,
+    ageGroup: family ? ("family" as const) : null,
   };
 }
 
@@ -32,6 +34,9 @@ function AddMany({ eventId, onDone }: { eventId: string; onDone: () => void }) {
   const queryClient = useQueryClient();
   const parties = useParties(eventId);
   const [text, setText] = useState("");
+  const [side, setSide] = useState<Side | null>();
+  const [offline, setOffline] = useState(false);
+  const [locale, setLocale] = useState<Language>("en");
   const guests = useMemo(() => parseGuests(text, parties.data?.map((p) => p.displayName)), [text, parties.data]);
   const ready = guests.filter((g) => !g.problem && !g.onList);
   const problems = guests.filter((g) => g.problem && !g.onList).length;
@@ -41,7 +46,7 @@ function AddMany({ eventId, onDone }: { eventId: string; onDone: () => void }) {
   const create = useMutation(
     orpc.parties.createMany.mutationOptions({
       onSuccess: async (saved) => {
-        toast.success(`Added ${saved.length} ${saved.length === 1 ? "guest" : "guests"}`, { description: "Each has a private link, ready to send." });
+        toast.success(`Added ${saved.length} ${saved.length === 1 ? "guest" : "guests"}`, { description: offline ? "Record their answers as they tell you." : "Each has a private link, ready to send." });
         onDone();
         await queryClient.invalidateQueries({ queryKey: orpc.parties.list.queryKey({ input: { eventId } }) });
       },
@@ -57,7 +62,11 @@ function AddMany({ eventId, onDone }: { eventId: string; onDone: () => void }) {
       footer={
         <>
           <DialogClose render={<Button variant="secondary" />}>Cancel</DialogClose>
-          <Button loading={create.isPending} disabled={!parties.data || ready.length === 0 || problems > 0 || tooMany} onClick={() => create.mutate({ eventId, parties: ready.map(toParty) })}>
+          <Button
+            loading={create.isPending}
+            disabled={!parties.data || ready.length === 0 || problems > 0 || tooMany}
+            onClick={() => create.mutate({ eventId, parties: ready.map((guest) => ({ ...toParty(guest), offline, locale, ...(side === undefined ? {} : { side }) })) })}
+          >
             {ready.length > 0 ? `Add ${ready.length} ${ready.length === 1 ? "guest" : "guests"}` : "Add guests"}
           </Button>
         </>
@@ -85,6 +94,13 @@ function AddMany({ eventId, onDone }: { eventId: string; onDone: () => void }) {
             </ul>
           </section>
         ) : null}
+        <section aria-labelledby="for-all" className="grid gap-5 border-t border-border pt-5">
+          <h3 id="for-all" className="font-ceremony text-title leading-tight">
+            For everyone on this list
+          </h3>
+          <SideField eventId={eventId} value={side} onChange={setSide} />
+          <InviteFields offline={offline} onOfflineChange={setOffline} locale={locale} onLocaleChange={setLocale} />
+        </section>
       </div>
     </DialogContent>
   );

@@ -7,7 +7,7 @@
   --st-line: #d9cbb4;
   --st-gold: #a0713f;
   --st-gold-text: #75532a;
-  --st-font: "Cormorant Garamond", Georgia, serif;
+  --st-font: "Cormorant Garamond", "Noto Serif Sinhala", Georgia, serif;
   --st-map: sepia(0.2) saturate(0.85);
 }
 .sc-nelum {
@@ -26,7 +26,7 @@
 }
 .sc-nelum .sc-names,
 .sc-nelum .sc-poster-names {
-  font-family: "Pinyon Script", cursive;
+  font-family: "Pinyon Script", "Noto Serif Sinhala", cursive;
   font-weight: 400;
 }
 .sc-nelum .sc-names {
@@ -47,7 +47,7 @@
   font-size: 0.8em;
 }
 .sc-nelum .sc-day {
-  font-family: Jost, ui-sans-serif, sans-serif;
+  font-family: Jost, "Noto Sans Sinhala Variable", ui-sans-serif, sans-serif;
   font-weight: 400;
   font-size: var(--small);
   letter-spacing: 0.3em;

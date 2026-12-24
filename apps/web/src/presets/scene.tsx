@@ -1,7 +1,7 @@
-import { cardDateParts, formatTime, hostBlock } from "@invite-me/api/invites/card";
 import { type CSSProperties, type ReactNode, useRef } from "react";
 
 import { mapsLinkFor } from "./calendar";
+import { datePartsFor, formatTimeFor, hostsFor, langOf, nameUnits, useCopy } from "./copy";
 import { useFit } from "./fit";
 import { calm } from "./guest-kit";
 import { Invited } from "./invited";
@@ -66,7 +66,8 @@ export type SceneProps = GuestPageProps & {
   design: string;
   /** A Sinhala line over the hosts. */
   greeting: string;
-  joiner: ReactNode;
+  /** What stands between the names. `and` is said in the guest's language. */
+  joiner: "&" | "and";
   /** `numbers` sets the date large as 24 · 04 · 2027 under the weekday. */
   dateStyle?: "line" | "numbers";
   /** What fills the whole card behind the words. */
@@ -85,22 +86,24 @@ export function SceneCard({
   ...props
 }: SceneProps) {
   const { card, party, lite = false, print = false } = props;
-  const host = hostBlock(card);
-  const date = cardDateParts(card.date);
+  const { locale, c } = useCopy();
+  const host = hostsFor(card, locale);
+  const date = datePartsFor(card.date, locale);
   const venue = calm(card.venueName, "names");
   const city = calm(card.city, "names");
   const map = lite ? "" : mapsLinkFor(card);
   const names = [calm(card.name1, "names"), calm(card.name2, "names")] as const;
-  const request = calm(`${host.request} ${host.occasion}`, "sentence");
-  const longest = Math.max(...names.flatMap((name) => name.split(" ").map((word) => word.length)));
+  const request = calm(host.lines, "sentence");
+  const longest = Math.max(...names.flatMap((name) => name.split(" ").map(nameUnits)));
   /** Letters in "name & name" when both stand on one line. */
-  const row = names[0].length + names[1].length + 3;
+  const row = nameUnits(names[0]) + nameUnits(names[1]) + 3;
   const root = useRef<HTMLElement>(null);
   useFit(root, ".sc-hosts, .sc-names, .sc-when", limits, [
     card,
     party.displayName,
     party.ageGroup,
     lite,
+    locale,
   ]);
 
   return (
@@ -109,7 +112,7 @@ export function SceneCard({
         ref={root}
         className={`sc sc-${design}`}
         data-age={party.ageGroup ?? "adult"}
-        aria-label={party.displayName ? `Invitation for ${party.displayName}` : "Invitation"}
+        aria-label={party.displayName ? c.invitationFor(party.displayName) : c.invitation}
       >
         <div className="sc-back" aria-hidden>
           {back}
@@ -144,8 +147,13 @@ export function SceneCard({
           data-row={row <= 22 || undefined}
           style={{ "--len": Math.max(longest, 6), "--row": row } as CSSProperties}
         >
-          <span style={enter(1.3)}>{names[0]}</span> <i style={enter(1.6)}>{joiner}</i>{" "}
-          <span style={enter(1.9)}>{names[1]}</span>
+          <span lang={langOf(names[0])} style={enter(1.3)}>
+            {names[0]}
+          </span>{" "}
+          <i style={enter(1.6)}>{joiner === "and" ? c.nameJoin : joiner}</i>{" "}
+          <span lang={langOf(names[1])} style={enter(1.9)}>
+            {names[1]}
+          </span>
         </h1>
 
         <section className="sc-when">
@@ -168,12 +176,12 @@ export function SceneCard({
           </p>
           {card.subEvents.slice(0, CARD_EVENTS).map((s, i) => (
             <p key={i} className="sc-soft" style={enter(2.4)} data-fit-optional>
-              {[calm(s.label, "names"), formatTime(s.time)].filter(Boolean).join(" at ")}
+              {c.eventAt(calm(s.label, "names"), formatTimeFor(s.time, locale))}
             </p>
           ))}
           {card.subEvents.length > CARD_EVENTS ? (
             <p className="sc-soft" style={enter(2.4)} data-fit-optional>
-              + {card.subEvents.length - CARD_EVENTS} more in the schedule
+              {c.moreInSchedule(card.subEvents.length - CARD_EVENTS)}
             </p>
           ) : null}
           {venue || city ? (

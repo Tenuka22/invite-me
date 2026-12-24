@@ -50,6 +50,14 @@ The API lists every preset for the template picker (`invitations.templates`) and
    Use `?lite=1` for the light version. Check the print output at `/print-sheet`.
 6. Check the fit rules below at a phone width (390 px) and a laptop width.
 
+## Languages
+
+Guest pages are in English or Sinhala. Every fixed word, including screen reader labels, lives in `presets/copy.tsx`; a key missing in either language is a type error. Read it with `useCopy()`, wrap dates and times with `datePartsFor` and `formatTimeFor`, and take the host lines from `hostsFor`. Mark typed text with `lang={langOf(text)}` and size names with `nameUnits`. Sinhala faces and line heights are in `presets/sinhala.css`; never letter-space or uppercase Sinhala.
+
+## Leaving reminder
+
+A guest who has not answered is asked once per visit when they press back, move the pointer up to the tabs, or return after switching away (`presets/leave-reminder.ts`). Browsers give no way to catch a tab or an in-app browser being closed.
+
 ## Look options
 
 Use look options for choices that do not change the wording: a colour set, a time of day, a music switch.

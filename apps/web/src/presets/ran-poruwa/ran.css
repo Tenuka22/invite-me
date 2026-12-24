@@ -7,7 +7,7 @@
   --st-line: #7d3a32;
   --st-gold: #d9a94e;
   --st-gold-text: #f3d58b;
-  --st-font: "Cormorant Garamond", Georgia, serif;
+  --st-font: "Cormorant Garamond", "Noto Serif Sinhala", Georgia, serif;
   --st-map: sepia(0.35) saturate(0.9);
 }
 .sc-ran {

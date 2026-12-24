@@ -2,9 +2,13 @@ import { drizzleAdapter } from "@better-auth/drizzle-adapter/relations-v2";
 import type { Database } from "@invite-me/db";
 import * as schema from "@invite-me/db/schema/auth";
 import { betterAuth } from "better-auth";
+import { emailOTP } from "better-auth/plugins/email-otp";
 
-export type AuthConfig = {
-  BETTER_AUTH_URL: string;
+import { type EmailConfig, canSendEmail, sendEmail } from "./email";
+
+const CODE_MINUTES = 10;
+
+export type AuthConfig = EmailConfig & {
   BETTER_AUTH_SECRET: string;
   CORS_ORIGIN: string;
   GOOGLE_CLIENT_ID: string;
@@ -18,6 +22,7 @@ export function signInMethods(env: AuthConfig) {
   return {
     google: Boolean(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET),
     github: Boolean(env.GITHUB_CLIENT_ID && env.GITHUB_CLIENT_SECRET),
+    email: canSendEmail(env),
   };
 }
 
@@ -45,6 +50,22 @@ export function createAuth(
         ? { github: { clientId: env.GITHUB_CLIENT_ID, clientSecret: env.GITHUB_CLIENT_SECRET } }
         : {}),
     },
+    plugins: canSendEmail(env)
+      ? [
+          emailOTP({
+            otpLength: 6,
+            expiresIn: CODE_MINUTES * 60,
+            allowedAttempts: 3,
+            storeOTP: "hashed",
+            sendVerificationOTP: ({ email, otp }) =>
+              sendEmail(env, {
+                to: email,
+                subject: `${otp} is your Invite Me code`,
+                text: `Your Invite Me sign-in code is ${otp}\n\nIt works for ${CODE_MINUTES} minutes. If you didn't ask for it, ignore this email: nobody can sign in without the code.`,
+              }),
+          }),
+        ]
+      : [],
     secret: env.BETTER_AUTH_SECRET,
     baseURL: env.BETTER_AUTH_URL,
     advanced: {

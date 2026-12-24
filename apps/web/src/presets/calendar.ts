@@ -1,11 +1,11 @@
-import { type Card, joinPlace, timeRange } from "@invite-me/api/invites/card";
+import { type Card, joinPlace } from "@invite-me/api/invites/card";
 
 function icsEscape(text: string) {
   return text.replace(/([,;\\])/g, "\\$1").replace(/\n/g, "\\n");
 }
 
 /** All-day calendar file: the card's times are free text, so they go in the description rather than guessed into a start time. */
-export function downloadCalendar(card: Card) {
+export function downloadCalendar(card: Card, description: string) {
   const day = card.date.replaceAll("-", "");
   const next = new Date(`${card.date}T00:00:00Z`);
   next.setUTCDate(next.getUTCDate() + 1);
@@ -21,7 +21,7 @@ export function downloadCalendar(card: Card) {
     `DTEND;VALUE=DATE:${end}`,
     `SUMMARY:${icsEscape(`${card.name1} & ${card.name2}`)}`,
     `LOCATION:${icsEscape(placeLine(card))}`,
-    `DESCRIPTION:${icsEscape(timeRange(card) ? `From ${timeRange(card)}` : "")}`,
+    `DESCRIPTION:${icsEscape(description)}`,
     "END:VEVENT",
     "END:VCALENDAR",
   ];

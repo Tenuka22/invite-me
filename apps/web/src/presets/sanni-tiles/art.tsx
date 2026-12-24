@@ -2,10 +2,11 @@ import "@fontsource/gemunu-libre/latin-800.css";
 import "@fontsource/hanken-grotesk/latin-400.css";
 import "@fontsource/hanken-grotesk/latin-600.css";
 import "@fontsource/hanken-grotesk/latin-700.css";
-import { cardDateParts, formatTime, hostBlock, tidyText, timeRange } from "@invite-me/api/invites/card";
+import { tidyText } from "@invite-me/api/invites/card";
 import { type CSSProperties, useEffect, useRef, useState } from "react";
 
 import { useFit } from "../fit";
+import { datePartsFor, formatTimeFor, hostsFor, langOf, nameUnits, useCopy } from "../copy";
 import { Invited } from "../invited";
 import { GuestStage } from "../stage";
 import { TimeRange } from "../time-range";
@@ -27,12 +28,6 @@ function calm(text: string, mode: "names" | "sentence") {
   return mode === "names" ? lower.replace(/(^|[\s.(-])\p{L}/gu, (c) => c.toUpperCase()) : lower;
 }
 
-function salutation(name: string, age: string | null) {
-  if (age === "teen") return `Hi ${name},`;
-  if (age === "elder") return `Respected ${name},`;
-  return `Dear ${name},`;
-}
-
 /** The box the words must stay inside: the card, with the plate's own rim clear of the buttons. */
 function limits(el: HTMLElement) {
   const r = el.getBoundingClientRect();
@@ -45,7 +40,7 @@ function limits(el: HTMLElement) {
 /** The width the names are set for: the longest word, or half the longer name so that neither takes more than two lines or so. */
 function nameLength(first: string, second: string) {
   const words = [...first.split(/\s+/), ...second.split(/\s+/).map((w, i) => (i ? w : `& ${w}`))];
-  return Math.max(6, ...words.map((w) => w.length), Math.max(first.length, second.length + 2) / 2);
+  return Math.max(6, ...words.map(nameUnits), Math.max(nameUnits(first), nameUnits(second) + 2) / 2);
 }
 
 /** True once the guest says yes on this visit, so a returning guest does not see it again. */
@@ -67,15 +62,16 @@ function useJustSaidYes(answer: string) {
 export function SanniGuestPage(props: GuestPageProps) {
   const { card, party, lite = false } = props;
   const look = resolveLook(card.look);
-  const date = cardDateParts(card.date);
-  const host = hostBlock(card);
+  const { locale, c } = useCopy();
+  const host = hostsFor(card, locale);
+  const date = datePartsFor(card.date, locale);
   const [venue, city] = [calm(card.venueName, "names"), calm(card.city, "names")];
   // "Mr." and "&" stay on the line of the name they belong to.
   const hosts = [calm(host.hosts[0] ?? "", "names"), calm(host.connector, "sentence"), calm(host.hosts[1] ?? "", "names")].filter(Boolean).join(" ").replace(/\s&\s/g, "\u00a0&\u00a0").replace(/\b(Mrs?|Ms|Dr|Rev)\.\s/g, "$1.\u00a0");
-  const request = calm(`${host.request} ${host.occasion}`, "sentence");
+  const request = calm(host.lines, "sentence");
   const saidYes = useJustSaidYes(props.answer);
   const root = useRef<HTMLElement>(null);
-  useFit(root, ".st-say, .st-plate-words", limits, [card, party.displayName, party.ageGroup, lite]);
+  useFit(root, ".st-say, .st-plate-words", limits, [card, party.displayName, party.ageGroup, lite, locale]);
 
   return (
     <GuestStage {...props} toneClass={`tone-sanni-${look.palette}`}>
@@ -84,7 +80,7 @@ export function SanniGuestPage(props: GuestPageProps) {
         className="st"
         data-palette={look.palette}
         data-age={party.ageGroup ?? "adult"}
-        aria-label={party.displayName ? `Invitation for ${party.displayName}` : "Invitation"}
+        aria-label={party.displayName ? c.invitationFor(party.displayName) : c.invitation}
       >
         <div className="st-frieze">
           <TileWall rows={2} faces={TOP_FACE} peek={2} yes={saidYes} still={lite} />
@@ -93,10 +89,10 @@ export function SanniGuestPage(props: GuestPageProps) {
 
         <header className="st-head">
           <div className="st-say">
-            {party.displayName ? <p className="st-hello">{salutation(party.displayName, party.ageGroup)}</p> : null}
+            {party.displayName ? <p className="st-hello">{c.greet(party.displayName, party.ageGroup)}</p> : null}
             <h1 className="st-names" style={{ "--len": nameLength(card.name1.trim(), card.name2.trim()) } as CSSProperties}>
-              <span>{card.name1}</span>
-              <span>
+              <span lang={langOf(card.name1)}>{card.name1}</span>
+              <span lang={langOf(card.name2)}>
                 <i>&amp;</i>
                 {`\u00a0${card.name2.trim()}`}
               </span>
@@ -123,7 +119,7 @@ export function SanniGuestPage(props: GuestPageProps) {
               </p>
               <p className="st-time">
                 {calm(date.weekday, "names")}
-                {timeRange(card) ? ", " : null}
+                {card.timeFrom.trim() || card.timeTo.trim() ? ", " : null}
                 <TimeRange card={card} />
               </p>
               {venue || city ? (
@@ -134,7 +130,7 @@ export function SanniGuestPage(props: GuestPageProps) {
               ) : null}
               {card.subEvents.slice(0, CARD_EVENTS).map((s, i) => (
                 <p key={i} className="st-event" data-fit-optional>
-                  {[calm(s.label, "names"), formatTime(s.time)].filter(Boolean).join(" at ")}
+                  {c.eventAt(calm(s.label, "names"), formatTimeFor(s.time, locale))}
                 </p>
               ))}
               <Invited party={party} print={props.print} />

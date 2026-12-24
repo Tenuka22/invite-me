@@ -4,9 +4,8 @@ import { useEffect, useState } from "react";
 import { type PrintPayload, PrintStyle, Sheet, decodePrintJob, layoutFor } from "@/components/print-sheet";
 
 /**
- * The sheets exactly as they print, with the job in the URL fragment (`#<base64url json>`). The
- * server opens this page in a headless browser to make the PDF, so the fragment never reaches
- * any server log. The page sets `data-ready` on the body once every card has drawn.
+ * The sheets exactly as they print, with the job in the URL fragment (`#<base64url json>`). It is
+ * printed from a hidden iframe, and the fragment never reaches a server. The page sets `data-ready` on the body once every card has drawn.
  */
 export const Route = createFileRoute("/print-sheet")({
   ssr: false,

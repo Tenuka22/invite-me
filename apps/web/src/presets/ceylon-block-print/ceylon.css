@@ -11,7 +11,7 @@
   inset: 0;
   overflow: hidden;
   color: var(--text);
-  font-family: Eczar, Georgia, serif;
+  font-family: Eczar, "Abhaya Libre", Georgia, serif;
   font-weight: 500;
 }
 .cp-sheet {
@@ -99,7 +99,7 @@
   line-height: 1.15;
 }
 .cp-day b {
-  font-family: Rakkas, Georgia, serif;
+  font-family: Rakkas, "Abhaya Libre", Georgia, serif;
   font-weight: 400;
   font-size: 3em;
   line-height: 0.8;

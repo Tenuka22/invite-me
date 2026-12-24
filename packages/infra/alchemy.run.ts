@@ -8,13 +8,6 @@ export const database = Cloudflare.D1.Database("db", {
   migrations: "../../packages/db/src/migrations",
 });
 
-/**
- * Browser Rendering (server-made PDFs) needs the Workers Paid plan; on a free account the worker
- * upload is rejected. Bind it only when ENABLE_BROWSER_PDF=true. Without it, the PDF route answers
- * 501 and the app falls back to printing from the browser.
- */
-const browserPdf = process.env.ENABLE_BROWSER_PDF === "true";
-
 export const server = Cloudflare.Worker("server", {
   main: "../../apps/server/src/index.ts",
   compatibility: {
@@ -22,7 +15,6 @@ export const server = Cloudflare.Worker("server", {
   },
   env: {
     DB: database,
-    ...(browserPdf ? { BROWSER: Cloudflare.Browser() } : {}),
     CORS_ORIGIN: Config.String("CORS_ORIGIN"),
     BETTER_AUTH_SECRET: Config.Redacted("BETTER_AUTH_SECRET"),
     INVITE_LINK_KEY: Config.Redacted("INVITE_LINK_KEY"),
@@ -34,6 +26,8 @@ export const server = Cloudflare.Worker("server", {
     GITHUB_CLIENT_SECRET: Config.Redacted("GITHUB_CLIENT_SECRET").pipe(
       Config.withDefault(Redacted.make("")),
     ),
+    RESEND_API_KEY: Config.Redacted("RESEND_API_KEY").pipe(Config.withDefault(Redacted.make(""))),
+    EMAIL_FROM: Config.String("EMAIL_FROM").pipe(Config.withDefault("")),
     BETTER_AUTH_URL: Cloudflare.Worker.URL,
   },
   dev: {

@@ -20,6 +20,19 @@ export const Route = createFileRoute("/preview/$preset")({
   component: Preview,
 });
 
+/** Answers the PDF maker with a picture of this page. */
+async function draw({ id, scale }: { id: number; scale: number }) {
+  const answer = (reply: Record<string, unknown>, transfer: Transferable[] = []) =>
+    window.parent.postMessage({ type: "invite-preview-picture", id, ...reply }, window.location.origin, transfer);
+  try {
+    const { drawPage } = await import("@/lib/card-picture");
+    const picture = await drawPage(scale);
+    answer(picture, [picture.jpeg]);
+  } catch (error) {
+    answer({ error: error instanceof Error ? error.message : "The card could not be drawn." });
+  }
+}
+
 function Preview() {
   const id = Route.useParams().preset as PresetId;
   const { lite: liteParam, print, look } = Route.useSearch();
@@ -36,6 +49,7 @@ function Preview() {
     const onMessage = (e: MessageEvent) => {
       if (e.origin !== window.location.origin) return;
       if (e.data?.type === "invite-preview-play") setPlays((n) => n + 1);
+      if (e.data?.type === "invite-preview-draw") void draw(e.data as { id: number; scale: number });
       if (e.data?.type !== "invite-preview") return;
       setDraft(e.data.card as Card);
       setGuest((e.data.party as typeof SAMPLE_PARTY | undefined) ?? null);

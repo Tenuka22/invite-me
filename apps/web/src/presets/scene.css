@@ -255,21 +255,29 @@
 @media (orientation: landscape) and (min-aspect-ratio: 5/4) and (max-height: 37.49rem) {
   .stage:has(.sc) .stage-bar {
     left: 46%;
-    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-columns: auto minmax(0, 1fr) auto;
     padding-bottom: calc(0.75rem + env(safe-area-inset-bottom));
   }
   .stage:has(.sc) .stage-cta {
-    grid-column: 1;
+    grid-column: 2;
     height: 3rem;
   }
   .stage:has(.sc) .stage-more {
-    grid-column: 2;
+    grid-column: 3;
     width: 3rem;
     height: 3rem;
+  }
+  .stage:has(.sc) .stage-more.stage-lang {
+    grid-column: 1;
   }
   .stage:has(.sc) .stage-bar > .tour {
     display: none;
   }
+}
+
+/* Too much to say for one screen: the card scrolls, so the words take the full width again. */
+.stage[data-scroll] .sc {
+  --u: min(100cqw / 390, 1.15px);
 }
 
 /* ---- The poster: a still picture of the card, sized by its width ---- */

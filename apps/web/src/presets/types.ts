@@ -13,6 +13,8 @@ export type GuestPartyView = {
   seats: number;
   seatLabel: string | null;
   rules: string | null;
+  /** The language the page opens in; "en" when left out. */
+  locale?: string;
 };
 
 export type GuestPageProps = {
@@ -32,6 +34,11 @@ export type GuestPageProps = {
   print?: boolean;
   /** The last reply's error message (for example a rate limit), shown in the RSVP sheet. */
   answerError?: string | null;
+  /**
+   * Reads the answer as it is saved now. Only a guest's own link gives this, and it turns on the reminder
+   * to answer before leaving.
+   */
+  latestAnswer?: () => Promise<string>;
 };
 
 export type Preset = {

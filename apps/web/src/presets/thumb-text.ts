@@ -1,6 +1,8 @@
 import type { Card } from "@invite-me/api/invites/card";
 import type { CSSProperties } from "react";
 
+import { nameUnits } from "./copy";
+
 export type ThumbSize = "sm" | "md" | "lg";
 
 /** Props every preset thumb receives. Sizing is done with container units, so one art serves all sizes. */
@@ -70,7 +72,7 @@ function linesNeeded(words: string[], fontCqw: number, face: NameFace) {
   let lines = 1;
   let used = 0;
   for (const w of words) {
-    const width = w.length * face.em * fontCqw;
+    const width = nameUnits(w) * face.em * fontCqw;
     if (used === 0) used = width;
     else if (used + space + width <= face.boxCqw) used += space + width;
     else {
@@ -87,7 +89,7 @@ function linesNeeded(words: string[], fontCqw: number, face: NameFace) {
  */
 function largestFit(words: string[], floorCqw: number, face: NameFace): number | undefined {
   const zoneCqw = (face.zone[1] - face.zone[0]) * CARD_HEIGHT_CQW - face.padCqw;
-  const longest = Math.max(...words.map((w) => w.length));
+  const longest = Math.max(...words.map(nameUnits));
   for (let tenths = Math.round(DESIGN_MAX_CQW * 10); tenths >= Math.ceil(floorCqw * 10); tenths--) {
     const f = tenths / 10;
     if (longest * face.em * f > face.boxCqw) continue;
@@ -125,6 +127,7 @@ export function thumbText(card: Card, size: ThumbSize, face: NameFace): ThumbTex
     nameStyle: {
       ...NAME_BLOCK,
       fontSize: `${shown.size.toFixed(1)}cqw`,
+      ...(/[\u0D80-\u0DFF]/.test(shown.name1 + shown.name2) ? { lineHeight: 1.3, letterSpacing: 0 } : {}),
       ...(shown.anywhere ? { overflowWrap: "anywhere", hyphens: "auto" } : {}),
     },
   };

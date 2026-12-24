@@ -1,6 +1,5 @@
 export type EmailConfig = {
-  /** "console" logs messages instead of sending. Default when unset. */
-  EMAIL_PROVIDER?: string;
+  BETTER_AUTH_URL: string;
   RESEND_API_KEY?: string;
   EMAIL_FROM?: string;
 };
@@ -11,39 +10,23 @@ export type EmailMessage = {
   text: string;
 };
 
-export async function sendEmail(env: EmailConfig, message: EmailMessage) {
-  const provider = env.EMAIL_PROVIDER || "console";
+const isLocal = (env: EmailConfig) => new URL(env.BETTER_AUTH_URL).hostname === "localhost";
 
-  if (provider === "console") {
-    // Dev mock: the body contains the OTP, so it is printed as-is.
-    console.log(
-      `[email:console] to=${message.to} subject="${message.subject}"\n${message.text}`,
-    );
+/** Whether this deployment can send email. A local one always can: it prints the message instead. */
+export function canSendEmail(env: EmailConfig): boolean {
+  return Boolean(env.RESEND_API_KEY && env.EMAIL_FROM) || isLocal(env);
+}
+
+export async function sendEmail(env: EmailConfig, message: EmailMessage): Promise<void> {
+  if (!env.RESEND_API_KEY || !env.EMAIL_FROM) {
+    if (!isLocal(env)) throw new Error("Sending email needs RESEND_API_KEY and EMAIL_FROM");
+    console.log(`[email] to=${message.to} subject="${message.subject}"\n${message.text}`);
     return;
   }
-
-  if (provider !== "resend") {
-    throw new Error(`Unknown EMAIL_PROVIDER "${provider}" (expected "console" or "resend")`);
-  }
-  if (!env.RESEND_API_KEY || !env.EMAIL_FROM) {
-    throw new Error("EMAIL_PROVIDER=resend requires RESEND_API_KEY and EMAIL_FROM");
-  }
-
   const response = await fetch("https://api.resend.com/emails", {
     method: "POST",
-    headers: {
-      Authorization: `Bearer ${env.RESEND_API_KEY}`,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({
-      from: env.EMAIL_FROM,
-      to: message.to,
-      subject: message.subject,
-      text: message.text,
-    }),
+    headers: { Authorization: `Bearer ${env.RESEND_API_KEY}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ from: env.EMAIL_FROM, to: message.to, subject: message.subject, text: message.text }),
   });
-
-  if (!response.ok) {
-    throw new Error(`Resend request failed (${response.status}): ${await response.text()}`);
-  }
+  if (!response.ok) throw new Error(`Resend request failed (${response.status}): ${await response.text()}`);
 }

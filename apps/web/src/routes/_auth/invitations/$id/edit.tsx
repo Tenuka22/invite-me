@@ -14,7 +14,7 @@ import { InvitationCard, invitationTitle } from "@/components/invitation-card";
 import { EditorSkeleton } from "@/components/skeletons";
 import { NotFound } from "@/components/not-found";
 import { toast } from "@invite-me/ui/components/toast";
-import { Button, EmptyState, Field, PageHeader, Textarea, TimeField } from "@invite-me/ui/components";
+import { Button, Dialog, DialogContent, EmptyState, Field, PageHeader, Textarea, TimeField } from "@invite-me/ui/components";
 import { cn } from "@invite-me/ui/lib/utils";
 import { BackLink } from "@/components/back-link";
 import { client, orpc } from "@/utils/orpc";
@@ -28,6 +28,8 @@ const AUTOSAVE_MS = 800;
 function CardEditor() {
   const { id } = Route.useParams();
   const invitation = useQuery(orpc.invitations.get.queryOptions({ input: { id } }));
+  /** Raised to start the editor again from the newest saved card. */
+  const [loads, setLoads] = useState(0);
   if (invitation.isError) {
     if (invitation.error instanceof ORPCError && invitation.error.code === "NOT_FOUND") {
       return <NotFound inline title="We can't find that invitation" description="It may have been deleted, or the link is wrong." />;
@@ -42,7 +44,18 @@ function CardEditor() {
     );
   }
   if (!invitation.data) return <EditorSkeleton />;
-  return <Editor key={invitation.data.id} id={id} initial={invitation.data.card} />;
+  return (
+    <Editor
+      key={`${id}-${loads}`}
+      id={id}
+      initial={invitation.data.card}
+      rev={invitation.data.rev}
+      onReload={async () => {
+        await invitation.refetch();
+        setLoads((n) => n + 1);
+      }}
+    />
+  );
 }
 
 type Status = "saved" | "saving" | "invalid" | "failed";
@@ -59,14 +72,29 @@ const RAIL = [
   { id: "rules", label: "Rules" },
 ] as const;
 
-function Editor({ id, initial }: { id: string; initial: Card }) {
+const isConflict = (error: unknown) => error instanceof ORPCError && error.code === "CONFLICT";
+
+function Editor({ id, initial, rev, onReload }: { id: string; initial: Card; rev: number; onReload: () => Promise<void> }) {
   const queryClient = useQueryClient();
   const navigate = useNavigate();
   const [draft, setDraft] = useState<Card>(() => withContactName(initial, initial.name1));
   const [savedKey, setSavedKey] = useState(() => JSON.stringify(cardSchema.safeParse(initial).data ?? initial));
   const [failedKey, setFailedKey] = useState<string | null>(null);
 
-  const save = useMutation(orpc.invitations.save.mutationOptions());
+  /** The version this draft started from. The server refuses a save over a newer one. */
+  const baseRev = useRef<number | undefined>(rev);
+  const inFlight = useRef<Promise<unknown>>(Promise.resolve());
+  const [conflict, setConflict] = useState(false);
+  const [reloading, setReloading] = useState(false);
+  const save = useMutation({
+    mutationFn: (card: Card) => {
+      const request = client.invitations.save({ id, card, rev: baseRev.current }).then((saved) => {
+        baseRev.current = saved.rev;
+      });
+      inFlight.current = request.catch(() => undefined);
+      return request;
+    },
+  });
 
   const parsed = useMemo(() => cardSchema.safeParse(draft), [draft]);
   const errors = useMemo(() => {
@@ -93,10 +121,10 @@ function Editor({ id, initial }: { id: string; initial: Card }) {
 
   // Autosave: wait for a pause in typing, then save the valid draft. Invalid drafts are never sent.
   useEffect(() => {
-    if (!parsed.success || key === null || key === savedKey || key === failedKey || save.isPending) return;
+    if (!parsed.success || key === null || key === savedKey || key === failedKey || save.isPending || conflict) return;
     const timer = setTimeout(() => {
       save.mutate(
-        { id, card: parsed.data },
+        parsed.data,
         {
           onSuccess: () => {
             setSavedKey(key);
@@ -104,6 +132,7 @@ function Editor({ id, initial }: { id: string; initial: Card }) {
             void queryClient.invalidateQueries({ queryKey: orpc.invitations.key() });
           },
           onError: (error) => {
+            if (isConflict(error)) return setConflict(true);
             setFailedKey(key);
             toast.error("Could not save card", { description: error.message });
           },
@@ -111,17 +140,20 @@ function Editor({ id, initial }: { id: string; initial: Card }) {
       );
     }, AUTOSAVE_MS);
     return () => clearTimeout(timer);
-  }, [parsed, key, savedKey, failedKey, save.isPending, id, save, queryClient]);
+  }, [parsed, key, savedKey, failedKey, save.isPending, save, conflict, queryClient]);
 
   // Leaving within the pause must not lose the last edits.
-  const latest = useRef({ key, savedKey, card: parsed.success ? parsed.data : null });
-  latest.current = { key, savedKey, card: parsed.success ? parsed.data : null };
+  const latest = useRef({ key, savedKey, conflict, card: parsed.success ? parsed.data : null });
+  latest.current = { key, savedKey, conflict, card: parsed.success ? parsed.data : null };
   useEffect(
     () => () => {
-      const { key: k, savedKey: s, card } = latest.current;
-      if (card && k !== s) {
-        void client.invitations.save({ id, card }).then(() => queryClient.invalidateQueries({ queryKey: orpc.invitations.key() }));
-      }
+      const { key: k, savedKey: s, conflict: clash, card } = latest.current;
+      if (!card || k === s || clash) return;
+      // A save already on its way must land first, or this one would look like a clash with it.
+      void inFlight.current
+        .then(() => client.invitations.save({ id, card, rev: baseRev.current }))
+        .then(() => queryClient.invalidateQueries({ queryKey: orpc.invitations.key() }))
+        .catch((error) => toast.error("Your last change to the card wasn't saved", { description: error instanceof Error ? error.message : undefined }));
     },
     [id, queryClient],
   );
@@ -135,10 +167,12 @@ function Editor({ id, initial }: { id: string; initial: Card }) {
     }
     if (key !== savedKey) {
       try {
-        await save.mutateAsync({ id, card: parsed.data });
+        await inFlight.current;
+        await save.mutateAsync(parsed.data);
         setSavedKey(key!);
         await queryClient.invalidateQueries({ queryKey: orpc.invitations.key() });
       } catch (error) {
+        if (isConflict(error)) return setConflict(true);
         setFailedKey(key);
         toast.error("Could not save card", { description: error instanceof Error ? error.message : undefined });
         return;
@@ -159,6 +193,39 @@ function Editor({ id, initial }: { id: string; initial: Card }) {
 
   return (
     <div>
+      <Dialog open={conflict} onOpenChange={() => undefined}>
+        <DialogContent
+          title="Your partner changed this card"
+          description="It was saved somewhere else while you were editing. Which version do you want to keep?"
+          size="sm"
+          footer={
+            <>
+              <Button
+                variant="secondary"
+                onClick={() => {
+                  // Saving without a version replaces whatever is there.
+                  baseRev.current = undefined;
+                  setConflict(false);
+                }}
+              >
+                Keep mine
+              </Button>
+              <Button
+                loading={reloading}
+                onClick={() => {
+                  setReloading(true);
+                  latest.current.card = null;
+                  void onReload();
+                }}
+              >
+                Use theirs
+              </Button>
+            </>
+          }
+        >
+          <p className="text-text-muted">Keeping yours replaces their changes. Using theirs drops the changes you made since your last save.</p>
+        </DialogContent>
+      </Dialog>
       <PageHeader
         title={names ? invitationTitle(draft) : "Your card"}
         description="Edit the card. Changes save as you type."

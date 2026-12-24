@@ -57,6 +57,7 @@
         "@fontsource/hanken-grotesk": "^5.3.0",
         "@fontsource/italiana": "^5.3.1",
         "@fontsource/jost": "^5.3.1",
+        "@fontsource/noto-serif-sinhala": "^5.3.1",
         "@fontsource/pinyon-script": "^5.3.1",
         "@fontsource/rakkas": "^5.3.1",
         "@fontsource/tenor-sans": "^5.3.1",
@@ -75,6 +76,7 @@
         "better-auth": "catalog:",
         "leaflet": "^1.9.4",
         "lucide-react": "catalog:",
+        "modern-screenshot": "^4.7.0",
         "motion": "^14.14.0",
         "next-themes": "catalog:",
         "react": "catalog:",
@@ -429,6 +431,8 @@
     "@fontsource/italiana": ["@fontsource/italiana@5.3.1", "", {}, "sha512-Mub6ZIrsGVpEl924exhKDbkwGmXPH2C98o6C0ZqoofpGs6BmVdOuCtu2yXlXBpRmDwukkqQjcBLtXphjTpz/Qg=="],
 
     "@fontsource/jost": ["@fontsource/jost@5.3.1", "", {}, "sha512-6UPWMmnf1toSJKwYy/h1bVrUo+ORtkOwlJWwfxQHGpdPc1306UKajSAEAEVU0OKVila82QMdj2Am5ckzkhW+Bw=="],
+
+    "@fontsource/noto-serif-sinhala": ["@fontsource/noto-serif-sinhala@5.3.1", "", {}, "sha512-HRc4VTkOvOb2W5gALOhSDfgewfL+76EOw3KyYud9UJPjwTaZdDCDEvaeSc6kKAT68CgrOacVqip7t04d5Dxt1w=="],
 
     "@fontsource/pinyon-script": ["@fontsource/pinyon-script@5.3.1", "", {}, "sha512-lvUyvf5/mXGIUbzA2qxtnXT2o8scyLDXfpP0Fa3mbLQE0/qwg13KZSW+A2rwMWjSXNOXGbfkfJmMcwpCXuWX1g=="],
 
@@ -1319,6 +1323,8 @@
     "minimatch": ["minimatch@10.2.5", "", { "dependencies": { "brace-expansion": "^5.0.5" } }, "sha512-MULkVLfKGYDFYejP07QOurDLLQpcjk7Fw+7jXS2R2czRQzR56yHRveU5NDJEOviH+hETZKSkIk5c+T23GjFUMg=="],
 
     "minimist": ["minimist@1.2.8", "", {}, "sha512-2yyAR8qBkN3YuheJanUpWC5U3bb5osDywNB8RzDVlDwDHbocAJveqqj1u8+SVD7jkWT4yvsHCpWqqWqAxb0zCA=="],
+
+    "modern-screenshot": ["modern-screenshot@4.7.0", "", {}, "sha512-9YxN+ddPSMMlhylOv25VHzXrl9u67QRxoh7+SEewGtgUw7t6hHTrjptSDJUSne9oG4Xk/h2cwG15nIt4Hc9ujg=="],
 
     "modern-tar": ["modern-tar@0.8.6", "", {}, "sha512-LYSks0tNVqbtez/9OB0YFP6qLRSqkdAxJWOQpVaR67lNTbj2zNLyYpowkRMia5lXLCZKzxwoxkxH2MbbBR2aEg=="],
 

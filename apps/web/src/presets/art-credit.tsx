@@ -1,11 +1,13 @@
 import type { PresetId } from "@invite-me/api/invites/card";
 
+import { useCopy } from "./copy";
+
 type Source = { author: string; url: string };
 
 /** Artwork whose licence asks for the author to be named where it is shown. The full record is each preset's CREDITS.md. */
-const CREDITS: Partial<Record<PresetId, { from: string; sources: readonly Source[]; licence: string; licenceUrl: string }>> = {
+const CREDITS: Partial<Record<PresetId, { from: "creditPaper" | "creditFaces"; sources: readonly Source[]; licence: string; licenceUrl: string }>> = {
   "beira-dusk": {
-    from: "Paper cuts traced from photographs by",
+    from: "creditPaper",
     sources: [
       { author: "Ankur Panchbudhe", url: "https://www.flickr.com/photos/28747587@N00/22760207473" },
       { author: "sergei.gussev", url: "https://www.flickr.com/photos/133200397@N03/32444157377" },
@@ -16,7 +18,7 @@ const CREDITS: Partial<Record<PresetId, { from: string; sources: readonly Source
     licenceUrl: "https://creativecommons.org/licenses/by/2.0/",
   },
   "sanni-tiles": {
-    from: "Faces cut out and recoloured from a photograph by",
+    from: "creditFaces",
     sources: [{ author: "Jerzy Strzelecki", url: "https://commons.wikimedia.org/wiki/File:Ambalangoda-mask2(js).jpg" }],
     licence: "CC BY 3.0",
     licenceUrl: "https://creativecommons.org/licenses/by/3.0/",
@@ -25,14 +27,15 @@ const CREDITS: Partial<Record<PresetId, { from: string; sources: readonly Source
 
 /** Names the people whose work a design is made from. Nothing for designs that owe no credit. */
 export function ArtCredit({ preset, className }: { preset: PresetId; className?: string }) {
+  const { c } = useCopy();
   const credit = CREDITS[preset];
   if (!credit) return null;
   return (
     <p className={className}>
-      {credit.from}{" "}
+      {c[credit.from]}{" "}
       {credit.sources.map((s, i) => (
         <span key={s.url}>
-          {i === 0 ? "" : i === credit.sources.length - 1 ? " and " : ", "}
+          {i === 0 ? "" : i === credit.sources.length - 1 ? c.creditAnd : ", "}
           <a href={s.url} target="_blank" rel="noreferrer" className="underline underline-offset-2">
             {s.author}
           </a>

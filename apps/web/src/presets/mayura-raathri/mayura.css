@@ -7,7 +7,7 @@
   --st-line: #33406b;
   --st-gold: #d9b46a;
   --st-gold-text: #e6c581;
-  --st-font: "Cormorant Garamond", Georgia, serif;
+  --st-font: "Cormorant Garamond", "Noto Serif Sinhala", Georgia, serif;
   --st-map: invert(0.92) hue-rotate(190deg) sepia(0.3) brightness(0.9);
 }
 .sc-mayura {
@@ -40,7 +40,7 @@
 }
 .sc-mayura .sc-names,
 .sc-mayura .sc-poster-names {
-  font-family: Italiana, Georgia, serif;
+  font-family: Italiana, "Noto Serif Sinhala", Georgia, serif;
   font-weight: 400;
   text-transform: uppercase;
 }
@@ -57,7 +57,7 @@
   color: var(--st-gold);
 }
 .sc-mayura .sc-date {
-  font-family: "Tenor Sans", ui-sans-serif, sans-serif;
+  font-family: "Tenor Sans", "Noto Sans Sinhala Variable", ui-sans-serif, sans-serif;
   font-weight: 400;
   font-size: var(--small);
   letter-spacing: 0.08em;

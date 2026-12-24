@@ -1,7 +1,7 @@
-import { and, desc, eq, sql } from "drizzle-orm";
+import { and, desc, eq, isNotNull, or, sql } from "drizzle-orm";
 
 import type { Database } from "@invite-me/db";
-import { client, event, party as partyTable } from "@invite-me/db/schema/invites";
+import { client, event, eventAdmin, party as partyTable } from "@invite-me/db/schema/invites";
 
 import { type Card, DEFAULT_CARD, cardSchema } from "./card";
 import {
@@ -12,10 +12,14 @@ import {
   type Gender,
   InviteError,
   type InvitedAs,
+  type Member,
   type Party,
   type PartyDetails,
   type PartyStatus,
+  RELATIONS,
+  type Relation,
   type RsvpStatus,
+  type Side,
   createParty,
   markShared,
   partyDetails,
@@ -23,6 +27,7 @@ import {
   setRsvp,
   statusOf,
 } from "./party";
+import type { Access } from "./partners";
 import { deriveLinkSecret, randomToken, timingSafeEqual } from "./token";
 
 type PartyRow = typeof partyTable.$inferSelect;
@@ -45,6 +50,10 @@ export type GuestResult = { state: "open"; party: GuestParty; card: Card } | { s
 
 const CLOSED: GuestResult = { state: "closed" };
 
+export function toSide(value: number | null): Side | null {
+  return value === 1 || value === 2 ? value : null;
+}
+
 function toDomain(row: PartyRow): Party {
   return {
     id: row.id,
@@ -56,12 +65,19 @@ function toDomain(row: PartyRow): Party {
     seats: row.seats,
     seatLabel: row.seatLabel,
     rules: row.rules,
+    invitedBy: row.invitedBy,
+    side: toSide(row.side),
+    relation: RELATIONS.includes(row.relation as Relation) ? (row.relation as Relation) : null,
+    married: row.married,
+    members: row.members ? (JSON.parse(row.members) as Member[]) : [],
+    offline: row.offline,
     locale: row.locale,
     shared: row.shared,
     opens: row.opens,
     firstOpenedAt: row.firstOpenedAt?.getTime() ?? null,
     lastOpenedAt: row.lastOpenedAt?.getTime() ?? null,
     rsvp: row.rsvp as RsvpStatus,
+    rsvpBy: row.rsvpBy === "guest" || row.rsvpBy === "host" ? row.rsvpBy : null,
     confirmedSeats: row.confirmedSeats,
     revoked: row.revoked,
   };
@@ -124,15 +140,25 @@ async function loadParty(db: Database, clientId: string, partyId: string): Promi
   return rows[0];
 }
 
-export type InvitationView = { id: string; card: Card; createdAt: number };
+/** `owner` made the invitation. A `partner` was let in by the owner and can do everything but delete it. */
+export type Role = "owner" | "partner";
+
+export type InvitationView = {
+  id: string;
+  card: Card;
+  createdAt: number;
+  role: Role;
+  /** Send it back when saving, so a card someone else changed meanwhile is not overwritten. */
+  rev: number;
+};
 
 function cardOf(row: typeof event.$inferSelect): Card {
   const raw = row.card ? cardSchema.parse(JSON.parse(row.card)) : DEFAULT_CARD;
   return { ...raw, preset: row.preset as Card["preset"] };
 }
 
-function toInvitation(row: typeof event.$inferSelect): InvitationView {
-  return { id: row.id, card: cardOf(row), createdAt: row.createdAt.getTime() };
+function toInvitation(row: typeof event.$inferSelect, role: Role): InvitationView {
+  return { id: row.id, card: cardOf(row), createdAt: row.createdAt.getTime(), role, rev: row.rev };
 }
 
 async function loadEvent(db: Database, clientId: string, eventId: string): Promise<typeof event.$inferSelect> {
@@ -145,14 +171,27 @@ async function loadEvent(db: Database, clientId: string, eventId: string): Promi
   return rows[0];
 }
 
-/** All of a host's invitations, newest first. */
-export async function listInvitations(db: Database, clientId: string): Promise<InvitationView[]> {
-  const rows = await db.select().from(event).where(eq(event.clientId, clientId)).orderBy(desc(event.createdAt));
-  return rows.map(toInvitation);
+/** Every invitation a user manages, their own and those a partner shared, newest first. */
+export async function listInvitations(db: Database, userId: string): Promise<InvitationView[]> {
+  const rows = await db
+    .select({ event, ownerId: client.userId })
+    .from(event)
+    .innerJoin(client, eq(client.id, event.clientId))
+    .leftJoin(eventAdmin, and(eq(eventAdmin.eventId, event.id), eq(eventAdmin.userId, userId)))
+    .where(or(eq(client.userId, userId), isNotNull(eventAdmin.id)))
+    .orderBy(desc(event.createdAt));
+  return rows.map((row) => toInvitation(row.event, row.ownerId === userId ? "owner" : "partner"));
 }
 
-export async function getInvitation(db: Database, clientId: string, eventId: string): Promise<InvitationView> {
-  return toInvitation(await loadEvent(db, clientId, eventId));
+export async function getInvitation(db: Database, { clientId, role }: Access, eventId: string): Promise<InvitationView> {
+  return toInvitation(await loadEvent(db, clientId, eventId), role);
+}
+
+/** A Saturday about six months away: somewhere to start that is never in the past. */
+function startingDate(now = new Date()): string {
+  const day = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 6, now.getUTCDate()));
+  day.setUTCDate(day.getUTCDate() + ((6 - day.getUTCDay() + 7) % 7));
+  return day.toISOString().slice(0, 10);
 }
 
 /** Starts a new invitation from a template's sample content, in the look the host picked while browsing. */
@@ -162,35 +201,39 @@ export async function createInvitation(
   preset: Card["preset"],
   look: Card["look"],
 ): Promise<InvitationView> {
-  const card: Card = { ...DEFAULT_CARD, preset, look };
+  const card: Card = { ...DEFAULT_CARD, date: startingDate(), preset, look };
   const id = randomToken();
   const [row] = await db
     .insert(event)
     .values({ id, clientId, eventType: "wedding", preset, card: JSON.stringify(card) })
     .returning();
   if (!row) throw new InviteError("NOT_FOUND", "Invitation not found");
-  return toInvitation(row);
+  return toInvitation(row, "owner");
 }
 
+/** Saves the card. With `rev`, only if nobody saved since that version was read. */
 export async function saveInvitation(
   db: Database,
-  clientId: string,
+  { clientId, role }: Access,
   eventId: string,
   card: Card,
+  rev?: number,
 ): Promise<InvitationView> {
   const [row] = await db
     .update(event)
-    .set({ card: JSON.stringify(card), preset: card.preset })
-    .where(and(eq(event.id, eventId), eq(event.clientId, clientId)))
+    .set({ card: JSON.stringify(card), preset: card.preset, rev: sql`${event.rev} + 1` })
+    .where(and(eq(event.id, eventId), eq(event.clientId, clientId), rev === undefined ? undefined : eq(event.rev, rev)))
     .returning();
-  if (!row) throw new InviteError("NOT_FOUND", "Invitation not found");
-  return toInvitation(row);
+  if (row) return toInvitation(row, role);
+  await loadEvent(db, clientId, eventId);
+  throw new InviteError("CONFLICT", "Someone else changed this card while you were editing.");
 }
 
-/** Deletes the invitation and its guests. */
+/** Deletes the invitation, its guests and its partners' access. */
 export async function deleteInvitation(db: Database, clientId: string, eventId: string): Promise<void> {
-  // Both deletes in one round trip; the party delete is scoped to the host, so a foreign id removes nothing.
-  const [, removed] = await db.batch([
+  await loadEvent(db, clientId, eventId);
+  const [, , removed] = await db.batch([
+    db.delete(eventAdmin).where(eq(eventAdmin.eventId, eventId)),
     db.delete(partyTable).where(and(eq(partyTable.eventId, eventId), eq(partyTable.clientId, clientId))),
     db.delete(event).where(and(eq(event.id, eventId), eq(event.clientId, clientId))).returning({ id: event.id }),
   ]);
@@ -200,13 +243,15 @@ export async function deleteInvitation(db: Database, clientId: string, eventId: 
 /** The card a guest sees: their invitation's, or for guests from before invitations were separate, the host's first. */
 async function cardForParty(db: Database, clientId: string, party: Party, joined: typeof event.$inferSelect | null): Promise<Card> {
   if (joined) return cardOf(joined);
-  if (party.eventId) return (await getInvitation(db, clientId, party.eventId)).card;
+  if (party.eventId) return cardOf(await loadEvent(db, clientId, party.eventId));
   const first = await db.select().from(event).where(eq(event.clientId, clientId)).orderBy(event.createdAt).limit(1);
   return first[0] ? cardOf(first[0]) : DEFAULT_CARD;
 }
 
-/** D1 takes at most 100 bound values per statement, and one guest uses up to 16. */
-const ROWS_PER_INSERT = 6;
+/** D1 takes at most 100 bound values per statement, and one guest uses up to 23. */
+const ROWS_PER_INSERT = 4;
+
+const storeMembers = (members: readonly Member[]) => (members.length > 0 ? JSON.stringify(members) : null);
 
 /** Adds guests to one invitation: all of them, or none when any is invalid. */
 export async function createPartiesFor(
@@ -251,6 +296,12 @@ function toRow(clientId: string, domain: Party): typeof partyTable.$inferInsert 
     seats: domain.seats,
     seatLabel: domain.seatLabel,
     rules: domain.rules,
+    invitedBy: domain.invitedBy,
+    side: domain.side,
+    relation: domain.relation,
+    married: domain.married,
+    members: storeMembers(domain.members),
+    offline: domain.offline,
     locale: domain.locale,
   };
 }
@@ -287,12 +338,22 @@ async function updateParty(
 }
 
 /** Changes who is invited. Their link and reply stay; a reply for more people than the new seats is lowered to fit. */
-export function editParty(db: Database, key: string, clientId: string, partyId: string, input: PartyDetails): Promise<PartyView> {
+export function editParty(db: Database, key: string, clientId: string, partyId: string, { side, locale, ...input }: PartyDetails & { side?: Side | null; locale?: string }): Promise<PartyView> {
   const details = partyDetails(input);
   return updateParty(db, key, clientId, partyId, {
     ...details,
+    members: storeMembers(details.members),
+    ...(locale === undefined ? {} : { locale }),
+    ...(side === undefined ? {} : { side }),
     confirmedSeats: sql`min(${partyTable.confirmedSeats}, ${details.seats})`,
   });
+}
+
+/** The host records an answer a guest gave in person or by phone, or takes it back with `pending`. */
+export async function recordReply(db: Database, key: string, clientId: string, partyId: string, status: RsvpStatus, headCount?: number): Promise<PartyView> {
+  if (status === "pending") return updateParty(db, key, clientId, partyId, { rsvp: "pending", rsvpBy: null, confirmedSeats: 0 });
+  const { rsvp, rsvpBy, confirmedSeats } = setRsvp(toDomain(await loadParty(db, clientId, partyId)), status, headCount, "host");
+  return updateParty(db, key, clientId, partyId, { rsvp, rsvpBy, confirmedSeats });
 }
 
 /** Removes a guest and their reply. Their link stops working. */
@@ -354,6 +415,7 @@ async function persistGuestState(db: Database, clientId: string, next: Party): P
       firstOpenedAt: next.firstOpenedAt === null ? null : new Date(next.firstOpenedAt),
       lastOpenedAt: next.lastOpenedAt === null ? null : new Date(next.lastOpenedAt),
       rsvp: next.rsvp,
+      rsvpBy: next.rsvpBy,
       confirmedSeats: next.confirmedSeats,
     })
     .where(and(eq(partyTable.id, next.id), eq(partyTable.clientId, clientId)));

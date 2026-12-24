@@ -11,7 +11,7 @@ export function invitationTitle(card: Card) {
   return `${titleCase(card.name1)} & ${titleCase(card.name2)}`;
 }
 
-function titleCase(text: string) {
+export function titleCase(text: string) {
   return text.toLowerCase().replace(/(^|\s)\S/g, (c) => c.toUpperCase());
 }
 

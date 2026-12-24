@@ -6,7 +6,7 @@
 .tone-poppy-plum,
 .tone-poppy-leaf,
 .tone-poppy-ink {
-  --st-font: "Cormorant Garamond", Georgia, serif;
+  --st-font: "Cormorant Garamond", "Noto Serif Sinhala", Georgia, serif;
   --st-on-accent: color-mix(in oklab, var(--pp-paper) 40%, white);
   --st-accent: var(--pp-text);
   --st-gold: var(--pp-art);
@@ -81,7 +81,7 @@
     var(--pp-table);
   background-blend-mode: normal, normal, normal, hard-light, normal;
   color: var(--pp-text);
-  font-family: "Hanken Grotesk", ui-sans-serif, system-ui, sans-serif;
+  font-family: "Hanken Grotesk", "Noto Sans Sinhala Variable", ui-sans-serif, system-ui, sans-serif;
   font-weight: 500;
 }
 .pp[data-lite] {
@@ -211,8 +211,7 @@
 .pp-lip {
   filter: drop-shadow(1.2px 1.5px 0 rgb(255 255 255 / 0.9)) drop-shadow(-1.2px -1px 0 color-mix(in oklab, var(--pp-paper) 88%, rgb(var(--pp-shadow))));
 }
-.pp-lip::before {
-  content: "";
+.pp-lip > span {
   position: absolute;
   inset: 0;
   background: var(--pp-paper);
@@ -372,7 +371,7 @@
 .pp-names,
 .pp-date {
   margin: 0;
-  font-family: "Cormorant Garamond", Georgia, serif;
+  font-family: "Cormorant Garamond", "Noto Serif Sinhala", Georgia, serif;
   font-weight: 600;
   font-feature-settings: "lnum";
   font-variant-numeric: lining-nums;
@@ -392,7 +391,7 @@
 }
 .pp-join {
   margin-block: 0.1em 0.3em;
-  font-family: "Hanken Grotesk", ui-sans-serif, system-ui, sans-serif;
+  font-family: "Hanken Grotesk", "Noto Sans Sinhala Variable", ui-sans-serif, system-ui, sans-serif;
   font-size: var(--body);
   font-weight: 600;
   line-height: 1.2;
@@ -811,7 +810,7 @@
   gap: 4cqw;
   text-align: center;
   text-transform: uppercase;
-  font-family: "Cormorant Garamond", Georgia, serif;
+  font-family: "Cormorant Garamond", "Noto Serif Sinhala", Georgia, serif;
   font-weight: 600;
   font-variant-numeric: lining-nums;
   text-shadow:

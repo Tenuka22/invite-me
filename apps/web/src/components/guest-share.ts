@@ -8,11 +8,15 @@ export function guestLink(party: Pick<PartyView, "guestPath">) {
   return `${window.location.origin}${party.guestPath}`;
 }
 
-export function shareText(party: Pick<PartyView, "displayName">, link: string) {
+type Greeted = Pick<PartyView, "displayName" | "locale">;
+
+/** The message sent with a link, in the language of that guest's card. */
+export function shareText(party: Greeted, link: string) {
+  if (party.locale === "si") return `ආදරණීය ${party.displayName}, අපගේ විවාහ මංගල්‍යයට ඔබට ආදරයෙන් ආරාධනා කරමු. ඔබගේ ආරාධනා පත: ${link}`;
   return `Dear ${party.displayName}, you are invited. Your private invitation: ${link}`;
 }
 
-export function whatsappUrl(party: Pick<PartyView, "displayName">, link: string) {
+export function whatsappUrl(party: Greeted, link: string) {
   return `https://wa.me/?text=${encodeURIComponent(shareText(party, link))}`;
 }
 
@@ -41,7 +45,7 @@ export function useGuestShare(eventId: string) {
   async function share(party: PartyView) {
     const link = guestLink(party);
     try {
-      await navigator.share({ title: "Invitation", text: shareText(party, link), url: link });
+      await navigator.share({ title: party.locale === "si" ? "ආරාධනා පත" : "Invitation", text: shareText(party, link), url: link });
       noteShared(party);
     } catch (error) {
       // Closing the share sheet is not an error.

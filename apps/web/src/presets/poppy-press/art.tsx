@@ -17,7 +17,7 @@ import "@fontsource/hanken-grotesk/latin-500.css";
 import "@fontsource/hanken-grotesk/latin-ext-500.css";
 import "@fontsource/hanken-grotesk/latin-600.css";
 import "@fontsource/hanken-grotesk/latin-ext-600.css";
-import { cardDateParts, formatTime, hostBlock, joinPlace } from "@invite-me/api/invites/card";
+import { joinPlace } from "@invite-me/api/invites/card";
 import {
   type CSSProperties,
   Fragment,
@@ -30,6 +30,7 @@ import {
 } from "react";
 
 import { useFit } from "../fit";
+import { datePartsFor, formatTimeFor, hostsFor, langOf, nameUnits, useCopy } from "../copy";
 import { calm, useJustSaidYes } from "../guest-kit";
 import { Invited } from "../invited";
 import { GuestStage } from "../stage";
@@ -40,7 +41,7 @@ import "./poppy.css";
 import { useTip } from "./tip";
 import { wavePath } from "./wave";
 
-const NAME_FONT = '600 100px "Cormorant Garamond"';
+const NAME_FONT = '600 100px "Cormorant Garamond", "Noto Serif Sinhala"';
 /** Matches `letter-spacing` of `.pp-name`, in em. */
 const NAME_TRACKING = 0.01;
 /** Names that together are shorter than this, in em, share one line on a phone held sideways. */
@@ -52,12 +53,6 @@ const STEMS = {
   c: "M100 0C74 40 40 72 0 100",
 };
 
-function salutation(name: string, age: string | null) {
-  if (age === "teen") return `Hi ${name},`;
-  if (age === "elder") return `Respected ${name},`;
-  return `Dear ${name},`;
-}
-
 /**
  * Widths in em, measured in the real face: the widest word of either name, so CSS can set both names
  * as large as the sheet allows, and each whole name, so a poppy can tuck in behind the last letter.
@@ -66,9 +61,9 @@ function useNameWidths(name1: string, name2: string) {
   const [em, setEm] = useState(() => {
     const words = `${name1} ${name2}`.split(/\s+/);
     return {
-      widest: Math.max(...words.map((w) => w.length)) * 0.7,
-      first: name1.length * 0.7,
-      second: name2.length * 0.7,
+      widest: Math.max(...words.map(nameUnits)) * 0.7,
+      first: nameUnits(name1) * 0.7,
+      second: nameUnits(name2) * 0.7,
     };
   });
   useLayoutEffect(() => {
@@ -78,7 +73,7 @@ function useNameWidths(name1: string, name2: string) {
       if (!pen || !live) return;
       pen.font = NAME_FONT;
       const width = (text: string) =>
-        pen.measureText(text.toUpperCase()).width / 100 + text.length * NAME_TRACKING;
+        pen.measureText(text.toUpperCase()).width / 100 + (langOf(text) ? 0 : text.length * NAME_TRACKING);
       setEm({
         widest: Math.max(...`${name1} ${name2}`.split(/\s+/).map(width)),
         first: width(name1),
@@ -86,7 +81,7 @@ function useNameWidths(name1: string, name2: string) {
       });
     };
     measure();
-    void document.fonts.load(NAME_FONT).then(measure);
+    void document.fonts.load(NAME_FONT, `${name1}${name2}`).then(measure);
     return () => {
       live = false;
     };
@@ -198,14 +193,16 @@ function PressFilter({ id, depth }: { id: string; depth: number }) {
 export function PoppyGuestPage(props: GuestPageProps) {
   const { card, party, lite = false, print = false } = props;
   const look = resolveLook(card.look);
-  const host = hostBlock(card);
-  const date = cardDateParts(card.date);
+  const { locale, c } = useCopy();
+  const host = hostsFor(card, locale);
+  const date = datePartsFor(card.date, locale);
   const [yyyy, mm, dd] = card.date.split("-");
-  const from = formatTime(card.timeFrom);
-  const to = formatTime(card.timeTo);
+  const from = formatTimeFor(card.timeFrom, locale);
+  const to = formatTimeFor(card.timeTo, locale);
+  const [between, end] = c.range(from, to);
   const place = joinPlace(card.venueName, card.city);
   const rules = [card.rules, party.rules].filter(Boolean);
-  const request = calm(`${host.request} ${host.occasion}`, "sentence");
+  const request = calm(host.lines, "sentence");
   const root = useRef<HTMLElement>(null);
   const sheet = useRef<HTMLDivElement>(null);
   const ids = useId();
@@ -220,6 +217,7 @@ export function PoppyGuestPage(props: GuestPageProps) {
     party.rules,
     lite,
     em,
+    locale,
   ]);
   useTip(sheet, live);
   useEffect(() => {
@@ -254,7 +252,7 @@ export function PoppyGuestPage(props: GuestPageProps) {
         data-print={print || undefined}
         data-lite={lite || undefined}
         data-ready={outline || print ? "" : undefined}
-        aria-label={party.displayName ? `Invitation for ${party.displayName}` : "Invitation"}
+        aria-label={party.displayName ? c.invitationFor(party.displayName) : c.invitation}
       >
         {live ? <div className="pp-sun" aria-hidden /> : null}
         {print ? null : (
@@ -317,7 +315,7 @@ export function PoppyGuestPage(props: GuestPageProps) {
                   {party.displayName || host.hosts.length ? (
                     <div className="pp-from">
                       {party.displayName ? (
-                        <p className="pp-hello">{salutation(party.displayName, party.ageGroup)}</p>
+                        <p className="pp-hello">{c.greet(party.displayName, party.ageGroup)}</p>
                       ) : null}
                       {host.hosts.length ? (
                         <p className="pp-hosts">
@@ -329,7 +327,7 @@ export function PoppyGuestPage(props: GuestPageProps) {
                                     {calm(host.connector, "sentence")}{" "}
                                   </span>
                                 ) : null}
-                                <span>{calm(name, "names")}</span>
+                                <span lang={langOf(name)}>{calm(name, "names")}</span>
                               </span>{" "}
                             </Fragment>
                           ))}
@@ -352,9 +350,9 @@ export function PoppyGuestPage(props: GuestPageProps) {
                     className="pp-names"
                     style={print ? undefined : { filter: `url(#${ids}press)` }}
                   >
-                    <span className="pp-name">{card.name1}</span>
-                    <span className="pp-join">and</span>
-                    <span className="pp-name">{card.name2}</span>
+                    <span className="pp-name" lang={langOf(card.name1)}>{card.name1}</span>
+                    <span className="pp-join">{c.nameJoin}</span>
+                    <span className="pp-name" lang={langOf(card.name2)}>{card.name2}</span>
                   </h1>
                   {flower("b")}
                 </div>
@@ -370,8 +368,7 @@ export function PoppyGuestPage(props: GuestPageProps) {
                     <span className="pp-unit">{date.weekday}</span>{" "}
                     {from ? (
                       <span className="pp-unit">
-                        at {from}
-                        {to ? ` to ${to}` : ""}
+                        {to ? `${locale === "en" ? "at " : ""}${from}${between}${to}${end}` : locale === "en" ? `at ${from}` : `${from}ට`}
                       </span>
                     ) : null}
                   </p>
@@ -380,9 +377,7 @@ export function PoppyGuestPage(props: GuestPageProps) {
                     <ul className="pp-soft pp-events" data-fit-optional>
                       {card.subEvents.map((event, i) => (
                         <li key={i}>
-                          {[calm(event.label, "names"), formatTime(event.time)]
-                            .filter(Boolean)
-                            .join(" at ")}
+                          {c.eventAt(calm(event.label, "names"), formatTimeFor(event.time, locale))}
                         </li>
                       ))}
                     </ul>

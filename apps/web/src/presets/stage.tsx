@@ -1,4 +1,4 @@
-import { type Card, cardDateParts, formatTime, tidyText, timeRange } from "@invite-me/api/invites/card";
+import { type Card, tidyText } from "@invite-me/api/invites/card";
 import { Badge } from "@invite-me/ui/components/badge";
 import { AnimatedNumber } from "@invite-me/ui/components/animated-number";
 import { Sheet } from "@invite-me/ui/components/sheet";
@@ -8,36 +8,37 @@ import { CalendarPlus, Check, CircleHelp, Compass, Info, MapPin, Minus, Phone, P
 import { type ReactNode, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 
 import { downloadCalendar, mapsLinkFor } from "./calendar";
+import { CATALOGUE, datePartsFor, formatTimeFor, langOf, type Locale, timeRangeFor, useCopy } from "./copy";
+import { useLeaveReminder } from "./leave-reminder";
 import "./stage.css";
 import { Tour, useFirstVisit } from "./tour";
 import type { GuestPageProps, RsvpAnswer } from "./types";
 import { VenueMap } from "./venue-map";
 
-const BADGE: Record<string, { status: "neutral" | "success" | "warning" | "danger"; label: string }> = {
-  pending: { status: "neutral", label: "No reply yet" },
-  yes: { status: "success", label: "You're coming" },
-  maybe: { status: "warning", label: "Maybe" },
-  no: { status: "danger", label: "Can't come" },
-};
+const TONES: Record<string, "neutral" | "success" | "warning" | "danger"> = { pending: "neutral", yes: "success", maybe: "warning", no: "danger" };
 
 /** Days left, counted up by a rolling number. Computed after mount so server and client agree. */
 function DaysToGo({ iso }: { iso: string }) {
+  const { c } = useCopy();
   const [days, setDays] = useState<number | null>(null);
   useEffect(() => {
     const ms = new Date(`${iso}T00:00:00`).getTime() - Date.now();
     setDays(Number.isFinite(ms) ? Math.ceil(ms / 86_400_000) : null);
   }, [iso]);
-  if (days === null || days < 0) return <p className="stage-big">The celebration is here</p>;
-  if (days === 0) return <p className="stage-big">Today</p>;
+  if (days === null || days < 0) return <p className="stage-big">{c.countdownHere}</p>;
+  if (days === 0) return <p className="stage-big">{c.today}</p>;
+  const [before, after] = c.daysToGo(days);
   return (
     <p className="stage-count-down">
-      <AnimatedNumber value={days} /> <span>{days === 1 ? "day" : "days"} to go</span>
+      {before ? <span>{before} </span> : null}
+      <AnimatedNumber value={days} />
+      {after ? <span> {after}</span> : null}
     </p>
   );
 }
 
-async function shareInvitation(card: Card, name: string) {
-  const data = { title: `${card.name1} & ${card.name2}`, text: `${name}, you're invited.`, url: window.location.href };
+async function shareInvitation(card: Card, text: string) {
+  const data = { title: `${card.name1} & ${card.name2}`, text, url: window.location.href };
   try {
     if (navigator.share) await navigator.share(data);
     else await navigator.clipboard.writeText(window.location.href);
@@ -46,24 +47,11 @@ async function shareInvitation(card: Card, name: string) {
   }
 }
 
-const ANSWERS: { status: RsvpAnswer; label: string; icon: typeof Check }[] = [
-  { status: "yes", label: "Yes, we'll come", icon: Check },
-  { status: "maybe", label: "Not sure yet", icon: CircleHelp },
-  { status: "no", label: "Can't make it", icon: X },
+const ANSWERS: { status: RsvpAnswer; icon: typeof Check }[] = [
+  { status: "yes", icon: Check },
+  { status: "maybe", icon: CircleHelp },
+  { status: "no", icon: X },
 ];
-
-const CONFIRMED: Record<string, { title: string; detail: string }> = {
-  yes: { title: "You're coming", detail: "We can't wait to celebrate with you." },
-  maybe: { title: "Maybe", detail: "Please tell us when you know." },
-  no: { title: "Not coming", detail: "You'll be missed. Thank you for letting us know." },
-};
-
-const CTA: Record<string, string> = {
-  pending: "Will you attend?",
-  yes: "Coming · Change",
-  maybe: "Maybe · Change",
-  no: "Not coming · Change",
-};
 
 function titleCase(text: string) {
   return text.toLowerCase().replace(/(^|\s)\S/g, (c) => c.toUpperCase());
@@ -97,15 +85,23 @@ export function GuestStage({
   infoExtra,
   corner,
   answerError,
+  latestAnswer,
 }: StageProps) {
   const [rsvpOpen, setRsvpOpen] = useState(false);
+  /** The reply sheet was opened by the reminder. It stays set while the sheet closes, so its words do not change on the way out. */
+  const [leaving, setLeaving] = useState(false);
   const [infoOpen, setInfoOpen] = useState(false);
+  const asking = leaving && answer === "pending";
   const [headCount, setHeadCount] = useState(party.seats);
   const first = useFirstVisit(!lite);
   const [touring, setTouring] = useState(false);
   const [changing, setChanging] = useState(false);
   const [savedHead, setSavedHead] = useState<number | null>(null);
-  const date = cardDateParts(card.date);
+  const { locale, setLocale, c } = useCopy();
+  const date = datePartsFor(card.date, locale);
+  const reply = answer === "yes" || answer === "maybe" || answer === "no" ? answer : null;
+  const confirmed = reply ? c.confirmed[reply] : null;
+  const other: Locale = locale === "en" ? "si" : "en";
   const barRef = useRef<HTMLDivElement>(null);
 
   // The guide opens itself once for a new guest, after the card has drawn in.
@@ -119,6 +115,20 @@ export function GuestStage({
     setTouring(false);
     first.markSeen();
   }, [first]);
+
+  useLeaveReminder({
+    latestAnswer: lite ? undefined : latestAnswer,
+    waiting: answer === "pending" && pending === undefined,
+    sheetOpen: rsvpOpen || infoOpen,
+    ask: () => {
+      setLeaving(true);
+      setRsvpOpen(true);
+    },
+    closeSheets: () => {
+      setRsvpOpen(false);
+      setInfoOpen(false);
+    },
+  });
 
   // Publish the bar's height so the shared toaster sits above it, as the host shell does; the scrolling stage pads its bottom by the same height.
   useLayoutEffect(() => {
@@ -141,7 +151,7 @@ export function GuestStage({
   }, []);
 
   return (
-    <div className={`stage ${toneClass} ${lite ? "is-lite" : ""}`}>
+    <div className={`stage ${toneClass} ${lite ? "is-lite" : ""}`} lang={locale} data-leaving={(rsvpOpen && leaving) || undefined}>
       <div className="stage-art" data-tour="card">
         {children}
       </div>
@@ -149,52 +159,77 @@ export function GuestStage({
 
       <div className="stage-bar" hidden={lite} ref={barRef}>
         {touring ? <Tour onDone={finishTour} /> : null}
-        <button type="button" className="stage-cta" data-tour="rsvp" onClick={() => setRsvpOpen(true)}>
-          {CTA[answer] ?? CTA.pending}
+        <button type="button" className="stage-more stage-lang" lang={other} aria-label={CATALOGUE[other].switchName} onClick={() => setLocale(other)}>
+          {CATALOGUE[other].switchShort}
         </button>
-        <button type="button" className="stage-more" data-tour="more" aria-label="More information" onClick={() => setInfoOpen(true)}>
+        <button
+          type="button"
+          className="stage-cta"
+          data-tour="rsvp"
+          onClick={() => {
+            setLeaving(false);
+            setRsvpOpen(true);
+          }}
+        >
+          {c.cta[reply ?? "pending"]}
+        </button>
+        <button type="button" className="stage-more" data-tour="more" aria-label={c.moreInfo} onClick={() => setInfoOpen(true)}>
           <Info className="size-6" aria-hidden />
         </button>
       </div>
 
-      <Sheet open={rsvpOpen} onOpenChange={setRsvpOpen} title="Will you attend?" className={`stage-sheet ${toneClass}`}>
+      <Sheet
+        open={rsvpOpen}
+        onOpenChange={setRsvpOpen}
+        title={asking ? c.beforeYouGo : c.willAttend}
+        closeLabel={c.close}
+        className={`stage-sheet ${toneClass} ${asking ? "is-leaving" : ""}`}
+      >
         <div className="stage-sheet-body">
+          {asking ? (
+            <p className="stage-ask">
+              <b lang={langOf(card.name1 + card.name2)}>
+                {titleCase(tidyText(card.name1))} &amp; {titleCase(tidyText(card.name2))}
+              </b>{" "}
+              {c.wouldLove}
+            </p>
+          ) : null}
           <p role="status" aria-live="polite" className="sr-only">
-            {CONFIRMED[answer] ? `${CONFIRMED[answer].title}. ${CONFIRMED[answer].detail}` : ""}
+            {confirmed ? `${confirmed.title}. ${confirmed.detail}` : ""}
           </p>
-          {CONFIRMED[answer] ? (
+          {confirmed ? (
             <div className="stage-confirm">
               <span className="stage-confirm-icon">
                 <Check className="size-6" aria-hidden />
               </span>
               <div>
                 <p className="stage-confirm-title">
-                  {CONFIRMED[answer].title}
-                  {answer === "yes" && savedHead !== null ? ` · ${savedHead} of ${party.seats}` : ""}
+                  {confirmed.title}
+                  {answer === "yes" && savedHead !== null ? ` · ${c.confirmedCount(savedHead, party.seats)}` : ""}
                 </p>
-                <p className="stage-confirm-detail">{CONFIRMED[answer].detail}</p>
+                <p className="stage-confirm-detail">{confirmed.detail}</p>
               </div>
             </div>
           ) : null}
           {answer === "pending" || changing || pending !== undefined ? (
             <>
               {party.seats > 1 ? (
-                <div className="stage-count" role="group" aria-label="How many of you are coming">
-                  <span className="stage-label">Coming</span>
-                  <button type="button" className="stage-round" aria-label="One fewer" disabled={headCount <= 1} onClick={() => setHeadCount((n) => Math.max(1, n - 1))}>
+                <div className="stage-count" role="group" aria-label={c.howMany}>
+                  <span className="stage-label">{c.countBefore(party.seats)}</span>
+                  <button type="button" className="stage-round" aria-label={c.oneFewer} disabled={headCount <= 1} onClick={() => setHeadCount((n) => Math.max(1, n - 1))}>
                     <Minus className="size-5" aria-hidden />
                   </button>
                   <output key={headCount} aria-live="polite">
                     {headCount}
                   </output>
-                  <button type="button" className="stage-round" aria-label="One more" disabled={headCount >= party.seats} onClick={() => setHeadCount((n) => Math.min(party.seats, n + 1))}>
+                  <button type="button" className="stage-round" aria-label={c.oneMore} disabled={headCount >= party.seats} onClick={() => setHeadCount((n) => Math.min(party.seats, n + 1))}>
                     <Plus className="size-5" aria-hidden />
                   </button>
-                  <span className="stage-label">of {party.seats}</span>
+                  <span className="stage-label">{c.countAfter(party.seats)}</span>
                 </div>
               ) : null}
               <div className="stage-answers">
-                {ANSWERS.map(({ status, label, icon: Icon }) => (
+                {ANSWERS.map(({ status, icon: Icon }) => (
                   <button
                     key={status}
                     type="button"
@@ -208,54 +243,59 @@ export function GuestStage({
                       onAnswer(status, headCount);
                     }}
                   >
-                    {pending === status ? "Saving" : <><Icon className="size-5" strokeWidth={1.75} aria-hidden />{label}</>}
+                    {pending === status ? c.saving : <><Icon className="size-5" strokeWidth={1.75} aria-hidden />{c.answer[status]}</>}
                   </button>
                 ))}
               </div>
+              {asking ? (
+                <button type="button" className="stage-later" onClick={() => setRsvpOpen(false)}>
+                  {c.notNow}
+                </button>
+              ) : null}
             </>
           ) : (
             <button type="button" className="stage-action" onClick={() => setChanging(true)}>
-              Change answer
+              {c.changeAnswer}
             </button>
           )}
           {answerError ? (
             <p className="stage-error" role="alert">
-              {answerError}
+              {c.replyFailed(answerError)}
             </p>
           ) : null}
         </div>
       </Sheet>
 
-      <Sheet open={infoOpen} onOpenChange={setInfoOpen} snapPoints={[0.7, 0.95]} title="The details" className={`stage-sheet ${toneClass}`}>
+      <Sheet open={infoOpen} onOpenChange={setInfoOpen} snapPoints={[0.7, 0.95]} title={c.theDetails} closeLabel={c.close} className={`stage-sheet ${toneClass}`}>
         <div className="stage-sheet-body">
           <header className="stage-head">
             <DaysToGo iso={card.date} />
-            <Badge tone={BADGE[answer]?.status ?? "neutral"}>
-              {BADGE[answer]?.label ?? "No reply yet"}
+            <Badge tone={TONES[reply ?? "pending"]!}>
+              {c.badge[reply ?? "pending"]}
             </Badge>
           </header>
 
           <Tabs defaultValue="details">
-            <TabsList variant="segmented" aria-label="Invitation details" className="w-full [&_[role=tab]]:flex-1 [&_[role=tab]]:justify-center">
-              <Tab value="details">Details</Tab>
-              <Tab value="schedule">Schedule</Tab>
-              <Tab value="contact">Contact</Tab>
+            <TabsList variant="segmented" aria-label={c.theDetails} className="w-full [&_[role=tab]]:flex-1 [&_[role=tab]]:justify-center">
+              <Tab value="details">{c.tabs.details}</Tab>
+              <Tab value="schedule">{c.tabs.schedule}</Tab>
+              <Tab value="contact">{c.tabs.contact}</Tab>
             </TabsList>
 
             <TabsPanel value="details">
               <div className="stage-tab">
                 <section className="stage-block">
-                  <p className="stage-label">When</p>
+                  <p className="stage-label">{c.when}</p>
                   <p className="stage-big">
                     {titleCase(date.weekday)}, <span style={{ whiteSpace: "nowrap" }}>{date.day} {titleCase(date.month)} {date.year}</span>
                   </p>
-                  {timeRange(card) ? <p>{timeRange(card)}</p> : null}
+                  {timeRangeFor(card, locale) ? <p>{timeRangeFor(card, locale)}</p> : null}
                 </section>
                 <section className="stage-block">
                   {card.venueName.trim() || card.city.trim() ? (
                     <>
-                      <p className="stage-label">Where</p>
-                      {tidyText(card.venueName) ? <p className="stage-big">{titleCase(tidyText(card.venueName))}</p> : null}
+                      <p className="stage-label">{c.where}</p>
+                      {tidyText(card.venueName) ? <p className="stage-big" lang={langOf(card.venueName)}>{titleCase(tidyText(card.venueName))}</p> : null}
                       {tidyText(card.city) ? <p className="stage-muted">{titleCase(tidyText(card.city))}</p> : null}
                     </>
                   ) : null}
@@ -265,11 +305,11 @@ export function GuestStage({
                   <div className="stage-actions">
                     {mapsLinkFor(card) ? (
                       <a className="stage-action is-primary" href={mapsLinkFor(card)} target="_blank" rel="noopener noreferrer">
-                        <MapPin className="size-5" aria-hidden /> Open in Google Maps
+                        <MapPin className="size-5" aria-hidden /> {c.openMaps}
                       </a>
                     ) : null}
-                    <button type="button" className="stage-action" onClick={() => downloadCalendar(card)}>
-                      <CalendarPlus className="size-5" aria-hidden /> Add to calendar
+                    <button type="button" className="stage-action" onClick={() => downloadCalendar(card, [timeRangeFor(card, locale), card.rules].filter(Boolean).join("\n"))}>
+                      <CalendarPlus className="size-5" aria-hidden /> {c.addCalendar}
                     </button>
                   </div>
                 </section>
@@ -277,7 +317,7 @@ export function GuestStage({
                   <section className="stage-block">
                     {party.seatLabel ? (
                       <p>
-                        <span className="stage-label">Your seat</span>
+                        <span className="stage-label">{c.yourSeat}</span>
                         <br />
                         {party.seatLabel}
                       </p>
@@ -293,20 +333,20 @@ export function GuestStage({
               <ol className="stage-tab stage-timeline">
                 {card.subEvents.map((s, i) => (
                   <li key={i}>
-                    <time>{formatTime(s.time)}</time>
+                    <time>{formatTimeFor(s.time, locale)}</time>
                     <span>{titleCase(s.label)}</span>
                   </li>
                 ))}
                 {card.timeFrom.trim() ? (
                   <li>
-                    <time>{formatTime(card.timeFrom)}</time>
-                    <span>{card.venueName.trim() ? `Celebration begins at ${titleCase(card.venueName)}` : "Celebration begins"}</span>
+                    <time>{formatTimeFor(card.timeFrom, locale)}</time>
+                    <span>{card.venueName.trim() ? c.beginsAt(titleCase(card.venueName)) : c.begins}</span>
                   </li>
                 ) : null}
                 {card.timeTo.trim() ? (
                   <li>
-                    <time>{formatTime(card.timeTo)}</time>
-                    <span>Celebration ends</span>
+                    <time>{formatTimeFor(card.timeTo, locale)}</time>
+                    <span>{c.ends}</span>
                   </li>
                 ) : null}
               </ol>
@@ -315,19 +355,19 @@ export function GuestStage({
             <TabsPanel value="contact">
               <div className="stage-tab">
                 <section className="stage-block">
-                  <p className="stage-label">Questions about the day</p>
+                  <p className="stage-label">{c.questions}</p>
                   <div className="stage-actions">
-                    {card.rsvpContacts.map((c, i) => (
-                      <a key={i} className="stage-action is-primary" href={`tel:${c.phone.replace(/\s/g, "")}`}>
-                        <Phone className="size-5" aria-hidden /> Call {titleCase(c.name)}
+                    {card.rsvpContacts.map((contact, i) => (
+                      <a key={i} className="stage-action is-primary" href={`tel:${contact.phone.replace(/\s/g, "")}`}>
+                        <Phone className="size-5" aria-hidden /> {c.call(titleCase(contact.name))}
                       </a>
                     ))}
                   </div>
                 </section>
                 {lite ? null : (
                   <div className="stage-actions">
-                    <button type="button" className="stage-action" onClick={() => void shareInvitation(card, party.displayName)}>
-                      <Share2 className="size-5" aria-hidden /> Share this invitation
+                    <button type="button" className="stage-action" onClick={() => void shareInvitation(card, c.shareText(party.displayName))}>
+                      <Share2 className="size-5" aria-hidden /> {c.share}
                     </button>
                     {infoExtra}
                     <button type="button"
@@ -337,7 +377,7 @@ export function GuestStage({
                         setTouring(true);
                       }}
                     >
-                      <Compass className="size-5" aria-hidden /> Show me around again
+                      <Compass className="size-5" aria-hidden /> {c.showAround}
                     </button>
                   </div>
                 )}

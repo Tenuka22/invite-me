@@ -1,0 +1,124 @@
+/* Sinhala: faces that suit each design, and room for the signs above and below each letter.
+   Every face declares its unicode range, so it downloads only when Sinhala is on screen. */
+@import "@fontsource/noto-serif-sinhala/600.css";
+@import "@fontsource/noto-serif-sinhala/700.css";
+@import "@fontsource/abhaya-libre/500.css";
+@import "@fontsource/abhaya-libre/700.css";
+@import "@fontsource/abhaya-libre/800.css";
+@import "@fontsource/gemunu-libre/sinhala-800.css";
+
+/* No tracking and no capitals: both break Sinhala letter shapes. */
+.stage :lang(si),
+.stage:lang(si) *,
+.stage-sheet:lang(si) *,
+html:lang(si) .stage-sheet * {
+  letter-spacing: 0 !important;
+  text-transform: none !important;
+}
+
+/* Names set tight for Latin need their height back. */
+.stage :is(h1, .pp-name)[lang="si"],
+.stage h1 [lang="si"],
+.stage [lang="si"].pp-name {
+  line-height: 1.3;
+}
+/* Running lines. */
+.stage:lang(si) .stage-art :is(p, li),
+html:lang(si) .stage-sheet-body {
+  line-height: 1.55;
+}
+.stage:lang(si) .stage-art :is(.ga-host, .ga-venue, .pd-host, .pd-venue, .bd-date, .cp-day, .st-day span) {
+  line-height: 1.4;
+}
+.stage:lang(si) .stage-art :is(.cp-hosts, .pp-unit, .pp-join) {
+  line-height: 1.45;
+}
+
+/* Poppy Press is the fullest sheet: its lines stand closer and the date a size down. */
+.stage:lang(si) .stage-art .pp-text :is(p, li) {
+  line-height: 1.35;
+}
+.stage:lang(si) .pp-text {
+  gap: calc(var(--fit, 1) * 1.2cqh);
+}
+/* Sinhala's taller lines must start clear of the first poppy. */
+@container stage (max-aspect-ratio: 5/4) and (min-height: 45.01rem) {
+  .stage:lang(si) .pp-text {
+    padding-top: 22.5cqh;
+  }
+}
+.stage:lang(si) .pp-date {
+  font-size: calc(var(--fit, 1) * min(15cqw, 7cqh));
+}
+
+/* Beira Dusk gives a little of the lake to the words. */
+.stage:lang(si) .stage-art .bd p {
+  line-height: 1.35;
+}
+.stage:lang(si) .bd-date {
+  font-size: max(calc(var(--b-floor, 0px) / var(--fit, 1)), calc(var(--u) * 21));
+}
+@media (max-height: 45rem) and (orientation: portrait) {
+  .stage:lang(si) .bd .bd-view {
+    min-height: calc(var(--u) * 130);
+    flex-basis: calc(var(--u) * 180);
+  }
+}
+
+/* Palace Doors: longer lines of wording, so the couple stay large over them. */
+.stage:lang(si) .stage-art .pd p {
+  line-height: 1.3;
+}
+.stage:lang(si) .pd-request {
+  width: 25em;
+  margin-top: 0.2em;
+}
+.stage:lang(si) .pd-names {
+  zoom: max(var(--fit, 1), 0.82);
+}
+@container stage (min-aspect-ratio: 5/4) {
+  .stage:lang(si) .pd-names {
+    zoom: 1;
+  }
+}
+.stage:lang(si) .cp-request {
+  font-size: max(calc(var(--t-floor, 0px) * 1.07 / var(--fit, 1)), calc(var(--u) * 1.6));
+}
+
+/* Sinhala wording runs a line or two longer: the lake and the hall give it that height. */
+.stage:lang(si) .bd[data-age="elder"] .bd-view {
+  min-height: calc(var(--u) * 110);
+  flex-basis: calc(var(--u) * 170);
+}
+@container stage (max-aspect-ratio: 5/4) {
+  .stage:lang(si) .pd-view {
+    min-height: calc(var(--u) * 120);
+  }
+}
+
+/* Sanni Tiles: a shallower wall round the words, so the invitation sentence still shows. */
+.stage:lang(si) .st-head {
+  padding-block: calc(var(--u) * 8) calc(var(--u) * 14);
+}
+.stage:lang(si) .st-say {
+  gap: calc(var(--u) * 6);
+}
+.stage:lang(si) .stage-art .st p {
+  line-height: 1.3;
+}
+
+/* The painted designs: the scene keeps its height, so the lines stand closer. */
+.stage:lang(si) .stage-art .sc p {
+  line-height: 1.3;
+}
+
+/* The language button, the other half of the pair with the info button. */
+.stage .stage-lang {
+  grid-column: 1;
+  justify-self: end;
+  font-family: system-ui, sans-serif;
+  font-size: 1rem;
+}
+html:lang(si) .stage-sheet {
+  --font-sans: "Noto Sans Sinhala Variable", "Poppins", ui-sans-serif, system-ui, sans-serif;
+}

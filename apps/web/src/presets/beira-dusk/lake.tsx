@@ -1,5 +1,6 @@
 import { type CSSProperties, type MouseEvent, type RefObject, useEffect, useRef, useState } from "react";
 
+import { useCopy } from "../copy";
 import { Lake, Lamp } from "./scene";
 
 type Floating = { id: number; x: number; y: number };
@@ -97,6 +98,7 @@ export function LakeView({ root, yes, still }: { root: RefObject<HTMLElement | n
   useParallax(root, still);
   useGlide(view, still);
 
+  const { c } = useCopy();
   const float = (e: MouseEvent<HTMLButtonElement>) => {
     const r = e.currentTarget.getBoundingClientRect();
     // A key press has no place of its own, so the lamp goes somewhere along the water.
@@ -123,7 +125,7 @@ export function LakeView({ root, yes, still }: { root: RefObject<HTMLElement | n
           ))}
         </div>
       </Lake>
-      {still ? null : <button type="button" className="bd-tap" aria-label="Float a lamp on the lake" title="Tap the water to float a lamp" onClick={float} />}
+      {still ? null : <button type="button" className="bd-tap" aria-label={c.floatLamp} title={c.floatLampHint} onClick={float} />}
     </div>
   );
 }

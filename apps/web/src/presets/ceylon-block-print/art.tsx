@@ -1,11 +1,12 @@
 import "@fontsource/eczar/latin-500.css";
 import "@fontsource/eczar/latin-700.css";
 import "@fontsource/rakkas/latin-400.css";
-import { cardDateParts, formatTime, hostBlock, tidyText } from "@invite-me/api/invites/card";
+import { tidyText } from "@invite-me/api/invites/card";
 import { type CSSProperties, useCallback, useEffect, useRef, useState } from "react";
 
 import { mapsLinkFor } from "../calendar";
 import { useFit } from "../fit";
+import { datePartsFor, formatTimeFor, hostsFor, langOf, nameUnits, useCopy } from "../copy";
 import { Invited } from "../invited";
 import { GuestStage } from "../stage";
 import { TimeRange } from "../time-range";
@@ -22,12 +23,6 @@ function calm(text: string, mode: "names" | "sentence") {
   if (line !== line.toUpperCase()) return line;
   const lower = line.toLowerCase();
   return mode === "names" ? lower.replace(/(^|[\s.(-])\p{L}/gu, (c) => c.toUpperCase()) : lower;
-}
-
-function salutation(name: string, age: string | null) {
-  if (age === "teen") return `Hi ${name},`;
-  if (age === "elder") return `Respected ${name},`;
-  return `Dear ${name},`;
 }
 
 /** The bare cloth the words may fill: between the printed birds and the printed border. */
@@ -100,13 +95,14 @@ function press(button: HTMLElement, onPrint: () => void) {
 export function CeylonGuestPage(props: GuestPageProps) {
   const { card, party, lite = false, print = false, answer } = props;
   const look = resolveLook(card.look);
-  const date = cardDateParts(card.date);
-  const host = hostBlock(card);
+  const { locale, c } = useCopy();
+  const host = hostsFor(card, locale);
+  const date = datePartsFor(card.date, locale);
   const names = [calm(card.name1, "names"), calm(card.name2, "names")] as const;
-  const longest = Math.max(...names.flatMap((name, i) => name.split(" ").map((word, k) => word.length + (i === 1 && k === 0 ? 1.6 : 0))));
+  const longest = Math.max(...names.flatMap((name, i) => name.split(" ").map((word, k) => nameUnits(word) + (i === 1 && k === 0 ? 1.6 : 0))));
   const place = [calm(card.venueName, "names"), calm(card.city, "names")].filter(Boolean).join(", ");
   const map = lite ? "" : mapsLinkFor(card);
-  const request = calm(`${host.request} ${host.occasion}`, "sentence");
+  const request = calm(host.lines, "sentence");
 
   // Someone who has already said yes, and a printed sheet, get the finished cloth.
   const [printed, setPrinted] = useState(print || answer === "yes");
@@ -125,7 +121,7 @@ export function CeylonGuestPage(props: GuestPageProps) {
   }, [answer, printed, stamp]);
 
   const root = useRef<HTMLElement>(null);
-  useFit(root, ".cp-intro, .cp-names, .cp-when", limits, [card, party.displayName, party.ageGroup, lite]);
+  useFit(root, ".cp-intro, .cp-names, .cp-when", limits, [card, party.displayName, party.ageGroup, lite, locale]);
 
   return (
     <GuestStage {...props} toneClass={`tone-ceylon-${look.palette}`}>
@@ -134,7 +130,7 @@ export function CeylonGuestPage(props: GuestPageProps) {
         className="cp bp bp-table"
         data-palette={look.palette}
         data-age={party.ageGroup ?? "adult"}
-        aria-label={party.displayName ? `Invitation for ${party.displayName}` : "Invitation"}
+        aria-label={party.displayName ? c.invitationFor(party.displayName) : c.invitation}
       >
         <div className="cp-sheet">
           <Cloth />
@@ -148,8 +144,8 @@ export function CeylonGuestPage(props: GuestPageProps) {
                 className="cp-block bp-block"
                 data-aside={printed}
                 disabled={lite}
-                aria-label="Print the second pair of birds with the block"
-                title="Tap to print"
+                aria-label={c.printBirds}
+                title={c.tapToPrint}
                 onClick={stamp}
               >
                 <Block />
@@ -160,10 +156,10 @@ export function CeylonGuestPage(props: GuestPageProps) {
 
           <div className="cp-words">
             <header className="cp-intro">
-              {party.displayName ? <p className="cp-hello">{salutation(party.displayName, party.ageGroup)}</p> : null}
+              {party.displayName ? <p className="cp-hello">{c.greet(party.displayName, party.ageGroup)}</p> : null}
               {host.hosts.length ? (
                 <p className="cp-hosts">
-                  <span>{calm(host.hosts[0]!, "names")}</span>
+                  <span lang={langOf(host.hosts[0]!)}>{calm(host.hosts[0]!, "names")}</span>
                   {host.hosts[1] ? (
                     <span>
                       <small>{calm(host.connector, "sentence")}</small> {calm(host.hosts[1], "names")}
@@ -177,8 +173,8 @@ export function CeylonGuestPage(props: GuestPageProps) {
             </header>
 
             <h1 className="cp-names bp-worn" style={{ "--len": Math.max(longest, 7) } as CSSProperties}>
-              <span>{names[0]}</span>
-              <span>&amp;&nbsp;{names[1]}</span>
+              <span lang={langOf(names[0])}>{names[0]}</span>
+              <span lang={langOf(names[1])}>&amp;&nbsp;{names[1]}</span>
             </h1>
 
             <div className="cp-when">
@@ -198,7 +194,7 @@ export function CeylonGuestPage(props: GuestPageProps) {
               {place ? (
                 <p>
                   {map ? (
-                    <a href={map} target="_blank" rel="noopener noreferrer" title="Open in Google Maps">
+                    <a href={map} target="_blank" rel="noopener noreferrer" title={c.openMaps}>
                       {place}
                     </a>
                   ) : (
@@ -208,7 +204,7 @@ export function CeylonGuestPage(props: GuestPageProps) {
               ) : null}
               {card.subEvents.slice(0, CARD_EVENTS).map((s, i) => (
                 <p key={i} className="cp-event" data-fit-optional>
-                  {[calm(s.label, "names"), formatTime(s.time)].filter(Boolean).join(" at ")}
+                  {c.eventAt(calm(s.label, "names"), formatTimeFor(s.time, locale))}
                 </p>
               ))}
               <Invited party={party} print={print} />

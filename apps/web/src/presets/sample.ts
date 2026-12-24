@@ -21,6 +21,7 @@ export const NO_GUEST = {
   seats: 0,
   seatLabel: null,
   rules: null,
+  locale: "en",
 } as const;
 
 export const SAMPLE_PARTY = {

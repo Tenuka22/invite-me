@@ -6,7 +6,7 @@ import { PX_PER_MM, SIZES, SheetPreview, encodePrintJob, layoutFor, type PrintPa
 import { PrintSkeleton } from "@/components/skeletons";
 import { toast } from "@invite-me/ui/components/toast";
 import { Button, Dialog, DialogContent, EmptyState, Field, SegmentedControl, Select, Switch } from "@invite-me/ui/components";
-import { ENV } from "@/env.public";
+import { makePrintPdf } from "@/lib/print-pdf";
 import type { GuestPartyView } from "@/presets/types";
 import { orpc } from "@/utils/orpc";
 
@@ -17,7 +17,7 @@ const DIRECTION_OPTIONS = [
 ];
 
 /**
- * Prints the job through a hidden copy of `/print-sheet`, the page the server's PDF is made from.
+ * Prints the job through a hidden copy of `/print-sheet`.
  * The print starts only once that page has drawn every card (`body[data-ready]`), so the artwork
  * and fonts are in place before the browser takes its snapshot of the page.
  */
@@ -99,16 +99,24 @@ export function PrintStudio({ invitationId, guestId, active = true }: { invitati
   const [landscape, setLandscape] = useState(false);
   const [marks, setMarks] = useState(false);
   const [who, setWho] = useState<string>(guestId ?? "blank");
-  const [busy, setBusy] = useState(false);
+  /** The page being drawn for the PDF, or null when none is. */
+  const [page, setPage] = useState<number | null>(null);
   const [printing, setPrinting] = useState(false);
   const printCancel = useRef<AbortController | null>(null);
+  const pdfCancel = useRef<AbortController | null>(null);
 
   useEffect(() => {
     if (active) setWho(guestId ?? "blank");
   }, [active, guestId]);
 
-  // Leaving the page (or closing the dialog) cancels a print that is still drawing.
-  useEffect(() => () => printCancel.current?.abort(), []);
+  // Leaving the page (or closing the dialog) cancels a print or a PDF that is still drawing.
+  useEffect(
+    () => () => {
+      printCancel.current?.abort();
+      pdfCancel.current?.abort();
+    },
+    [],
+  );
 
   const card = invitation.data?.card;
   const people = guests.data;
@@ -116,7 +124,7 @@ export function PrintStudio({ invitationId, guestId, active = true }: { invitati
     const list = people ?? [];
     const chosen = who === "all" ? list : list.filter((p) => p.id === who);
     if (who === "blank" || chosen.length === 0) return [null];
-    return chosen.map((p) => ({ displayName: p.displayName, ageGroup: p.ageGroup, seats: p.seats, seatLabel: p.seatLabel, rules: p.rules }));
+    return chosen.map((p) => ({ displayName: p.displayName, ageGroup: p.ageGroup, seats: p.seats, seatLabel: p.seatLabel, rules: p.rules, locale: p.locale }));
   }, [people, who]);
 
   const layout = layoutFor({ size, landscape, marks });
@@ -131,26 +139,25 @@ export function PrintStudio({ invitationId, guestId, active = true }: { invitati
 
   async function download() {
     if (!card) return;
-    setBusy(true);
+    const controller = new AbortController();
+    pdfCancel.current = controller;
+    setPage(1);
     try {
-      const res = await fetch(`${ENV.VITE_SERVER_URL.replace(/\/$/, "")}/api/print-pdf`, {
-        method: "POST",
-        credentials: "include",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ size, landscape, marks, card, parties: sheets } satisfies PrintPayload),
-      });
-      if (!res.ok) throw new Error((await res.json().catch(() => null))?.message ?? `The server answered ${res.status}`);
-      const url = URL.createObjectURL(await res.blob());
+      const pdf = await makePrintPdf({ size, landscape, marks, card, parties: sheets }, setPage, controller.signal);
+      const url = URL.createObjectURL(pdf);
       const a = document.createElement("a");
       a.href = url;
       a.download = `${card.name1}-${card.name2}-${size}.pdf`.replace(/\s+/g, "-");
       a.click();
-      URL.revokeObjectURL(url);
+      // Safari starts the download after this turn, so the address has to outlive it.
+      setTimeout(() => URL.revokeObjectURL(url), 60_000);
       toast.success("Your PDF is ready");
     } catch (error) {
-      toast.error("Could not make the PDF", { description: error instanceof Error ? error.message : "Try Print instead." });
+      if (!controller.signal.aborted) {
+        toast.error("Could not make the PDF", { description: error instanceof Error ? error.message : "Try Print instead." });
+      }
     } finally {
-      setBusy(false);
+      setPage(null);
     }
   }
 
@@ -230,8 +237,8 @@ export function PrintStudio({ invitationId, guestId, active = true }: { invitati
               <Button variant="secondary" disabled={!ready || printing} loading={printing} onClick={() => void printHere()} icon={<Printer className="size-5" aria-hidden />}>
                 Print
               </Button>
-              <Button loading={busy} disabled={!ready} onClick={() => void download()} icon={<Download className="size-5" aria-hidden />}>
-                Download PDF
+              <Button loading={page !== null} disabled={!ready} onClick={() => void download()} icon={<Download className="size-5" aria-hidden />}>
+                {page === null ? "Download PDF" : sheets.length > 1 ? `Making page ${page} of ${sheets.length}` : "Making the PDF"}
               </Button>
             </div>
           </div>

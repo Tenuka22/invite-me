@@ -9,6 +9,15 @@ entries are grouped by the period they describe. The format follows
 
 ### Added
 
+- Guest pages in Sinhala, with a one-tap switch to English. The host picks each guest's card language.
+- A game of tag between the couple's two sides: the faces of the people coming chase each other, and the side with more people coming wins.
+- Record who each guest is: family members, ages, married, how you know them and whose guest they are.
+- Guests invited in person, with their answers recorded by the host.
+- Final arrangements for the caterer and seating, to print or download as CSV.
+- Guests who have not replied are asked once before they leave their invitation.
+- Manage an invitation together: send your partner a link and they can edit the card, add guests and see replies. If you both change the card at once, the app asks which version to keep.
+- Sign in with a code sent by email, on deployments that can send email.
+- "Download PDF" works everywhere: the file is made in your browser at 300 dpi, with cut marks for a print shop.
 - Guest list: edit a guest, remove one, or turn a link back on after turning it off. A guest's link and reply survive an edit.
 - "Add many" on the guest list: paste a list of names and seats and everyone gets their own link.
 - A QR code for each guest's link, to show on screen or save as a picture.
@@ -27,6 +36,7 @@ entries are grouped by the period they describe. The format follows
 
 ### Changed
 
+- A new invitation starts with a date about six months away. It used to start in the past.
 - New look for the public site and the whole host app: betel green, condensed headlines and a betel leaf for every seat. A leaf turns green for yes, half fills for maybe and dries when someone can't come.
 - Home, the invitation page and the guest list now show the same reply count. Seats a family won't use count as "can't come".
 - The landing page shows replies arriving, and you can tap a family to change their answer.
