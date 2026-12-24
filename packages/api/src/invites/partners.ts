@@ -109,7 +109,7 @@ async function findLink(db: Database, eventId: string, secret: string, now: numb
   return null;
 }
 
-export type PartnerOffer = { state: "open"; names: [string, string]; from: string; side: Side } | { state: "member" } | { state: "closed" };
+export type PartnerOffer = { state: "open"; card: Card; from: string; side: Side } | { state: "member" } | { state: "closed" };
 
 /** What a partner link offers, before anyone accepts it. Readable signed out, so it names the sender but never their address. */
 export async function readPartnerLink(db: Database, userId: string | null, eventId: string, secret: string, now = Date.now()): Promise<PartnerOffer> {
@@ -117,7 +117,7 @@ export async function readPartnerLink(db: Database, userId: string | null, event
   const row = await findLink(db, eventId, secret, now);
   if (!row) return { state: "closed" };
   const card: Card = row.card ? cardSchema.parse(JSON.parse(row.card)) : DEFAULT_CARD;
-  return { state: "open", names: [card.name1, card.name2], from: row.name || "Someone", side: row.side };
+  return { state: "open", card, from: row.name || "Someone", side: row.side };
 }
 
 export async function acceptPartnerLink(db: Database, userId: string, eventId: string, secret: string, now = Date.now()): Promise<void> {
