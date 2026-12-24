@@ -5,11 +5,15 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, Navigate, createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect } from "react";
 
-import { Sheaf } from "@/components/betel";
+import { Leaf } from "@/components/betel";
+import { invitationDate } from "@/components/invitation-card";
+import { InvitationThumb } from "@/components/invitation-thumb";
+import { venueLine } from "@/components/invitation-tile";
 import { HostShell } from "@/components/host-shell";
 import { NotFound } from "@/components/not-found";
 import { loadVisitor } from "@/lib/visitor";
 import { getSession } from "@/lib/auth-client";
+import { fieldFor } from "@/presets/thumbs";
 import { orpc } from "@/utils/orpc";
 
 /**
@@ -31,7 +35,7 @@ function JoinPage() {
   const session = useQuery({ queryKey: ["session", "join"], queryFn: () => getSession(), staleTime: 0 });
   const signedIn = session.data ? Boolean(session.data.data) : null;
   return (
-    <HostShell signedIn={signedIn === true}>
+    <HostShell signedIn={signedIn === true} bleed>
       {link ? <Join eventId={link.id} secret={link.secret} token={token} signedIn={signedIn} /> : <ClosedLink />}
     </HostShell>
   );
@@ -41,7 +45,11 @@ function JoinPage() {
 const agreedKey = (eventId: string) => `invite-me-join:${eventId}`;
 
 function ClosedLink() {
-  return <NotFound inline title="This link doesn't work any more" description="It has expired, or someone already used it. Ask for a new one." />;
+  return (
+    <div className="px-(--gutter) pt-[calc(var(--header-h)+2rem)]">
+      <NotFound inline title="This link doesn't work any more" description="It has expired, or someone already used it. Ask for a new one." />
+    </div>
+  );
 }
 
 const titleCase = (text: string) => text.toLowerCase().replace(/(^|\s)\S/g, (c) => c.toUpperCase());
@@ -79,7 +87,7 @@ function Join({ eventId, secret, token, signedIn }: { eventId: string; secret: s
 
   if (offer.isError) {
     return (
-      <div className="grid justify-items-start gap-4 py-10">
+      <div className="grid justify-items-start gap-4 px-(--gutter) pb-10 pt-[calc(var(--header-h)+2rem)]">
         <h1 className="font-ceremony text-display leading-none">Couldn't open the link</h1>
         <p className="text-text-muted">Check your connection and try again.</p>
         <Button variant="secondary" loading={offer.isFetching} onClick={() => void offer.refetch()}>
@@ -90,7 +98,7 @@ function Join({ eventId, secret, token, signedIn }: { eventId: string; secret: s
   }
   if (!offer.data) {
     return (
-      <div role="status" aria-busy="true" aria-label="Opening the link" className="grid max-w-2xl gap-5 py-10">
+      <div role="status" aria-busy="true" aria-label="Opening the link" className="grid max-w-2xl gap-5 px-(--gutter) pb-10 pt-[calc(var(--header-h)+2rem)]">
         <Skeleton className="h-24 w-full" />
         <Skeleton className="h-6 w-80 max-w-full" />
         <Skeleton className="h-12 w-48" />
@@ -100,18 +108,32 @@ function Join({ eventId, secret, token, signedIn }: { eventId: string; secret: s
   if (offer.data.state === "member") return <Navigate to="/invitations/$id" params={{ id: eventId }} replace />;
   if (offer.data.state === "closed") return <ClosedLink />;
 
-  const [first, second] = offer.data.names;
+  const { card, from } = offer.data;
   const as = offer.data.side === 1 ? "bride" : "groom";
+  const venue = venueLine(card);
   return (
-    <div className="grid items-center gap-10 py-8 md:grid-cols-[7fr_5fr] md:py-16">
-      <div className="grid justify-items-start gap-6">
-        <h1 className="text-balance break-words font-ceremony text-[clamp(2.75rem,7vw,5.5rem)] leading-[0.88] tracking-[-0.025em]">
-          Join {titleCase(first)} & {titleCase(second)} as the {as}?
+    <div className="grid min-h-svh lg:grid-cols-2">
+      <div className="grid place-items-center px-6 pb-10 pt-[calc(var(--header-h)+2rem)] lg:pb-16" style={{ background: fieldFor(card.preset, card.look) }}>
+        <InvitationThumb card={card} size="lg" className="w-52 -rotate-2 sm:w-64 lg:w-[min(27rem,calc((100svh-12rem)*9/16))]" />
+      </div>
+      <div className="grid content-center justify-items-start gap-6 px-6 py-10 md:px-12 lg:px-16 lg:pt-[calc(var(--header-h)+2rem)]">
+        <p className="text-lead font-bold">{from} invited you</p>
+        <h1 className="text-balance break-words font-ceremony text-[clamp(2.75rem,5.5vw,5.5rem)] leading-[0.9] tracking-[-0.025em]">
+          Join {titleCase(card.name1)} & {titleCase(card.name2)} as the {as}?
         </h1>
-        <p className="max-w-[46ch] text-pretty text-lead text-text-muted">
-          {offer.data.from} is asking you to look after this wedding invitation. You'll be able to edit the card, add guests and see every reply.
+        <p className="text-body font-semibold">
+          {invitationDate(card)}
+          {venue ? <span className="block font-medium text-text-muted">{venue}</span> : null}
         </p>
-        <div className="flex flex-wrap gap-2">
+        <ul className="w-full max-w-xl divide-y divide-border border-y border-border text-body font-semibold">
+          {["Check the card and change its words.", "Add your side's families and send their links.", "See every reply as it comes in."].map((line) => (
+            <li key={line} className="flex items-center gap-3 py-3">
+              <Leaf state="coming" className="h-8 w-7 shrink-0" />
+              {line}
+            </li>
+          ))}
+        </ul>
+        <div className="grid w-full max-w-xl gap-2 sm:grid-cols-[2fr_1fr]">
           <Button size="lg" loading={join.isPending} disabled={signedIn === null} onClick={agree}>
             Yes, join as the {as}
           </Button>
@@ -121,7 +143,6 @@ function Join({ eventId, secret, token, signedIn }: { eventId: string; secret: s
         </div>
         {signedIn === false ? <p className="text-body text-text-muted">You'll sign in next, then you're in.</p> : null}
       </div>
-      <Sheaf counts={{ coming: 9, maybe: 0, declined: 0, waiting: 0 }} label="A sheaf of betel leaves" className="mx-auto w-full max-w-sm" />
     </div>
   );
 }

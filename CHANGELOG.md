@@ -9,6 +9,8 @@ entries are grouped by the period they describe. The format follows
 
 ### Added
 
+- The invite approval page fills the screen with the couple's card, the date and venue, and what joining lets you do.
+
 - Each wedding has two places for the bride’s side and two for the groom’s, filled by invite link. A link first shows who is asking and as what, then signs you in.
 - The guest list shows its counts as a strip, and an empty or short list says what to do next.
 - Admin is in the top bar, and new accounts are asked whether they are the bride or the groom.
