@@ -1,0 +1,45 @@
+# Invite Me
+
+> Free online wedding invitations for Sri Lanka. Send every family a private link on WhatsApp, in English or Sinhala, and see who is coming. Nine designs, printable too.
+
+Made by Tenuka Omaljith (https://tenu22.dev). Source code: https://github.com/Tenuka22/invite-me (AGPL-3.0-or-later).
+
+## Pages
+
+- [Home](https://invite-me.tenu22.dev/): what it does and how replies are counted
+- [Designs](https://invite-me.tenu22.dev/designs): all 9 designs, each with a live preview
+- [Traditional Golden Caller](https://invite-me.tenu22.dev/designs/traditional-golden-caller): A Kandyan bride's jewellery: the sun and moon, and seven necklaces that swing. Designed by Tenuka Omaljith.
+- [Beira Dusk](https://invite-me.tenu22.dev/designs/beira-dusk): Beira Lake in cut paper, with Seema Malaka lit at sunset. Tap the water to float a lamp. Designed by Tenuka Omaljith.
+- [Ceylon Block Print](https://invite-me.tenu22.dev/designs/ceylon-block-print): A pair of hansa stamped on handloom from a carved teak block, left aligned. Designed by Tenuka Omaljith.
+- [Sanni Tiles](https://invite-me.tenu22.dev/designs/sanni-tiles): Raised names on a glazed tile wall. Tap a tile to find the carved face behind it. Designed by Tenuka Omaljith.
+- [Poppy Press](https://invite-me.tenu22.dev/designs/poppy-press): Die-cut cotton paper and three engraved poppies, pressed in one ink. Designed by Tenuka Omaljith.
+- [Palace Doors](https://invite-me.tenu22.dev/designs/palace-doors): Doors with your guest's name open on a lamplit palace hall. Designed by Tenuka Omaljith.
+- [Ran Poruwa](https://invite-me.tenu22.dev/designs/ran-poruwa): A pair of gold hansa bow to each other between lit oil lamps, under a makara arch. Designed by Avishka Madushan.
+- [Nelum](https://invite-me.tenu22.dev/designs/nelum): A lotus opens on a lake at dawn, and two butterflies come to it. Designed by Avishka Madushan.
+- [Mayura Raathri](https://invite-me.tenu22.dev/designs/mayura-raathri): A peacock opens his tail on a sapphire night, among araliya and fireflies. Designed by Avishka Madushan.
+
+## Questions
+
+### What is Invite Me?
+
+Invite Me is a web app for wedding invitations in Sri Lanka. You pick a design, add your names and date, and send each family a private link to open and reply.
+
+### Does it cost anything?
+
+No. There are no paid plans, and the code is free software anyone can read and run.
+
+### Do my guests need an account or an app?
+
+No. They tap their link, usually in WhatsApp, and the invitation opens in the browser.
+
+### Can the invitation be in Sinhala?
+
+Yes. You choose English or Sinhala for each family.
+
+### Can I print the invitations?
+
+Yes. Print them or save a PDF in A4, A5 or A6, with cut marks for a print shop.
+
+### Can the bride, groom and a wedding planner manage it together?
+
+Yes. Each wedding has two places for the bride's side and two for the groom's, joined by invite link. Event planners can look after many weddings.

@@ -43,6 +43,8 @@ export type GuestPageProps = {
 
 export type Preset = {
   name: string;
+  /** Who built the design. */
+  maker: { name: string; url: string };
   /** One line for the host choosing a design. */
   blurb: string;
   lookOptions: readonly LookOption[];

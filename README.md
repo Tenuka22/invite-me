@@ -79,6 +79,13 @@ Read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request. Please fo
 [Code of Conduct](CODE_OF_CONDUCT.md). To report a security problem, follow [SECURITY.md](SECURITY.md) and
 do not open a public issue.
 
+## Who built which design
+
+| Design | Built by |
+|---|---|
+| Traditional Golden Caller, Beira Dusk, Ceylon Block Print, Sanni Tiles, Poppy Press, Palace Doors | [Tenuka Omaljith](https://tenu22.dev) |
+| Ran Poruwa, Nelum, Mayura Raathri | [Avishka Madushan](https://github.com/avishkamadushan4338) |
+
 ## Licence
 
 Invite Me is free software, licensed under the

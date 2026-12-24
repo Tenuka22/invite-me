@@ -28,6 +28,7 @@ import {
 } from "@invite-me/ui/components";
 import { downloadCsv } from "@/lib/csv";
 import { countsChanged, keepGuests, patchGuest } from "@/lib/guest-writes";
+import { useVillageGate } from "@/components/village-gate";
 import { type Couple, LANGUAGES, RELATION_LABELS, peopleText, useCouple } from "@/lib/guest-labels";
 import { useParties } from "@/lib/use-parties";
 import { orpc } from "@/utils/orpc";
@@ -87,6 +88,7 @@ export function GuestList({ eventId, onAddFirst, onAddMany }: { eventId: string;
       },
     }),
   );
+  const village = useVillageGate(eventId);
   const restore = useMutation(
     orpc.parties.restore.mutationOptions({
       onMutate: async ({ id }) => ({ undo: await patchGuest(queryClient, eventId, id, { revoked: false }) }),
@@ -96,7 +98,7 @@ export function GuestList({ eventId, onAddFirst, onAddMany }: { eventId: string;
       },
       onError: (error, input, context) => {
         context?.undo();
-        failed("Couldn't turn the link back on", error, () => restore.mutate(input));
+        if (!village.stopped(error, () => restore.mutate(input))) failed("Couldn't turn the link back on", error, () => restore.mutate(input));
       },
     }),
   );
@@ -310,6 +312,7 @@ export function GuestList({ eventId, onAddFirst, onAddMany }: { eventId: string;
         open={printing !== null}
         onOpenChange={(open) => !open && setPrinting(null)}
       />
+      {village.dialog}
     </div>
   );
 }

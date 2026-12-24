@@ -8,6 +8,7 @@ import { useMemo, useState } from "react";
 import { InviteFields, SideField } from "@/components/invite-fields";
 import type { Language } from "@/lib/guest-labels";
 import { keepGuests } from "@/lib/guest-writes";
+import { useVillageGate } from "@/components/village-gate";
 import { useParties } from "@/lib/use-parties";
 import { orpc } from "@/utils/orpc";
 
@@ -44,6 +45,7 @@ function AddMany({ eventId, onDone }: { eventId: string; onDone: () => void }) {
   const seats = ready.reduce((sum, g) => sum + g.seats, 0);
   const tooMany = ready.length > MAX_BULK;
 
+  const village = useVillageGate(eventId);
   const create = useMutation(
     orpc.parties.createMany.mutationOptions({
       onSuccess: async (saved) => {
@@ -51,7 +53,7 @@ function AddMany({ eventId, onDone }: { eventId: string; onDone: () => void }) {
         onDone();
         await keepGuests(queryClient, eventId, saved);
       },
-      onError: (error) => toast.error("Couldn't add the guests", { description: error.message }),
+      onError: (error, input) => void (village.stopped(error, () => create.mutate(input)) || toast.error("Couldn't add the guests", { description: error.message })),
     }),
   );
 
@@ -103,6 +105,7 @@ function AddMany({ eventId, onDone }: { eventId: string; onDone: () => void }) {
           <InviteFields offline={offline} onOfflineChange={setOffline} locale={locale} onLocaleChange={setLocale} />
         </section>
       </div>
+      {village.dialog}
     </DialogContent>
   );
 }

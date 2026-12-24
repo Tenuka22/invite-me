@@ -1,7 +1,7 @@
 import { AnimatedNumber } from "@invite-me/ui/components/animated-number";
 import { cn } from "@invite-me/ui/lib/utils";
 import { Link } from "@tanstack/react-router";
-import { ArrowRight } from "lucide-react";
+import { Plus, ArrowRight } from "lucide-react";
 import { motion, useInView, useReducedMotion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 
@@ -9,6 +9,7 @@ import { AuthorNote } from "@/components/author-note";
 import { HeroSheaf, Leaf, type LeafCounts, type LeafState, Sheaf, Sprig } from "@/components/betel";
 import { DesignCarousel } from "@/components/design-carousel";
 import { GitHubMark, REPO_URL } from "@/components/github-mark";
+import { QUESTIONS } from "@/lib/seo";
 import { InvitationCard } from "@/components/invitation-card";
 import { PeopleGroup, PersonAvatar } from "@/components/person-avatar";
 import { type SizeId, SIZES, SheetPreview, layoutFor } from "@/components/print-sheet";
@@ -41,7 +42,7 @@ export function HomeHero() {
     <section aria-labelledby="hero-title" className="relative isolate flex min-h-svh flex-col overflow-hidden bg-young">
       <div className="flex flex-1 items-start px-(--gutter) pt-28 md:items-center md:px-[5vw] md:pt-20">
         <h1 id="hero-title" className="-ml-[0.04em] whitespace-nowrap font-ceremony text-[47vw] leading-[0.72] tracking-[-0.03em] md:text-[min(44vw,80svh)]">
-          <span className="sr-only">Come.</span>
+          <span className="sr-only">Come. Online wedding invitations for Sri Lanka, with a private link for every family.</span>
           <span aria-hidden>
             {[..."Come."].map((letter, i) => (
               <span key={i} className="letter-rise origin-bottom" style={{ animationDelay: `${i * 70}ms` }}>
@@ -345,6 +346,30 @@ export function StartBand() {
   );
 }
 
+/** The plain answers people and search engines look for. Closed until asked. */
+export function Questions() {
+  return (
+    <section aria-labelledby="questions-title" className="bg-background">
+      <div className={cn(SECTION, "grid gap-10 lg:grid-cols-[5fr_7fr] lg:gap-16")}>
+        <h2 id="questions-title" className={TITLE}>
+          Before you send the first one.
+        </h2>
+        <div className="border-t-[3px] border-text">
+          {QUESTIONS.map(({ q, a }) => (
+            <details key={q} className="group border-b border-border">
+              <summary className="flex min-h-16 cursor-pointer list-none items-center justify-between gap-4 text-lead font-bold">
+                {q}
+                <Plus className="size-6 shrink-0 transition-transform duration-(--duration-base) group-open:rotate-45" aria-hidden />
+              </summary>
+              <p className="max-w-[60ch] pb-5 text-body text-text-muted">{a}</p>
+            </details>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
 const FOOTER_PAGES = [
   { label: "Designs", to: "/designs" },
   { label: "Guest list", to: "/", hash: "manage" },
@@ -372,6 +397,9 @@ export function SiteFooter() {
       <div className={cn(WRAP, "flex flex-wrap items-center justify-between gap-x-8 gap-y-4 border-t border-border py-8 text-label")}>
         <span className="font-ceremony text-heading">Invite Me</span>
         <nav aria-label="Footer" className="flex flex-wrap gap-x-6">
+          <a className="inline-flex min-h-11 items-center font-bold" href="https://tenu22.dev" target="_blank" rel="noopener">
+            More by Tenuka
+          </a>
           <a className="inline-flex min-h-11 items-center gap-2 font-bold" href={REPO_URL} target="_blank" rel="noreferrer">
             <GitHubMark className="size-5" /> GitHub
           </a>

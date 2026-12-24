@@ -33,6 +33,12 @@ jobs:
       - uses: actions/checkout@v7
       - uses: oven-sh/setup-bun@v2
       - run: bun install --frozen-lockfile
+      # Share images, sitemap and llms.txt, rendered from the code being deployed.
+      - name: Generate share images and SEO files
+        run: bun run seo-assets
+        env:
+          # Only the public pages are drawn, and they call no API.
+          VITE_SERVER_URL: https://invite-me-api.tenu22.dev
       - name: Check Cloudflare credentials
         working-directory: packages/infra
         run: bun alchemy provider check-env --provider Cloudflare

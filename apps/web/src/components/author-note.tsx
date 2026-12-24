@@ -10,7 +10,7 @@ export function AuthorNote({ className }: { className?: string }) {
         </p>
         <p className="max-w-[44ch] text-pretty text-lead text-text-muted">No need to buy me a coffee. Just keep me in your good wishes.</p>
       </blockquote>
-      <figcaption className="text-body font-bold"><a href="https://github.com/Tenuka22" target="_blank" rel="noreferrer" className="underline underline-offset-4">Tenu22</a>, who made Invite Me</figcaption>
+      <figcaption className="text-body font-bold"><a href="https://tenu22.dev" target="_blank" rel="noreferrer" className="underline underline-offset-4">Tenu22</a>, who made Invite Me</figcaption>
     </figure>
   );
 }

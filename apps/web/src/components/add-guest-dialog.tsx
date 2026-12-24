@@ -12,6 +12,7 @@ import { ReplyChoices } from "@/components/reply-dialog";
 import { toast } from "@invite-me/ui/components/toast";
 import { Button, Checkbox, Collapsible, Dialog, DialogClose, DialogContent, Field, FilterChips, Input, SegmentedControl, buttonStyles } from "@invite-me/ui/components";
 import { keepGuests } from "@/lib/guest-writes";
+import { useVillageGate } from "@/components/village-gate";
 import { type Language, NOT_SAID, RELATION_OPTIONS, answerText } from "@/lib/guest-labels";
 import { orpc } from "@/utils/orpc";
 
@@ -117,8 +118,9 @@ function GuestForm({ eventId, party, like, onSaved, returnFocus }: { eventId: st
     setErrors(fieldErrors(error.message));
     toast.error(party ? "Couldn't save the guest" : "Couldn't add the guest", { description: error.message });
   }
-  const create = useMutation(orpc.parties.create.mutationOptions({ onSuccess: saved, onError: failed }));
-  const update = useMutation(orpc.parties.update.mutationOptions({ onSuccess: saved, onError: failed }));
+  const village = useVillageGate(eventId);
+  const create = useMutation(orpc.parties.create.mutationOptions({ onSuccess: saved, onError: (error, input) => void (village.stopped(error, () => create.mutate(input)) || failed(error)) }));
+  const update = useMutation(orpc.parties.update.mutationOptions({ onSuccess: saved, onError: (error, input) => void (village.stopped(error, () => update.mutate(input)) || failed(error)) }));
 
   function onSubmit(e: FormEvent) {
     e.preventDefault();
@@ -220,6 +222,7 @@ function GuestForm({ eventId, party, like, onSaved, returnFocus }: { eventId: st
           </Field>
         </Collapsible>
       </form>
+      {village.dialog}
     </DialogContent>
   );
 }

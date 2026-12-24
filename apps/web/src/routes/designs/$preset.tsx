@@ -9,6 +9,7 @@ import { z } from "zod";
 import { HostShell } from "@/components/host-shell";
 import { useCreateInvitation } from "@/components/invitation-tile";
 import { InvitationThumb } from "@/components/invitation-thumb";
+import { pageHead, SITE_URL } from "@/lib/seo";
 import { LiveDesign, type Screen } from "@/components/live-design";
 import { PublicPageSkeleton } from "@/components/skeletons";
 import { loadVisitor, useVisitor } from "@/lib/visitor";
@@ -27,7 +28,19 @@ export const Route = createFileRoute("/designs/$preset")({
     if (!(PRESET_IDS as readonly string[]).includes(params.preset)) throw notFound();
     return loadVisitor();
   },
-  head: ({ params }) => ({ meta: [{ title: `${PRESETS[params.preset as PresetId]?.name ?? "Design"} · Invite Me` }] }),
+  head: ({ params }) => {
+    const preset = PRESETS[params.preset as PresetId];
+    // An unknown design is a 404 and gets no share tags.
+    if (!preset) return {};
+    const head = pageHead({
+      title: `${preset.name} wedding invitation design · Invite Me`,
+      description: `${preset.blurb} Try it free, then send it to every family on WhatsApp.`,
+      path: `/designs/${params.preset}`,
+      image: params.preset,
+      jsonLd: { "@context": "https://schema.org", "@type": "CreativeWork", name: preset.name, description: preset.blurb, image: `${SITE_URL}/og/${params.preset}.jpg`, creator: { "@type": "Person", ...preset.maker } },
+    });
+    return { ...head, meta: [...head.meta, { name: "author", content: preset.maker.name }] };
+  },
   component: DesignRoute,
   pendingComponent: PublicPageSkeleton,
 });
@@ -93,7 +106,7 @@ function DesignPage({ id, signedIn }: { id: PresetId; signedIn: boolean }) {
   const [screen, setScreen] = useState<Screen>("phone");
   const [run, setRun] = useState(0);
   const card = useMemo(() => sampleCard(id, look), [id, look]);
-  const { name, blurb, lookOptions } = PRESETS[id];
+  const { name, blurb, lookOptions, maker } = PRESETS[id];
   const phone = screen === "phone";
   return (
     <>
@@ -126,6 +139,12 @@ function DesignPage({ id, signedIn }: { id: PresetId; signedIn: boolean }) {
           <div className="grid gap-2">
             <h1 className="text-balance font-ceremony text-[clamp(2.25rem,3.6vw,3.25rem)] leading-[0.92] tracking-[-0.015em]">{name}</h1>
             <p className="max-w-[46ch] text-pretty text-lead text-text-muted">{blurb}</p>
+            <p className="text-body font-semibold">
+              Designed by{" "}
+              <a href={maker.url} target="_blank" rel="noopener" className="underline underline-offset-4">
+                {maker.name}
+              </a>
+            </p>
           </div>
           <div className="flex flex-wrap gap-2">
             {signedIn ? (
