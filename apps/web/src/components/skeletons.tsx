@@ -47,9 +47,9 @@ function HeadingSkeleton({ actions = 2 }: { actions?: number }) {
 }
 
 /** Stands in for `ReplyCount`: the big number, the key and the sheaf. */
-export function ReplyCountSkeleton({ beside = false }: { beside?: boolean }) {
+export function ReplyCountSkeleton() {
   return (
-    <Busy label="Loading replies" className={cn("grid gap-6", beside ? "items-center md:grid-cols-[minmax(0,1fr)_minmax(0,26rem)] md:gap-12" : "xl:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] xl:items-center xl:gap-10")}>
+    <Busy label="Loading replies" className="grid items-center gap-6 md:grid-cols-[minmax(0,1fr)_minmax(0,34rem)] md:gap-12">
       <div className="grid content-start gap-5">
         <Skeleton className="h-[clamp(4.5rem,10vw,8.5rem)] w-44" />
         <Skeleton className="h-7 w-72 max-w-full" />
@@ -78,14 +78,14 @@ function FamilyRowsSkeleton({ rows = 5 }: { rows?: number }) {
   );
 }
 
-/** The two columns under an invitation's heading: its replies, and the families beside them. */
+/** Stands in for `ReplyBoard`: the count on its field, then the families. */
 export function RepliesSkeleton() {
   return (
-    <div className="grid border-t-[3px] border-text lg:grid-cols-[7fr_5fr]">
-      <div className="py-8 lg:pr-14">
+    <div className="grid gap-8 md:gap-10">
+      <div className="bg-young px-5 py-8 md:px-10 md:py-10">
         <ReplyCountSkeleton />
       </div>
-      <div className="border-border lg:border-l lg:pl-10 lg:pt-8">
+      <div className="border-t-[3px] border-text pt-5 lg:max-w-[58%]">
         <Skeleton className="mb-3 h-7 w-28" />
         <FamilyRowsSkeleton />
       </div>
@@ -170,7 +170,7 @@ function GuestsSkeleton() {
         <Skeleton className={cn(TITLE, "w-44")} />
         <Skeleton className="h-6 w-40" />
       </div>
-      <ReplyCountSkeleton beside />
+      <ReplyCountSkeleton />
       <GuestRowsSkeleton />
     </div>
   );

@@ -11,12 +11,12 @@
  *         .pp-bevel, .pp-glow, .pp-dusk   the rounded edge and the light while the sheet tips
  *         .pp-platen          the shadow of the press as it comes down
  */
-import "@fontsource/cormorant-garamond/latin-600.css";
-import "@fontsource/cormorant-garamond/latin-ext-600.css";
-import "@fontsource/hanken-grotesk/latin-500.css";
-import "@fontsource/hanken-grotesk/latin-ext-500.css";
-import "@fontsource/hanken-grotesk/latin-600.css";
-import "@fontsource/hanken-grotesk/latin-ext-600.css";
+import "@fontsource/libre-caslon-display/latin-400.css";
+import "@fontsource/libre-caslon-display/latin-ext-400.css";
+import "@fontsource/work-sans/latin-500.css";
+import "@fontsource/work-sans/latin-ext-500.css";
+import "@fontsource/work-sans/latin-600.css";
+import "@fontsource/work-sans/latin-ext-600.css";
 import { joinPlace } from "@invite-me/api/invites/card";
 import {
   type CSSProperties,
@@ -41,7 +41,7 @@ import "./poppy.css";
 import { useTip } from "./tip";
 import { wavePath } from "./wave";
 
-const NAME_FONT = '600 100px "Cormorant Garamond", "Noto Serif Sinhala"';
+const NAME_FONT = '400 100px "Libre Caslon Display", "Noto Serif Sinhala"';
 /** Matches `letter-spacing` of `.pp-name`, in em. */
 const NAME_TRACKING = 0.01;
 /** Names that together are shorter than this, in em, share one line on a phone held sideways. */

@@ -6,19 +6,15 @@ import { Pencil, Plus, Users } from "lucide-react";
 import { useMemo } from "react";
 
 import { Sheaf } from "@/components/betel";
-import { FamilyList, NoReplies, ReplyCount } from "@/components/family-list";
 import { useNewInvitation } from "@/components/host-shell";
 import { invitationTitle } from "@/components/invitation-card";
 import { InvitationHeading } from "@/components/invitation-heading";
 import { InvitationTile, daysUntil } from "@/components/invitation-tile";
-import { HomeSkeleton, RepliesSkeleton } from "@/components/skeletons";
-import { TagEntry } from "@/components/tag-game/tag-entry";
-import { useParties } from "@/lib/use-parties";
+import { ReplyBoard } from "@/components/reply-board";
+import { HomeSkeleton } from "@/components/skeletons";
 import { orpc } from "@/utils/orpc";
 
 type Invitation = { id: string; card: Card };
-
-const SHOWN_FAMILIES = 6;
 
 /** Signed-in home: who is coming to the next wedding, then every other invitation. */
 export function HostHome({ name }: { name: string | null }) {
@@ -90,38 +86,8 @@ function NextUp({ invitation: { id, card } }: { invitation: Invitation }) {
           </>
         }
       />
-      <Replies eventId={id} />
+      <ReplyBoard eventId={id} />
     </section>
-  );
-}
-
-/** Who is coming, beside the families heard from most recently. */
-function Replies({ eventId }: { eventId: string }) {
-  const parties = useParties(eventId);
-  const active = useMemo(
-    () => (parties.data ?? []).filter((p) => !p.revoked).sort((a, b) => (b.lastOpenedAt ?? b.createdAt) - (a.lastOpenedAt ?? a.createdAt)),
-    [parties.data],
-  );
-  if (parties.isPending) return <RepliesSkeleton />;
-
-  const count = <ReplyCount eventId={eventId} empty={<NoReplies />} />;
-  if (active.length === 0) return <div className="border-t-[3px] border-text pt-8">{count}</div>;
-  return (
-    <div className="grid border-t-[3px] border-text lg:grid-cols-[7fr_5fr]">
-      <div className="py-8 lg:pr-14">
-        {count}
-        <TagEntry eventId={eventId} className="mt-8" />
-      </div>
-      <div className="border-border lg:border-l lg:pl-10 lg:pt-8">
-        <h3 className="font-ceremony text-heading leading-tight">Families</h3>
-        <FamilyList parties={active.slice(0, SHOWN_FAMILIES)} className="mt-2" />
-        {active.length > SHOWN_FAMILIES ? (
-          <Link to="/invitations/$id/guests" params={{ id: eventId }} className="inline-flex min-h-11 items-center font-bold underline">
-            See all {active.length} families
-          </Link>
-        ) : null}
-      </div>
-    </div>
   );
 }
 

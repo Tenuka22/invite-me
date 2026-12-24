@@ -47,7 +47,7 @@ function GuestsPage() {
       />
 
       <div className="grid gap-10">
-        <ReplyCount eventId={id} beside empty={null} />
+        <ReplyCount eventId={id} empty={null} />
         <GuestList eventId={id} onAddFirst={() => setAdding(true)} />
       </div>
 

@@ -8,7 +8,7 @@
   --st-line: #d9cbb4;
   --st-gold: #a0713f;
   --st-gold-text: #75532a;
-  --st-font: "Cormorant Garamond", "Noto Serif Sinhala", Georgia, serif;
+  --st-font: "Crimson Pro", "Noto Serif Sinhala", Georgia, serif;
   --st-map: sepia(0.2) saturate(0.85);
 }
 .sc-nelum {
@@ -219,7 +219,7 @@
 }
 .stage.tone-nelum .stage-cta {
   border-radius: 2.6rem 0.75rem;
-  font-family: "Cormorant Garamond", var(--si), Georgia, serif;
+  font-family: "Crimson Pro", var(--si), Georgia, serif;
   font-size: 1.5rem;
   font-style: italic;
   font-weight: 500;

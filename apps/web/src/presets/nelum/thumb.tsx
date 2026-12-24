@@ -1,4 +1,4 @@
-import "@fontsource/cormorant-garamond/latin-500.css";
+import "@fontsource/crimson-pro/latin-500.css";
 import "@fontsource/pinyon-script/latin-400.css";
 
 import { SceneThumb } from "../scene";

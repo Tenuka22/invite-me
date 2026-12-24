@@ -7,7 +7,7 @@
 .tone-poppy-leaf,
 .tone-poppy-ink {
   --st-round: 0.6rem;
-  --st-font: "Cormorant Garamond", "Noto Serif Sinhala", Georgia, serif;
+  --st-font: "Libre Caslon Display", "Noto Serif Sinhala", Georgia, serif;
   --st-on-accent: color-mix(in oklab, var(--pp-paper) 40%, white);
   --st-accent: var(--pp-text);
   --st-gold: var(--pp-art);
@@ -82,7 +82,7 @@
     var(--pp-table);
   background-blend-mode: normal, normal, normal, hard-light, normal;
   color: var(--pp-text);
-  font-family: "Hanken Grotesk", var(--si), ui-sans-serif, system-ui, sans-serif;
+  font-family: "Work Sans", var(--si), ui-sans-serif, system-ui, sans-serif;
   font-weight: 500;
 }
 .pp[data-lite] {
@@ -372,7 +372,7 @@
 .pp-names,
 .pp-date {
   margin: 0;
-  font-family: "Cormorant Garamond", "Noto Serif Sinhala", Georgia, serif;
+  font-family: "Libre Caslon Display", "Noto Serif Sinhala", Georgia, serif;
   font-weight: 600;
   font-feature-settings: "lnum";
   font-variant-numeric: lining-nums;
@@ -392,7 +392,7 @@
 }
 .pp-join {
   margin-block: 0.1em 0.3em;
-  font-family: "Hanken Grotesk", var(--si), ui-sans-serif, system-ui, sans-serif;
+  font-family: "Work Sans", var(--si), ui-sans-serif, system-ui, sans-serif;
   font-size: var(--body);
   font-weight: 600;
   line-height: 1.2;
@@ -757,7 +757,7 @@
     radial-gradient(farthest-side, #000 96%, #0000) 0 0 / var(--s) var(--s) round;
 }
 .stage:is(.tone-poppy-poppy, .tone-poppy-plum, .tone-poppy-leaf, .tone-poppy-ink) .stage-cta {
-  font-family: "Cormorant Garamond", var(--si), Georgia, serif;
+  font-family: "Libre Caslon Display", var(--si), Georgia, serif;
   font-size: 1.5rem;
   font-weight: 700;
   text-shadow: 0 -1px 1px rgb(var(--pp-shadow) / 0.7);
@@ -852,7 +852,7 @@
   gap: 4cqw;
   text-align: center;
   text-transform: uppercase;
-  font-family: "Cormorant Garamond", "Noto Serif Sinhala", Georgia, serif;
+  font-family: "Libre Caslon Display", "Noto Serif Sinhala", Georgia, serif;
   font-weight: 600;
   font-variant-numeric: lining-nums;
   text-shadow:

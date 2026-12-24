@@ -96,11 +96,12 @@ function layout(total: number): { rows: Row[]; scale: number; outer: number } {
 export function Sheaf({ counts, label, only, className }: { counts: LeafCounts; label: string; /** Picks out the leaves of one answer; the others step back. */ only?: LeafState | null; className?: string }) {
   const { rows, scale, outer } = layout(counts.coming + counts.maybe + counts.declined + counts.waiting);
   const reach = outer + LEAF_HEIGHT * scale + 8;
-  const drop = LEAF_WIDTH * scale * 0.5 + 4;
   const places = [...rows].reverse().flatMap((row) => {
     const spread = Math.min(SPREAD, 18 * (row.count - 1));
     return Array.from({ length: row.count }, (_, i) => ({ radius: row.radius, angle: row.count > 1 ? -spread + (2 * spread * i) / (row.count - 1) : 0, alt: i % 2 === 1 }));
   });
+  // Down to the lowest leaf and no further: a short fan would otherwise reserve a blank half-circle under itself.
+  const bottom = Math.max(...places.map((place) => -place.radius * Math.cos((place.angle * Math.PI) / 180))) + LEAF_WIDTH * scale * 0.5 + 4;
   const others = (["maybe", "declined", "waiting"] as const).flatMap((state) => Array.from({ length: counts[state] }, () => state));
   const leaves = [
     ...places.slice(0, counts.coming).map((place) => ({ ...place, state: "coming" as LeafState })),
@@ -110,7 +111,7 @@ export function Sheaf({ counts, label, only, className }: { counts: LeafCounts; 
       .map((place, i) => ({ ...place, state: others[i]! })),
   ];
   return (
-    <svg role="img" aria-label={label} viewBox={`${-reach} ${-reach} ${2 * reach} ${reach + drop}`} className={cn("block h-auto w-full", className)}>
+    <svg role="img" aria-label={label} viewBox={`${-reach} ${-reach} ${2 * reach} ${reach + bottom}`} className={cn("block h-auto w-full", className)}>
       {leaves.map((leaf, i) => (
         <g key={`${leaf.radius}:${leaf.angle}`} className="transition-opacity duration-(--duration-slow)" opacity={only && only !== leaf.state ? 0.18 : 1} transform={`rotate(${leaf.angle.toFixed(2)}) translate(0 ${-leaf.radius.toFixed(1)}) scale(${scale.toFixed(3)})`}>
           {/* Keyed by its answer, so a reply that changes makes its leaf pop again. */}

@@ -1,5 +1,5 @@
-import "@fontsource/cormorant-garamond/latin-600.css";
-import "@fontsource/cormorant-garamond/latin-ext-600.css";
+import "@fontsource/libre-caslon-display/latin-400.css";
+import "@fontsource/libre-caslon-display/latin-ext-400.css";
 import { type CSSProperties, useId } from "react";
 
 import { type NameFace, thumbText, type ThumbArtProps } from "../thumb-text";

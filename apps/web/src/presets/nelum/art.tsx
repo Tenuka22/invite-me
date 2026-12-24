@@ -1,7 +1,7 @@
 import "@fontsource/abhaya-libre/sinhala-400.css";
-import "@fontsource/cormorant-garamond/latin-300.css";
-import "@fontsource/cormorant-garamond/latin-500.css";
-import "@fontsource/cormorant-garamond/latin-500-italic.css";
+import "@fontsource/crimson-pro/latin-300.css";
+import "@fontsource/crimson-pro/latin-500.css";
+import "@fontsource/crimson-pro/latin-500-italic.css";
 import "@fontsource/jost/latin-400.css";
 import "@fontsource/pinyon-script/latin-400.css";
 
