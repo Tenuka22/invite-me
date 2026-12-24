@@ -47,7 +47,10 @@ describe("a planner", () => {
     expect(await readPartnerLink(db, groom, id, forGroom)).toMatchObject({ state: "open", side: 2 });
     await acceptPartnerLink(db, groom, id, forGroom);
     await acceptPartnerLink(db, bride, id, forBride);
-    expect((await listPeople(db, planner, id)).map((p) => [p.name, p.role, p.side])).toEqual([["Planner", "owner", null], ["Sameera", "partner", 2], ["Binuri", "partner", 1]]);
+    // Both may join within one millisecond, so their order between themselves is not fixed.
+    const [owner, ...partners] = (await listPeople(db, planner, id)).map((p) => [p.name, p.role, p.side]);
+    expect(owner).toEqual(["Planner", "owner", null]);
+    expect(partners.sort()).toEqual([["Binuri", "partner", 1], ["Sameera", "partner", 2]]);
     expect([await accountType(db, bride), await accountType(db, groom)]).toEqual(["bride", "groom"]);
     expect((await getAccount(db, bride)).canCreate).toBe(false);
   });
