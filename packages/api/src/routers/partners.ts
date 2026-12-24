@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { hostWrite, protectedProcedure } from "../base";
+import { hostWrite, protectedProcedure, publicProcedure, throttle } from "../base";
 import { acceptPartnerLink, chooseSide, createPartnerLink, listPeople, readPartnerLink, removePartner } from "../invites/partners";
 import { guard } from "./errors";
 
@@ -13,7 +13,11 @@ export const partnersRouter = {
   createLink: hostWrite
     .input(inEvent.extend({ side: z.union([z.literal(1), z.literal(2)]).optional() }))
     .handler(({ context, input }) => guard(() => createPartnerLink(context.db, context.userId, input.eventId, input.side))),
-  readLink: protectedProcedure.input(link).handler(({ context, input }) => guard(() => readPartnerLink(context.db, context.userId, input.eventId, input.secret))),
+  /** Open to anyone holding the link, so they can see what it offers before signing in. */
+  readLink: publicProcedure.input(link).handler(async ({ context, input }) => {
+    await throttle(context, "guestIp", `join:${context.clientIp}`);
+    return guard(() => readPartnerLink(context.db, context.userId, input.eventId, input.secret));
+  }),
   join: hostWrite.input(link).handler(({ context, input }) => guard(() => acceptPartnerLink(context.db, context.userId, input.eventId, input.secret))),
   /** Which of the couple the caller is. */
   chooseSide: hostWrite.input(inEvent.extend({ side: z.union([z.literal(1), z.literal(2)]) })).handler(({ context, input }) =>

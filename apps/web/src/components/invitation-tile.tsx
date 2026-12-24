@@ -2,7 +2,7 @@ import type { Card, PresetId } from "@invite-me/api/invites/card";
 import type { ListedInvitation } from "@invite-me/api/invites/store";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
-import { CheckCircle2, Copy, MailOpen, MoreHorizontal, Pencil, Plus, Printer, Send, TriangleAlert, Trash2 } from "lucide-react";
+import { CheckCircle2, Copy, MailOpen, MoreHorizontal, Pencil, Plus, Printer, Send, TriangleAlert, Trash2, UserPlus } from "lucide-react";
 import { useMemo, useState } from "react";
 
 import { Sheaf } from "@/components/betel";
@@ -27,6 +27,7 @@ import {
   MenuTrigger,
   buttonStyles,
 } from "@invite-me/ui/components";
+import { PartnerDialog } from "@/components/partner-dialog";
 import { useAccount } from "@/lib/account";
 import { orpc } from "@/utils/orpc";
 
@@ -86,6 +87,7 @@ export function InvitationTile({ invitation }: { invitation: ListedInvitation })
   const queryClient = useQueryClient();
   const [confirmDelete, setConfirmDelete] = useState(false);
   const canCreate = useAccount().data?.canCreate === true;
+  const [sharing, setSharing] = useState(false);
   const title = invitationTitle(card);
   const venue = venueLine(card);
 
@@ -173,6 +175,10 @@ export function InvitationTile({ invitation }: { invitation: ListedInvitation })
           ) : null}
           {role === "owner" ? (
             <>
+              <MenuItem onClick={() => setSharing(true)}>
+                <UserPlus className="size-5" strokeWidth={1.75} aria-hidden />
+                Invite bride or groom
+              </MenuItem>
               <MenuSeparator />
               <MenuItem danger onClick={() => setConfirmDelete(true)}>
                 <Trash2 className="size-5" strokeWidth={1.75} aria-hidden />
@@ -183,6 +189,7 @@ export function InvitationTile({ invitation }: { invitation: ListedInvitation })
         </MenuContent>
       </Menu>
 
+      <PartnerDialog eventId={id} title={title} open={sharing} onOpenChange={setSharing} />
       <AlertDialog open={confirmDelete} onOpenChange={setConfirmDelete}>
         <AlertDialogContent
           title="Delete this invitation?"

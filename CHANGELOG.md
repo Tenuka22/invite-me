@@ -9,6 +9,10 @@ entries are grouped by the period they describe. The format follows
 
 ### Added
 
+- Each wedding has two places for the bride’s side and two for the groom’s, filled by invite link. A link first shows who is asking and as what, then signs you in.
+- The guest list shows its counts as a strip, and an empty or short list says what to do next.
+- Admin is in the top bar, and new accounts are asked whether they are the bride or the groom.
+
 - Say how you use Invite Me: a bride or groom looks after one wedding; an event planner looks after many and invites each bride and groom with their own link.
 - On a planner’s wedding, the planner wins the game of tag until the bride or groom adds a guest.
 - A redesigned Home and invitation page, with Manage it together up front.

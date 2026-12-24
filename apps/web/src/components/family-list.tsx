@@ -88,6 +88,30 @@ export function ReplyCount({ eventId, empty }: { eventId: string; empty: ReactNo
   );
 }
 
+/** The same count as `ReplyCount` as a row of figures, for the guest list: it looks the same with one family or two hundred. */
+export function ReplyStrip({ eventId }: { eventId: string }) {
+  const list = useParties(eventId);
+  if (!list.data) return null;
+  const parties = list.data.filter((p) => !p.revoked);
+  if (parties.length === 0) return null;
+  const seats = add(parties.map(partyLeaves));
+  return (
+    <dl aria-label="Seats by answer" className="grid grid-cols-2 gap-px bg-border md:grid-cols-4">
+      {[{ state: "coming" as const, label: "coming" }, ...KEY].map((k) => (
+        <div key={k.state} className={cn("flex items-center justify-between gap-3 p-4 md:p-6", k.state === "coming" ? "bg-young" : "bg-sunken")}>
+          <div className="flex flex-col-reverse gap-1">
+            <dt className="text-body font-bold">{k.state === "waiting" ? "No reply" : k.state === "declined" ? "Can't come" : k.state === "maybe" ? "Maybe" : "Coming"}</dt>
+            <dd className="font-ceremony text-[clamp(2.75rem,5vw,4.5rem)] leading-[0.85] tabular-nums">
+              <AnimatedNumber value={seats[k.state]} />
+            </dd>
+          </div>
+          <Leaf state={k.state} className="h-14 w-12 md:h-20 md:w-16" />
+        </div>
+      ))}
+    </dl>
+  );
+}
+
 function RepliesError({ onRetry }: { onRetry: () => void }) {
   return (
     <EmptyState

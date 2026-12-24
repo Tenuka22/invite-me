@@ -1,14 +1,14 @@
 import type { PartyView } from "@invite-me/api/invites/store";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { Download, RotateCw, UserPlus } from "lucide-react";
+import { Download, RotateCw, UserPlus, Users } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 
+import { Leaf, Sheaf } from "@/components/betel";
 import { EditGuestDialog } from "@/components/add-guest-dialog";
 import { GuestLinkDialog } from "@/components/guest-link-dialog";
 import { guestLink, useGuestShare } from "@/components/guest-share";
 import { GuestRow, GuestTableRow } from "@/components/guest-row";
 import { guestStatus, STATUS, STATUS_ORDER, type GuestStatus } from "@/components/guest-status";
-import { PeopleGroup } from "@/components/person-avatar";
 import { PrintDialog } from "@/components/print-dialog";
 import { ReplyDialog } from "@/components/reply-dialog";
 import { GuestRowsSkeleton } from "@/components/skeletons";
@@ -61,7 +61,10 @@ function downloadGuestCsv(rows: PartyView[], couple: Couple | null) {
   toast.success(`Saved ${rows.length} ${rows.length === 1 ? "guest" : "guests"}`, { description: "Open guests.csv in Excel or Google Sheets." });
 }
 
-export function GuestList({ eventId, onAddFirst }: { eventId: string; onAddFirst: () => void }) {
+/** A list this short gets a way to carry on under it, so the page doesn't just stop. */
+const SHORT_LIST = 4;
+
+export function GuestList({ eventId, onAddFirst, onAddMany }: { eventId: string; onAddFirst: () => void; onAddMany: () => void }) {
   const queryClient = useQueryClient();
   const parties = useParties(eventId);
   const share = useGuestShare(eventId);
@@ -165,16 +168,30 @@ export function GuestList({ eventId, onAddFirst }: { eventId: string; onAddFirst
   }
   if (parties.data.length === 0) {
     return (
-      <EmptyState
-        art={<PeopleGroup names={["Silva family", "Perera family", "Aunty Nirmala", "Kasun & Dilini"]} size={64} />}
-        title="No guests yet"
-        description="Add the first family and we'll make their private link, ready for WhatsApp."
-        action={
-          <Button icon={<UserPlus className="size-5" aria-hidden />} onClick={onAddFirst}>
-            Add guest
-          </Button>
-        }
-      />
+      <section aria-labelledby="no-guests" className="grid items-center gap-10 bg-young p-6 md:grid-cols-[3fr_2fr] md:p-12">
+        <div className="grid justify-items-start gap-6">
+          <h2 id="no-guests" className="max-w-[14ch] text-balance font-ceremony text-[clamp(2.75rem,5vw,4.5rem)] leading-[0.9] tracking-[-0.025em]">
+            Nobody is invited yet
+          </h2>
+          <ul className="grid w-full max-w-xl divide-y divide-[#12392a]/25 border-y border-[#12392a]/25 text-body font-semibold">
+            {["Add a family and say how many seats they get.", "Send them their own link on WhatsApp.", "Their leaves turn green when they say yes."].map((step) => (
+              <li key={step} className="flex items-center gap-3 py-3">
+                <Leaf state="coming" className="h-8 w-7 shrink-0" />
+                {step}
+              </li>
+            ))}
+          </ul>
+          <div className="flex flex-wrap gap-2">
+            <Button size="lg" variant="secondary" icon={<UserPlus className="size-5" aria-hidden />} onClick={onAddFirst}>
+              Add the first family
+            </Button>
+            <Button size="lg" variant="secondary" icon={<Users className="size-5" aria-hidden />} onClick={onAddMany}>
+              Paste a whole list
+            </Button>
+          </div>
+        </div>
+        <Sheaf counts={{ coming: 0, maybe: 0, declined: 0, waiting: 30 }} label="An empty sheaf of betel leaves" className="mx-auto w-full max-w-md" />
+      </section>
     );
   }
 
@@ -193,6 +210,23 @@ export function GuestList({ eventId, onAddFirst }: { eventId: string; onAddFirst
 
   return (
     <div ref={root} className="grid grid-cols-[minmax(0,1fr)] gap-4">
+      {/* Ordered last, so it follows the table. */}
+      {parties.data.length < SHORT_LIST ? (
+        <section aria-label="Invite more families" className="order-last mt-6 flex flex-wrap items-center justify-between gap-4 border-t-[3px] border-text bg-sunken px-5 py-6 md:px-8">
+          <div className="min-w-0 flex-1 basis-64">
+            <h2 className="font-ceremony text-heading leading-tight">Who else is coming?</h2>
+            <p className="text-body text-text-muted">Add families one at a time, or paste your whole list and each gets a link.</p>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <Button variant="secondary" icon={<UserPlus className="size-5" aria-hidden />} onClick={onAddFirst}>
+              Add a family
+            </Button>
+            <Button variant="secondary" icon={<Users className="size-5" aria-hidden />} onClick={onAddMany}>
+              Paste a list
+            </Button>
+          </div>
+        </section>
+      ) : null}
       <div className="flex flex-wrap items-end justify-between gap-3">
         <SearchField className="w-full sm:w-80" label="Find a guest (press /)" value={query} onValueChange={setQuery} placeholder="Name, family or table" count={needle ? visible.length : undefined} countText={(n) => `${n} ${n === 1 ? "guest matches" : "guests match"}`} />
         <Button variant="secondary" icon={<Download className="size-5" strokeWidth={1.75} aria-hidden />} onClick={() => downloadGuestCsv(visible, couple)} disabled={visible.length === 0}>
