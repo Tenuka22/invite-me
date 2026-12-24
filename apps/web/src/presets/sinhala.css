@@ -174,7 +174,7 @@ html:lang(si) .stage-sheet-body {
 .stage .stage-lang {
   grid-column: 1;
   justify-self: end;
-  font-family: var(--si), "Hanken Grotesk", system-ui, sans-serif;
+  font-family: var(--si), var(--st-body, "Hanken Grotesk"), system-ui, sans-serif;
   font-size: 1rem;
 }
 html:lang(si) .stage-sheet {

@@ -1,8 +1,8 @@
-import "@fontsource/cormorant-garamond/latin-500-italic.css";
-import "@fontsource/cormorant-garamond/latin-600.css";
-import "@fontsource/cormorant-garamond/latin-700.css";
-import "@fontsource/hanken-grotesk/latin-400.css";
-import "@fontsource/hanken-grotesk/latin-600.css";
+import "@fontsource/playfair-display/latin-500-italic.css";
+import "@fontsource/playfair-display/latin-600.css";
+import "@fontsource/playfair-display/latin-700.css";
+import "@fontsource/mulish/latin-400.css";
+import "@fontsource/mulish/latin-600.css";
 import { type CSSProperties, useEffect, useRef, useState } from "react";
 
 import { mapsLinkFor } from "../calendar";

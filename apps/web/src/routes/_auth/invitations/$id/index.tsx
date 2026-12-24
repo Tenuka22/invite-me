@@ -1,23 +1,20 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
-import { Copy, Eye, HeartHandshake, MoreHorizontal, Pencil, Printer, RotateCw, Send, Trash2, UserPlus, Users } from "lucide-react";
+import { Copy, Eye, HeartHandshake, MoreHorizontal, Pencil, Printer, RotateCw, Trash2, UserPlus, Users } from "lucide-react";
 import { useRef, useState } from "react";
 
 import { AddGuestDialog } from "@/components/add-guest-dialog";
 import { BackLink } from "@/components/back-link";
 import { CardPreview } from "@/components/card-preview";
 import { canNativeShare, useGuestShare } from "@/components/guest-share";
-import { FamilyList, NoReplies, ReplyCount } from "@/components/family-list";
-import { guestStatus, type GuestStatus } from "@/components/guest-status";
 import { InvitationHeading } from "@/components/invitation-heading";
 import { NotFound } from "@/components/not-found";
-import { InvitationSkeleton, RepliesSkeleton } from "@/components/skeletons";
+import { ReplyBoard } from "@/components/reply-board";
+import { InvitationSkeleton } from "@/components/skeletons";
 import { invitationTitle } from "@/components/invitation-card";
 import { PartnerDialog } from "@/components/partner-dialog";
 import { PrintDialog } from "@/components/print-dialog";
-import { TagEntry } from "@/components/tag-game/tag-entry";
 import { toast } from "@invite-me/ui/components/toast";
-import type { PartyView } from "@invite-me/api/invites/store";
 import {
   AlertDialog,
   AlertDialogContent,
@@ -37,9 +34,6 @@ export const Route = createFileRoute("/_auth/invitations/$id/")({
   loader: ({ context, params }) => prefetchInvitation(context.queryClient, params.id, { parties: true }),
   component: InvitationPage,
 });
-
-/** Guests who still need a nudge: not answered, not opened, or not sent yet. */
-const NUDGE_STATUSES: readonly GuestStatus[] = ["awaiting", "not-opened", "not-shared"];
 
 function InvitationPage() {
   const { id } = Route.useParams();
@@ -180,28 +174,9 @@ function InvitationPage() {
         }
       />
 
-      {parties.isPending ? (
-        <div className="mt-2">
-          <RepliesSkeleton />
-        </div>
-      ) : (
-      <div className="mt-2 grid border-t-[3px] border-text lg:grid-cols-[7fr_5fr]">
-        <section aria-label="Replies" className={parties.data?.length ? "py-8 lg:pr-14" : "py-8 lg:col-span-2"}>
-          <ReplyCount
-            eventId={id}
-            empty={
-              <NoReplies>
-                <Button icon={<UserPlus className="size-5" strokeWidth={1.75} aria-hidden />} onClick={() => setAdding(true)}>
-                  Add your first family
-                </Button>
-              </NoReplies>
-            }
-          />
-          <TagEntry eventId={id} className="mt-8" />
-        </section>
-        {parties.data?.length ? <NeedsNudge parties={parties.data} eventId={id} onSend={sendLink} /> : null}
+      <div className="mt-2">
+        <ReplyBoard eventId={id} onSend={sendLink} primary />
       </div>
-      )}
 
       <CardPreview card={card} open={previewing} onOpenChange={setPreviewing} />
 
@@ -218,36 +193,5 @@ function InvitationPage() {
         />
       </AlertDialog>
     </div>
-  );
-}
-
-/** Families who have not answered, each with their link one tap away. */
-function NeedsNudge({ parties, eventId, onSend }: { parties: PartyView[]; eventId: string; onSend: (party: PartyView) => void }) {
-  const pending = parties.filter((p) => NUDGE_STATUSES.includes(guestStatus(p))).sort((a, b) => b.createdAt - a.createdAt);
-  const unmarked = parties.filter((p) => guestStatus(p) === "in-person").length;
-  return (
-    <section aria-labelledby="needs-nudge" className="border-border lg:border-l lg:pl-10 lg:pt-8">
-      <h2 id="needs-nudge" className="font-ceremony text-heading leading-tight">
-        Needs a nudge
-      </h2>
-      {pending.length === 0 ? (
-        <p className="mt-3 text-body text-text-muted">
-          {unmarked === 0 ? "Everyone has replied." : `Nobody needs a reminder. ${unmarked} ${unmarked === 1 ? "guest invited in person has" : "guests invited in person have"} no answer yet.`}
-        </p>
-      ) : (
-        <FamilyList
-          className="mt-2"
-          parties={pending.slice(0, 5)}
-          action={(party) => (
-            <Button variant="secondary" size="icon" aria-label={`Send ${party.displayName} their link`} onClick={() => onSend(party)}>
-              <Send className="size-5" strokeWidth={1.75} aria-hidden />
-            </Button>
-          )}
-        />
-      )}
-      <Link to="/invitations/$id/guests" params={{ id: eventId }} className="inline-flex min-h-11 items-center font-bold underline">
-        Open the guest list
-      </Link>
-    </section>
   );
 }

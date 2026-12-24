@@ -8,7 +8,7 @@ import { CalendarPlus, Check, CircleHelp, Info, MapPin, Minus, Phone, Plus, Shar
 import { type ReactNode, useEffect, useLayoutEffect, useRef, useState } from "react";
 
 import { downloadCalendar, mapsLinkFor } from "./calendar";
-import { CATALOGUE, datePartsFor, formatTimeFor, langOf, type Locale, timeRangeFor, useCopy } from "./copy";
+import { datePartsFor, formatTimeFor, langOf, timeRangeFor, useCopy } from "./copy";
 import { useLeaveReminder } from "./leave-reminder";
 import "./stage.css";
 import type { GuestPageProps, RsvpAnswer } from "./types";
@@ -94,11 +94,10 @@ export function GuestStage({
   const [headCount, setHeadCount] = useState(party.seats);
   const [changing, setChanging] = useState(false);
   const [savedHead, setSavedHead] = useState<number | null>(null);
-  const { locale, setLocale, c } = useCopy();
+  const { locale, c } = useCopy();
   const date = datePartsFor(card.date, locale);
   const reply = answer === "yes" || answer === "maybe" || answer === "no" ? answer : null;
   const confirmed = reply ? c.confirmed[reply] : null;
-  const other: Locale = locale === "en" ? "si" : "en";
   const barRef = useRef<HTMLDivElement>(null);
 
   useLeaveReminder({
@@ -143,9 +142,6 @@ export function GuestStage({
       {corner}
 
       <div className="stage-bar" hidden={lite} ref={barRef}>
-        <button type="button" className="stage-more stage-lang" lang={other} aria-label={CATALOGUE[other].switchName} onClick={() => setLocale(other)}>
-          {CATALOGUE[other].switchShort}
-        </button>
         <button
           type="button"
           className="stage-cta"

@@ -1,5 +1,5 @@
-import "@fontsource/cormorant-garamond/latin-500-italic.css";
-import "@fontsource/cormorant-garamond/latin-700.css";
+import "@fontsource/dm-serif-display/latin-400.css";
+import "@fontsource/dm-serif-display/latin-400-italic.css";
 import type { CSSProperties } from "react";
 
 import { type NameFace, type ThumbArtProps, thumbText } from "../thumb-text";
@@ -7,7 +7,7 @@ import { resolveLook } from "./config";
 import { type ArchShape, Doorway } from "./doorway";
 import { HallPicture } from "./hall";
 
-const FACE: NameFace = { em: 0.47, boxCqw: 80, lineHeight: 0.88, zone: [0.155, 0.375], padCqw: 0 };
+const FACE: NameFace = { em: 0.56, boxCqw: 80, lineHeight: 0.88, zone: [0.155, 0.375], padCqw: 0 };
 
 /** The card at poster size: the couple's names on the wall of the lit hall, and the date on the carpet. */
 export function PalaceThumb({ card, size }: ThumbArtProps) {
@@ -16,7 +16,7 @@ export function PalaceThumb({ card, size }: ThumbArtProps) {
   return (
     <div
       className={`pw-${look.backdrop} absolute inset-0 overflow-hidden`}
-      style={{ "--hu": "calc(100cqw / 390)", isolation: "isolate", background: "var(--field)", fontFamily: '"Cormorant Garamond", Georgia, serif' } as CSSProperties}
+      style={{ "--hu": "calc(100cqw / 390)", isolation: "isolate", background: "var(--field)", fontFamily: '"DM Serif Display", Georgia, serif' } as CSSProperties}
     >
       {/* The foot of the hall's arch stands here. */}
       <div className="absolute inset-x-0 top-0" style={{ height: "69%" }}>

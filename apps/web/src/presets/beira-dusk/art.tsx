@@ -1,6 +1,6 @@
 import "@fontsource/gloock/latin-400.css";
-import "@fontsource/hanken-grotesk/latin-400.css";
-import "@fontsource/hanken-grotesk/latin-600.css";
+import "@fontsource/outfit/latin-400.css";
+import "@fontsource/outfit/latin-600.css";
 import { joinPlace, tidyText } from "@invite-me/api/invites/card";
 import { Music2, VolumeX } from "lucide-react";
 import { type CSSProperties, useEffect, useRef, useState } from "react";

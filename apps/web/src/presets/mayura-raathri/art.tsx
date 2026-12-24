@@ -1,6 +1,6 @@
 import "@fontsource/abhaya-libre/sinhala-400.css";
-import "@fontsource/cormorant-garamond/latin-500.css";
-import "@fontsource/cormorant-garamond/latin-500-italic.css";
+import "@fontsource/sorts-mill-goudy/latin-400.css";
+import "@fontsource/sorts-mill-goudy/latin-400-italic.css";
 import "@fontsource/italiana/latin-400.css";
 import "@fontsource/tenor-sans/latin-400.css";
 

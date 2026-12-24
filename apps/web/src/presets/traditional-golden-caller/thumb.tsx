@@ -1,5 +1,5 @@
-import "@fontsource/cormorant-garamond/latin-500-italic.css";
-import "@fontsource/cormorant-garamond/latin-600.css";
+import "@fontsource/playfair-display/latin-500-italic.css";
+import "@fontsource/playfair-display/latin-600.css";
 
 import { type NameFace, type ThumbArtProps, thumbText } from "../thumb-text";
 import { resolveLook } from "./config";
@@ -13,7 +13,7 @@ const INK: Record<string, { names: string; amp: string; date: string }> = {
   emerald: { names: "#e8c46a", amp: "#d6b05a", date: "#ecc96f" },
 };
 const STONES: Record<string, string> = { ruby: "kb-ruby", sapphire: "kb-sapphire", pearl: "kb-pearl-stones" };
-const FACE: NameFace = { em: 0.44, boxCqw: 86, lineHeight: 0.9, zone: [0.23, 0.56], padCqw: 0 };
+const FACE: NameFace = { em: 0.54, boxCqw: 86, lineHeight: 0.9, zone: [0.23, 0.56], padCqw: 0 };
 
 /** The card at poster size: headpiece, the couple, the necklaces and the date. */
 export function GoldenThumb({ card, size }: ThumbArtProps) {
@@ -23,7 +23,7 @@ export function GoldenThumb({ card, size }: ThumbArtProps) {
   return (
     <div
       className={`kb-${look.backdrop} ${STONES[look.gem!]} absolute inset-0 overflow-hidden`}
-      style={{ background: "var(--paper)", color: ink.names, fontFamily: '"Cormorant Garamond", Georgia, serif' }}
+      style={{ background: "var(--paper)", color: ink.names, fontFamily: '"Playfair Display", Georgia, serif' }}
     >
       <Headpiece />
       <p className="absolute inset-x-[8%] grid content-center text-center font-semibold" style={{ ...nameStyle, top: "21%", bottom: "42%", lineHeight: 0.9, letterSpacing: "-0.02em" }}>

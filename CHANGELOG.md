@@ -9,7 +9,7 @@ entries are grouped by the period they describe. The format follows
 
 ### Added
 
-- Guest pages in Sinhala, with a one-tap switch to English. The host picks each guest's card language.
+- Guest pages in Sinhala. The host picks each guest's card language.
 - A game of tag between the couple's two sides: the faces of the people coming chase each other, and the side with more people coming wins.
 - Record who each guest is: family members, ages, married, how you know them and whose guest they are.
 - Guests invited in person, with their answers recorded by the host.
@@ -25,6 +25,11 @@ entries are grouped by the period they describe. The format follows
 - Two new guest designs: Poppy Press, a die-cut card with letterpressed poppies, and Palace Doors, painted doors that open on a lamplit palace hall.
 - Three painted, animated guest designs: Ran Poruwa (gold hansa and oil lamps), Nelum (a lotus lake at dawn) and Mayura Raathri (a peacock on a sapphire night).
 - Beira Dusk has a third colour, Full moon.
+- Each design has its own pair of fonts.
+- Guest cards no longer show the language button. A guest still gets the language the host picked.
+- Fixed: on small phones the reply button's label ran into its border.
+- The replies panel on Home and an invitation keeps its shape with one family or many, and adds families from the same place.
+- Fixed: invitations made before partners existed listed their owner a second time, as a partner.
 - Every design fills a computer screen with its own wide layout, and has its own buttons.
 - Sinhala pages are set in Abhaya Libre, and in Gemunu Libre on Sanni Tiles.
 - The landing page shows the designs as a hand of cards that turns.

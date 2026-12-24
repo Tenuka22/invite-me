@@ -1,7 +1,7 @@
 import "@fontsource/gemunu-libre/latin-800.css";
-import "@fontsource/hanken-grotesk/latin-400.css";
-import "@fontsource/hanken-grotesk/latin-600.css";
-import "@fontsource/hanken-grotesk/latin-700.css";
+import "@fontsource/barlow/latin-400.css";
+import "@fontsource/barlow/latin-600.css";
+import "@fontsource/barlow/latin-700.css";
 import { tidyText } from "@invite-me/api/invites/card";
 import { type CSSProperties, useEffect, useRef, useState } from "react";
 

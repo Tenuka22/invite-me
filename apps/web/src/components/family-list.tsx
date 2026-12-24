@@ -44,13 +44,13 @@ const KEY: { state: LeafState; label: string }[] = [
 
 /**
  * The replies to one invitation: "24 of 40 seats coming", the other answers and the sheaf. The one
- * reply count in the app, so no two screens can disagree. `beside` is for a full-width row: the
- * sheaf stands next to the number from tablets up; in a column it does so only on wide screens. `empty` stands in until there is a guest.
+ * reply count in the app, so no two screens can disagree. The sheaf stands next to the number from
+ * tablets up, and only answers somebody gave are listed. `empty` stands in until there is a guest.
  */
-export function ReplyCount({ eventId, beside = false, empty }: { eventId: string; beside?: boolean; empty: ReactNode }) {
+export function ReplyCount({ eventId, empty }: { eventId: string; empty: ReactNode }) {
   const list = useParties(eventId);
   if (list.isError && !list.data) return <RepliesError onRetry={() => void list.refetch()} />;
-  if (!list.data) return <ReplyCountSkeleton beside={beside} />;
+  if (!list.data) return <ReplyCountSkeleton />;
   const parties = list.data.filter((p) => !p.revoked);
   if (parties.length === 0) return empty;
 
@@ -60,20 +60,24 @@ export function ReplyCount({ eventId, beside = false, empty }: { eventId: string
   const words = `${seats.coming} of ${total} seats coming, ${seats.maybe} maybe, ${seats.declined} can't come, ${seats.waiting} no reply`;
   const coming = parties.filter((p) => guestStatus(p) === "confirmed").map((p) => p.displayName);
   return (
-    <div className={cn("grid gap-6", beside ? "items-center md:grid-cols-[minmax(0,1fr)_minmax(0,26rem)] md:gap-12" : "xl:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] xl:items-center xl:gap-10")}>
+    <div className="grid items-center gap-6 md:grid-cols-[minmax(0,1fr)_minmax(0,34rem)] md:gap-12">
       <div className="grid content-start gap-5">
         <p className="flex flex-wrap items-baseline gap-x-4 gap-y-2 text-lead font-bold">
           <AnimatedNumber value={seats.coming} className="font-ceremony text-[clamp(6rem,13vw,11rem)] leading-[0.76] tracking-[-0.04em]" />
           of {total} {total === 1 ? "seat" : "seats"} coming
         </p>
-        <ul className="flex flex-wrap gap-x-6 gap-y-2 text-body font-semibold">
-          {KEY.map((k) => (
-            <li key={k.state} className="inline-flex items-center gap-2">
-              <Leaf state={k.state} className="h-7 w-6" />
-              {seats[k.state]} {k.label}
-            </li>
-          ))}
-        </ul>
+        {seats.coming === total ? (
+          <p className="text-body font-semibold">Everyone you invited is coming.</p>
+        ) : (
+          <ul className="flex flex-wrap gap-x-6 gap-y-2 text-body font-semibold">
+            {KEY.filter((k) => seats[k.state] > 0).map((k) => (
+              <li key={k.state} className="inline-flex items-center gap-2">
+                <Leaf state={k.state} className="h-7 w-6" />
+                {seats[k.state]} {k.label}
+              </li>
+            ))}
+          </ul>
+        )}
         {coming.length > 1 ? <PeopleGroup names={coming} size={44} max={7} /> : null}
       </div>
       <div>
