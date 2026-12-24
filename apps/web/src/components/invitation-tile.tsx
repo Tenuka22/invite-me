@@ -1,4 +1,5 @@
 import type { Card, PresetId } from "@invite-me/api/invites/card";
+import type { Role } from "@invite-me/api/invites/store";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { CheckCircle2, Copy, MailOpen, MoreHorizontal, Pencil, Plus, Printer, Send, TriangleAlert, Trash2 } from "lucide-react";
@@ -28,7 +29,7 @@ import {
 } from "@invite-me/ui/components";
 import { orpc } from "@/utils/orpc";
 
-type Invitation = { id: string; card: Card };
+type Invitation = { id: string; card: Card; role: Role };
 
 /** Whole days from today (host's local date) to a YYYY-MM-DD card date; both read as UTC so DST cannot shift it. */
 export function daysUntil(date: string, now = new Date()) {
@@ -93,7 +94,7 @@ export function StatusBadge({ loading, total, replied }: { loading: boolean; tot
 
 
 export function InvitationTile({ invitation }: { invitation: Invitation }) {
-  const { id, card } = invitation;
+  const { id, card, role } = invitation;
   const queryClient = useQueryClient();
   const summary = useSummary(id);
   const [confirmDelete, setConfirmDelete] = useState(false);
@@ -158,6 +159,7 @@ export function InvitationTile({ invitation }: { invitation: Invitation }) {
         <div className="mt-auto flex flex-wrap items-center gap-x-3 gap-y-2 pt-2 text-label">
           <StatusBadge {...summary} />
           <span className="text-text-muted">{replies}</span>
+          {role === "partner" ? <span className="text-text-muted">You're a partner</span> : null}
         </div>
       </div>
       <Menu>
@@ -179,11 +181,15 @@ export function InvitationTile({ invitation }: { invitation: Invitation }) {
             <Copy className="size-5" strokeWidth={1.75} aria-hidden />
             Duplicate
           </MenuItem>
-          <MenuSeparator />
-          <MenuItem danger onClick={() => setConfirmDelete(true)}>
-            <Trash2 className="size-5" strokeWidth={1.75} aria-hidden />
-            Delete
-          </MenuItem>
+          {role === "owner" ? (
+            <>
+              <MenuSeparator />
+              <MenuItem danger onClick={() => setConfirmDelete(true)}>
+                <Trash2 className="size-5" strokeWidth={1.75} aria-hidden />
+                Delete
+              </MenuItem>
+            </>
+          ) : null}
         </MenuContent>
       </Menu>
 

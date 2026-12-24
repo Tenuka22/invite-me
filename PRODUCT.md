@@ -28,8 +28,8 @@ Links travel through WhatsApp. Guests read on small phones, often outdoors or in
 - Presets live in `apps/web/src/presets/<preset>/`; each preset owns its guest page, its look options, and its editor fields. Golden Caller stays; new presets are added beside it.
 - Venue location: the host pastes a Google Maps link; the guest page shows a map from it and an "Open in Google Maps" action. Map tiles are free OpenStreetMap tiles via Leaflet (as in the school-admissions project).
 - Languages: English only for now. Sinhala and Tamil fonts are ready in the stack, but the UI is not translated.
-- Email sign-in (one-time code) is designed but stays behind a feature flag that is off until the email sender is wired. Social sign-in is the default.
-- Co-hosts (a bride or groom sharing an invitation) have a schema table but no API; the IA reserves a slot for them and no UI ships until the API exists.
+- Email sign-in (a one-time code) turns on by itself when the deployment can send email. Google and GitHub sign-in turn on the same way.
+- An invitation has one owner, who can let partners in with a link that works once and lasts 7 days. Partners can do everything except delete the invitation or manage who has access.
 - Dark mode is for hosts only. Guest pages never go dark.
 - No pictures on the guest page: no photos or picture illustrations. Geometry, pattern and type only.
 - Calm, quiet background music per preset is allowed; it must never autoplay with sound before the guest chooses it.

@@ -30,6 +30,11 @@ export const event = sqliteTable(
     preset: text("preset").notNull(),
     /** JSON card content, validated by the API. Null means template defaults. */
     card: text("card"),
+    /** Goes up on every save, so two people editing the card can't silently overwrite each other. */
+    rev: integer("rev").default(0).notNull(),
+    /** SHA-256 of the open partner link's secret; null when there is none. A link works once. */
+    partnerInvite: text("partner_invite"),
+    partnerInviteExpiresAt: integer("partner_invite_expires_at", { mode: "timestamp_ms" }),
     createdAt: integer("created_at", { mode: "timestamp_ms" }).default(now).notNull(),
   },
   (table) => [index("event_clientId_idx").on(table.clientId)],
@@ -66,9 +71,8 @@ export const party = sqliteTable(
 );
 
 /**
- * Who holds access to an invitation. The `role="owner"` row is the creator;
- * `role="admin"` rows are brides/grooms (and other spouses) granted via an
- * admin invite link. One row per (event, user); an event has at most one owner.
+ * The partners who manage an invitation with its creator, let in through a partner link. The creator has no
+ * row here: they own the invitation through `event.client_id`.
  */
 export const eventAdmin = sqliteTable(
   "event_admin",

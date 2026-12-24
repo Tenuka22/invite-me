@@ -15,13 +15,14 @@
 - **A private link for every family.** Guests open it from WhatsApp, see who invited them and how many seats they have, and answer yes, maybe or no. No app and no account.
 - **One leaf, one seat.** In Sri Lanka, close family are traditionally invited with a sheaf of betel leaves. Here each seat is a leaf, and it changes as the family answers.
 - **A guest list that keeps up.** Paste a whole list at once, edit or remove a guest, turn a link off and on, show its QR code, and export to CSV.
-- **Print it too.** A4, A5 or A6, with cut marks for a print shop.
+- **Manage it together.** Send your partner a link and you both edit the card, add guests and see replies.
+- **Print it too.** A4, A5 or A6, or a PDF, with cut marks for a print shop.
 
 ![The guest list: 13 of 25 seats coming, with a betel leaf for each seat](docs/images/guests.webp)
 
 *Sample families.*
 
-Not built yet: sharing an invitation with your partner, signing in by email, and Sinhala and Tamil. See [PRODUCT.md](PRODUCT.md).
+Not built yet: Sinhala and Tamil. See [PRODUCT.md](PRODUCT.md).
 
 ## Stack
 
@@ -39,13 +40,13 @@ Not built yet: sharing an invitation with your partner, signing in by email, and
 ```
 apps/
   web/        TanStack Start web app (host screens, guest pages, print sheets, presets)
-  server/     Hono Worker: /rpc (oRPC), /api/auth (Better-Auth), /api/print-pdf
+  server/     Hono Worker: /rpc (oRPC), /api/auth (Better-Auth)
 packages/
   api/        oRPC routers and invitation logic (card, parties, guest links, rate limits)
   auth/       Better-Auth configuration
   db/         Drizzle schema and D1 migrations
   ui/         Design tokens and the shared component library
-  infra/      Alchemy stack: Worker, D1, browser binding, CI secrets helper
+  infra/      Alchemy stack: Worker, D1, CI secrets helper
 docs/         Guides, design system, audits, and history
 ```
 

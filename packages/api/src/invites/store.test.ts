@@ -1,16 +1,12 @@
-import { Database as SqliteDatabase } from "bun:sqlite";
 import { beforeEach, describe, expect, test } from "bun:test";
-import { readdirSync, readFileSync } from "node:fs";
-import { join } from "node:path";
 
 import type { Database } from "@invite-me/db";
-import { drizzle } from "drizzle-orm/bun-sqlite";
 
 import { MAX_BULK } from "./party";
 import { createInvitation, createPartiesFor, createPartyFor, deleteParty, editParty, ensureClient, listParties, resolveGuest, respondGuest, setPartyRevoked } from "./store";
+import { testDb } from "./test-db";
 
 const KEY = "test-key-that-is-long-enough-for-hmac";
-const MIGRATIONS = join(import.meta.dir, "../../../db/src/migrations");
 
 let db: Database;
 let host: string;
@@ -25,21 +21,21 @@ const link = (path: string) => {
 const open = (path: string) => resolveGuest(db, KEY, ...link(path));
 
 beforeEach(async () => {
-  const sqlite = new SqliteDatabase(":memory:");
-  for (const dir of readdirSync(MIGRATIONS).filter((d) => /^\d/.test(d)).sort()) sqlite.exec(readFileSync(join(MIGRATIONS, dir, "migration.sql"), "utf8"));
-  // D1 runs a batch in one round trip; SQLite in memory runs the same statements one by one.
-  db = Object.assign(drizzle({ client: sqlite }), { batch: (queries: PromiseLike<unknown>[]) => Promise.all(queries) }) as unknown as Database;
-  const user = () => {
-    const id = crypto.randomUUID();
-    sqlite.run("INSERT INTO user (id, name, email) VALUES (?, 'Host', ?)", [id, `${id}@example.com`]);
-    return id;
-  };
-  host = await ensureClient(db, user());
-  stranger = await ensureClient(db, user());
+  const { db: fresh, addUser } = testDb();
+  db = fresh;
+  host = await ensureClient(db, addUser());
+  stranger = await ensureClient(db, addUser());
   eventId = (await createInvitation(db, host, "beira-dusk", {})).id;
 });
 
 const family = (seats: number, displayName = "Silva family") => ({ displayName, invitedAs: "group" as const, groupSize: seats, locale: "en" });
+
+test("a new invitation starts on a Saturday still to come", async () => {
+  const { card } = await createInvitation(db, host, "beira-dusk", {});
+  const date = new Date(`${card.date}T00:00:00Z`);
+  expect(date.getUTCDay()).toBe(6);
+  expect(date.getTime()).toBeGreaterThan(Date.now());
+});
 
 describe("editing a guest", () => {
   test("keeps the link and reply, and lowers the reply to the new seats", async () => {

@@ -194,6 +194,10 @@
 .ga-face-back {
   transform: rotateY(180deg);
 }
+/* Paper has one side, and printing ignores hidden back faces. */
+.is-lite .ga-face-back {
+  display: none;
+}
 .ga-coin[aria-pressed="true"] .ga-face-front {
   transform: rotateY(-180deg);
 }

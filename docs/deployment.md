@@ -44,6 +44,7 @@ Set these in the repository settings on GitHub (**Settings > Secrets and variabl
 | `BETTER_AUTH_SECRET` | Session signing (at least 32 characters) |
 | `INVITE_LINK_KEY` | Guest link derivation (at least 32 characters). Do not rotate lightly. |
 | `GOOGLE_CLIENT_SECRET` | Google sign-in |
+| `RESEND_API_KEY` | Sign-in codes by email. Optional; needs `EMAIL_FROM` too |
 | `GH_OAUTH_CLIENT_SECRET` | GitHub sign-in (passed to the job as `GITHUB_CLIENT_SECRET`) |
 
 **Variables**
@@ -51,6 +52,7 @@ Set these in the repository settings on GitHub (**Settings > Secrets and variabl
 | Name | Used for |
 |---|---|
 | `CORS_ORIGIN` | The production web origin (the only origin allowed to make writes) |
+| `EMAIL_FROM` | The sender of sign-in codes, on a domain verified at Resend, like `Invite Me <hello@example.com>` |
 | `GOOGLE_CLIENT_ID` | Google sign-in |
 | `GH_OAUTH_CLIENT_ID` | GitHub sign-in (passed as `GITHUB_CLIENT_ID`) |
 

@@ -87,7 +87,9 @@ export function BloomArt({
   } as CSSProperties;
   return (
     <div className="pp-bloom" style={style}>
-      <span className="pp-lip" />
+      <span className="pp-lip">
+        <span />
+      </span>
       {moving ? (
         <>
           {bloom.slices.map((slice: Slice, i) => (

@@ -4,6 +4,7 @@ import { TriangleAlert } from "lucide-react";
 import { useEffect, useState } from "react";
 
 import { Brand } from "@/components/brand";
+import { EmailSignIn } from "@/components/email-sign-in";
 import { GitHubMark } from "@/components/github-mark";
 import { LoginSkeleton } from "@/components/skeletons";
 import { toast } from "@invite-me/ui/components/toast";
@@ -41,7 +42,7 @@ export const Route = createFileRoute("/login")({
 });
 
 type Provider = "google" | "github";
-type Methods = Record<Provider, boolean>;
+type Methods = Record<Provider | "email", boolean>;
 
 const PROVIDER_NAME: Record<Provider, string> = { google: "Google", github: "GitHub" };
 
@@ -52,7 +53,7 @@ async function fetchMethods(): Promise<Methods> {
     if (!response.ok) throw new Error("methods unavailable");
     return (await response.json()) as Methods;
   } catch {
-    return { google: false, github: false };
+    return { google: false, github: false, email: false };
   }
 }
 
@@ -96,7 +97,7 @@ function LoginPage() {
         <div className="grid max-w-md gap-4">
           <h1 className="text-balance font-ceremony text-[clamp(3rem,6.5vw,5.5rem)] leading-[0.88] tracking-[-0.025em]">Sign in to send your invitations.</h1>
           <p className="text-pretty text-lead text-text-muted">
-            {design ? `${PRESETS[design].name} is ready for your names. ` : ""}Use your Google or GitHub account. We never see your password.
+            {design ? `${PRESETS[design].name} is ready for your names. ` : ""}No password to remember.
           </p>
         </div>
 
@@ -120,9 +121,15 @@ function LoginPage() {
               {busy === provider ? "Opening…" : `Continue with ${PROVIDER_NAME[provider]}`}
             </Button>
           ))}
+          {methods?.email ? (
+            <>
+              {available.length > 0 ? <p className="border-t border-border pt-4 text-label text-text-muted">Or get a code by email.</p> : null}
+              <EmailSignIn returnTo={returnTo} />
+            </>
+          ) : null}
         </div>
 
-        {methods && available.length === 0 ? (
+        {methods && available.length === 0 && !methods.email ? (
           <div className="grid w-full max-w-sm justify-items-start gap-4 border-t-[3px] border-text pt-5">
             <TriangleAlert className="size-6" strokeWidth={2} aria-hidden />
             <div className="grid gap-1">

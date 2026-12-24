@@ -204,6 +204,10 @@
 .pd-face-back {
   transform: rotateX(180deg);
 }
+/* Paper has one side, and printing ignores hidden back faces. */
+.is-lite .pd-face-back {
+  display: none;
+}
 .pd-date[aria-pressed="true"] .pd-face-front {
   transform: rotateX(-180deg);
 }

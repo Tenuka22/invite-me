@@ -5,14 +5,14 @@ import { onError } from "@orpc/server";
 import { RPCHandler } from "@orpc/server/fetch";
 import { ZodToJsonSchemaConverter } from "@orpc/zod/zod4";
 import { Hono, type MiddlewareHandler } from "hono";
+import { allowRequest } from "@invite-me/api/invites/rate-limit";
 import { cors } from "hono/cors";
 import { logger } from "hono/logger";
 
 import { createContext } from "./context";
 import { ENV } from "./env.server";
-import { createAuth } from "./services";
+import { createAuth, getDb } from "./services";
 import { signInMethods } from "@invite-me/auth";
-import { printPdf } from "./print-pdf";
 
 const app = new Hono();
 
@@ -41,6 +41,20 @@ app.use("/api/*", requireWebOrigin);
 
 /** Which sign-in methods are on, so the login page offers only those that work. */
 app.get("/api/methods", (c) => c.json(signInMethods(ENV)));
+
+/** Each code is an email someone receives, so limit them per address and per caller. */
+const CODE_WINDOW_MS = 10 * 60_000;
+app.post("/api/auth/email-otp/send-verification-otp", async (c, next) => {
+  const body = (await c.req.raw.clone().json().catch(() => null)) as { email?: unknown } | null;
+  const email = typeof body?.email === "string" ? body.email.trim().toLowerCase() : "";
+  const caller = c.req.header("cf-connecting-ip") ?? "local";
+  const allowed = await Promise.all([
+    allowRequest(getDb(), `code-to:${email}`, 3, CODE_WINDOW_MS),
+    allowRequest(getDb(), `code-from:${caller}`, 20, CODE_WINDOW_MS),
+  ]);
+  if (allowed.includes(false)) return c.json({ message: "Too many codes. Wait 10 minutes, then try again." }, 429);
+  return next();
+});
 
 app.on(["POST", "GET"], "/api/auth/*", async (c) => (await createAuth()).handler(c.req.raw));
 
@@ -88,8 +102,6 @@ app.use("/*", async (c, next) => {
 
   await next();
 });
-
-app.post("/api/print-pdf", printPdf);
 
 app.get("/", (c) => {
   return c.text("OK");

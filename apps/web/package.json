@@ -36,6 +36,7 @@
     "better-auth": "catalog:",
     "leaflet": "^1.9.4",
     "lucide-react": "catalog:",
+    "modern-screenshot": "^4.7.0",
     "motion": "^14.14.0",
     "next-themes": "catalog:",
     "react": "catalog:",

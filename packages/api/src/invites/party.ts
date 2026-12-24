@@ -1,6 +1,6 @@
 export class InviteError extends Error {
   constructor(
-    readonly code: "INVALID_INPUT" | "REVOKED" | "SEATS_EXCEEDED" | "NOT_FOUND",
+    readonly code: "INVALID_INPUT" | "REVOKED" | "SEATS_EXCEEDED" | "NOT_FOUND" | "CONFLICT" | "NOT_ALLOWED",
     message: string,
   ) {
     super(message);

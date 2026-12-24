@@ -1,0 +1,19 @@
+import { z } from "zod";
+
+import { protectedProcedure } from "../base";
+import { acceptPartnerLink, createPartnerLink, listPeople, readPartnerLink, removePartner } from "../invites/partners";
+import { guard } from "./errors";
+
+const inEvent = z.object({ eventId: z.string().min(1) });
+const link = inEvent.extend({ secret: z.string().min(1).max(100) });
+
+/** The people who manage an invitation together. */
+export const partnersRouter = {
+  list: protectedProcedure.input(inEvent).handler(({ context, input }) => guard(() => listPeople(context.db, context.userId, input.eventId))),
+  createLink: protectedProcedure.input(inEvent).handler(({ context, input }) => guard(() => createPartnerLink(context.db, context.userId, input.eventId))),
+  readLink: protectedProcedure.input(link).handler(({ context, input }) => guard(() => readPartnerLink(context.db, context.userId, input.eventId, input.secret))),
+  join: protectedProcedure.input(link).handler(({ context, input }) => guard(() => acceptPartnerLink(context.db, context.userId, input.eventId, input.secret))),
+  remove: protectedProcedure.input(inEvent.extend({ userId: z.string().min(1) })).handler(({ context, input }) =>
+    guard(() => removePartner(context.db, context.userId, input.eventId, input.userId)),
+  ),
+};

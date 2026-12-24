@@ -16,7 +16,7 @@ const BLEED = 3; // mm of artwork that goes past the cut line
 const MARK_ZONE = 8; // mm of margin that holds the crop marks
 export const PX_PER_MM = 96 / 25.4;
 
-/** Everything the print page and the server's PDF render need to agree on. */
+/** Everything the print page and the PDF need to agree on. */
 export type PrintSpec = { size: SizeId; landscape: boolean; marks: boolean };
 export type PrintPayload = PrintSpec & { card: Card; parties: (GuestPartyView | null)[] };
 
@@ -50,6 +50,7 @@ export function layoutFor({ size, landscape, marks }: PrintSpec) {
     artW: trimW + 2 * art,
     artH: trimH + 2 * art,
     inset,
+    bleed: art,
   };
 }
 

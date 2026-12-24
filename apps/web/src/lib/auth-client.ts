@@ -1,9 +1,11 @@
+import { emailOTPClient } from "better-auth/client/plugins";
 import { createAuthClient } from "better-auth/react";
 
 import { ENV } from "../env.public";
 
 export const authClient = createAuthClient({
   baseURL: `${ENV.VITE_SERVER_URL.replace(/\/$/, "")}/api/auth`,
+  plugins: [emailOTPClient()],
 });
 
 type SessionResult = ReturnType<typeof authClient.getSession>;

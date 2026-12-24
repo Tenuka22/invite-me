@@ -8,7 +8,7 @@ export async function guard<T>(work: () => Promise<T>): Promise<T> {
     return await work();
   } catch (error) {
     if (error instanceof InviteError) {
-      const code = error.code === "NOT_FOUND" ? "NOT_FOUND" : "BAD_REQUEST";
+      const code = error.code === "NOT_FOUND" || error.code === "CONFLICT" ? error.code : error.code === "NOT_ALLOWED" ? "FORBIDDEN" : "BAD_REQUEST";
       throw new ORPCError(code, { message: error.message });
     }
     throw error;

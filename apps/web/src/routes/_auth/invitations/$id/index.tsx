@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
-import { Copy, Eye, MoreHorizontal, Pencil, Printer, RotateCw, Send, Trash2, UserPlus, Users } from "lucide-react";
+import { Copy, Eye, HeartHandshake, MoreHorizontal, Pencil, Printer, RotateCw, Send, Trash2, UserPlus, Users } from "lucide-react";
 import { useRef, useState } from "react";
 
 import { AddGuestDialog } from "@/components/add-guest-dialog";
@@ -12,6 +12,8 @@ import { guestStatus, type GuestStatus } from "@/components/guest-status";
 import { InvitationHeading } from "@/components/invitation-heading";
 import { NotFound } from "@/components/not-found";
 import { InvitationSkeleton, RepliesSkeleton } from "@/components/skeletons";
+import { invitationTitle } from "@/components/invitation-card";
+import { PartnerDialog } from "@/components/partner-dialog";
 import { PrintDialog } from "@/components/print-dialog";
 import { toast } from "@invite-me/ui/components/toast";
 import type { PartyView } from "@invite-me/api/invites/store";
@@ -47,6 +49,7 @@ function InvitationPage() {
   const addGuestButton = useRef<HTMLButtonElement>(null);
   const [printing, setPrinting] = useState(false);
   const [previewing, setPreviewing] = useState(false);
+  const [sharing, setSharing] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
 
   const remove = useMutation(
@@ -115,7 +118,7 @@ function InvitationPage() {
   if (!invitation.data) {
     return <InvitationSkeleton />;
   }
-  const { card } = invitation.data;
+  const { card, role } = invitation.data;
   const sendLink = canNativeShare() ? share.share : share.openWhatsapp;
 
   return (
@@ -157,10 +160,17 @@ function InvitationPage() {
                 <MenuItem disabled={duplicating} onClick={() => void duplicate()}>
                   <Copy className="size-5" aria-hidden /> Duplicate
                 </MenuItem>
-                <MenuSeparator />
-                <MenuItem danger onClick={() => setConfirmDelete(true)}>
-                  <Trash2 className="size-5" aria-hidden /> Delete
+                <MenuItem onClick={() => setSharing(true)}>
+                  <HeartHandshake className="size-5" aria-hidden /> Manage together
                 </MenuItem>
+                {role === "owner" ? (
+                  <>
+                    <MenuSeparator />
+                    <MenuItem danger onClick={() => setConfirmDelete(true)}>
+                      <Trash2 className="size-5" aria-hidden /> Delete
+                    </MenuItem>
+                  </>
+                ) : null}
               </MenuContent>
             </Menu>
           </>
@@ -192,6 +202,7 @@ function InvitationPage() {
       <CardPreview card={card} open={previewing} onOpenChange={setPreviewing} />
 
       <AddGuestDialog eventId={id} open={adding} onOpenChange={setAdding} returnFocus={addGuestButton} />
+      <PartnerDialog eventId={id} title={invitationTitle(card)} open={sharing} onOpenChange={setSharing} />
       <PrintDialog invitationId={id} open={printing} onOpenChange={setPrinting} />
       <AlertDialog open={confirmDelete} onOpenChange={setConfirmDelete}>
         <AlertDialogContent
