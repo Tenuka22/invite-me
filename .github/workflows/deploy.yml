@@ -36,21 +36,27 @@ jobs:
       - uses: oven-sh/setup-bun@v2
       - run: bun install --frozen-lockfile
       # 1. GitHub secrets and variables first, as a fallback for anything not yet moved to Infisical.
+      #    Named one by one: dumping the whole `secrets` context makes GitHub hold the workflow for approval.
       - name: Load GitHub secrets and variables
         env:
-          SECRETS_JSON: ${{ toJSON(secrets) }}
-          VARS_JSON: ${{ toJSON(vars) }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          BETTER_AUTH_SECRET: ${{ secrets.BETTER_AUTH_SECRET }}
+          INVITE_LINK_KEY: ${{ secrets.INVITE_LINK_KEY }}
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          ADMIN_EMAIL: ${{ secrets.ADMIN_EMAIL }}
+          GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
+          GH_OAUTH_CLIENT_SECRET: ${{ secrets.GH_OAUTH_CLIENT_SECRET }}
+          CORS_ORIGIN: ${{ vars.CORS_ORIGIN }}
+          EMAIL_FROM: ${{ vars.EMAIL_FROM }}
+          GOOGLE_CLIENT_ID: ${{ vars.GOOGLE_CLIENT_ID }}
+          GH_OAUTH_CLIENT_ID: ${{ vars.GH_OAUTH_CLIENT_ID }}
         run: |
-          for json in "$SECRETS_JSON" "$VARS_JSON"; do
-            echo "$json" | jq -r 'to_entries[]
-              | select(.key | test("^[A-Z][A-Z0-9_]*$"))
-              | select(.key | test("^(GITHUB_TOKEN|INFISICAL_.*)$") | not)
-              | select(.value != "")
-              | "\(.key)\t\(.value | @base64)"' |
-            while IFS=$'\t' read -r key encoded; do
-              delimiter="EOF_$(od -An -N8 -tx1 /dev/urandom | tr -d ' \n')"
-              { echo "$key<<$delimiter"; echo "$encoded" | base64 -d; echo; echo "$delimiter"; } >> "$GITHUB_ENV"
-            done
+          for key in CLOUDFLARE_API_TOKEN CLOUDFLARE_ACCOUNT_ID BETTER_AUTH_SECRET INVITE_LINK_KEY RESEND_API_KEY ADMIN_EMAIL GOOGLE_CLIENT_SECRET GH_OAUTH_CLIENT_SECRET CORS_ORIGIN EMAIL_FROM GOOGLE_CLIENT_ID GH_OAUTH_CLIENT_ID; do
+            value="${!key}"
+            [ -z "$value" ] && continue
+            delimiter="EOF_$(od -An -N8 -tx1 /dev/urandom | tr -d ' \n')"
+            { echo "$key<<$delimiter"; echo "$value"; echo "$delimiter"; } >> "$GITHUB_ENV"
           done
 
       # 2. Infisical (environment prod) wins over GitHub; use the REST API so no third-party Action needs approval.
