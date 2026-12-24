@@ -4,14 +4,13 @@ import { AnimatedNumber } from "@invite-me/ui/components/animated-number";
 import { Sheet } from "@invite-me/ui/components/sheet";
 import { ArtCredit } from "./art-credit";
 import { Tab, Tabs, TabsList, TabsPanel } from "@invite-me/ui/components/tabs";
-import { CalendarPlus, Check, CircleHelp, Compass, Info, MapPin, Minus, Phone, Plus, Share2, X } from "lucide-react";
-import { type ReactNode, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { CalendarPlus, Check, CircleHelp, Info, MapPin, Minus, Phone, Plus, Share2, X } from "lucide-react";
+import { type ReactNode, useEffect, useLayoutEffect, useRef, useState } from "react";
 
 import { downloadCalendar, mapsLinkFor } from "./calendar";
 import { CATALOGUE, datePartsFor, formatTimeFor, langOf, type Locale, timeRangeFor, useCopy } from "./copy";
 import { useLeaveReminder } from "./leave-reminder";
 import "./stage.css";
-import { Tour, useFirstVisit } from "./tour";
 import type { GuestPageProps, RsvpAnswer } from "./types";
 import { VenueMap } from "./venue-map";
 
@@ -70,7 +69,7 @@ export type StageProps = GuestPageProps & {
 
 /**
  * One screen, never scrolled. The preset draws the card; this frame adds the floating
- * "Will you attend?" button, an info drawer, and a first-visit guide. `lite` leaves out
+ * "Will you attend?" button and an info drawer. `lite` leaves out
  * everything heavy so previews paint immediately.
  */
 export function GuestStage({
@@ -93,8 +92,6 @@ export function GuestStage({
   const [infoOpen, setInfoOpen] = useState(false);
   const asking = leaving && answer === "pending";
   const [headCount, setHeadCount] = useState(party.seats);
-  const first = useFirstVisit(!lite);
-  const [touring, setTouring] = useState(false);
   const [changing, setChanging] = useState(false);
   const [savedHead, setSavedHead] = useState<number | null>(null);
   const { locale, setLocale, c } = useCopy();
@@ -103,18 +100,6 @@ export function GuestStage({
   const confirmed = reply ? c.confirmed[reply] : null;
   const other: Locale = locale === "en" ? "si" : "en";
   const barRef = useRef<HTMLDivElement>(null);
-
-  // The guide opens itself once for a new guest, after the card has drawn in.
-  useEffect(() => {
-    if (!first.isFirst) return;
-    const id = window.setTimeout(() => setTouring(true), 1400);
-    return () => window.clearTimeout(id);
-  }, [first.isFirst]);
-
-  const finishTour = useCallback(() => {
-    setTouring(false);
-    first.markSeen();
-  }, [first]);
 
   useLeaveReminder({
     latestAnswer: lite ? undefined : latestAnswer,
@@ -152,20 +137,18 @@ export function GuestStage({
 
   return (
     <div className={`stage ${toneClass} ${lite ? "is-lite" : ""}`} lang={locale} data-leaving={(rsvpOpen && leaving) || undefined}>
-      <div className="stage-art" data-tour="card">
+      <div className="stage-art">
         {children}
       </div>
       {corner}
 
       <div className="stage-bar" hidden={lite} ref={barRef}>
-        {touring ? <Tour onDone={finishTour} /> : null}
         <button type="button" className="stage-more stage-lang" lang={other} aria-label={CATALOGUE[other].switchName} onClick={() => setLocale(other)}>
           {CATALOGUE[other].switchShort}
         </button>
         <button
           type="button"
           className="stage-cta"
-          data-tour="rsvp"
           onClick={() => {
             setLeaving(false);
             setRsvpOpen(true);
@@ -173,7 +156,7 @@ export function GuestStage({
         >
           {c.cta[reply ?? "pending"]}
         </button>
-        <button type="button" className="stage-more" data-tour="more" aria-label={c.moreInfo} onClick={() => setInfoOpen(true)}>
+        <button type="button" className="stage-more" aria-label={c.moreInfo} onClick={() => setInfoOpen(true)}>
           <Info className="size-6" aria-hidden />
         </button>
       </div>
@@ -370,15 +353,6 @@ export function GuestStage({
                       <Share2 className="size-5" aria-hidden /> {c.share}
                     </button>
                     {infoExtra}
-                    <button type="button"
-                      className="stage-action"
-                      onClick={() => {
-                        setInfoOpen(false);
-                        setTouring(true);
-                      }}
-                    >
-                      <Compass className="size-5" aria-hidden /> {c.showAround}
-                    </button>
                   </div>
                 )}
                 <ArtCredit preset={card.preset} className="mt-6 text-pretty text-label" />

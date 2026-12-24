@@ -13,7 +13,7 @@ import { TimeRange } from "../time-range";
 import type { GuestPageProps } from "../types";
 import "./beira.css";
 import { resolveLook } from "./config";
-import { LakeView } from "./lake";
+import { isWide, LakeView } from "./lake";
 import { type Music, startMusic } from "./music";
 
 const CARD_EVENTS = 2;
@@ -57,9 +57,11 @@ function MusicToggle() {
 /** The box the words must stay inside. The fit hook keeps the floating buttons clear by itself. */
 function limits(el: HTMLElement) {
   const r = el.getBoundingClientRect();
-  const lake = el.querySelector(".bd-view")!.getBoundingClientRect();
-  // Same switch as the @container stage (min-aspect-ratio: 5/4) layout in beira.css: words stand left of the lake there.
-  if (r.width / r.height >= 5 / 4) return { top: r.top + 10, bottom: lake.bottom - lake.height * (70 / 285) - 4, left: r.left + 14, right: lake.left - lake.width * 0.05 };
+  if (isWide(el)) {
+    // The words stay on the front sheet of sky: above its low edge (36 of the 215 units of sky) and left of its climb.
+    const sheet = el.querySelector(".bd-plane-s0")!.getBoundingClientRect();
+    return { top: r.top + 12, bottom: sheet.top + sheet.height * (179 / 285) - 8, left: r.left + r.width * 0.03, right: r.left + r.width * 0.475 };
+  }
   return { top: r.top + 12, bottom: r.bottom - 12, left: r.left + 14, right: r.right - 14 };
 }
 

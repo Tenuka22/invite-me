@@ -1,8 +1,9 @@
 import type { AppRouterClient } from "@invite-me/api/routers/index";
-import { createORPCClient } from "@orpc/client";
+import { ORPCError, createORPCClient } from "@orpc/client";
 import { RPCLink } from "@orpc/client/fetch";
+import { BatchLinkPlugin } from "@orpc/client/plugins";
 import { createTanstackQueryUtils } from "@orpc/tanstack-query";
-import { QueryCache, QueryClient } from "@tanstack/react-query";
+import { QueryCache, QueryClient, hashKey } from "@tanstack/react-query";
 import { createIsomorphicFn } from "@tanstack/react-start";
 import { getRequest } from "@tanstack/react-start/server";
 import { toast } from "@invite-me/ui/components/toast";
@@ -10,37 +11,73 @@ import { toast } from "@invite-me/ui/components/toast";
 import { ENV } from "../env.public";
 
 export function createQueryClient() {
-  return new QueryClient({
+  const queryClient: QueryClient = new QueryClient({
     queryCache: new QueryCache({
       onError: (error, query) => {
+        if (typeof window === "undefined") return;
         toast.error(`Error: ${error.message}`, {
           action: {
-            label: "retry",
+            label: "Try again",
             onClick: () => {
-              query.invalidate();
+              void queryClient.refetchQueries({ queryKey: query.queryKey });
             },
           },
         });
       },
+      // The invitation list carries every card, so opening one of them needs no request of its own.
+      onSuccess: (data, query) => {
+        if (query.queryHash !== hashKey(orpc.invitations.list.queryKey())) return;
+        for (const invitation of data as Awaited<ReturnType<AppRouterClient["invitations"]["list"]>>) {
+          queryClient.setQueryData(orpc.invitations.get.queryKey({ input: { id: invitation.id } }), invitation);
+        }
+      },
     }),
-    defaultOptions: { queries: { staleTime: 60 * 1000 } },
+    defaultOptions: {
+      queries: {
+        staleTime: 60 * 1000,
+        // Asking again can't change a 401, 404 or 429; it only spends the daily allowance.
+        retry: (failures, error) => typeof window !== "undefined" && failures < 2 && !(error instanceof ORPCError && error.status < 500),
+      },
+    },
   });
+  return queryClient;
 }
 
-/** The API answers only our own site. Browsers name it in `Origin`; a render on the server has to say so itself. */
+/**
+ * The API answers only our own site. Browsers name it in `Origin`; a render on the server has to say so itself,
+ * and passes the visitor's address on so rate limits count the visitor and not this Worker.
+ */
 const siteHeaders = createIsomorphicFn()
-  .server((): Record<string, string> => ({ origin: new URL(getRequest().url).origin }))
+  .server((): Record<string, string> => {
+    const request = getRequest();
+    const ip = request.headers.get("cf-connecting-ip");
+    return { origin: new URL(request.url).origin, ...(ip ? { "cf-connecting-ip": ip } : {}) };
+  })
   .client((): Record<string, string> => ({}));
 
+/** How to reach the API: from a server render, through the service binding when the Worker has one. */
+export const apiFetch = createIsomorphicFn()
+  .server(async (request: Request, init?: RequestInit): Promise<Response> => {
+    // A variable, so builds without the Workers runtime don't try to resolve the module.
+    const workers = "cloudflare:workers";
+    const api = await import(/* @vite-ignore */ workers).then(
+      (module) => (module as { env: { API?: { fetch: typeof fetch } } }).env.API,
+      () => undefined,
+    );
+    return api ? api.fetch(request, init) : fetch(request, init);
+  })
+  .client((request: Request, init?: RequestInit) => fetch(request, init));
+
+export const API_URL = ENV.VITE_SERVER_URL.replace(/\/$/, "");
+
 const link = new RPCLink({
-  url: `${ENV.VITE_SERVER_URL.replace(/\/$/, "")}/rpc`,
+  url: `${API_URL}/rpc`,
   headers: siteHeaders,
   fetch(url, options) {
-    return fetch(url, {
-      ...options,
-      credentials: "include",
-    });
+    return apiFetch(url, { ...options, credentials: "include" });
   },
+  // Queries started in the same tick travel as one request, so one Worker invocation serves a whole page.
+  plugins: [new BatchLinkPlugin({ groups: [{ condition: () => true, context: {} }], mode: "buffered", maxSize: 5 })],
 });
 
 export const client: AppRouterClient = createORPCClient(link);

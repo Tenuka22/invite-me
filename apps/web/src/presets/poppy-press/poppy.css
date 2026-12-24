@@ -6,6 +6,7 @@
 .tone-poppy-plum,
 .tone-poppy-leaf,
 .tone-poppy-ink {
+  --st-round: 0.6rem;
   --st-font: "Cormorant Garamond", "Noto Serif Sinhala", Georgia, serif;
   --st-on-accent: color-mix(in oklab, var(--pp-paper) 40%, white);
   --st-accent: var(--pp-text);
@@ -81,7 +82,7 @@
     var(--pp-table);
   background-blend-mode: normal, normal, normal, hard-light, normal;
   color: var(--pp-text);
-  font-family: "Hanken Grotesk", "Noto Sans Sinhala Variable", ui-sans-serif, system-ui, sans-serif;
+  font-family: "Hanken Grotesk", var(--si), ui-sans-serif, system-ui, sans-serif;
   font-weight: 500;
 }
 .pp[data-lite] {
@@ -391,7 +392,7 @@
 }
 .pp-join {
   margin-block: 0.1em 0.3em;
-  font-family: "Hanken Grotesk", "Noto Sans Sinhala Variable", ui-sans-serif, system-ui, sans-serif;
+  font-family: "Hanken Grotesk", var(--si), ui-sans-serif, system-ui, sans-serif;
   font-size: var(--body);
   font-weight: 600;
   line-height: 1.2;
@@ -538,51 +539,67 @@
   }
 }
 
-/* ---- Wide: the same sheet turned on its side, with room for much larger poppies ---- */
+/* ---- Wide: the sheet spans the table. The words stand down the middle; a poppy grows up the left margin and two up the right, all of them whole ---- */
 @container stage (min-aspect-ratio: 5/4) {
+  .pp {
+    --pp-bar: calc(6rem + env(safe-area-inset-bottom));
+  }
+  .pp-card {
+    right: var(--side);
+    max-width: calc((100svh - var(--side) - var(--pp-bar)) * 2.2);
+    margin-inline: auto;
+  }
   .pp-text,
   .pp-cut > .pp-flower {
-    --a: min(33cqw, 54cqh);
-    --b: min(29cqw, 47cqh);
-    --c: min(34cqw, 57cqh);
+    --a: min(24.5cqw, 52cqh);
+    --b: min(22cqw, 41cqh);
+    --c: min(23.5cqw, 45cqh);
     --stem: clamp(3px, 1.4cqmin, 9px);
   }
   .pp-text {
-    --small: max(var(--floor-t), calc(var(--fit, 1) * min(1.75cqw, 2.7cqh)));
-    --body: max(var(--floor-b), calc(var(--fit, 1) * min(1.95cqw, 3cqh)));
-    --name-size: max(var(--floor-b), calc(var(--fit, 1) * min(12cqw, 17.5cqh, 47cqw / var(--name-em))));
+    --small: max(var(--floor-t), calc(var(--fit, 1) * min(1.75cqw, 2.5cqh)));
+    --body: max(var(--floor-b), calc(var(--fit, 1) * min(1.95cqw, 2.8cqh)));
+    --name-size: max(var(--floor-b), calc(var(--fit, 1) * min(12cqw, 17.5cqh, 43cqw / var(--name-em))));
     justify-content: center;
-    gap: calc(var(--fit, 1) * 2.4cqh);
-    padding: 5cqh 8cqw 5cqh 8cqw;
+    gap: calc(var(--fit, 1) * 2.2cqh);
+    padding: 5cqh 8cqw;
   }
   .pp-head,
   .pp-when {
     width: 44cqw;
   }
   .pp-name {
-    max-width: 62cqw;
+    max-width: 48cqw;
   }
   .pp-date {
-    font-size: calc(var(--fit, 1) * min(11cqw, 15.5cqh));
+    font-size: calc(var(--fit, 1) * min(11cqw, 14.5cqh));
+  }
+  .stage:lang(si) .pp .pp-date {
+    font-size: calc(var(--fit, 1) * min(9cqw, 11cqh));
   }
   .pp-flower.is-a {
     --lean: 14deg;
-    --stem-w: 15cqw;
-    --stem-h: 44cqh;
-    left: 11.5cqw;
-    top: 44cqh;
+    --stem-w: 12cqw;
+    --stem-h: 50cqh;
+    left: calc(15cqw - var(--a) * 0.1);
+    top: 55cqh;
+  }
+  /* The second poppy stands on the sheet here, not on the second name. */
+  .pp-couple {
+    position: static;
   }
   .pp-flower.is-b {
-    --drop: 0.24;
-    --least: -0.3;
-    --stem-w: 6cqw;
+    --lean: 10deg;
+    --stem-w: 12cqw;
     --stem-h: 62cqh;
+    left: 85cqw;
+    top: 45cqh;
   }
   .pp-flower.is-c {
-    --stem-w: 22cqw;
+    --stem-w: 14cqw;
     --stem-h: 40cqh;
-    right: calc(var(--c) * 0.16);
-    bottom: calc(var(--c) * 0.34);
+    right: 15cqw;
+    bottom: 28cqh;
   }
 }
 
@@ -590,21 +607,20 @@
 @container stage (min-aspect-ratio: 5/4) and (max-height: 37.49rem) {
   .pp-text,
   .pp-cut > .pp-flower {
-    --a: min(22cqw, 41cqh);
-    --b: min(20cqw, 36cqh);
-    --c: min(29cqw, 56cqh);
+    --a: min(17cqw, 31cqh);
+    --b: min(16.5cqw, 29cqh);
+    --c: min(21cqw, 39cqh);
   }
   .pp-text {
     gap: calc(var(--fit, 1) * 3cqh);
-    padding: 4cqh 8cqw 4cqh 13cqw;
+    padding: 4cqh 8cqw;
   }
   .pp-head,
   .pp-when {
     width: 58cqw;
   }
   .pp-couple[data-short] {
-    --name-size: max(var(--floor-b), calc(var(--fit, 1) * min(20cqh, 66cqw / (var(--first-em) + var(--second-em) + 1.1))));
-    --reach: calc(var(--first-em) + var(--second-em) + 1.1);
+    --name-size: max(var(--floor-b), calc(var(--fit, 1) * min(19cqh, 62cqw / (var(--first-em) + var(--second-em) + 1.1))));
   }
   .pp-couple[data-short] .pp-names {
     grid-auto-flow: column;
@@ -619,8 +635,28 @@
     font-size: calc(var(--fit, 1) * 19cqh);
   }
   .pp-flower.is-a {
+    left: 10.5cqw;
+    top: 34cqh;
+  }
+  .pp-flower.is-b {
+    left: 88.5cqw;
+    top: 36cqh;
+  }
+  .pp-flower.is-c {
+    right: 13.5cqw;
+    bottom: 27cqh;
+  }
+  /* Sinhala's lines run wider, so the poppies stand smaller. */
+  .stage:lang(si) :is(.pp-text, .pp-cut > .pp-flower) {
+    --a: min(14cqw, 26cqh);
+    --b: min(14cqw, 25cqh);
+    --c: min(18cqw, 34cqh);
+  }
+  .stage:lang(si) .pp-flower.is-a {
     left: 9cqw;
-    top: 37cqh;
+  }
+  .stage:lang(si) .pp-flower.is-b {
+    left: 90cqw;
   }
 }
 
@@ -670,62 +706,67 @@
   }
 }
 
-/* The table fills the window: no backdrop and no second box round the sheet. */
 .stage:is(.tone-poppy-poppy, .tone-poppy-plum, .tone-poppy-leaf, .tone-poppy-ink) {
   background: var(--pp-table);
 }
-@media (orientation: landscape) and (min-aspect-ratio: 5/4) and (min-height: 37.5rem) {
-  .stage:is(.tone-poppy-poppy, .tone-poppy-plum, .tone-poppy-leaf, .tone-poppy-ink):not(.is-lite) {
-    --card-h: 100svh;
-    --card-w: 100vw;
-    background: var(--pp-table);
+/* A wide window: the buttons stand under the middle of the sheet. */
+@media (min-aspect-ratio: 5/4) {
+  .stage:is(.tone-poppy-poppy, .tone-poppy-plum, .tone-poppy-leaf, .tone-poppy-ink) .stage-bar {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 20rem) minmax(0, 1fr);
   }
-  .stage:is(.tone-poppy-poppy, .tone-poppy-plum, .tone-poppy-leaf, .tone-poppy-ink):not(.is-lite) .stage-art {
-    top: 0;
-    border-radius: 0;
-    box-shadow: none;
-  }
-  .stage:is(.tone-poppy-poppy, .tone-poppy-plum, .tone-poppy-leaf, .tone-poppy-ink):not(.is-lite) .stage-bar {
-    bottom: 0;
-    width: 30rem;
-  }
-  .stage:not(.is-lite) .pp-card {
-    --w: min(100vw - 6rem, (100svh - var(--side) - var(--pp-bar)) * 1.5);
-    left: calc(50% - var(--w) / 2);
-    right: auto;
-    width: var(--w);
+  .stage:is(.tone-poppy-poppy, .tone-poppy-plum, .tone-poppy-leaf, .tone-poppy-ink) .stage-bar > * {
+    grid-row: 1;
   }
 }
-/* A phone on its side: the reply stands beside the sheet, so the sheet keeps the full height. */
-@media (orientation: landscape) and (min-aspect-ratio: 5/4) and (max-height: 37.49rem) {
-  .stage:is(.tone-poppy-poppy, .tone-poppy-plum, .tone-poppy-leaf, .tone-poppy-ink):not(.is-lite) .stage-bar {
-    inset: 0 0 0 auto;
-    width: 13rem;
-    grid-template-columns: minmax(0, 1fr);
-    align-content: center;
-    justify-items: center;
-    padding: 0 max(1rem, env(safe-area-inset-right)) 0 0;
-  }
-  .stage:is(.tone-poppy-poppy, .tone-poppy-plum, .tone-poppy-leaf, .tone-poppy-ink):not(.is-lite) .stage-bar > * {
-    grid-column: 1;
-    grid-row: auto;
-    justify-self: center;
-  }
-  .stage:is(.tone-poppy-poppy, .tone-poppy-plum, .tone-poppy-leaf, .tone-poppy-ink):not(.is-lite) .stage-cta {
-    padding-inline: 0.75rem;
-    font-size: 1.0625rem;
-  }
-  .stage:not(.is-lite) .pp-card {
-    right: 14rem;
-    bottom: calc(var(--side) * 1.6);
+@media (min-aspect-ratio: 5/4) and (max-width: 72rem) {
+  .stage:is(.tone-poppy-poppy, .tone-poppy-plum, .tone-poppy-leaf, .tone-poppy-ink) .stage-bar {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 15rem) minmax(0, 1fr);
   }
 }
+/* A short window: the same bar, lower, so the sheet keeps the height. */
+@media (min-aspect-ratio: 5/4) and (max-height: 37.49rem) {
+  .stage:is(.tone-poppy-poppy, .tone-poppy-plum, .tone-poppy-leaf, .tone-poppy-ink) .stage-bar {
+    padding-bottom: calc(0.75rem + env(safe-area-inset-bottom));
+  }
+  .stage:is(.tone-poppy-poppy, .tone-poppy-plum, .tone-poppy-leaf, .tone-poppy-ink) .stage-cta {
+    height: 3rem;
+  }
+  .stage:is(.tone-poppy-poppy, .tone-poppy-plum, .tone-poppy-leaf, .tone-poppy-ink) .stage-more {
+    width: 3rem;
+    height: 3rem;
+  }
+  .pp {
+    --pp-bar: calc(4.5rem + env(safe-area-inset-bottom));
+  }
+}
+/* The buttons are die-cut from the same board: a scalloped edge, and letters pressed into it. */
 .stage:is(.tone-poppy-poppy, .tone-poppy-plum, .tone-poppy-leaf, .tone-poppy-ink) :is(.stage-cta, .stage-more) {
-  box-shadow: 3px 9px 16px -6px rgb(var(--pp-shadow) / 0.6);
-  transition: transform 160ms ease-out;
+  border: 0;
+  border-radius: 0.9rem;
+  background: none;
+  box-shadow: none;
+  filter: drop-shadow(1px 2px 0 rgb(var(--pp-shadow) / 0.35)) drop-shadow(3px 7px 7px rgb(var(--pp-shadow) / 0.4));
 }
-.stage:is(.tone-poppy-poppy, .tone-poppy-plum, .tone-poppy-leaf, .tone-poppy-ink) :is(.stage-cta, .stage-more):active {
-  transform: scale(0.97);
+.stage:is(.tone-poppy-poppy, .tone-poppy-plum, .tone-poppy-leaf, .tone-poppy-ink) :is(.stage-cta, .stage-more)::before {
+  --s: 0.94rem;
+  content: "";
+  border-radius: 0;
+  background: linear-gradient(150deg, color-mix(in oklab, var(--st-accent) 88%, white), var(--st-accent) 55%);
+  mask:
+    linear-gradient(#000 0 0) center / calc(100% - var(--s)) calc(100% - var(--s)) no-repeat,
+    radial-gradient(farthest-side, #000 96%, #0000) 0 0 / var(--s) var(--s) round;
+}
+.stage:is(.tone-poppy-poppy, .tone-poppy-plum, .tone-poppy-leaf, .tone-poppy-ink) .stage-cta {
+  font-family: "Cormorant Garamond", var(--si), Georgia, serif;
+  font-size: 1.5rem;
+  font-weight: 700;
+  text-shadow: 0 -1px 1px rgb(var(--pp-shadow) / 0.7);
+}
+.stage:is(.tone-poppy-poppy, .tone-poppy-plum, .tone-poppy-leaf, .tone-poppy-ink) .stage-more {
+  color: var(--st-accent);
+}
+.stage:is(.tone-poppy-poppy, .tone-poppy-plum, .tone-poppy-leaf, .tone-poppy-ink) .stage-more::before {
+  background: linear-gradient(150deg, white, var(--pp-paper) 60%);
 }
 
 /* ---- Still too long at the smallest fit: the sheet grows with its words and the page scrolls. ---- */
@@ -753,12 +794,13 @@
   padding-block: calc(var(--a) * 0.9) calc(var(--c) * 0.7);
 }
 
-/* ---- Print: the page is the paper. No table, shadow or thickness; the page's edge crops the poppies. ---- */
+/* ---- Print: the page is the paper. No table, shadow or thickness. ---- */
 .pp[data-print] {
   background: var(--pp-paper);
 }
 .pp[data-print] .pp-card {
   inset: 0;
+  max-width: none;
 }
 .pp[data-print] .pp-face {
   background: var(--pp-paper);
@@ -821,10 +863,4 @@
   font-size: max(12px, 14.5cqw);
   line-height: 1;
   white-space: nowrap;
-}
-/* Short screens have no room for the one-line hint above the button; the invitation comes first. */
-@media (max-height: 42rem) {
-  .stage:is(.tone-poppy-poppy, .tone-poppy-plum, .tone-poppy-leaf, .tone-poppy-ink) .stage-bar > .tour {
-    display: none;
-  }
 }

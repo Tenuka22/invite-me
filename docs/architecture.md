@@ -68,15 +68,29 @@ A guest link has the form:
 
 ### Rate limits
 
-Guest link resolution and RSVP are limited per IP address per minute (`packages/api/src/routers/guest.ts`):
+A call over its limit gets a 429 that says how long to wait.
 
-| Action | Limit |
-|---|---|
-| Resolve a link | 240 requests per minute |
-| RSVP | 60 requests per minute |
+| What | Counted by | Per minute |
+|---|---|---|
+| Guest calls: resolve a link, record an open, reply (each counted apart) | IP address | 240 |
+| The same guest calls | guest link | 30 |
+| Changes by a signed-in host | user | 120 |
+| Map link lookups | user | 20 |
+| Sign-in requests | IP address | 30 |
 
-The counter lives in D1 (`rate_limits`). The bucket key is a SHA-256 hash of the action and the IP.
-A venue's shared Wi-Fi can hit these limits in a short burst.
+These use an in-memory window in each isolate and then a Workers rate limiting binding, so they write nothing
+to D1. Binding counts are approximate and kept separately in each Cloudflare location. Emailed sign-in codes
+are the exception: they are counted in D1 (`rate_limits`), where the bucket key is a SHA-256 hash.
+
+## Requests and caching
+
+- Queries started together travel as one oRPC batch request.
+- A guest page's invitation is read while the server makes the page, through a service binding from the web
+  Worker to the API Worker, and travels inside the HTML.
+- Host pages load their data in the browser: the session cookie belongs to the API origin, so the web Worker
+  cannot see it.
+- Pages and API responses that depend on who is asking are `private, no-store`. Built assets are served
+  without running a Worker and are cached for a year.
 
 ## Sessions and CSRF
 

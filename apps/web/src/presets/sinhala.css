@@ -7,6 +7,49 @@
 @import "@fontsource/abhaya-libre/800.css";
 @import "@fontsource/gemunu-libre/sinhala-800.css";
 
+/* Reading faces for Sinhala only, so they can stand first in any list: Abhaya Libre, cut from the old book types of
+   Colombo, and Gemunu Libre for the tiles, whose names are set in it. Both draw small, so they are set up to the
+   size of the Latin beside them. */
+@font-face {
+  font-family: "Invite Sinhala";
+  src: url("@fontsource/abhaya-libre/files/abhaya-libre-sinhala-600-normal.woff2") format("woff2");
+  font-weight: 100 599;
+  font-display: swap;
+  size-adjust: 114%;
+  unicode-range: U+0964-0965, U+0D81-0DF4, U+1CF2, U+200C-200D, U+25CC, U+111E1-111F4;
+}
+@font-face {
+  font-family: "Invite Sinhala";
+  src: url("@fontsource/abhaya-libre/files/abhaya-libre-sinhala-800-normal.woff2") format("woff2");
+  font-weight: 600 900;
+  font-display: swap;
+  size-adjust: 114%;
+  unicode-range: U+0964-0965, U+0D81-0DF4, U+1CF2, U+200C-200D, U+25CC, U+111E1-111F4;
+}
+@font-face {
+  font-family: "Invite Sinhala Tiles";
+  src: url("@fontsource/gemunu-libre/files/gemunu-libre-sinhala-500-normal.woff2") format("woff2");
+  font-weight: 100 599;
+  font-display: swap;
+  size-adjust: 114%;
+  unicode-range: U+0964-0965, U+0D81-0DF4, U+1CF2, U+200C-200D, U+25CC, U+111E1-111F4;
+}
+@font-face {
+  font-family: "Invite Sinhala Tiles";
+  src: url("@fontsource/gemunu-libre/files/gemunu-libre-sinhala-700-normal.woff2") format("woff2");
+  font-weight: 600 900;
+  font-display: swap;
+  size-adjust: 114%;
+  unicode-range: U+0964-0965, U+0D81-0DF4, U+1CF2, U+200C-200D, U+25CC, U+111E1-111F4;
+}
+:root {
+  --si: "Invite Sinhala";
+}
+[class*="tone-sanni-"],
+.st-poster {
+  --si: "Invite Sinhala Tiles";
+}
+
 /* No tracking and no capitals: both break Sinhala letter shapes. */
 .stage :lang(si),
 .stage:lang(si) *,
@@ -41,7 +84,13 @@ html:lang(si) .stage-sheet-body {
 .stage:lang(si) .pp-text {
   gap: calc(var(--fit, 1) * 1.2cqh);
 }
-/* Sinhala's taller lines must start clear of the first poppy. */
+/* Sinhala's taller lines must start clear of the first poppy, which stands smaller for them. */
+@container stage (max-aspect-ratio: 5/4) {
+  .stage:lang(si) :is(.pp-text, .pp-cut > .pp-flower) {
+    --a: min(46cqw, 23cqh);
+    --b: min(40cqw, 20cqh);
+  }
+}
 @container stage (max-aspect-ratio: 5/4) and (min-height: 45.01rem) {
   .stage:lang(si) .pp-text {
     padding-top: 22.5cqh;
@@ -112,13 +161,22 @@ html:lang(si) .stage-sheet-body {
   line-height: 1.3;
 }
 
+/* The one action, as easy to read as its English. */
+.stage:lang(si) .stage-cta {
+  font-size: 1.25rem;
+}
+
+.stage .stage-lang:lang(si) {
+  font-size: 1.25rem;
+}
+
 /* The language button, the other half of the pair with the info button. */
 .stage .stage-lang {
   grid-column: 1;
   justify-self: end;
-  font-family: system-ui, sans-serif;
+  font-family: var(--si), "Hanken Grotesk", system-ui, sans-serif;
   font-size: 1rem;
 }
 html:lang(si) .stage-sheet {
-  --font-sans: "Noto Sans Sinhala Variable", "Poppins", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--si), "Poppins", ui-sans-serif, system-ui, sans-serif;
 }

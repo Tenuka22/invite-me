@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { protectedProcedure } from "../base";
+import { hostWrite, protectedProcedure } from "../base";
 import { acceptPartnerLink, chooseSide, createPartnerLink, listPeople, readPartnerLink, removePartner } from "../invites/partners";
 import { guard } from "./errors";
 
@@ -10,14 +10,14 @@ const link = inEvent.extend({ secret: z.string().min(1).max(100) });
 /** The people who manage an invitation together. */
 export const partnersRouter = {
   list: protectedProcedure.input(inEvent).handler(({ context, input }) => guard(() => listPeople(context.db, context.userId, input.eventId))),
-  createLink: protectedProcedure.input(inEvent).handler(({ context, input }) => guard(() => createPartnerLink(context.db, context.userId, input.eventId))),
+  createLink: hostWrite.input(inEvent).handler(({ context, input }) => guard(() => createPartnerLink(context.db, context.userId, input.eventId))),
   readLink: protectedProcedure.input(link).handler(({ context, input }) => guard(() => readPartnerLink(context.db, context.userId, input.eventId, input.secret))),
-  join: protectedProcedure.input(link).handler(({ context, input }) => guard(() => acceptPartnerLink(context.db, context.userId, input.eventId, input.secret))),
+  join: hostWrite.input(link).handler(({ context, input }) => guard(() => acceptPartnerLink(context.db, context.userId, input.eventId, input.secret))),
   /** Which of the couple the caller is. */
-  chooseSide: protectedProcedure.input(inEvent.extend({ side: z.union([z.literal(1), z.literal(2)]) })).handler(({ context, input }) =>
+  chooseSide: hostWrite.input(inEvent.extend({ side: z.union([z.literal(1), z.literal(2)]) })).handler(({ context, input }) =>
     guard(() => chooseSide(context.db, context.userId, input.eventId, input.side)),
   ),
-  remove: protectedProcedure.input(inEvent.extend({ userId: z.string().min(1) })).handler(({ context, input }) =>
+  remove: hostWrite.input(inEvent.extend({ userId: z.string().min(1) })).handler(({ context, input }) =>
     guard(() => removePartner(context.db, context.userId, input.eventId, input.userId)),
   ),
 };

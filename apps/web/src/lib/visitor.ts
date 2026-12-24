@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 
-import { getUser, wasHost } from "@/functions/get-user";
+import { wasHost } from "@/functions/get-user";
 import { HOST_COOKIE, type SessionResponse, getSession } from "@/lib/auth-client";
 
 export type Visitor = {
@@ -14,24 +14,26 @@ const VISITOR: Visitor = { signedIn: false, name: null };
 
 const firstName = (name: string | undefined) => name?.trim().split(/\s+/)[0] || null;
 
-/** Who is looking at a page that is open to everyone. For a route's `beforeLoad`. */
+const hasHostCookie = () => document.cookie.includes(`${HOST_COOKIE}=1`);
+
+/**
+ * Who is probably looking at a page that is open to everyone. For a route's `beforeLoad`. No request: the
+ * session cookie belongs to the API origin, so a server render can't see it, and only a host's browser asks.
+ */
 export async function loadVisitor(): Promise<Visitor> {
-  // An account service that cannot be reached answers nothing here; the browser asks again.
-  const session = await getUser().catch(() => null);
-  if (session) return { signedIn: true, name: firstName(session.user.name) };
-  const likely = typeof document === "undefined" ? await wasHost() : document.cookie.includes(`${HOST_COOKIE}=1`);
+  const likely = typeof document === "undefined" ? await wasHost() : hasHostCookie();
   return likely ? { signedIn: true, name: null, checking: true } : VISITOR;
 }
 
-/** The session cookie belongs to the API origin. When the server render could not see it, ask from the browser and upgrade. */
+/** Confirms a probable host from the browser and fills in their name. A visitor who never signed in asks nothing. */
 export function useVisitor(loaded: Visitor): Visitor {
   const [client, setClient] = useState<Visitor | null>(null);
-  const known = loaded.signedIn && !loaded.checking;
+  const checking = Boolean(loaded.checking);
   useEffect(() => {
-    if (known) return;
+    if (!checking) return;
     void getSession()
       .then((r: SessionResponse) => setClient(r.data ? { signedIn: true, name: firstName(r.data.user.name) } : VISITOR))
       .catch(() => setClient(VISITOR));
-  }, [known]);
-  return known ? loaded : (client ?? loaded);
+  }, [checking]);
+  return checking ? (client ?? loaded) : loaded;
 }

@@ -4,9 +4,11 @@ import { cn } from "@invite-me/ui/lib/utils";
 import { Link, createFileRoute, notFound } from "@tanstack/react-router";
 import { Maximize2, Monitor, RotateCcw, Smartphone } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { z } from "zod";
 
 import { HostShell } from "@/components/host-shell";
 import { useCreateInvitation } from "@/components/invitation-tile";
+import { InvitationThumb } from "@/components/invitation-thumb";
 import { LiveDesign, type Screen } from "@/components/live-design";
 import { PublicPageSkeleton } from "@/components/skeletons";
 import { loadVisitor, useVisitor } from "@/lib/visitor";
@@ -15,10 +17,12 @@ import { ArtCredit } from "@/presets/art-credit";
 import type { Look } from "@/presets/look";
 import { LookPicker } from "@/presets/look-picker";
 import { sampleCard } from "@/presets/sample";
-import { SWATCHES } from "@/presets/thumbs";
+import { SWATCHES, fieldFor } from "@/presets/thumbs";
 
 /** One design, working, with its colours to try. Open to everyone. */
 export const Route = createFileRoute("/designs/$preset")({
+  // The colours picked in the gallery, so the design opens in them.
+  validateSearch: z.object({ look: z.record(z.string(), z.string()).optional().catch(undefined) }),
   beforeLoad: ({ params }) => {
     if (!(PRESET_IDS as readonly string[]).includes(params.preset)) throw notFound();
     return loadVisitor();
@@ -33,7 +37,7 @@ function DesignRoute() {
   const id = Route.useParams().preset as PresetId;
   const { signedIn } = useVisitor(Route.useRouteContext());
   return (
-    <HostShell signedIn={signedIn}>
+    <HostShell signedIn={signedIn} bleed>
       <DesignSwitcher id={id} />
       <DesignPage key={id} id={id} signedIn={signedIn} />
     </HostShell>
@@ -49,7 +53,7 @@ function DesignSwitcher({ id }: { id: PresetId }) {
     if (el && open) el.scrollTo({ left: open.offsetLeft - (el.clientWidth - open.offsetWidth) / 2, behavior: "smooth" });
   }, [id]);
   return (
-    <nav aria-label="Designs" className="-mx-(--gutter) border-b border-border">
+    <nav aria-label="Designs" className="pt-[calc(var(--header-h)-0.25rem)]">
       <ul ref={list} className="relative flex overflow-x-auto px-(--gutter) [scrollbar-width:none]">
         {PRESET_IDS.map((other) => (
           <li key={other} className="shrink-0 first:ml-auto last:mr-auto">
@@ -74,64 +78,83 @@ const SCREENS = [
   { value: "computer", label: "Computer", icon: <Monitor className="size-5" strokeWidth={1.75} aria-hidden /> },
 ];
 
-/** The preview stands in the middle, as tall as the window allows, with its switches beside it so a change is seen at once. */
+/** The next designs stand either side of the one being tried, so the stage is never empty and the next is one press away. */
+const NEIGHBOURS = [
+  { step: -2, place: "right-full mr-[calc(var(--gap)*2+var(--side))]", tall: "max-xl:hidden" },
+  { step: -1, place: "right-full mr-(--gap)", tall: "" },
+  { step: 1, place: "left-full ml-(--gap)", tall: "" },
+  { step: 2, place: "left-full ml-[calc(var(--gap)*2+var(--side))]", tall: "max-xl:hidden" },
+];
+const neighbour = (id: PresetId, step: number) => PRESET_IDS[(PRESET_IDS.indexOf(id) + step + PRESET_IDS.length) % PRESET_IDS.length]!;
+
+/** The design works on a stage in its own colour, across the whole window, with every control on one line under it. */
 function DesignPage({ id, signedIn }: { id: PresetId; signedIn: boolean }) {
-  const [look, setLook] = useState<Look>({});
+  const [look, setLook] = useState<Look>(Route.useSearch().look ?? {});
   const [screen, setScreen] = useState<Screen>("phone");
   const [run, setRun] = useState(0);
   const card = useMemo(() => sampleCard(id, look), [id, look]);
   const { name, blurb, lookOptions } = PRESETS[id];
   const phone = screen === "phone";
   return (
-    <div
-      className={cn(
-        "mt-6 grid min-w-0 grid-cols-[minmax(0,1fr)] justify-items-center gap-8 lg:items-center lg:gap-x-12",
-        phone ? "lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]" : "lg:grid-cols-2",
-      )}
-    >
-      <div className={cn("grid w-full max-w-sm justify-items-center gap-6 text-center lg:justify-self-end", phone ? "" : "lg:order-2")}>
-        <div className="grid gap-3">
-          <h1 className="text-balance font-ceremony text-[clamp(2.5rem,4.4vw,4rem)] leading-[0.92] tracking-[-0.015em]">{name}</h1>
-          <p className="text-pretty text-lead text-text">{blurb}</p>
-        </div>
-        <div className="flex flex-wrap justify-center gap-2">
-          {signedIn ? (
-            <UseDesign id={id} look={look} />
-          ) : (
-            <Link to="/login" search={{ next: `/invitations/new?${new URLSearchParams({ preset: id, look: JSON.stringify(look) })}` }} className={buttonStyles({ size: "lg" })}>
-              Use this design
-            </Link>
-          )}
-          <Link to="/preview/$preset" params={{ preset: id }} search={{ look }} target="_blank" className={buttonStyles({ variant: "secondary", size: "lg" })}>
-            <Maximize2 className="size-5" strokeWidth={1.75} aria-hidden /> Full screen
-          </Link>
+    <>
+      <div
+        className="relative grid place-items-center overflow-hidden px-(--gutter) py-8 transition-colors duration-700 [--gap:clamp(1.5rem,3.5vw,4rem)] [--side:min(17vw,13.5rem)] [--tall:clamp(26rem,calc(100svh-21rem),46rem)] max-lg:[--tall:clamp(26rem,calc(100svh-14rem),46rem)]"
+        style={{ backgroundColor: fieldFor(id, look) }}
+      >
+        <div className="relative" style={{ width: phone ? "calc(var(--tall) / 2)" : "min(calc(100vw - 2 * var(--gutter)), calc(var(--tall) * 1.6))", viewTransitionName: `design-${id}` }}>
+          <LiveDesign card={card} name={name} screen={screen} run={run} className="shadow-overlay" />
+          {NEIGHBOURS.map(({ step, place, tall }) => {
+            const other = neighbour(id, step);
+            return (
+              <Link
+                key={step}
+                to="/designs/$preset"
+                params={{ preset: other }}
+                resetScroll={false}
+                aria-label={`Try ${PRESETS[other].name}`}
+                className={cn("group absolute top-1/2 w-(--side) -translate-y-1/2 transition-transform duration-(--duration-slow) hover:-translate-y-[53%] max-md:hidden", place, tall)}
+              >
+                <InvitationThumb card={sampleCard(other)} size="lg" className="w-full" />
+              </Link>
+            );
+          })}
         </div>
       </div>
 
-      <div className={cn("grid justify-items-center gap-3", phone ? "" : "w-full lg:order-1 lg:col-span-2")}>
-        <div className={phone ? "w-[min(calc(100vw-2*var(--gutter)),calc((100svh-15rem)/2),24rem)] min-w-64" : "w-[min(100%,calc((100svh-15rem)*1.6))]"} style={{ viewTransitionName: `design-${id}` }}>
-          <LiveDesign card={card} name={name} screen={screen} run={run} className="shadow-overlay" />
+      <div className={cn("mx-auto grid w-full max-w-[92rem] gap-x-12 gap-y-8 px-(--gutter) pt-7 lg:grid-cols-[minmax(0,1fr)_auto_auto] lg:items-start", signedIn ? "pb-16 max-md:pb-[calc(6rem+env(safe-area-inset-bottom))]" : "pb-16")}>
+        <div className="grid gap-4">
+          <div className="grid gap-2">
+            <h1 className="text-balance font-ceremony text-[clamp(2.25rem,3.6vw,3.25rem)] leading-[0.92] tracking-[-0.015em]">{name}</h1>
+            <p className="max-w-[46ch] text-pretty text-lead text-text-muted">{blurb}</p>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            {signedIn ? (
+              <UseDesign id={id} look={look} />
+            ) : (
+              <Link to="/login" search={{ next: `/invitations/new?${new URLSearchParams({ preset: id, look: JSON.stringify(look) })}` }} className={buttonStyles({ size: "lg" })}>
+                Use this design
+              </Link>
+            )}
+            <Link to="/preview/$preset" params={{ preset: id }} search={{ look }} target="_blank" className={buttonStyles({ variant: "secondary", size: "lg" })}>
+              <Maximize2 className="size-5" strokeWidth={1.75} aria-hidden /> Full screen
+            </Link>
+          </div>
+          <ArtCredit preset={id} className="max-w-[60ch] text-pretty text-label text-text-muted" />
         </div>
-        <div className="flex flex-wrap items-center justify-center gap-x-3">
-          <p className="text-center text-label text-text-muted">Sample names. Nothing is sent.</p>
+        {lookOptions.length ? <LookPicker options={lookOptions} look={look} onChange={setLook} swatches={SWATCHES[id]} className="lg:max-w-md lg:gap-4" /> : null}
+        <div className="grid gap-2 lg:w-64">
+          <SegmentedControl aria-label="Screen to preview on" value={screen} onValueChange={(value) => setScreen(value as Screen)} options={SCREENS} />
           <button
             type="button"
             onClick={() => setRun((r) => r + 1)}
-            className="group inline-flex min-h-11 items-center gap-2 rounded-md px-2 text-label font-bold underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-focus-ring"
+            className="group inline-flex min-h-11 items-center gap-2 justify-self-start rounded-md px-2 text-label font-bold underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-focus-ring"
           >
             <RotateCcw className="size-4 transition-transform duration-(--duration-slow) group-active:-rotate-180" strokeWidth={2} aria-hidden /> Play again
           </button>
+          <p className="px-2 text-label text-text-muted">Sample names. Nothing is sent.</p>
         </div>
       </div>
-
-      <div className={cn("grid w-full max-w-sm gap-6 lg:justify-self-start", phone ? "" : "lg:order-3")}>
-        <LookPicker options={lookOptions} look={look} onChange={setLook} swatches={SWATCHES[id]} />
-        <div className="border-t border-border pt-6">
-          <SegmentedControl aria-label="Screen to preview on" value={screen} onValueChange={(value) => setScreen(value as Screen)} options={SCREENS} />
-        </div>
-        <ArtCredit preset={id} className="text-pretty text-label text-text-muted" />
-      </div>
-    </div>
+    </>
   );
 }
 

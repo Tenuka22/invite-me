@@ -3,7 +3,7 @@ import { z } from "zod";
 import { AGE_GROUPS, GENDERS, MAX_BULK, MAX_GROUP_SEATS, MEMBER_AGES, RELATIONS } from "../invites/party";
 import { createPartiesFor, createPartyFor, deleteParty, editParty, listParties, markPartyShared, recordReply, setPartyRevoked } from "../invites/store";
 import { accessInvitation, accessParty } from "../invites/partners";
-import { protectedProcedure } from "../base";
+import { hostWrite, protectedProcedure } from "../base";
 import { guard } from "./errors";
 
 const details = z.object({
@@ -37,26 +37,26 @@ export const partiesRouter = {
       return listParties(context.db, context.inviteLinkKey, clientId, input.eventId);
     }),
   ),
-  create: protectedProcedure.input(newParty.extend(inEvent.shape)).handler(({ context, input }) =>
+  create: hostWrite.input(newParty.extend(inEvent.shape)).handler(({ context, input }) =>
     guard(async () => {
       const { clientId, side } = await accessInvitation(context.db, context.userId, input.eventId);
       return createPartyFor(context.db, context.inviteLinkKey, clientId, { side, ...input, invitedBy: context.userId });
     }),
   ),
-  createMany: protectedProcedure.input(inEvent.extend({ parties: z.array(newParty).min(1).max(MAX_BULK) })).handler(({ context, input }) =>
+  createMany: hostWrite.input(inEvent.extend({ parties: z.array(newParty).min(1).max(MAX_BULK) })).handler(({ context, input }) =>
     guard(async () => {
       const { clientId, side } = await accessInvitation(context.db, context.userId, input.eventId);
       return createPartiesFor(context.db, context.inviteLinkKey, clientId, input.eventId, input.parties.map((party) => ({ side, ...party, invitedBy: context.userId })));
     }),
   ),
-  update: protectedProcedure.input(details.extend({ ...partyId.shape, locale: locale.optional() })).handler(({ context, input: { id, ...input } }) =>
+  update: hostWrite.input(details.extend({ ...partyId.shape, locale: locale.optional() })).handler(({ context, input: { id, ...input } }) =>
     guard(async () => {
       const { clientId } = await accessParty(context.db, context.userId, id);
       return editParty(context.db, context.inviteLinkKey, clientId, id, input);
     }),
   ),
   /** An answer the host took in person or by phone. `pending` clears it. */
-  recordReply: protectedProcedure
+  recordReply: hostWrite
     .input(partyId.extend({ status: z.enum(["yes", "maybe", "no", "pending"]), headCount: z.number().int().optional() }))
     .handler(({ context, input }) =>
       guard(async () => {
@@ -64,25 +64,25 @@ export const partiesRouter = {
         return recordReply(context.db, context.inviteLinkKey, clientId, input.id, input.status, input.headCount);
       }),
     ),
-  remove: protectedProcedure.input(partyId).handler(({ context, input }) =>
+  remove: hostWrite.input(partyId).handler(({ context, input }) =>
     guard(async () => {
       const { clientId } = await accessParty(context.db, context.userId, input.id);
       await deleteParty(context.db, clientId, input.id);
     }),
   ),
-  markShared: protectedProcedure.input(partyId).handler(({ context, input }) =>
+  markShared: hostWrite.input(partyId).handler(({ context, input }) =>
     guard(async () => {
       const { clientId } = await accessParty(context.db, context.userId, input.id);
       return markPartyShared(context.db, context.inviteLinkKey, clientId, input.id);
     }),
   ),
-  revoke: protectedProcedure.input(partyId).handler(({ context, input }) =>
+  revoke: hostWrite.input(partyId).handler(({ context, input }) =>
     guard(async () => {
       const { clientId } = await accessParty(context.db, context.userId, input.id);
       return setPartyRevoked(context.db, context.inviteLinkKey, clientId, input.id, true);
     }),
   ),
-  restore: protectedProcedure.input(partyId).handler(({ context, input }) =>
+  restore: hostWrite.input(partyId).handler(({ context, input }) =>
     guard(async () => {
       const { clientId } = await accessParty(context.db, context.userId, input.id);
       return setPartyRevoked(context.db, context.inviteLinkKey, clientId, input.id, false);

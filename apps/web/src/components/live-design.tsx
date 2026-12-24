@@ -4,6 +4,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 
 import { InvitationThumb } from "@/components/invitation-thumb";
 import { SAMPLE_PARTY } from "@/presets/sample";
+import { fieldFor } from "@/presets/thumbs";
 
 const SCREENS = {
   phone: { w: 390, h: 780 },
@@ -59,7 +60,7 @@ export function LiveDesign({ card, name, screen, run = 0, className }: { card: C
   }, [ready, page]);
 
   return (
-    <div ref={box} className={cn("relative w-full overflow-hidden bg-sunken", className)} style={{ aspectRatio: `${w} / ${h}` }}>
+    <div ref={box} className={cn("relative w-full overflow-hidden", className)} style={{ aspectRatio: `${w} / ${h}`, backgroundColor: `color-mix(in oklab, ${fieldFor(card.preset, card.look)} 80%, black)` }}>
       {/* Isolated, so none of the poster's own layers can rise above the live page; gone once that page covers it. */}
       <div aria-hidden className={cn("absolute inset-0 isolate grid place-items-center transition-opacity delay-(--duration-slow) duration-(--duration-slow)", ready === page && "opacity-0")}>
         <InvitationThumb card={card} size="lg" className="h-full w-auto max-w-none" />

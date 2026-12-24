@@ -96,6 +96,18 @@
     --gutter: 2rem;
   }
 }
+@media (min-width: 96rem) {
+  :root {
+    --content-max: 82rem;
+  }
+}
+/* A large monitor gets the same page drawn larger, not the laptop page with wide empty sides: every rem grows with the
+   window, up to half as large again. Invitations size themselves. */
+@media screen and (min-width: 96rem) {
+  html:not(:has(.stage)) {
+    font-size: clamp(100%, 100% + (100vw - 96rem) * 0.0104, 150%);
+  }
+}
 
 /* ---------------------------------------------------------------- colour roles: dark (hosts only) */
 .dark {

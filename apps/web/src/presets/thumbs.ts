@@ -10,6 +10,8 @@ import { PalaceThumb } from "./palace-doors/thumb";
 import { RanThumb } from "./ran-poruwa/thumb";
 import { NelumThumb } from "./nelum/thumb";
 import { MayuraThumb } from "./mayura-raathri/thumb";
+import { PRESETS } from "./index";
+import { type Look, resolveLook } from "./look";
 import type { ThumbArtProps } from "./thumb-text";
 
 /** Static poster art for each preset, used by the invitation thumbnail. */
@@ -65,3 +67,19 @@ export const SWATCHES: Record<PresetId, Record<string, readonly string[]>> = {
   nelum: {},
   "mayura-raathri": {},
 };
+
+/** The field behind a design that has one set of colours, or whose first set would hide the card on its own colour. */
+const FIELD: Partial<Record<PresetId, string>> = {
+  "palace-doors": "#cf9f45",
+  "ran-poruwa": "#d9a94e",
+  nelum: "#d98b96",
+  "mayura-raathri": "#1f6b5c",
+};
+
+/** A strong colour from the design's own palette, to stand its card on. It follows the look when the look has colours. */
+export function fieldFor(id: PresetId, look: Look = {}): string {
+  const option = PRESETS[id].lookOptions.find((o) => SWATCHES[id][o.default]);
+  const picked = option ? resolveLook([option], look)[option.key]! : "";
+  if (!option || (picked === option.default && FIELD[id])) return FIELD[id] ?? "var(--young)";
+  return SWATCHES[id][picked]!.at(-1)!;
+}

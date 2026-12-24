@@ -13,12 +13,15 @@ import { TimeRange } from "../time-range";
 import type { GuestPageProps } from "../types";
 import { resolveLook } from "./config";
 import "./tiles.css";
-import { TileWall } from "./wall";
+import { TileWall, WIDE_ACROSS } from "./wall";
 
 const CARD_EVENTS = 2;
-/** The one tile in each wall that rests with its carved face out. */
-const TOP_FACE = [3];
-const LOWER_FACE = [17];
+const tile = (row: number, col: number) => row * WIDE_ACROSS + col;
+/** Tiles that rest with their carved face out: one in each wall on a phone, the rest in columns only a wide screen shows, clear of the plate. */
+const TOP_FACES = [tile(0, 3), tile(0, 7), tile(1, 10)];
+const LOWER_FACES = [tile(2, 5), tile(0, 8), tile(2, 11), tile(3, 6), tile(5, 7), tile(6, 11), tile(7, 7)];
+/** The loose tile: one for a phone, one for a wide screen. */
+const LOOSE = [tile(0, 2), tile(0, 11)];
 
 /** Lines typed in capitals are set in mixed case, which reads faster. Anything already mixed stays as typed. */
 function calm(text: string, mode: "names" | "sentence") {
@@ -28,13 +31,17 @@ function calm(text: string, mode: "names" | "sentence") {
   return mode === "names" ? lower.replace(/(^|[\s.(-])\p{L}/gu, (c) => c.toUpperCase()) : lower;
 }
 
-/** The box the words must stay inside: the card, with the plate's own rim clear of the buttons. */
+/** The box the words must stay inside: the card, below the moulding, with the plate's own rim clear of the buttons. */
 function limits(el: HTMLElement) {
   const r = el.getBoundingClientRect();
-  const rim = el.querySelector(".st-plate")!.getBoundingClientRect().bottom - el.querySelector(".st-plate-words")!.getBoundingClientRect().bottom;
+  const plate = el.querySelector(".st-plate")!.getBoundingClientRect();
+  const rim = plate.bottom - el.querySelector(".st-plate-words")!.getBoundingClientRect().bottom;
   // Previews and print hide the floating bar; a hidden element measures as an empty box at the page top.
   const bar = el.closest(".stage")?.querySelector(".stage-bar")?.getBoundingClientRect();
-  return { left: r.left + 8, right: r.right - 8, top: r.top + 8, bottom: (bar && bar.height > 0 ? Math.min(bar.top, r.bottom) : r.bottom) - rim - 10 };
+  // On a wide screen the buttons stand beside the plate, not below it.
+  const under = bar && bar.height > 0 && bar.right > plate.left;
+  const avoid = Array.from(el.querySelectorAll(".st-frieze, .st-frieze + .st-rope"), (n) => n.getBoundingClientRect()).filter((b) => b.height > 0);
+  return { left: r.left + 8, right: r.right - 8, top: r.top + 8, bottom: (under ? Math.min(bar.top, r.bottom) : r.bottom) - rim - 10, avoid };
 }
 
 /** The width the names are set for: the longest word, or half the longer name so that neither takes more than two lines or so. */
@@ -83,7 +90,7 @@ export function SanniGuestPage(props: GuestPageProps) {
         aria-label={party.displayName ? c.invitationFor(party.displayName) : c.invitation}
       >
         <div className="st-frieze">
-          <TileWall rows={2} faces={TOP_FACE} peek={2} yes={saidYes} still={lite} />
+          <TileWall rows={2} across={WIDE_ACROSS} faces={TOP_FACES} peek={LOOSE} yes={saidYes} still={lite} />
         </div>
         <i className="st-rope" aria-hidden />
 
@@ -106,7 +113,7 @@ export function SanniGuestPage(props: GuestPageProps) {
         <i className="st-rope" aria-hidden />
 
         <div className="st-lower">
-          <TileWall rows={8} from={2} faces={LOWER_FACE} yes={saidYes} still={lite} />
+          <TileWall rows={8} across={WIDE_ACROSS} from={2} faces={LOWER_FACES} yes={saidYes} still={lite} />
           <div className="st-plate">
             <div className="st-plate-words">
               <p className="st-day">

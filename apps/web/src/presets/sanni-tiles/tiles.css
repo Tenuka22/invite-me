@@ -29,7 +29,6 @@
 .is-lite .st {
   --bar-first: 0px;
   --need: 600;
-  --need-wide: 245;
 }
 .st-poster {
   --u: calc(100cqw / 390);
@@ -59,7 +58,7 @@
   flex-direction: column;
   overflow: hidden;
   isolation: isolate;
-  font-family: "Hanken Grotesk", "Noto Sans Sinhala Variable", ui-sans-serif, system-ui, sans-serif;
+  font-family: "Hanken Grotesk", var(--si), ui-sans-serif, system-ui, sans-serif;
   line-height: 1.35;
   background: var(--wall);
 }
@@ -82,6 +81,9 @@
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
   transition: transform 160ms ease-out;
+}
+.st-tile[data-wide] {
+  display: none;
 }
 .st-tile:active {
   transform: rotate(var(--tilt)) scale(0.93);
@@ -124,10 +126,10 @@
 }
 /* The opening: every face looks out, then the wall turns to its patterns from the top left corner. */
 .stage:not(.is-lite) .st-tile:not([data-stays]) .st-pattern {
-  animation: st-pattern-in 720ms calc(450ms + var(--wave) * 75ms) linear backwards;
+  animation: st-pattern-in 720ms calc(450ms + (var(--wave) - var(--skip, 0)) * 75ms) linear backwards;
 }
 .stage:not(.is-lite) .st-tile:not([data-stays]) .st-face {
-  animation: st-face-out 720ms calc(450ms + var(--wave) * 75ms) linear backwards;
+  animation: st-face-out 720ms calc(450ms + (var(--wave) - var(--skip, 0)) * 75ms) linear backwards;
 }
 @keyframes st-pattern-in {
   from {
@@ -160,7 +162,7 @@
 /* One loose tile rocks now and then until somebody taps the wall. */
 .stage:not(.is-lite) .st-tile[data-peek] .st-pattern {
   animation:
-    st-pattern-in 720ms calc(450ms + var(--wave) * 75ms) linear backwards,
+    st-pattern-in 720ms calc(450ms + (var(--wave) - var(--skip, 0)) * 75ms) linear backwards,
     st-rock 9s 1s ease-in-out infinite;
 }
 @keyframes st-rock {
@@ -178,7 +180,7 @@
 }
 /* Yes: the whole wall turns its faces out, one after another. */
 .st-tiles.is-waving .st-tile {
-  --wait: calc(200ms + var(--wave) * 70ms);
+  --wait: calc(200ms + (var(--wave) - var(--skip, 0)) * 70ms);
 }
 
 /* ---- Rope moulding: stands proud of both walls ---- */
@@ -232,10 +234,10 @@
 .st-names {
   display: grid;
   gap: 0.02em;
-  font-family: "Gemunu Libre", "Hanken Grotesk", "Noto Sans Sinhala Variable", sans-serif;
+  font-family: "Gemunu Libre", "Hanken Grotesk", var(--si), sans-serif;
   /* the names never drop to the size of the lines around them */
   --least: calc(var(--b-floor, 0px) * 1.35 / var(--fit, 1));
-  font-size: max(var(--least), min(calc(var(--u) * 78), calc(100cqw * 1.54 / var(--len, 9))));
+  font-size: max(var(--least), min(calc(var(--u) * 78), calc(100 * var(--cqw) * 1.54 / var(--len, 9))));
   font-weight: 800;
   line-height: 0.9;
   /* small letters stand further apart, or their sides run into the next face */
@@ -333,7 +335,7 @@
   align-items: center;
   gap: calc(var(--u) * 13);
   margin-bottom: calc(var(--u) * 3);
-  font-family: "Gemunu Libre", "Hanken Grotesk", "Noto Sans Sinhala Variable", sans-serif;
+  font-family: "Gemunu Libre", "Hanken Grotesk", var(--si), sans-serif;
   font-weight: 800;
   text-transform: uppercase;
 }
@@ -397,26 +399,69 @@
   }
 }
 
-/* ---- Landscape: names on the left, the patterned wall and its plate on the right ---- */
+/* ---- Wide: a frieze and the names on the left, the patterned wall with its plate on the right ----
+   The whole screen is one floor of whole tiles, --n across and --r down; --c of the columns are the patterned wall and
+   the plate covers --p of them. The steps below keep a tile within a few percent of square, so none is cut at an edge. */
 @container stage (min-aspect-ratio: 5/4) {
   .st {
-    --u: min(100cqh / var(--need-wide, 312), 100cqw / 800);
-    --m: calc(54cqw / 6);
+    --n: 9;
+    --c: 5;
+    --r: 8;
+    --p: 4;
+    /* the card runs on under the buttons; the container stops above them */
+    --m: calc((100cqh + 5.5rem + env(safe-area-inset-bottom)) / var(--r));
+    --mx: calc(100cqw / var(--n));
+    --left: calc(var(--mx) * (var(--n) - var(--c)));
+    --u: min(var(--m) / 74, var(--left) / 430);
     display: grid;
-    grid-template-columns: 46cqw 1fr;
+    grid-template: calc(var(--m) * 2) minmax(0, 1fr) / var(--left) minmax(0, 1fr);
   }
-  .st-frieze,
+  .st-tiles {
+    grid-template-columns: repeat(12, var(--mx));
+    justify-content: end;
+  }
+  .st-tile[data-wide] {
+    display: block;
+  }
+  /* the wave crosses both walls as one: it starts at the first column on show */
+  .st-frieze {
+    --skip: calc(12 - var(--n) + var(--c));
+    height: auto;
+  }
+  .st-lower {
+    --skip: calc(14 - var(--n));
+    grid-area: 1 / 2 / -1 / 3;
+    display: grid;
+    place-items: center;
+    padding: 0;
+  }
   .st-rope {
+    position: absolute;
+    top: calc(var(--m) * 2 - var(--u) * 2);
+    left: 0;
+    width: var(--left);
+  }
+  .st-head ~ .st-rope {
     display: none;
   }
   .st-head {
-    padding: calc(var(--u) * 20) calc(var(--u) * 26) calc(var(--bar-h, var(--bar-first)) + var(--u) * 10);
+    grid-area: 2 / 1 / 3 / 2;
+    padding: calc(var(--u) * 22) calc(var(--m) * 0.3) calc(var(--bar-h, var(--bar-first)) + var(--u) * 6) calc(var(--m) * 0.5);
+    background-position: 100% 100%;
+    background-size: calc(var(--mx) * 3) calc(var(--m) * 3);
+  }
+  .st-ask {
+    text-wrap: balance;
+  }
+  .st-names {
+    font-size: max(var(--least), min(calc(var(--m) * 1.35), calc(var(--left) * 1.5 / var(--len, 9))));
   }
   /* a plain half-round moulding stands between the two walls */
-  .st-head::after {
+  .st-lower::before {
     content: "";
     position: absolute;
-    inset: 0 calc(var(--u) * -9) 0 auto;
+    z-index: 3;
+    inset: 0 auto 0 calc(var(--u) * -4.5);
     width: calc(var(--u) * 9);
     background: linear-gradient(to right, #a8700f, #f6b52e 18%, #fff0bd 30%, #f3ab22 46%, #b97408 78%, #6e4204);
     box-shadow:
@@ -424,24 +469,216 @@
       calc(var(--u) * 6) 0 calc(var(--u) * 9) rgb(var(--shade) / 0.5),
       calc(var(--u) * 14) 0 calc(var(--u) * 18) rgb(var(--shade) / 0.3);
   }
-  .st-names {
-    font-size: max(var(--least), min(calc(var(--u) * 70), calc(46cqw * 1.5 / var(--len, 9))));
-  }
-  .st-lower {
-    display: grid;
-    align-items: start;
-    padding: calc(var(--u) * 22) calc(var(--m) + var(--u) * 6) calc(var(--bar-h, var(--bar-first)) + var(--u) * 14) calc(var(--m) * 0.75);
-  }
   .st-plate {
+    --u: calc(var(--mx) * var(--p) / 300);
+    display: grid;
+    align-content: center;
+    width: calc(var(--mx) * var(--p));
+    min-height: calc(var(--m) * 4);
     margin-top: 0;
   }
 }
+@container stage (min-aspect-ratio: 131/100) {
+  .st {
+    --n: 10;
+    --c: 5;
+  }
+}
+@container stage (min-aspect-ratio: 145/100) {
+  .st {
+    --n: 11;
+    --c: 6;
+  }
+}
+@container stage (min-aspect-ratio: 159/100) {
+  .st {
+    --n: 12;
+    --c: 6;
+  }
+}
+@container stage (min-aspect-ratio: 172/100) {
+  .st {
+    --n: 13;
+    --c: 6;
+  }
+}
+@container stage (min-aspect-ratio: 186/100) {
+  .st {
+    --n: 14;
+    --c: 6;
+  }
+}
+@container stage (min-aspect-ratio: 200/100) {
+  .st {
+    --n: 15;
+    --c: 8;
+  }
+}
+@container stage (min-aspect-ratio: 214/100) {
+  .st {
+    --n: 16;
+    --c: 8;
+  }
+}
+@container stage (min-aspect-ratio: 228/100) {
+  .st {
+    --n: 17;
+    --c: 8;
+  }
+}
+@container stage (min-aspect-ratio: 241/100) {
+  .st {
+    --n: 18;
+    --c: 10;
+  }
+}
+@container stage (min-aspect-ratio: 255/100) {
+  .st {
+    --n: 19;
+    --c: 10;
+  }
+}
+@container stage (min-aspect-ratio: 269/100) {
+  .st {
+    --n: 20;
+    --c: 10;
+  }
+}
+/* Short screens and very long ones: six larger tiles down, and the names take the frieze's place. */
+@container stage (min-aspect-ratio: 5/4) and ((max-height: 34rem) or (min-aspect-ratio: 290/100)) {
+  .st {
+    --n: 9;
+    --c: 5;
+    --r: 6;
+    --u: min(var(--m) / 65, var(--left) / 380);
+  }
+  .st-frieze,
+  .st-rope {
+    display: none;
+  }
+  .st-head {
+    grid-row: 1 / -1;
+  }
+  .st-plate {
+    --u: calc(var(--mx) * var(--p) / 330);
+  }
+}
+@container stage (min-aspect-ratio: 204/100) and (max-height: 34rem) {
+  .st {
+    --n: 10;
+    --c: 5;
+    --p: 4;
+  }
+}
+@container stage (min-aspect-ratio: 226/100) and (max-height: 34rem) {
+  .st {
+    --n: 11;
+    --c: 6;
+    --p: 5;
+  }
+}
+@container stage (min-aspect-ratio: 247/100) and (max-height: 34rem) {
+  .st {
+    --n: 12;
+    --c: 6;
+    --p: 5;
+  }
+}
+@container stage (min-aspect-ratio: 269/100) and (max-height: 34rem) {
+  .st {
+    --n: 13;
+    --c: 7;
+    --p: 5;
+  }
+}
+@container stage (min-aspect-ratio: 290/100) and (max-height: 34rem) {
+  .st {
+    --n: 14;
+    --c: 7;
+    --p: 5;
+  }
+}
+@container stage (min-aspect-ratio: 312/100) and (max-height: 34rem) {
+  .st {
+    --n: 15;
+    --c: 7;
+    --p: 5;
+  }
+}
+@container stage (min-aspect-ratio: 333/100) and (max-height: 34rem) {
+  .st {
+    --n: 16;
+    --c: 7;
+    --p: 5;
+  }
+}
+@container stage (min-aspect-ratio: 290/100) and (min-height: 34.01rem) {
+  .st {
+    --n: 16;
+    --c: 8;
+  }
+}
+@container stage (min-aspect-ratio: 310/100) and (min-height: 34.01rem) {
+  .st {
+    --n: 18;
+    --c: 8;
+  }
+}
+@container stage (min-aspect-ratio: 340/100) and (min-height: 34.01rem) {
+  .st {
+    --n: 20;
+    --c: 10;
+  }
+}
+@container stage (min-aspect-ratio: 370/100) and (min-height: 34.01rem) {
+  .st {
+    --n: 22;
+    --c: 10;
+  }
+}
 
-/* ---- The buttons are glazed too ---- */
+/* The buttons stand under the names, in line with them, clear of the moulding. */
+@media (min-aspect-ratio: 8/7) {
+  .stage[class*="tone-sanni-"]:not([data-scroll]) .stage-bar {
+    --edge: calc(100svh / 16);
+    right: auto;
+    width: min(44vw, 35rem + var(--edge));
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    padding: 0 0 max(calc(100svh / 24), env(safe-area-inset-bottom)) var(--edge);
+  }
+}
+@media (min-aspect-ratio: 8/7) and (max-height: 39.5rem) {
+  .stage[class*="tone-sanni-"]:not([data-scroll]) .stage-bar {
+    --edge: calc(100svh / 12);
+  }
+  .stage[class*="tone-sanni-"]:not([data-scroll]) .stage-cta {
+    padding-inline: 0.75rem;
+  }
+}
+
+/* ---- The buttons are tiles in the wall: square corners, thick glaze, and the raised letters of the names ---- */
+.stage[class*="tone-sanni-"] :is(.stage-cta, .stage-more) {
+  border-radius: 6px;
+}
+.stage[class*="tone-sanni-"] :is(.stage-cta, .stage-more)::after {
+  content: "";
+  inset: 5px;
+  border: 2px solid rgb(255 246 226 / 0.55);
+  border-radius: 3px;
+}
+.stage[class*="tone-sanni-"] .stage-more::after {
+  border-color: var(--st-accent);
+}
 .stage[class*="tone-sanni-"] .stage-cta {
   border: 0;
   background: linear-gradient(to bottom, color-mix(in srgb, var(--st-accent) 88%, #fff), var(--st-accent) 34%, color-mix(in srgb, var(--st-accent) 90%, #000));
-  text-shadow: 0 1px 1px rgb(0 0 0 / 0.35);
+  font-family: "Gemunu Libre", var(--si), sans-serif;
+  font-size: 1.625rem;
+  font-weight: 800;
+  text-shadow:
+    0.02em 0.03em 0 #6f1a0c,
+    0.04em 0.06em 0 #6f1a0c,
+    0.08em 0.12em 0.08em rgb(40 6 0 / 0.6);
 }
 .stage[class*="tone-sanni-"] .stage-more {
   border: 0;
@@ -459,12 +696,6 @@
 .stage[class*="tone-sanni-"] .stage-cta:active,
 .stage[class*="tone-sanni-"] .stage-more:active {
   transform: translateY(2px) scale(0.985);
-}
-/* Short screens have no room for the one-line hint above the button; the invitation comes first. */
-@media (max-height: 42rem) {
-  .stage[class*="tone-sanni-"] .stage-bar > .tour {
-    display: none;
-  }
 }
 
 /* ---- Poster: the same wall, small. The host is an inline-size container, so sizes are in cqw. ---- */
@@ -488,7 +719,7 @@
   cursor: inherit;
 }
 .st-poster-names {
-  font-family: "Gemunu Libre", "Hanken Grotesk", "Noto Sans Sinhala Variable", sans-serif;
+  font-family: "Gemunu Libre", "Hanken Grotesk", var(--si), sans-serif;
   font-weight: 800;
   line-height: 0.92;
   text-transform: uppercase;
@@ -507,7 +738,7 @@
   display: flex;
   align-items: center;
   gap: 3cqw;
-  font-family: "Gemunu Libre", "Hanken Grotesk", "Noto Sans Sinhala Variable", sans-serif;
+  font-family: "Gemunu Libre", "Hanken Grotesk", var(--si), sans-serif;
   font-weight: 800;
   line-height: 0.95;
   text-transform: uppercase;

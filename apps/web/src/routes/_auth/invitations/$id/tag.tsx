@@ -9,8 +9,10 @@ import { TagGame, TagGameSkeleton } from "@/components/tag-game/tag-game";
 import { useCouple } from "@/lib/guest-labels";
 import { useParties } from "@/lib/use-parties";
 import { orpc } from "@/utils/orpc";
+import { prefetchInvitation } from "@/lib/prefetch";
 
 export const Route = createFileRoute("/_auth/invitations/$id/tag")({
+  loader: ({ context, params }) => prefetchInvitation(context.queryClient, params.id, { parties: true, partners: true }),
   component: TagPage,
 });
 

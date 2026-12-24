@@ -2,6 +2,7 @@ import { appRouter } from "@invite-me/api/routers/index";
 import { OpenAPIHandler } from "@orpc/openapi/fetch";
 import { OpenAPIReferencePlugin } from "@orpc/openapi/plugins";
 import { onError } from "@orpc/server";
+import { BatchHandlerPlugin } from "@orpc/server/plugins";
 import { RPCHandler } from "@orpc/server/fetch";
 import { ZodToJsonSchemaConverter } from "@orpc/zod/zod4";
 import { Hono, type MiddlewareHandler } from "hono";
@@ -11,7 +12,7 @@ import { logger } from "hono/logger";
 
 import { createContext } from "./context";
 import { ENV } from "./env.server";
-import { createAuth, getDb } from "./services";
+import { createAuth, getDb, limit } from "./services";
 import { signInMethods } from "@invite-me/auth";
 
 const app = new Hono();
@@ -23,7 +24,7 @@ app.use(
     maxAge: 86_400,
     origin: ENV.CORS_ORIGIN,
     allowMethods: ["GET", "POST", "OPTIONS"],
-    allowHeaders: ["Content-Type", "Authorization"],
+    allowHeaders: ["Content-Type", "Authorization", "x-orpc-batch"],
     credentials: true,
   }),
 );
@@ -40,7 +41,24 @@ app.use("/rpc/*", requireWebOrigin);
 app.use("/api/*", requireWebOrigin);
 
 /** Which sign-in methods are on, so the login page offers only those that work. */
-app.get("/api/methods", (c) => c.json(signInMethods(ENV)));
+app.get("/api/methods", (c) => {
+  // The same for everyone, and it only changes with a deploy.
+  c.header("Cache-Control", "public, max-age=300");
+  return c.json(signInMethods(ENV));
+});
+
+/** Anything about one person's session stays out of shared caches. */
+app.use("/api/auth/*", async (c, next) => {
+  await next();
+  c.header("Cache-Control", "private, no-store");
+});
+
+app.post("/api/auth/*", async (c, next) => {
+  const retryAfter = await limit("auth", c.req.header("cf-connecting-ip") ?? "local");
+  if (retryAfter === 0) return next();
+  c.header("Retry-After", String(retryAfter));
+  return c.json({ message: `Too many tries. Wait ${retryAfter} seconds, then try again.` }, 429);
+});
 
 /** Each code is an email someone receives, so limit them per address and per caller. */
 const CODE_WINDOW_MS = 10 * 60_000;
@@ -72,6 +90,7 @@ export const apiHandler = new OpenAPIHandler(appRouter, {
 });
 
 export const rpcHandler = new RPCHandler(appRouter, {
+  plugins: [new BatchHandlerPlugin()],
   interceptors: [
     onError((error) => {
       console.error(error);
@@ -88,6 +107,9 @@ app.use("/*", async (c, next) => {
   });
 
   if (rpcResult.matched) {
+    c.header("Cache-Control", "private, no-store");
+    // Every per-call window is a minute long; the message in the body says exactly how long is left.
+    if (rpcResult.response.status === 429) c.header("Retry-After", "60");
     return c.newResponse(rpcResult.response.body, rpcResult.response);
   }
 

@@ -44,8 +44,8 @@ const KEY: { state: LeafState; label: string }[] = [
 
 /**
  * The replies to one invitation: "24 of 40 seats coming", the other answers and the sheaf. The one
- * reply count in the app, so no two screens can disagree. `beside` shows the sheaf next to the
- * number instead of under it. `empty` stands in until there is a guest.
+ * reply count in the app, so no two screens can disagree. `beside` is for a full-width row: the
+ * sheaf stands next to the number from tablets up; in a column it does so only on wide screens. `empty` stands in until there is a guest.
  */
 export function ReplyCount({ eventId, beside = false, empty }: { eventId: string; beside?: boolean; empty: ReactNode }) {
   const list = useParties(eventId);
@@ -60,7 +60,7 @@ export function ReplyCount({ eventId, beside = false, empty }: { eventId: string
   const words = `${seats.coming} of ${total} seats coming, ${seats.maybe} maybe, ${seats.declined} can't come, ${seats.waiting} no reply`;
   const coming = parties.filter((p) => guestStatus(p) === "confirmed").map((p) => p.displayName);
   return (
-    <div className={cn("grid gap-6", beside && "items-center md:grid-cols-[minmax(0,1fr)_minmax(0,26rem)] md:gap-12")}>
+    <div className={cn("grid gap-6", beside ? "items-center md:grid-cols-[minmax(0,1fr)_minmax(0,26rem)] md:gap-12" : "xl:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] xl:items-center xl:gap-10")}>
       <div className="grid content-start gap-5">
         <p className="flex flex-wrap items-baseline gap-x-4 gap-y-2 text-lead font-bold">
           <AnimatedNumber value={seats.coming} className="font-ceremony text-[clamp(6rem,13vw,11rem)] leading-[0.76] tracking-[-0.04em]" />

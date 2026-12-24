@@ -20,6 +20,9 @@ const FLEET: readonly Floating[] = [
 ];
 const MOST = 12;
 
+/** True in the panorama: beira.css sets `--wide` in its wide layout. */
+export const isWide = (root: HTMLElement | null) => !!root && getComputedStyle(root).getPropertyValue("--wide").trim() === "1";
+
 /**
  * Slides each plane by its depth as the guest points, drags or tilts the phone, so near things pass in
  * front of far ones. It only runs while something is moving.
@@ -65,42 +68,31 @@ function useParallax(root: RefObject<HTMLElement | null>, off: boolean) {
   }, [root, off]);
 }
 
-/**
- * The first-visit hint opens above the buttons part way through the opening, and the lake gives up the room for it.
- * It glides to the new size, with the words under it, instead of jumping.
- */
-function useGlide(view: RefObject<HTMLElement | null>, off: boolean) {
-  useEffect(() => {
-    const el = view.current;
-    const words = el?.nextElementSibling;
-    if (!el || !(words instanceof HTMLElement) || off || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const measure = () => ({ width: el.offsetWidth, height: el.offsetHeight, words: words.offsetTop });
-    let last = measure();
-    const ro = new ResizeObserver(() => {
-      const now = measure();
-      const { width, height, words: top } = last;
-      last = now;
-      if (now.width !== width || now.height === height) return;
-      const timing = { duration: 520, easing: "cubic-bezier(0.3, 0.7, 0.2, 1)" };
-      el.animate([{ transformOrigin: "50% 0", transform: `scale(${height / now.height})` }, { transformOrigin: "50% 0", transform: "none" }], timing);
-      words.animate([{ transform: `translateY(${top - now.words}px)` }, { transform: "none" }], timing);
-    });
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, [view, off]);
-}
-
 /** The lake on the card. A tap on the water sets a paper lamp afloat there; saying yes sends out five more. */
 export function LakeView({ root, yes, still }: { root: RefObject<HTMLElement | null>; yes: boolean; still: boolean }) {
   const [lamps, setLamps] = useState<readonly Floating[]>(FIRST);
   const next = useRef(FIRST.length);
   const view = useRef<HTMLDivElement>(null);
   useParallax(root, still);
-  useGlide(view, still);
 
   const { c } = useCopy();
   const float = (e: MouseEvent<HTMLButtonElement>) => {
     const r = e.currentTarget.getBoundingClientRect();
+    if (isWide(root.current)) {
+      const water = view.current!.querySelector(".bd-plane-lamps")!.getBoundingClientRect();
+      const hall = view.current!.querySelector(".bd-plane-hall")!.getBoundingClientRect();
+      const id = next.current++;
+      const byKey = e.detail === 0;
+      // A key press has no place of its own: the lamp goes out beside the hall, clear of the buttons.
+      const x = byKey ? 50 + ((id * 29) % 46) : Math.max(2, Math.min(98, ((e.clientX - water.left) / water.width) * 100));
+      const y = byKey ? 97 : ((e.clientY - water.top) / water.height) * 100;
+      // The water starts in front of the hall's jetty, in front of the small pavilion's stilts, or at the far bank.
+      const across = (water.left + (x / 100) * water.width - hall.left) / hall.width;
+      const back = across > 0.19 ? 94 : across > 0.07 ? 87 : 79;
+      setLamps((all) => [...all, { id, x, y: Math.max(back, Math.min(99, y)) }].slice(-MOST));
+      navigator.vibrate?.(10);
+      return;
+    }
     // A key press has no place of its own, so the lamp goes somewhere along the water.
     const x = Math.max(6, Math.min(94, e.detail === 0 ? 8 + ((next.current * 29) % 84) : ((e.clientX - r.left) / r.width) * 100));
     const id = next.current++;
@@ -118,7 +110,7 @@ export function LakeView({ root, yes, still }: { root: RefObject<HTMLElement | n
             <span
               key={id}
               className={`bd-lamp ${id < 0 ? "is-fleet" : id >= FIRST.length ? "is-new" : ""}`}
-              style={{ left: `${x}%`, top: `${y}%`, "--i": Math.abs(id), "--reach": (y - 86) / 10 } as CSSProperties}
+              style={{ "--x": x, top: `${y}%`, "--i": Math.abs(id), "--reach": Math.max(0, (y - 86) / 10) } as CSSProperties}
             >
               <Lamp />
             </span>

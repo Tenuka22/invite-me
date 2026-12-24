@@ -25,6 +25,13 @@ entries are grouped by the period they describe. The format follows
 - Two new guest designs: Poppy Press, a die-cut card with letterpressed poppies, and Palace Doors, painted doors that open on a lamplit palace hall.
 - Three painted, animated guest designs: Ran Poruwa (gold hansa and oil lamps), Nelum (a lotus lake at dawn) and Mayura Raathri (a peacock on a sapphire night).
 - Beira Dusk has a third colour, Full moon.
+- Every design fills a computer screen with its own wide layout, and has its own buttons.
+- Sinhala pages are set in Abhaya Libre, and in Gemunu Libre on Sanni Tiles.
+- The landing page shows the designs as a hand of cards that turns.
+- The Designs page recolours a card when you press one of its colours, and a design opens with the next ones beside it.
+- Large monitors show every page larger, instead of leaving the sides empty.
+- Pages load with fewer requests, guest list changes show at once, and the app says how long to wait when it is busy.
+- Fixed: in Firefox, long or Sinhala invitations ran under the buttons.
 - Every page has a loading screen in its own shape.
 - A note from the maker, on the landing page and in Profile.
 - Command palette for hosts: press Ctrl+K (or Cmd+K), or use Search in the nav, to jump to a page, an invitation or its guest list, start a new invitation, or switch between light and dark.

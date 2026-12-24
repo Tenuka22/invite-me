@@ -21,15 +21,17 @@ import "./art.css";
 const CARD_EVENTS = 2;
 const PETALS = Array.from({ length: 22 }, (_, i) => ({ "--i": i, "--x": 6 + ((i * 37) % 88) }) as CSSProperties);
 
-/** The box the words must stay inside: under the arch and between its jambs, above the buttons. */
+/** The box the words must stay inside: under their arch and between its jambs, above the buttons. */
 function limits(el: HTMLElement) {
   const r = el.getBoundingClientRect();
   // Previews and print hide the floating bar; a hidden element measures as an empty box at the page top.
   const bar = el.closest(".stage")?.querySelector(".stage-bar")?.getBoundingClientRect();
   const bottom = (bar && bar.height > 0 ? Math.min(bar.top, r.bottom) : r.bottom) - 8;
-  const door = el.querySelector(".pd-door")!.getBoundingClientRect();
-  // Same switch as the @container stage (min-aspect-ratio: 5/4) layout in art.css.
-  if (r.width / r.height >= 5 / 4) return { top: r.top + 10, bottom, left: r.left + r.width * 0.46 + 10, right: r.right - 10 };
+  const hall = el.querySelector(".pd-door")!.getBoundingClientRect();
+  const niche = el.querySelector(".pd-niche .pd-door")!.getBoundingClientRect();
+  // art.css sets the card as a grid in its wide layouts. Only the tall one has a doorway for the words; the short one has a panel.
+  if (niche.width === 0 && getComputedStyle(el).display === "grid") return { top: r.top + 10, bottom, left: r.left + r.width * 0.46 + 10, right: r.right - 10 };
+  const door = niche.width > 0 ? niche : hall;
   return { top: r.top + door.width * 0.22, bottom, left: door.left + door.width * 0.09, right: door.right - door.width * 0.09 };
 }
 
@@ -174,6 +176,12 @@ export function PalaceGuestPage(props: GuestPageProps) {
                 </button>
               </div>
             )}
+            <Doorway shape={look.arch as ArchShape} lit={!print && props.answer === "yes"} />
+          </div>
+        </div>
+        {/* The words' own doorway on wide screens, cut in the same wall. */}
+        <div className="pd-wall pd-niche">
+          <div className="pd-door">
             <Doorway shape={look.arch as ArchShape} lit={!print && props.answer === "yes"} />
           </div>
         </div>

@@ -1,9 +1,9 @@
-/* Golden Caller: the card is dressed as a Kandyan bride. --w is the card's width, --px one of its 390 units.
+/* Golden Caller: the card is dressed as a Kandyan bride. --card is the card's width, --px one of its 390 units.
    From back to front: paper, words, necklaces, the hair with its headpiece. */
 
 .ga {
-  --w: min(100cqw, 78cqh);
-  --px: calc(var(--w) / 390);
+  --card: min(100cqw, 78cqh);
+  --px: calc(var(--card) / 390);
   --u: min(var(--px), 100cqh / 830);
   /* The headpiece always spans the card, temple to temple. */
   --head: 100cqw;
@@ -18,7 +18,7 @@
   overflow: hidden;
   isolation: isolate;
   text-align: center;
-  font-family: "Hanken Grotesk", "Noto Sans Sinhala Variable", ui-sans-serif, system-ui, sans-serif;
+  font-family: "Hanken Grotesk", var(--si), ui-sans-serif, system-ui, sans-serif;
   line-height: 1.35;
   color: var(--st-ink);
   background: var(--st-bg);
@@ -35,6 +35,21 @@
   pointer-events: none;
 }
 
+/* The broad headpiece is for computers. The one not in use keeps its place: the gold gradients live in the first drawing. */
+.ga-head .kb-broad {
+  position: absolute;
+  inset: 0;
+  visibility: hidden;
+}
+@container stage (min-aspect-ratio: 5/4) and (min-height: 32rem) {
+  .ga-head .kb {
+    visibility: hidden;
+  }
+  .ga-head .kb-broad {
+    visibility: visible;
+  }
+}
+
 /* ---- Words. The fit hook zooms them; floors are divided by the zoom so they hold on screen. ---- */
 .ga-hosts,
 .ga-when {
@@ -44,13 +59,13 @@
   grid-template-columns: minmax(0, 1fr);
   justify-items: center;
   /* The zoom shrinks this box too, so the width is divided by it: the words keep the full card. */
-  width: calc(var(--w) * 0.86 / var(--fit, 1));
+  width: calc(var(--card) * 0.86 / var(--fit, 1));
   font-size: var(--small);
   zoom: var(--fit, 1);
 }
 .ga[data-age="elder"] .ga-hosts,
 .ga[data-age="elder"] .ga-when {
-  width: calc(var(--w) * 0.77 / var(--fit, 1));
+  width: calc(var(--card) * 0.77 / var(--fit, 1));
   zoom: calc(var(--fit, 1) * 1.12);
 }
 .ga p {
@@ -104,14 +119,14 @@
 /* ---- The couple and the necklaces under them ---- */
 .ga-couple {
   position: relative;
-  width: var(--w);
+  width: var(--card);
   zoom: var(--fit, 1);
 }
 .ga-names {
   width: 86%;
   margin-inline: auto;
   font-family: var(--st-font);
-  font-size: min(calc(var(--w) * 0.19), calc(var(--u) * 78), calc(var(--w) * 1.62 / var(--len, 8)));
+  font-size: min(calc(var(--card) * 0.19), calc(var(--u) * 78), calc(var(--card) * 1.62 / var(--len, 8)));
   font-weight: 600;
   line-height: 0.86;
   letter-spacing: -0.025em;
@@ -222,7 +237,7 @@
     padding-top: calc(var(--head) * 0.31);
   }
   .ga-neck {
-    --u: calc(min(var(--px), 100cqh / 830) * 0.74);
+    --u: calc(min(var(--px), 100 * var(--cqh) / 830) * 0.74);
   }
 }
 
@@ -241,10 +256,11 @@
   }
 }
 
-/* ---- Landscape: the bride's half on the left, the words on the right ---- */
-@container stage (min-aspect-ratio: 5/4) {
+/* ---- A phone on its side: the bride's half on the left, the words on the right ---- */
+@container stage (min-aspect-ratio: 5/4) and (max-height: 31.99rem) {
   .ga {
-    --w: 46cqw;
+    --layout: split;
+    --card: 46cqw;
     --head: 46cqw;
     --u: min(100cqh / 510, 100cqw / 860);
     display: grid;
@@ -278,7 +294,7 @@
     zoom: 1;
   }
   .ga-names {
-    font-size: min(calc(var(--w) * 0.17), calc(var(--u) * 62), calc(var(--w) * 1.62 / var(--len, 8)));
+    font-size: min(calc(var(--card) * 0.17), calc(var(--u) * 62), calc(var(--card) * 1.62 / var(--len, 8)));
   }
   .ga-neck {
     margin-top: 0;
@@ -295,6 +311,98 @@
   }
   .ga-when {
     grid-area: when;
+  }
+}
+
+/* ---- A computer: the jewellery runs the full width. A name under each arch of the headpiece, the "&" on the
+   parting, and the words on either side of the pendant. --axis: how far the two columns stand from the middle. ---- */
+@container stage (min-aspect-ratio: 5/4) and (min-height: 32rem) {
+  .ga {
+    --layout: wide;
+    --u: min(100cqh / 453, 100cqw / 660);
+    --axis: min(26 * var(--cqw), var(--u) * 290);
+    --half: min(calc(var(--axis) - var(--u) * 72), calc(50 * var(--cqw) - var(--axis) - var(--u) * 12));
+    display: grid;
+    grid-template-columns: repeat(2, calc(var(--axis) * 2));
+    justify-content: center;
+    align-items: center;
+    gap: 0;
+    padding: calc(var(--u) * 258) 0 5.5rem;
+  }
+  .is-lite .ga {
+    padding-bottom: calc(var(--u) * 16);
+  }
+  .ga-head {
+    left: 50%;
+    width: calc(var(--u) * 390);
+    margin-left: calc(var(--u) * -195);
+  }
+  .ga-couple {
+    position: absolute;
+    inset: 0;
+    width: auto;
+    zoom: 1;
+  }
+  .ga-names {
+    position: absolute;
+    top: calc(var(--u) * 100);
+    left: 50%;
+    display: grid;
+    grid-template-columns: repeat(2, calc(var(--half) * 2));
+    justify-content: center;
+    column-gap: calc((var(--axis) - var(--half)) * 2);
+    align-items: center;
+    width: 100cqw;
+    height: calc(var(--u) * 92);
+    margin-left: -50cqw;
+    /* On one line while it can be large; a long name breaks in two before it gets small. */
+    font-size: min(calc(var(--u) * 86), max(calc(var(--half) * 3.8 / var(--line, 8)), min(calc(var(--u) * 44), calc(var(--half) * 3.8 / var(--len, 8)))));
+  }
+  .ga-names i {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    font-size: calc(var(--u) * 78);
+    translate: -50% -50%;
+  }
+  .ga-neck {
+    position: absolute;
+    top: calc(var(--u) * 224);
+    left: 50%;
+    margin: 0 0 0 calc(var(--u) * -195);
+  }
+  .ga-neck .kb-strand,
+  .ga-pendant {
+    --sway: 0.6;
+  }
+  .ga-hosts,
+  .ga-when {
+    position: relative;
+    z-index: 1;
+    justify-self: center;
+    width: calc(var(--half) * 2 / var(--fit, 1));
+  }
+  .ga[data-age="elder"] .ga-hosts,
+  .ga[data-age="elder"] .ga-when {
+    width: calc(var(--half) * 2 / var(--fit, 1) / 1.12);
+  }
+}
+/* A squarer window brings the columns in under the necklaces, so the words start lower. */
+@container stage (min-aspect-ratio: 5/4) and (max-aspect-ratio: 8/5) and (min-height: 32rem) {
+  .ga-hosts,
+  .ga-when {
+    top: calc(var(--u) * 14);
+    left: calc(var(--u) * -16);
+  }
+  .ga-when {
+    left: calc(var(--u) * 16);
+  }
+}
+/* Very wide windows: the jewellery is drawn out so it still reaches both sides. */
+@container stage (min-aspect-ratio: 3/1) and (min-height: 32rem) {
+  .kb-necklaces,
+  .kb-broad {
+    transform: scaleX(1.3);
   }
 }
 
@@ -332,12 +440,6 @@
     grid-column: 1;
   }
 }
-/* Short screens have no room for the one-line hint above the button; the invitation comes first. */
-@media (max-height: 42rem) {
-  .stage.tone-kandy .stage-bar > .tour {
-    display: none;
-  }
-}
 @media (max-width: 24rem) {
   .stage.tone-kandy .stage-bar {
     padding-inline: 1.25rem;
@@ -348,4 +450,35 @@
     font-size: 1.0625rem;
     white-space: nowrap;
   }
+}
+
+/* The buttons are jewellery: a gold setting, a ring of beads, and the stone. */
+.stage.tone-kandy :is(.stage-cta, .stage-more) {
+  border: 0;
+  background: none;
+  filter: drop-shadow(0 5px 6px rgb(60 30 0 / 0.35));
+}
+.stage.tone-kandy :is(.stage-cta, .stage-more)::before {
+  content: "";
+  background: linear-gradient(160deg, #fbe9ae, #c8952f 38%, #8a5a14 62%, #e9c56c);
+}
+.stage.tone-kandy :is(.stage-cta, .stage-more)::after {
+  content: "";
+  inset: 3px;
+  border: 4px dotted #f6dc92;
+  background: radial-gradient(120% 160% at 50% -40%, color-mix(in oklab, var(--kb-stone, #a3132c) 70%, white), var(--kb-stone, #7a1526) 45%, color-mix(in oklab, var(--kb-stone, #7a1526) 72%, black));
+}
+.stage.tone-kandy .stage-cta {
+  font-family: "Cormorant Garamond", var(--si), Georgia, serif;
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #fff3d6;
+  text-shadow: 0 1px 2px rgb(40 0 8 / 0.6);
+}
+.stage.tone-kandy .stage-more {
+  color: #5d1220;
+}
+.stage.tone-kandy .stage-more::after {
+  border-color: #a87722;
+  background: radial-gradient(circle at 40% 30%, #fffdf4, #f3e3b8);
 }

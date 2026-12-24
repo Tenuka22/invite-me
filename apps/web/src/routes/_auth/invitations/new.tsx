@@ -19,7 +19,10 @@ function NewInvitation() {
   const [picked, setPicked] = useState<PresetId>(search.preset ?? PRESET_IDS[0]);
   const create = useCreateInvitation();
   // A look picked in the gallery belongs to that design only.
-  const use = (id: PresetId) => create.mutate({ preset: id, look: id === search.preset ? search.look : undefined });
+  const use = (id: PresetId) => {
+    // A second Enter while the first is on its way must not make a second invitation.
+    if (!create.isPending) create.mutate({ preset: id, look: id === search.preset ? search.look : undefined });
+  };
   return (
     <>
       <PageHeader

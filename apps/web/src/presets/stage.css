@@ -1,11 +1,70 @@
-/* Shared frame for every design's guest page: one screen, floating buttons, drawers, guide.
+/* Shared frame for every design's guest page: one screen, floating buttons, drawers.
    Each design sets the --st-* colours through a tone class; nothing here is design specific. */
+
+/* ---- Units of the card ----
+   Firefox does not scale container units (cqw, cqh) under `zoom`, which the fit hook shrinks the words with. Registered
+   as lengths, these are worked out on the card itself and inherited in px, and px does scale. Inside shrunk text use
+   `var(--cqw)` and `var(--cqh)`, never cqw and cqh. */
+@property --cqw {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
+@property --cqh {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
+@property --u {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
+@property --su {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
+@property --px {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
+@property --aw {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
+@property --axis {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
+@property --half {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
+@property --measure {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
+@property --card {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
+.stage-art > * {
+  --cqw: 1cqw;
+  --cqh: 1cqh;
+}
 
 /* ---- Host tokens the guest side inherits, pinned so changes to the host app never reach an invitation ---- */
 .stage,
 .stage-sheet {
-  --font-sans: "Poppins", "Noto Sans Variable", "Noto Sans Sinhala Variable", "Noto Sans Tamil Variable", ui-sans-serif, system-ui, sans-serif;
-  --font-label: "Poppins", "Noto Sans Variable", "Noto Sans Sinhala Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Poppins", var(--si), "Noto Sans Variable", "Noto Sans Tamil Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-label: "Poppins", "Noto Sans Variable", var(--si), ui-sans-serif, system-ui, sans-serif;
   --radius-sm: 0.625rem;
   --radius-md: 0.875rem;
   --radius-lg: 1.5rem;
@@ -70,6 +129,7 @@
   --st-map: invert(0.92) hue-rotate(150deg) sepia(0.3) brightness(0.9);
 }
 .tone-beira {
+  --st-round: 1.4rem 2rem 1.3rem 1.9rem / 1.9rem 1.3rem 2rem 1.4rem;
   --st-bg: #113642;
   --st-ink: #fff4de;
   --st-muted: #cfd3c4;
@@ -103,7 +163,7 @@
   overflow: hidden;
   color: var(--st-ink);
   background: var(--st-bg);
-  font-family: "Hanken Grotesk", "Noto Sans Sinhala Variable", "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  font-family: "Hanken Grotesk", var(--si), "Inter Variable", ui-sans-serif, system-ui, sans-serif;
 }
 .stage-art {
   position: absolute;
@@ -114,67 +174,7 @@
   container: stage / size;
 }
 
-/* Desktop and tablet landscape: the card is a card. A portrait invitation stands centred on a dark
-   backdrop in its own tone, with the buttons inside its bottom edge. Short landscape phones keep the
-   full-screen landscape layout; previews and print are never boxed. */
-@media (orientation: landscape) and (min-aspect-ratio: 5/4) and (min-height: 37.5rem) {
-  .stage:not(.is-lite) {
-    --card-h: calc(100svh - 3rem);
-    --card-w: min(calc(var(--card-h) * 9 / 16), calc(100vw - 3rem));
-    background: color-mix(in oklab, var(--st-bg) 18%, #120e0c);
-  }
-  .stage:not(.is-lite) .stage-art {
-    inset: auto;
-    top: 1.5rem;
-    left: 50%;
-    width: var(--card-w);
-    height: var(--card-h);
-    overflow: hidden;
-    border-radius: 1rem;
-    background: var(--st-bg);
-    box-shadow: 0 40px 90px -40px rgb(0 0 0 / 0.7);
-    transform: translateX(-50%);
-  }
-  .stage:not(.is-lite) .stage-bar {
-    inset-inline: auto;
-    left: 50%;
-    bottom: 1.5rem;
-    width: var(--card-w);
-    transform: translateX(-50%);
-    grid-template-columns: auto minmax(0, 1fr) auto;
-  }
-  .stage:not(.is-lite) .stage-cta {
-    grid-column: 2;
-  }
-  .stage:not(.is-lite) .stage-more {
-    grid-column: 3;
-  }
-  .stage:not(.is-lite) .stage-more.stage-lang {
-    grid-column: 1;
-  }
-  /* Still too long at the smallest fit: the card scrolls inside its box, the page does not. */
-  .stage:not(.is-lite)[data-scroll] {
-    height: 100svh;
-    min-height: 0;
-    overflow: hidden;
-  }
-  .stage:not(.is-lite)[data-scroll] .stage-art {
-    position: absolute;
-    top: 1.5rem;
-    left: 50%;
-    padding-bottom: calc(var(--bar-measured, 5.5rem) + 12px);
-    min-height: 0;
-    overflow-y: auto;
-    overscroll-behavior: contain;
-  }
-  .stage:not(.is-lite)[data-scroll] .stage-art > * {
-    min-height: 100%;
-  }
-  .stage:not(.is-lite)[data-scroll] .stage-bar {
-    position: absolute;
-    border-radius: 0 0 1rem 1rem;
-  }
-}
+/* A wide window gets each design's own wide layout (@container stage (min-aspect-ratio: 5/4)), edge to edge: no phone-shaped card on an empty backdrop. */
 
 /* Scroll mode: when the card still runs over at its text floors, the stage scrolls. The card grows with its text, the floating bar becomes solid with a fade above it while the page moves, and the bottom of the page is padded by the bar's height plus 12px so the last line clears it. */
 .stage[data-scroll] {
@@ -256,6 +256,25 @@
   outline-offset: 3px;
 }
 
+/* Each design cuts its buttons from its own material: a design draws the shape on ::before and the line inside it on
+   ::after, under the words, and sets the lettering. Without them these are plain pills. */
+.stage :is(.stage-cta, .stage-more) {
+  position: relative;
+  isolation: isolate;
+  transition: transform 160ms ease-out;
+}
+.stage :is(.stage-cta, .stage-more):active {
+  transform: scale(0.96);
+}
+.stage :is(.stage-cta, .stage-more)::before,
+.stage :is(.stage-cta, .stage-more)::after {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
 /* ---- Sheets (rendered in a portal, so they carry their own tone class) ---- */
 .stage-sheet.stage-sheet {
   color: var(--st-ink);
@@ -305,8 +324,7 @@
   margin-top: 0.5rem;
 }
 .stage-sheet .stage-action,
-.stage .stage-action,
-.tour .stage-action {
+.stage .stage-action {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -314,7 +332,7 @@
   text-decoration: none;
   gap: 0.5rem;
   padding: 0 1.5rem;
-  border-radius: 999px;
+  border-radius: var(--st-round, 999px);
   font-family: inherit;
   font-size: 1.0625rem;
   font-weight: 650;
@@ -322,14 +340,12 @@
   background: transparent;
   border: 1.5px solid color-mix(in oklab, var(--st-ink) 45%, transparent);
 }
-.stage-sheet .stage-action.is-primary,
-.tour .stage-action.is-primary {
+.stage-sheet .stage-action.is-primary {
   color: var(--st-on-accent);
   background: var(--st-accent);
   border-color: var(--st-accent);
 }
-.stage-sheet .stage-action:focus-visible,
-.tour .stage-action:focus-visible {
+.stage-sheet .stage-action:focus-visible {
   outline: 3px solid var(--st-gold);
   outline-offset: 3px;
 }
@@ -424,7 +440,7 @@
   justify-content: center;
   gap: 0.625rem;
   height: 3.5rem;
-  border-radius: 999px;
+  border-radius: var(--st-round, 999px);
   font-family: inherit;
   font-size: 1.125rem;
   font-weight: 650;
@@ -542,50 +558,6 @@
   }
 }
 
-/* ---- First-visit hint: one line in the floating bar, above "Will you attend?". It takes its own row in the bar, so the fit keeps the words clear of it. ---- */
-.stage-bar > .tour {
-  grid-column: 1 / -1;
-  grid-row: 1;
-  justify-self: center;
-  display: flex;
-  align-items: center;
-  gap: 0.25rem;
-  max-width: 100%;
-  height: 2.5rem;
-  margin-bottom: 0.625rem;
-  padding: 0 0.25rem 0 1rem;
-  border-radius: 999px;
-  border: 1px solid var(--st-line);
-  color: var(--st-ink);
-  background: var(--st-bg);
-  box-shadow: 0 10px 24px -14px rgb(0 0 0 / 0.55);
-  font-family: var(--font-sans);
-  font-size: 0.875rem;
-  font-weight: 500;
-  pointer-events: auto;
-}
-.tour-text {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.tour-dismiss {
-  display: grid;
-  place-items: center;
-  flex: none;
-  width: 2rem;
-  height: 2rem;
-  border-radius: 999px;
-  color: inherit;
-  background: transparent;
-  cursor: pointer;
-}
-.tour-dismiss:focus-visible {
-  outline: 2px solid var(--st-gold);
-  outline-offset: 2px;
-}
-
 /* ---- Lite: previews paint immediately; no motion ---- */
 .stage.is-lite *,
 .stage.is-lite *::before,
@@ -596,8 +568,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .stage *,
-  .stage-sheet *,
-  .tour * {
+  .stage-sheet * {
     animation: none !important;
     transition-duration: 0ms !important;
   }
@@ -664,7 +635,7 @@
   color: var(--st-gold-text);
 }
 .stage-count-down > span:last-child {
-  font-family: "Hanken Grotesk", "Noto Sans Sinhala Variable", sans-serif;
+  font-family: "Hanken Grotesk", var(--si), sans-serif;
   font-size: 1rem;
   color: var(--st-muted);
 }
@@ -754,14 +725,9 @@
   }
 }
 
-/* Short landscape screens: the hint sits beside the main button, not above it, so the card keeps its height. */
 @media (max-height: 30rem) {
   .stage-bar {
     grid-template-columns: minmax(0, 1fr) minmax(0, 20rem) minmax(0, 1fr);
-  }
-  /* The language button has the hint's old place, and the card needs its height. */
-  .stage-bar > .tour {
-    display: none;
   }
 }
 .tone-golden-ivory .stage-bar,
@@ -778,8 +744,9 @@
   print-color-adjust: exact;
 }
 
-/* Ceylon Block Print tones: the drawer and tour sheets follow the card's palette. */
+/* Ceylon Block Print tones: the drawer follows the card's palette. */
 .tone-ceylon-crimson {
+  --st-round: 3px;
   --st-bg: #f3e9d3;
   --st-ink: #3b1018;
   --st-muted: #7a4a52;
@@ -792,6 +759,7 @@
   --st-map: sepia(0.35) saturate(0.9) hue-rotate(-10deg);
 }
 .tone-ceylon-coral {
+  --st-round: 3px;
   --st-bg: #f6dfd2;
   --st-ink: #1c2748;
   --st-muted: #4a4d6a;
@@ -806,6 +774,7 @@
 
 /* Sanni Tiles tones. */
 .tone-sanni-teal {
+  --st-round: 6px;
   --st-bg: #fff3da;
   --st-ink: #16303f;
   --st-muted: #48595f;
@@ -814,10 +783,11 @@
   --st-line: #dfcda4;
   --st-gold: #e09a1a;
   --st-gold-text: #8a4a06;
-  --st-font: "Gemunu Libre", "Hanken Grotesk", "Noto Sans Sinhala Variable", ui-sans-serif, system-ui, sans-serif;
+  --st-font: "Gemunu Libre", "Hanken Grotesk", var(--si), ui-sans-serif, system-ui, sans-serif;
   --st-map: sepia(0.2) hue-rotate(110deg) saturate(0.7);
 }
 .tone-sanni-clay {
+  --st-round: 6px;
   --st-bg: #ffefd6;
   --st-ink: #3a1220;
   --st-muted: #6b4850;
@@ -826,7 +796,7 @@
   --st-line: #e2c8a2;
   --st-gold: #e09a1a;
   --st-gold-text: #8f3a10;
-  --st-font: "Gemunu Libre", "Hanken Grotesk", "Noto Sans Sinhala Variable", ui-sans-serif, system-ui, sans-serif;
+  --st-font: "Gemunu Libre", "Hanken Grotesk", var(--si), ui-sans-serif, system-ui, sans-serif;
   --st-map: sepia(0.4) saturate(0.9);
 }
 

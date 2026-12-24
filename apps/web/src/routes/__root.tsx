@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Toaster } from "@invite-me/ui/components/toast";
 import type { QueryClient } from "@tanstack/react-query";
 import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
-import { HeadContent, Outlet, Scripts, createRootRouteWithContext } from "@tanstack/react-router";
+import { HeadContent, Outlet, Scripts, createRootRouteWithContext, useRouterState } from "@tanstack/react-router";
 import { TanStackRouterDevtools } from "@tanstack/react-router-devtools";
 
 import { ENV } from "@/env.public";
@@ -47,12 +47,37 @@ function RootDocument() {
         />
       </head>
       <body>
+        <NavigationPending />
         <Outlet />
         <Toaster />
         {import.meta.env.DEV ? <Devtools /> : null}
         <Scripts />
       </body>
     </html>
+  );
+}
+
+/** A thin line at the top while the next page is on its way. A quick change of page shows nothing. */
+function NavigationPending() {
+  const pending = useRouterState({ select: (state) => state.status === "pending" });
+  const [slow, setSlow] = useState(false);
+  useEffect(() => {
+    if (!pending) return;
+    const timer = setTimeout(() => setSlow(true), 200);
+    return () => {
+      clearTimeout(timer);
+      setSlow(false);
+    };
+  }, [pending]);
+  return (
+    <div role="status" className="print:hidden">
+      {slow ? (
+        <>
+          <span aria-hidden className="fixed inset-x-0 top-0 z-(--z-toast) h-[3px] animate-pulse bg-primary motion-reduce:animate-none" />
+          <span className="sr-only">Loading the page</span>
+        </>
+      ) : null}
+    </div>
   );
 }
 

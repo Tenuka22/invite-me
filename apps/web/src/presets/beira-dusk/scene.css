@@ -105,6 +105,18 @@
   height: 100%;
   overflow: visible;
 }
+/* Each sky sheet carries two cuts; only a wide card shows the panorama. */
+.bd-cut-wide {
+  display: none;
+}
+@container stage (min-aspect-ratio: 5/4) {
+  .bd-cut-wide {
+    display: inline;
+  }
+  .bd-cut-tall {
+    display: none;
+  }
+}
 .bd-shade {
   flood-color: var(--shade);
 }

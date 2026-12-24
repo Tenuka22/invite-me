@@ -6,6 +6,7 @@ import { getSession } from "@/lib/auth-client";
 
 export const Route = createFileRoute("/_auth")({
   ssr: false,
+  headers: () => ({ "Cache-Control": "private, no-store" }),
   component: AuthLayout,
   pendingComponent: () => (
     <HostShell>

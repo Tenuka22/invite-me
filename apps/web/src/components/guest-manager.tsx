@@ -27,6 +27,7 @@ import {
   TableRow,
 } from "@invite-me/ui/components";
 import { downloadCsv } from "@/lib/csv";
+import { countsChanged, keepGuests, patchGuest } from "@/lib/guest-writes";
 import { type Couple, LANGUAGES, RELATION_LABELS, peopleText, useCouple } from "@/lib/guest-labels";
 import { useParties } from "@/lib/use-parties";
 import { orpc } from "@/utils/orpc";
@@ -65,34 +66,51 @@ export function GuestList({ eventId, onAddFirst }: { eventId: string; onAddFirst
   const parties = useParties(eventId);
   const share = useGuestShare(eventId);
   const couple = useCouple(eventId);
-  const refresh = () => queryClient.invalidateQueries({ queryKey: orpc.parties.list.queryKey({ input: { eventId } }) });
+  // Each change shows at once; if the server refuses it, the row goes back and the message offers another try.
+  const failed = (title: string, error: Error, again: () => void) => toast.error(title, { description: error.message, action: { label: "Try again", onClick: again } });
   const revoke = useMutation(
     orpc.parties.revoke.mutationOptions({
-      onSuccess: async () => {
-        toast.success("Link turned off", { description: "That family can no longer open the invitation." });
+      onMutate: async ({ id }) => {
         setRevoking(null);
-        await refresh();
+        return { undo: await patchGuest(queryClient, eventId, id, { revoked: true }) };
       },
-      onError: (error) => toast.error("Couldn't turn off the link", { description: error.message }),
+      onSuccess: async (party) => {
+        toast.success("Link turned off", { description: "That family can no longer open the invitation." });
+        await keepGuests(queryClient, eventId, [party]);
+      },
+      onError: (error, input, context) => {
+        context?.undo();
+        failed("Couldn't turn off the link", error, () => revoke.mutate(input));
+      },
     }),
   );
   const restore = useMutation(
     orpc.parties.restore.mutationOptions({
+      onMutate: async ({ id }) => ({ undo: await patchGuest(queryClient, eventId, id, { revoked: false }) }),
       onSuccess: async (party) => {
         toast.success("Link turned back on", { description: `${party.displayName} can use the same link as before.` });
-        await refresh();
+        await keepGuests(queryClient, eventId, [party]);
       },
-      onError: (error) => toast.error("Couldn't turn the link back on", { description: error.message }),
+      onError: (error, input, context) => {
+        context?.undo();
+        failed("Couldn't turn the link back on", error, () => restore.mutate(input));
+      },
     }),
   );
   const remove = useMutation(
     orpc.parties.remove.mutationOptions({
-      onSuccess: async () => {
-        toast.success("Guest removed");
+      onMutate: async ({ id }) => {
         setRemoving(null);
-        await refresh();
+        return { undo: await patchGuest(queryClient, eventId, id, null) };
       },
-      onError: (error) => toast.error("Couldn't remove the guest", { description: error.message }),
+      onSuccess: () => {
+        toast.success("Guest removed");
+        countsChanged(queryClient);
+      },
+      onError: (error, input, context) => {
+        context?.undo();
+        failed("Couldn't remove the guest", error, () => remove.mutate(input));
+      },
     }),
   );
   const [query, setQuery] = useState("");
@@ -235,7 +253,6 @@ export function GuestList({ eventId, onAddFirst }: { eventId: string; onAddFirst
           title={`Turn off ${revoking?.displayName ?? "this guest"}'s link?`}
           description="They won't be able to open the invitation. You can turn it back on later."
           confirmLabel="Turn off link"
-          loading={revoke.isPending}
           onConfirm={() => revoking && revoke.mutate({ id: revoking.id })}
         />
       </AlertDialog>
@@ -245,7 +262,6 @@ export function GuestList({ eventId, onAddFirst }: { eventId: string; onAddFirst
           title={`Remove ${removing?.displayName ?? "this guest"}?`}
           description="Their link stops working and their reply is deleted. This can't be undone."
           confirmLabel="Remove guest"
-          loading={remove.isPending}
           onConfirm={() => removing && remove.mutate({ id: removing.id })}
         />
       </AlertDialog>

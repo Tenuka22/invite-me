@@ -49,7 +49,7 @@ function HeadingSkeleton({ actions = 2 }: { actions?: number }) {
 /** Stands in for `ReplyCount`: the big number, the key and the sheaf. */
 export function ReplyCountSkeleton({ beside = false }: { beside?: boolean }) {
   return (
-    <Busy label="Loading replies" className={cn("grid gap-6", beside && "items-center md:grid-cols-[minmax(0,1fr)_minmax(0,26rem)] md:gap-12")}>
+    <Busy label="Loading replies" className={cn("grid gap-6", beside ? "items-center md:grid-cols-[minmax(0,1fr)_minmax(0,26rem)] md:gap-12" : "xl:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] xl:items-center xl:gap-10")}>
       <div className="grid content-start gap-5">
         <Skeleton className="h-[clamp(4.5rem,10vw,8.5rem)] w-44" />
         <Skeleton className="h-7 w-72 max-w-full" />

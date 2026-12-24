@@ -7,6 +7,7 @@ import { useMemo, useState } from "react";
 
 import { InviteFields, SideField } from "@/components/invite-fields";
 import type { Language } from "@/lib/guest-labels";
+import { keepGuests } from "@/lib/guest-writes";
 import { useParties } from "@/lib/use-parties";
 import { orpc } from "@/utils/orpc";
 
@@ -48,7 +49,7 @@ function AddMany({ eventId, onDone }: { eventId: string; onDone: () => void }) {
       onSuccess: async (saved) => {
         toast.success(`Added ${saved.length} ${saved.length === 1 ? "guest" : "guests"}`, { description: offline ? "Record their answers as they tell you." : "Each has a private link, ready to send." });
         onDone();
-        await queryClient.invalidateQueries({ queryKey: orpc.parties.list.queryKey({ input: { eventId } }) });
+        await keepGuests(queryClient, eventId, saved);
       },
       onError: (error) => toast.error("Couldn't add the guests", { description: error.message }),
     }),

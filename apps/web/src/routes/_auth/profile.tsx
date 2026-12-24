@@ -1,3 +1,4 @@
+import { useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { ExternalLink, LogOut } from "lucide-react";
 import { useState } from "react";
@@ -24,6 +25,7 @@ function ProfileComponent() {
   const { session } = Route.useRouteContext();
   const user = session.data?.user;
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const [signingOut, setSigningOut] = useState(false);
   const [theme, setThemeState] = useState<Theme>(getTheme);
 
@@ -38,6 +40,8 @@ function ProfileComponent() {
     try {
       await authClient.signOut();
       clearSession();
+      // Nothing of this host's may be left for whoever signs in next on this device.
+      queryClient.clear();
       await navigate({ to: "/login" });
     } catch (error) {
       setSigningOut(false);

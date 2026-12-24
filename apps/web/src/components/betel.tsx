@@ -93,7 +93,7 @@ function layout(total: number): { rows: Row[]; scale: number; outer: number } {
 }
 
 /** The whole guest list as a fan of leaves. Coming fills from the centre out; the other answers sit together, left to right. */
-export function Sheaf({ counts, label, className }: { counts: LeafCounts; label: string; className?: string }) {
+export function Sheaf({ counts, label, only, className }: { counts: LeafCounts; label: string; /** Picks out the leaves of one answer; the others step back. */ only?: LeafState | null; className?: string }) {
   const { rows, scale, outer } = layout(counts.coming + counts.maybe + counts.declined + counts.waiting);
   const reach = outer + LEAF_HEIGHT * scale + 8;
   const drop = LEAF_WIDTH * scale * 0.5 + 4;
@@ -112,7 +112,7 @@ export function Sheaf({ counts, label, className }: { counts: LeafCounts; label:
   return (
     <svg role="img" aria-label={label} viewBox={`${-reach} ${-reach} ${2 * reach} ${reach + drop}`} className={cn("block h-auto w-full", className)}>
       {leaves.map((leaf, i) => (
-        <g key={`${leaf.radius}:${leaf.angle}`} transform={`rotate(${leaf.angle.toFixed(2)}) translate(0 ${-leaf.radius.toFixed(1)}) scale(${scale.toFixed(3)})`}>
+        <g key={`${leaf.radius}:${leaf.angle}`} className="transition-opacity duration-(--duration-slow)" opacity={only && only !== leaf.state ? 0.18 : 1} transform={`rotate(${leaf.angle.toFixed(2)}) translate(0 ${-leaf.radius.toFixed(1)}) scale(${scale.toFixed(3)})`}>
           {/* Keyed by its answer, so a reply that changes makes its leaf pop again. */}
           <g key={leaf.state} className="leaf-pop" style={{ animationDelay: `${Math.min(i * 14, 600)}ms` }}>
             <LeafShape state={leaf.state} alt={leaf.alt} />

@@ -203,22 +203,32 @@ const cubic = (a: Point, b: Point, c: Point, d: Point): Point[] =>
     const s = 1 - t;
     return [0, 1].map((k) => s ** 3 * a[k]! + 3 * s * s * t * b[k]! + 3 * s * t * t * c[k]! + t ** 3 * d[k]!) as unknown as Point;
   });
-/** From the pendant on the brow, up over the hair and down to the right temple. */
-const BROW: Point[] = [...cubic([MID, 100], [208, 74], [246, 58], [292, 64]), ...cubic([292, 64], [336, 70], [372, 104], [398, 166]).slice(1)];
 const mirror = (s: Spot): Spot => ({ x: W - s.x, y: s.y, deg: -s.deg });
 const both = (spots: readonly Spot[]) => [...spots, ...spots.map(mirror)];
-const HAIR = `M${BROW.map(([x, y]) => `${n(x)} ${n(y)}`).join("L")}V-60H-60V166L${[...BROW].reverse().map(([x, y]) => `${n(W - x)} ${n(y)}`).join("L")}Z`;
-const PLATES = both(along(BROW, 13));
-const FRINGE = both(along(BROW, 6.5));
-const BAND = {
-  gold: `${PLATES.map((s) => oval(s.x, s.y, 5.7, 4.6, s.deg)).join("")}${FRINGE.map((s) => oval(...off(s, -5.6), 1.6, 1.6)).join("")}`,
-  light: PLATES.map((s) => glint(s, 4.4, 2.4)).join(""),
-  gem: PLATES.map((s, i) => oval(s.x, s.y, i % 2 ? 2.3 : 2.9, 2.1, s.deg)).join(""),
-};
-const DROPS = {
-  gold: FRINGE.map((s, i) => drop({ x: off(s, 4.4)[0], y: off(s, 4.4)[1], deg: s.deg * 0.35 }, i % 2 ? 1.7 : 2.2, i % 2 ? 7 : 10.5)).join(""),
-  light: FRINGE.map((s) => oval(off(s, 8)[0] - 0.5, off(s, 8)[1], 0.45, 1.6)).join(""),
-};
+/** The hair and the band that edges it. `brow` runs from the pendant on the brow, up over the hair and down to the right. */
+function dress(brow: readonly Point[], apart: number) {
+  const [endX, endY] = brow.at(-1)!;
+  const plates = both(along(brow, 13));
+  const fringe = both(along(brow, 6.5));
+  return {
+    /** How far the sun and the moon sit from the parting. */
+    apart,
+    hair: `M${brow.map(([x, y]) => `${n(x)} ${n(y)}`).join("L")}V-60H${n(W - endX)}V${n(endY)}L${[...brow].reverse().map(([x, y]) => `${n(W - x)} ${n(y)}`).join("L")}Z`,
+    band: {
+      gold: `${plates.map((s) => oval(s.x, s.y, 5.7, 4.6, s.deg)).join("")}${fringe.map((s) => oval(...off(s, -5.6), 1.6, 1.6)).join("")}`,
+      light: plates.map((s) => glint(s, 4.4, 2.4)).join(""),
+      gem: plates.map((s, i) => oval(s.x, s.y, i % 2 ? 2.3 : 2.9, 2.1, s.deg)).join(""),
+    },
+    drops: {
+      gold: fringe.map((s, i) => drop({ x: off(s, 4.4)[0], y: off(s, 4.4)[1], deg: s.deg * 0.35 }, i % 2 ? 1.7 : 2.2, i % 2 ? 7 : 10.5)).join(""),
+      light: fringe.map((s) => oval(off(s, 8)[0] - 0.5, off(s, 8)[1], 0.45, 1.6)).join(""),
+    },
+  };
+}
+/** A card's headpiece ends at the temples. */
+const CLOSE = dress([...cubic([MID, 100], [208, 74], [246, 58], [292, 64]), ...cubic([292, 64], [336, 70], [372, 104], [398, 166]).slice(1)], 107);
+/** A computer screen's runs on past both sides, over the names side by side. */
+const BROAD = dress([...cubic([MID, 100], [MID + 16, 74], [MID + 80, 59], [MID + 190, 60]), ...cubic([MID + 190, 60], [MID + 330, 61.3], [MID + 430, 92], [MID + 690, 215]).slice(1)], 204);
 const PARTING = Array.from({ length: 9 }, (_, i): Spot => ({ x: MID, y: -4 + i * 11, deg: 0 }));
 const CHAIN = {
   gold: PARTING.map((s) => `${oval(s.x, s.y, 4.6, 4.6)}${oval(s.x - 6.6, s.y + 5.5, 1.7, 1.7)}${oval(s.x + 6.6, s.y + 5.5, 1.7, 1.7)}${oval(s.x, s.y + 5.5, 1.5, 1.5)}`).join(""),
@@ -229,18 +239,19 @@ const SUN = { rays: spokes(16, 13, (s) => drop(s, 2.6, 8)), beads: spokes(16, 12
 const MOON = { rim: spokes(24, 17.6, (s) => oval(s.x, s.y, 2, 2)), crescent: "M4.5 -10.5A11 11 0 1 0 10.5 5.2A8.8 8.8 0 1 1 4.5 -10.5Z" };
 
 /** The bride's hair and everything she wears on it, across the top of the card. */
-export function Headpiece() {
+export function Headpiece({ broad = false }: { broad?: boolean }) {
+  const { hair, band, drops, apart } = broad ? BROAD : CLOSE;
   return (
-    <svg viewBox={`0 0 ${W} 170`} className="kb" aria-hidden="true">
+    <svg viewBox={`0 0 ${W} 170`} className={broad ? "kb kb-broad" : "kb"} aria-hidden="true">
       <GoldDefs />
       {[10, 6, 3].map((y) => (
-        <path key={y} d={HAIR} className="kb-shadow kb-soft" transform={`translate(0 ${y})`} />
+        <path key={y} d={hair} className="kb-shadow kb-soft" transform={`translate(0 ${y})`} />
       ))}
-      <path d={HAIR} className="kb-hair" />
-      <Gold {...DROPS} />
-      <Gold {...BAND} />
+      <path d={hair} className="kb-hair" />
+      <Gold {...drops} />
+      <Gold {...band} />
       <Gold {...CHAIN} />
-      <g transform="translate(88 33)">
+      <g transform={`translate(${MID - apart} 33)`}>
         <circle r={16} cx={1.5} cy={4} className="kb-shadow" />
         <path d={SUN.rays} className="kb-rim" />
         <path d={SUN.rays} className="kb-gold" transform="translate(-0.3 -0.4)" />
@@ -249,7 +260,7 @@ export function Headpiece() {
         <circle r={7} className="kb-gem" />
         <circle r={2} cx={-2.4} cy={-2.6} className="kb-light" />
       </g>
-      <g transform={`translate(${W - 88} 33)`}>
+      <g transform={`translate(${MID + apart} 33)`}>
         <circle r={19} cx={1.5} cy={4} className="kb-shadow" />
         <path d={MOON.rim} className="kb-gold" />
         <circle r={16.4} className="kb-rim" />

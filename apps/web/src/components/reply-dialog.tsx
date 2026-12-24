@@ -9,6 +9,7 @@ import { type ReactNode, useState } from "react";
 
 import { Leaf, type LeafState } from "@/components/betel";
 import { answerText } from "@/lib/guest-labels";
+import { answered, keepGuests, patchGuest } from "@/lib/guest-writes";
 import { orpc } from "@/utils/orpc";
 
 /** Up to this many seats, every head count is its own button. */
@@ -42,14 +43,19 @@ export function ReplyChoices({ eventId, party, onSaved }: { eventId: string; par
   const [replacing, setReplacing] = useState<{ theirs: PartyView; with: Answer } | null>(null);
   const record = useMutation(
     orpc.parties.recordReply.mutationOptions({
+      // One at a time for each guest, in the order tapped, so the last tap is the one that stays.
+      scope: { id: `reply-${party.id}` },
+      onMutate: async ({ status, headCount }) => ({ undo: await patchGuest(queryClient, eventId, party.id, answered(status, headCount)) }),
       onSuccess: async (next) => {
         setReplacing(null);
-        queryClient.setQueryData(list.queryKey, (all) => all?.map((p) => (p.id === next.id ? next : p)));
+        await keepGuests(queryClient, eventId, [next]);
         toast.success(next.rsvp === "pending" ? "Answer cleared" : "Answer recorded", { description: `${next.displayName}: ${answerText(next)}` });
         onSaved(next);
-        await queryClient.invalidateQueries({ queryKey: list.queryKey });
       },
-      onError: (error) => toast.error("Couldn't record the answer", { description: error.message }),
+      onError: (error, input, context) => {
+        context?.undo();
+        toast.error("Couldn't record the answer", { description: error.message, action: { label: "Try again", onClick: () => record.mutate(input) } });
+      },
     }),
   );
   const save = ({ rsvp, confirmedSeats }: Answer) => record.mutate({ id: party.id, status: rsvp, headCount: rsvp === "yes" ? confirmedSeats : undefined });
@@ -77,6 +83,9 @@ export function ReplyChoices({ eventId, party, onSaved }: { eventId: string; par
 
   return (
     <>
+      <p aria-live="polite" className="sr-only">
+        {busy ? "Saving the answer…" : record.isError ? "The answer wasn't saved." : ""}
+      </p>
       <ul aria-busy={busy} className="divide-y divide-border border-y border-border">
         <li className={cn(party.seats > 1 && "grid gap-3 px-1 py-3")}>
           {party.seats === 1 ? (

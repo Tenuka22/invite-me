@@ -16,7 +16,6 @@
   --shrink: 0.86;
   --foot: 808;
   --show: 252;
-  --wide: 330;
   font-family: var(--st-font);
   font-weight: 500;
 }
@@ -57,7 +56,7 @@
   color: var(--st-gold);
 }
 .sc-mayura .sc-date {
-  font-family: "Tenor Sans", "Noto Sans Sinhala Variable", ui-sans-serif, sans-serif;
+  font-family: "Tenor Sans", var(--si), ui-sans-serif, sans-serif;
   font-weight: 400;
   font-size: var(--small);
   letter-spacing: 0.08em;
@@ -131,14 +130,6 @@
   scale: var(--k) 1;
 }
 
-/* In landscape both sprays hang over the peacock. */
-@container stage (min-aspect-ratio: 5/4) {
-  .may-araliya + .may-araliya {
-    right: auto;
-    left: calc(46cqw - var(--u) * 127);
-  }
-}
-
 /* ---- The peacock ---- */
 .may-tail {
   --a: -1.8deg;
@@ -173,4 +164,90 @@
   75% {
     scale: 1 0.982;
   }
+}
+
+/* ---- Wide: the fan opens across the left half, the words stand in the sky beside it, and a spray hangs in each top corner. ---- */
+@container stage (min-aspect-ratio: 5/4) {
+  .sc.sc-mayura {
+    --su: min(54cqw / 420, 124cqh / 420);
+    --foot: 812;
+    --spray: min(22cqw, 34cqh);
+    padding-left: 52cqw;
+  }
+  .sc.sc-mayura .sc-art {
+    width: 53cqw;
+  }
+  /* Wider than the page, so both sides of the painted arch fall outside it and only sky and palms show. */
+  .sc-mayura .may-sky {
+    inset: auto auto calc(38cqh - 53.5cqw) -6cqw;
+    width: 112cqw;
+    height: auto;
+  }
+  /* Over the peacock's half only, never behind the words. */
+  .may-firefly {
+    left: calc(var(--left) * 0.52);
+    top: calc(var(--top) * 0.7);
+  }
+  .may-araliya {
+    top: calc(var(--spray) * -0.1);
+    left: calc(var(--spray) * -0.2);
+    width: var(--spray);
+    height: var(--spray);
+  }
+  /* The left spray fills what the fan leaves open above it. */
+  .may-araliya:not(.may-araliya + .may-araliya) {
+    --spray: max(34cqh, min(26cqw, 90cqh - 27cqw));
+  }
+  .may-araliya + .may-araliya {
+    right: calc(var(--spray) * -0.2);
+  }
+  .stage .sc.sc-mayura :is(.sc-hosts, .sc-names, .sc-when) {
+    width: calc(41 * var(--cqw) / var(--fit, 1));
+  }
+  .sc.sc-mayura:not([data-age="elder"]) :is(.sc-hosts, .sc-when) {
+    --small: max(calc(var(--t-floor, 0px) / var(--fit, 1)), calc(var(--u) * 13));
+    --body: max(calc(var(--b-floor, 0px) / var(--fit, 1)), calc(var(--u) * 15.5));
+  }
+  .stage .sc.sc-mayura .sc-request {
+    width: min(100%, 24em);
+  }
+  .stage .sc.sc-mayura .sc-names {
+    grid-auto-flow: row;
+    font-size: min(calc(var(--u) * 60), calc(40 * var(--cqw) / (var(--len) * 0.72)));
+  }
+}
+@media (min-aspect-ratio: 5/4) {
+  .stage.tone-mayura:not([data-scroll]) .stage-bar {
+    left: 52%;
+    grid-template-columns: auto minmax(0, 22rem) auto;
+  }
+}
+
+/* The buttons are the peacock's: the blue of his neck edged in gold, and an eye of his tail on either side. */
+.stage.tone-mayura :is(.stage-cta, .stage-more) {
+  border: 0;
+  background: none;
+  box-shadow: none;
+  color: #fbeecb;
+  filter: drop-shadow(0 6px 9px rgb(0 0 0 / 0.5));
+}
+.stage.tone-mayura .stage-cta {
+  font-family: Italiana, var(--si), Georgia, serif;
+  font-size: 1.375rem;
+  font-weight: 400;
+  letter-spacing: 0.04em;
+}
+.stage.tone-mayura .stage-cta::before {
+  content: "";
+  background: linear-gradient(100deg, #0d5a5b, #17419a 50%, #0d5a5b);
+  border: 2px solid #dcb768;
+}
+.stage.tone-mayura .stage-cta::after {
+  content: "";
+  inset: 6px;
+  border: 1px solid rgb(230 197 129 / 0.55);
+}
+.stage.tone-mayura .stage-more::before {
+  content: "";
+  background: radial-gradient(circle, #0b1c5c 0 44%, #1f6fd0 47% 53%, #2aa7a0 56% 62%, #b3752c 65% 74%, #2f7a45 78% 90%, #dcb768 93%);
 }

@@ -11,8 +11,10 @@ import { ReplyCount } from "@/components/family-list";
 import { invitationTitle } from "@/components/invitation-card";
 import { Button, PageHeader, buttonStyles } from "@invite-me/ui/components";
 import { orpc } from "@/utils/orpc";
+import { prefetchInvitation } from "@/lib/prefetch";
 
 export const Route = createFileRoute("/_auth/invitations/$id/guests")({
+  loader: ({ context, params }) => prefetchInvitation(context.queryClient, params.id, { parties: true }),
   component: GuestsPage,
 });
 

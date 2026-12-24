@@ -42,13 +42,16 @@ function opening(cx: number, cy: number, rx: number, ry: number, turn: number) {
   );
 }
 
+/** The same hole on a wide card: it comes in low from the left under the words, climbs round the sun and runs out at the right. */
+const sweep = (edge: readonly Point[]) => smooth([[-240, 45], [-240, edge[0]![1]], ...edge, [240, edge.at(-1)![1]], [240, 45]]);
+
 /** The sky from the farthest sheet to the nearest. The holes are centred on the sun and drift to the middle. */
 const SKY = [
-  { name: "s3", depth: 0.12, rise: 5, hole: opening(-48, -72, 82, 70, 0.4) },
-  { name: "s2", depth: 0.2, rise: 6, hole: opening(-40, -66, 126, 98, 1.9) },
-  { name: "s1", depth: 0.3, rise: 7, hole: opening(-22, -54, 174, 130, 3.1) },
+  { name: "s3", depth: 0.12, rise: 5, hole: opening(-48, -72, 82, 70, 0.4), wide: smooth([[30, 40], [28, -28], [38, -62], [35, -98], [50, -128], [72, -142], [94, -151], [118, -141], [136, -118], [150, -92], [146, -56], [160, -22], [158, 40]]) },
+  { name: "s2", depth: 0.2, rise: 6, hole: opening(-40, -66, 126, 98, 1.9), wide: sweep([[-160, -10], [-90, -13], [-30, -10], [8, -22], [22, -54], [19, -92], [30, -128], [54, -157], [84, -165], [108, -174], [136, -162], [158, -136], [182, -122]]) },
+  { name: "s1", depth: 0.3, rise: 7, hole: opening(-22, -54, 174, 130, 3.1), wide: sweep([[-165, -23], [-110, -19], [-55, -25], [-12, -27], [8, -52], [9, -88], [6, -118], [20, -152], [44, -175], [74, -180], [104, -191], [138, -184], [164, -164], [190, -160]]) },
 ] as const;
-const FRONT = { name: "s0", depth: 0, rise: 10, hole: opening(-4, -40, 214, 163, 4.4) } as const;
+const FRONT = { name: "s0", depth: 0, rise: 10, hole: opening(-4, -40, 214, 163, 4.4), wide: sweep([[-170, -31], [-125, -35], [-75, -30], [-30, -36], [-5, -54], [-3, -86], [-9, -120], [2, -156], [24, -186], [56, -197], [92, -203], [128, -205], [162, -193], [192, -194]]) } as const;
 
 /** The top edge of a sheet of water. */
 function swell(y: number, height: number, turn: number) {
@@ -131,17 +134,19 @@ function Piece({ d, fill, edge = 0.7, grain }: { d: string; fill: string; edge?:
   );
 }
 
-function SkySheet({ name, depth, rise, hole }: { name: string; depth: number; rise: number; hole: string }) {
+function SkySheet({ name, depth, rise, hole, wide }: { name: string; depth: number; rise: number; hole: string; wide: string }) {
   return (
     <Plane name={name} depth={depth || undefined} align="fill">
-      {({ grain }) => (
-        <>
-          <Raised rise={rise} box={[-300, -270, 600, 330]}>
-            <path d={`M-300 -270H300V60H-300Z${hole}`} fillRule="evenodd" style={{ fill: `var(--${name})` }} />
-          </Raised>
-          <Piece d={`M${-SIDE} ${-UP}H${SIDE}V60H${-SIDE}Z${hole}`} fill={`var(--${name})`} grain={grain} edge={0.6} />
-        </>
-      )}
+      {({ grain }) =>
+        [hole, wide].map((cut) => (
+          <g key={cut} className={cut === wide ? "bd-cut-wide" : "bd-cut-tall"}>
+            <Raised rise={rise} box={[-300, -270, 600, 330]}>
+              <path d={`M-300 -270H300V60H-300Z${cut}`} fillRule="evenodd" style={{ fill: `var(--${name})` }} />
+            </Raised>
+            <Piece d={`M${-SIDE} ${-UP}H${SIDE}V60H${-SIDE}Z${cut}`} fill={`var(--${name})`} grain={grain} edge={0.6} />
+          </g>
+        ))
+      }
     </Plane>
   );
 }
@@ -204,6 +209,12 @@ function Trees({ detail }: { detail: boolean }) {
           <g transform="translate(573 0) scale(-0.1 0.1)">{flat(CUT.trees, "var(--trees)")}</g>
           <g transform="scale(0.1)">
             <Piece d={CUT.trees} fill="var(--trees)" edge={6} grain={traced} />
+            {detail ? flat(CUT.treesLight, "var(--trees-light)") : null}
+          </g>
+          {/* On a wide card the bank to the left is in plain sight: it is finished like the middle and laps over the join. */}
+          <g className="bd-cut-wide" transform="translate(-571.5 0) scale(-0.1 0.1)">
+            {flat(CUT.trees, "var(--trees)")}
+            <path d={CUT.trees} fill={traced} />
             {detail ? flat(CUT.treesLight, "var(--trees-light)") : null}
           </g>
         </Raised>
