@@ -140,7 +140,8 @@ const SOLID_WIDE: typeof SOLID = [
 /** Words stay inside the wavy edge and off the poppies. */
 function limits(el: HTMLElement) {
   const r = (el.querySelector(".pp-cut") ?? el).getBoundingClientRect();
-  const pad = Math.max(12, Math.min(r.width, r.height) * 0.04);
+  // The die-cut wave can dip ~0.05 of the short side into the sheet; keep words clear of its valleys.
+  const pad = Math.max(14, Math.min(r.width, r.height) * 0.06);
   const avoid = (r.width > r.height ? SOLID_WIDE : SOLID).flatMap(([bloom, parts]) => {
     const b = el.querySelector(bloom)!.getBoundingClientRect();
     return parts.map(

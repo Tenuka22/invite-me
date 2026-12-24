@@ -557,49 +557,49 @@
     --stem: clamp(3px, 1.4cqmin, 9px);
   }
   .pp-text {
-    --small: max(var(--floor-t), calc(var(--fit, 1) * min(1.75cqw, 2.5cqh)));
-    --body: max(var(--floor-b), calc(var(--fit, 1) * min(1.95cqw, 2.8cqh)));
-    --name-size: max(var(--floor-b), calc(var(--fit, 1) * min(12cqw, 17.5cqh, 43cqw / var(--name-em))));
+    --small: max(var(--floor-t), calc(var(--fit, 1) * min(1.65cqw, 2.3cqh)));
+    --body: max(var(--floor-b), calc(var(--fit, 1) * min(1.85cqw, 2.6cqh)));
+    --name-size: max(var(--floor-b), calc(var(--fit, 1) * min(10.5cqw, 13.5cqh, 40cqw / var(--name-em))));
     justify-content: center;
-    gap: calc(var(--fit, 1) * 2.2cqh);
-    padding: 5cqh 8cqw;
+    gap: calc(var(--fit, 1) * 1.8cqh);
+    padding: 6cqh 8cqw 9cqh;
   }
   .pp-head,
   .pp-when {
     width: 44cqw;
   }
   .pp-name {
-    max-width: 48cqw;
+    max-width: 46cqw;
   }
   .pp-date {
-    font-size: calc(var(--fit, 1) * min(11cqw, 14.5cqh));
+    font-size: calc(var(--fit, 1) * min(10.5cqw, 12.5cqh));
   }
   .stage:lang(si) .pp .pp-date {
-    font-size: calc(var(--fit, 1) * min(9cqw, 11cqh));
+    font-size: calc(var(--fit, 1) * min(8.5cqw, 10cqh));
   }
+  /* Same composition as the upright card: the first poppy hangs from the top left, two rise on the right. */
   .pp-flower.is-a {
-    --lean: 14deg;
-    --stem-w: 12cqw;
-    --stem-h: 50cqh;
-    left: calc(15cqw - var(--a) * 0.1);
-    top: 55cqh;
+    --lean: 24deg;
+    --stem-w: 18cqw;
+    --stem-h: 28cqh;
+    left: 16cqw;
+    top: 21cqh;
   }
-  /* The second poppy stands on the sheet here, not on the second name. */
   .pp-couple {
     position: static;
   }
   .pp-flower.is-b {
-    --lean: 10deg;
-    --stem-w: 12cqw;
-    --stem-h: 62cqh;
-    left: 85cqw;
-    top: 45cqh;
+    --lean: 12deg;
+    --stem-w: 11cqw;
+    --stem-h: 54cqh;
+    left: 84cqw;
+    top: 47cqh;
   }
   .pp-flower.is-c {
-    --stem-w: 14cqw;
-    --stem-h: 40cqh;
-    right: 15cqw;
-    bottom: 28cqh;
+    --stem-w: 22cqw;
+    --stem-h: 24cqh;
+    right: 10cqw;
+    bottom: 17cqh;
   }
 }
 
@@ -635,16 +635,16 @@
     font-size: calc(var(--fit, 1) * 19cqh);
   }
   .pp-flower.is-a {
-    left: 10.5cqw;
-    top: 34cqh;
+    left: 12cqw;
+    top: 22cqh;
   }
   .pp-flower.is-b {
-    left: 88.5cqw;
-    top: 36cqh;
+    left: 88cqw;
+    top: 38cqh;
   }
   .pp-flower.is-c {
-    right: 13.5cqw;
-    bottom: 27cqh;
+    right: 12cqw;
+    bottom: 18cqh;
   }
   /* Sinhala's lines run wider, so the poppies stand smaller. */
   .stage:lang(si) :is(.pp-text, .pp-cut > .pp-flower) {
