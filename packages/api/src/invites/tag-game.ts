@@ -38,6 +38,18 @@ export function tagScore(guests: readonly Guest[]): TagScore {
   return { one, two, unassigned, winner: one + two === 0 ? null : one === two ? "draw" : one > two ? 1 : 2, lead: Math.abs(one - two) };
 }
 
+/**
+ * The planner's name when a planner's wedding has guests and every one of them was added by the planner:
+ * the bride and groom haven't done a thing, so the planner wins. `null` otherwise. A guest with no recorded
+ * adder is the owner's, as everywhere else.
+ */
+export function plannerWin(people: readonly { userId: string; name: string; email: string; planner: boolean }[], guests: readonly Pick<Party, "invitedBy" | "revoked">[]): string | null {
+  const planner = people.find((person) => person.planner);
+  const added = guests.filter((guest) => !guest.revoked);
+  if (!planner || added.length === 0 || added.some((guest) => guest.invitedBy !== null && guest.invitedBy !== planner.userId)) return null;
+  return planner.name || planner.email;
+}
+
 /** How many runners each side gets. Past `max` both shrink together, and the side that is ahead stays ahead. */
 export function runnerCounts({ one, two }: Pick<TagScore, "one" | "two">, max = MAX_RUNNERS): [number, number] {
   const most = Math.max(one, two);

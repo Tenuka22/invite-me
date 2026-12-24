@@ -1,5 +1,6 @@
+import type { AccountType } from "@invite-me/api/invites/account";
 import { useQueryClient } from "@tanstack/react-query";
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
 import { ExternalLink, LogOut } from "lucide-react";
 import { useState } from "react";
 
@@ -8,12 +9,20 @@ import { Button, PageHeader, SegmentedControl, buttonStyles } from "@invite-me/u
 import { authClient, clearSession } from "@/lib/auth-client";
 import { GitHubMark, REPO_URL as REPO } from "@/components/github-mark";
 import { AuthorNote } from "@/components/author-note";
+import { useChooseAccount } from "@/components/account-choice";
+import { useAccount } from "@/lib/account";
 import { PersonAvatar } from "@/components/person-avatar";
 import { type Theme, applyTheme, getTheme, setTheme } from "@/lib/theme";
 
 export const Route = createFileRoute("/_auth/profile")({
   component: ProfileComponent,
 });
+
+const TYPE_OPTIONS = [
+  { value: "bride", label: "Bride" },
+  { value: "groom", label: "Groom" },
+  { value: "planner", label: "Event planner" },
+];
 
 const THEME_OPTIONS: { value: Theme; label: string }[] = [
   { value: "light", label: "Light" },
@@ -26,6 +35,8 @@ function ProfileComponent() {
   const user = session.data?.user;
   const navigate = useNavigate();
   const queryClient = useQueryClient();
+  const account = useAccount().data;
+  const choose = useChooseAccount();
   const [signingOut, setSigningOut] = useState(false);
   const [theme, setThemeState] = useState<Theme>(getTheme);
 
@@ -67,6 +78,23 @@ function ProfileComponent() {
           Sign out
         </Button>
       </section>
+
+      {account?.type ? (
+        <section aria-labelledby="type-heading" className="grid content-start gap-3 border-t-[3px] border-text pt-5 lg:col-span-2">
+          <h2 id="type-heading" className="font-ceremony text-display leading-none tracking-[-0.02em]">
+            How you use Invite Me
+          </h2>
+          <p className="text-label text-text-muted">A bride or groom has one wedding. A planner has as many as they look after.</p>
+          <div className="flex flex-wrap items-center gap-4">
+            <SegmentedControl value={account.type} onValueChange={(value) => choose.mutate({ type: value as AccountType })} options={TYPE_OPTIONS} aria-label="Account type" />
+            {account.admin ? (
+              <Link to="/admin" className={buttonStyles({ variant: "secondary" })}>
+                Open admin
+              </Link>
+            ) : null}
+          </div>
+        </section>
+      ) : null}
 
       <section aria-labelledby="appearance-heading" className="grid content-start gap-3 border-t-[3px] border-text pt-5">
         <h2 id="appearance-heading" className="font-ceremony text-display leading-none tracking-[-0.02em]">

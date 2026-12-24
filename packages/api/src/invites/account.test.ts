@@ -1,0 +1,67 @@
+import { beforeEach, describe, expect, test } from "bun:test";
+
+import type { Database } from "@invite-me/db";
+
+import { accountType, createForAccount, getAccount, setAccountType } from "./account";
+import { acceptPartnerLink, createPartnerLink, listPeople, readPartnerLink } from "./partners";
+import { plannerWin } from "./tag-game";
+import { testDb } from "./test-db";
+
+const secretOf = (path: string) => path.slice(path.indexOf(".") + 1);
+
+let db: Database;
+let addUser: (name?: string) => string;
+beforeEach(() => {
+  ({ db, addUser } = testDb());
+});
+
+const make = (user: string) => createForAccount(db, user, "beira-dusk", {});
+
+describe("a bride or groom", () => {
+  test("has one wedding, on their own side", async () => {
+    const groom = addUser("Sameera");
+    await expect(make(groom)).rejects.toThrow("how you'll use");
+    await setAccountType(db, groom, "groom");
+    const { id } = await make(groom);
+    expect((await listPeople(db, groom, id))[0]?.side).toBe(2);
+    expect(await getAccount(db, groom)).toEqual({ type: "groom", canCreate: false });
+    await expect(make(groom)).rejects.toThrow("one wedding");
+  });
+});
+
+describe("a planner", () => {
+  test("has many weddings, and can't turn into a bride while holding them", async () => {
+    const planner = addUser("Planner");
+    await setAccountType(db, planner, "planner");
+    await make(planner);
+    await make(planner);
+    await expect(setAccountType(db, planner, "bride")).rejects.toThrow("stays a planner");
+  });
+
+  test("asks the bride and groom at the same time, and each arrives as themselves", async () => {
+    const [planner, bride, groom] = [addUser("Planner"), addUser("Binuri"), addUser("Sameera")];
+    await setAccountType(db, planner, "planner");
+    const { id } = await make(planner);
+    const forBride = secretOf((await createPartnerLink(db, planner, id, 1)).path);
+    const forGroom = secretOf((await createPartnerLink(db, planner, id, 2)).path);
+    expect(await readPartnerLink(db, groom, id, forGroom)).toMatchObject({ state: "open", side: 2 });
+    await acceptPartnerLink(db, groom, id, forGroom);
+    await acceptPartnerLink(db, bride, id, forBride);
+    expect((await listPeople(db, planner, id)).map((p) => [p.name, p.role, p.side])).toEqual([["Planner", "owner", null], ["Sameera", "partner", 2], ["Binuri", "partner", 1]]);
+    expect([await accountType(db, bride), await accountType(db, groom)]).toEqual(["bride", "groom"]);
+    expect((await getAccount(db, bride)).canCreate).toBe(false);
+  });
+
+  test("wins the game of tag until the bride or groom adds a guest", async () => {
+    const [planner, bride] = [addUser("Nadee"), addUser("Binuri")];
+    await setAccountType(db, planner, "planner");
+    const { id } = await make(planner);
+    await acceptPartnerLink(db, bride, id, secretOf((await createPartnerLink(db, planner, id, 1)).path));
+    const people = await listPeople(db, planner, id);
+    expect(plannerWin(people, [])).toBeNull();
+    expect(plannerWin(people, [{ invitedBy: null, revoked: false }])).toBe("Nadee");
+    expect(plannerWin(people, [{ invitedBy: planner, revoked: false }])).toBe("Nadee");
+    expect(plannerWin(people, [{ invitedBy: planner, revoked: false }, { invitedBy: bride, revoked: false }])).toBeNull();
+    expect(plannerWin(people, [{ invitedBy: planner, revoked: false }, { invitedBy: bride, revoked: true }])).toBe("Nadee");
+  });
+});

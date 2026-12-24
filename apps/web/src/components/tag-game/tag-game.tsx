@@ -1,6 +1,6 @@
 import type { Side } from "@invite-me/api/invites/party";
 import type { PartyView } from "@invite-me/api/invites/store";
-import { MAX_RUNNERS, type Runner, type TagScore, runnerCounts, runnersFor, tagScore } from "@invite-me/api/invites/tag-game";
+import { MAX_RUNNERS, type Runner, type TagScore, plannerWin, runnerCounts, runnersFor, tagScore } from "@invite-me/api/invites/tag-game";
 import { Button, Skeleton, buttonStyles } from "@invite-me/ui/components";
 import { AnimatedNumber } from "@invite-me/ui/components/animated-number";
 import { toast } from "@invite-me/ui/components/toast";
@@ -13,7 +13,7 @@ import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 
 import { canNativeShare } from "@/components/guest-share";
 import { PartnerDialog } from "@/components/partner-dialog";
-import { faceImage } from "@/components/person-avatar";
+import { PersonAvatar, faceImage } from "@/components/person-avatar";
 import { type Couple, peopleCount } from "@/lib/guest-labels";
 import { orpc } from "@/utils/orpc";
 
@@ -61,7 +61,7 @@ export function TagGame({ eventId, couple, title, parties }: { eventId: string; 
   const mine: Side = you?.side ?? 1;
   const alone = people.data?.length === 1;
   // Ask only while there is still a place to take: a parent who helps out is neither of the two.
-  const asking = !!you && !you.side && !SIDES.every((side) => people.data!.some((p) => p.side === side));
+  const asking = !!you && !you.side && !you.planner && !SIDES.every((side) => people.data!.some((p) => p.side === side));
 
   const names = couple.map((name) => `${name}'s side`) as [string, string];
   const score = useMemo(() => tagScore(parties), [parties]);
@@ -84,6 +84,8 @@ export function TagGame({ eventId, couple, title, parties }: { eventId: string; 
   const capped = Math.max(score.one, score.two) > MAX_RUNNERS;
   const empty = playable && (score.one === 0 ? 1 : score.two === 0 ? 2 : null);
 
+  const champion = plannerWin(people.data ?? [], parties);
+
   function start() {
     // The sides take turns to carry the leaf first, starting with yours.
     const first: Side = rounds.current++ % 2 === 0 ? mine : mine === 1 ? 2 : 1;
@@ -103,6 +105,23 @@ export function TagGame({ eventId, couple, title, parties }: { eventId: string; 
       // Closing the share sheet is not an error.
       if (!(error instanceof DOMException && error.name === "AbortError")) toast.error("Couldn't share the result");
     }
+  }
+
+  if (champion) {
+    return (
+      <section aria-labelledby="planner-wins" className="grid justify-items-center gap-6 bg-young px-6 py-12 text-center md:py-20">
+        <PersonAvatar name={champion} size={160} />
+        <h1 id="planner-wins" className={cn(HEADLINE, "[animation:letter-rise_700ms_var(--ease-out)_backwards]")}>
+          {champion} wins
+        </h1>
+        <p className="max-w-[44ch] text-lead">
+          {couple[0]} and {couple[1]} haven't added a single guest. {champion} brought all {active.length} {active.length === 1 ? "family" : "families"}, so the leaf is the planner's.
+        </p>
+        <Link to="/invitations/$id" params={{ id: eventId }} className={buttonStyles({ variant: "secondary", size: "lg" })}>
+          Back to the invitation
+        </Link>
+      </section>
+    );
   }
 
   const headline = asking ? "Which of you are you?" : score.winner === null ? "Nobody is on the leaf yet" : over ? resultLine(score, names) : "Whose side is bigger?";
@@ -222,7 +241,7 @@ export function TagGame({ eventId, couple, title, parties }: { eventId: string; 
               The leaf has room for {MAX_RUNNERS} faces a side, so it shows {shown[0]} for {names[0]} and {shown[1]} for {names[1]}. The numbers are the real ones.
             </Note>
           ) : null}
-          {alone ? (
+          {alone && !you?.planner ? (
             <Note
               action={
                 <Button variant="secondary" icon={<UserPlus className="size-5" strokeWidth={1.75} aria-hidden />} onClick={() => setInviting(true)}>

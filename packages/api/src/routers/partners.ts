@@ -10,7 +10,9 @@ const link = inEvent.extend({ secret: z.string().min(1).max(100) });
 /** The people who manage an invitation together. */
 export const partnersRouter = {
   list: protectedProcedure.input(inEvent).handler(({ context, input }) => guard(() => listPeople(context.db, context.userId, input.eventId))),
-  createLink: hostWrite.input(inEvent).handler(({ context, input }) => guard(() => createPartnerLink(context.db, context.userId, input.eventId))),
+  createLink: hostWrite
+    .input(inEvent.extend({ side: z.union([z.literal(1), z.literal(2)]).optional() }))
+    .handler(({ context, input }) => guard(() => createPartnerLink(context.db, context.userId, input.eventId, input.side))),
   readLink: protectedProcedure.input(link).handler(({ context, input }) => guard(() => readPartnerLink(context.db, context.userId, input.eventId, input.secret))),
   join: hostWrite.input(link).handler(({ context, input }) => guard(() => acceptPartnerLink(context.db, context.userId, input.eventId, input.secret))),
   /** Which of the couple the caller is. */

@@ -20,7 +20,7 @@ function flipTheme() {
  * Ctrl+K or Cmd+K for the host: jump to a page or an invitation's guest list, start a new invitation,
  * or flip light and dark. Only mounted for signed-in hosts.
  */
-export function HostPalette({ open, onOpenChange, onNew }: { open: boolean; onOpenChange: (open: boolean) => void; onNew: () => void }) {
+export function HostPalette({ open, onOpenChange, onNew }: { open: boolean; onOpenChange: (open: boolean) => void; /** Absent when this account can't start another wedding. */ onNew?: () => void }) {
   const navigate = useNavigate();
   useCommandShortcut(() => onOpenChange(true));
   // Fetched only once the palette has been opened, so it costs nothing until used.
@@ -42,7 +42,7 @@ export function HostPalette({ open, onOpenChange, onNew }: { open: boolean; onOp
       {
         label: "Actions",
         items: [
-          { id: "new", label: "New invitation", icon: Plus, keywords: ["create", "design"], onSelect: onNew },
+          ...(onNew ? [{ id: "new", label: "New invitation", icon: Plus, keywords: ["create", "design"], onSelect: onNew }] : []),
           { id: "theme", label: dark ? "Switch to light mode" : "Switch to dark mode", icon: dark ? Sun : Moon, keywords: ["theme", "appearance", "night"], onSelect: flipTheme },
         ],
       },

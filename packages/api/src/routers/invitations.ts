@@ -3,11 +3,10 @@ import { z } from "zod";
 
 import { DEFAULT_CARD, PRESETS, cardSchema } from "../invites/card";
 import { isGoogleMapsUrl, resolveMapsUrl } from "../invites/maps";
+import { createForAccount } from "../invites/account";
 import { accessInvitation, ownInvitation } from "../invites/partners";
 import {
-  createInvitation,
   deleteInvitation,
-  ensureClient,
   getInvitation,
   listInvitations,
   saveInvitation,
@@ -27,7 +26,7 @@ export const invitationsRouter = {
     guard(async () => getInvitation(context.db, await accessInvitation(context.db, context.userId, input.id), input.id)),
   ),
   create: hostWrite.input(cardSchema.pick({ preset: true, look: true })).handler(({ context, input }) =>
-    guard(async () => createInvitation(context.db, await ensureClient(context.db, context.userId), input.preset, input.look)),
+    guard(async () => createForAccount(context.db, context.userId, input.preset, input.look)),
   ),
   save: hostWrite.input(invitationId.extend({ card: cardSchema, rev: z.number().int().optional() })).handler(({ context, input }) =>
     guard(async () =>

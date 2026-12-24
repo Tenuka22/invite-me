@@ -3,15 +3,19 @@ import { Button, EmptyState, buttonStyles } from "@invite-me/ui/components";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { Pencil, Plus, Users } from "lucide-react";
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 
 import { Sheaf } from "@/components/betel";
 import { useNewInvitation } from "@/components/host-shell";
 import { invitationTitle } from "@/components/invitation-card";
 import { InvitationHeading } from "@/components/invitation-heading";
 import { InvitationTile, daysUntil } from "@/components/invitation-tile";
+import { ChooseAccount } from "@/components/account-choice";
+import { PartnerDialog } from "@/components/partner-dialog";
 import { ReplyBoard } from "@/components/reply-board";
 import { HomeSkeleton } from "@/components/skeletons";
+import { TogetherPanel } from "@/components/together-panel";
+import { useAccount } from "@/lib/account";
 import { orpc } from "@/utils/orpc";
 
 type Invitation = { id: string; card: Card };
@@ -20,6 +24,8 @@ type Invitation = { id: string; card: Card };
 export function HostHome({ name }: { name: string | null }) {
   const openNew = useNewInvitation();
   const list = useQuery(orpc.invitations.list.queryOptions());
+  const account = useAccount().data;
+  const planner = account?.type === "planner";
   const { next, rest } = useMemo(() => {
     const all = list.data ?? [];
     // Next up: the soonest wedding that hasn't happened; if all are past, the newest one.
@@ -28,9 +34,19 @@ export function HostHome({ name }: { name: string | null }) {
     return { next: first, rest: all.filter((i) => i.id !== first?.id) };
   }, [list.data]);
 
+  // Home is outside the signed-in layout, so it asks the question itself.
+  if (account && !account.type) return <ChooseAccount />;
+
   return (
     <div className="grid gap-8 md:gap-10">
-      <h1 className="text-title font-bold">{name ? `Hi, ${name}` : "Hi there"}</h1>
+      <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
+        <h1 className="font-ceremony text-[clamp(2.25rem,4vw,3.5rem)] leading-none tracking-[-0.02em]">{name ? `Hi, ${name}` : "Hi there"}</h1>
+        {next ? (
+          <p className="text-body font-semibold text-text-muted">
+            {planner ? `${rest.length + 1} ${rest.length === 0 ? "wedding" : "weddings"} you're planning. Next up:` : "Your wedding, at a glance."}
+          </p>
+        ) : null}
+      </div>
       {list.isError ? (
         <EmptyState title="We couldn't load your invitations" description="Check your connection and try again." action={<Button onClick={() => void list.refetch()}>Try again</Button>} />
       ) : !list.data ? (
@@ -65,6 +81,7 @@ export function HostHome({ name }: { name: string | null }) {
 
 /** The next wedding: its poster, names and date, then its replies. */
 function NextUp({ invitation: { id, card } }: { invitation: Invitation }) {
+  const [sharing, setSharing] = useState(false);
   return (
     <section aria-label={invitationTitle(card)} className="grid gap-8 md:gap-10">
       <InvitationHeading
@@ -86,7 +103,9 @@ function NextUp({ invitation: { id, card } }: { invitation: Invitation }) {
           </>
         }
       />
+      <TogetherPanel eventId={id} onInvite={() => setSharing(true)} />
       <ReplyBoard eventId={id} />
+      <PartnerDialog eventId={id} title={invitationTitle(card)} open={sharing} onOpenChange={setSharing} />
     </section>
   );
 }

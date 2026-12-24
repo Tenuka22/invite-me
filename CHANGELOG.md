@@ -9,6 +9,11 @@ entries are grouped by the period they describe. The format follows
 
 ### Added
 
+- Say how you use Invite Me: a bride or groom looks after one wedding; an event planner looks after many and invites each bride and groom with their own link.
+- On a planner’s wedding, the planner wins the game of tag until the bride or groom adds a guest.
+- A redesigned Home and invitation page, with Manage it together up front.
+- An admin page with everyone and every wedding, open only to the address in `ADMIN_EMAIL`.
+
 - Guest pages in Sinhala. The host picks each guest's card language.
 - A game of tag between the couple's two sides: the faces of the people coming chase each other, and the side with more people coming wins.
 - Record who each guest is: family members, ages, married, how you know them and whose guest they are.

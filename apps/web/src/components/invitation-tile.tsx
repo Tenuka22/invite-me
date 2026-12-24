@@ -27,6 +27,7 @@ import {
   MenuTrigger,
   buttonStyles,
 } from "@invite-me/ui/components";
+import { useAccount } from "@/lib/account";
 import { orpc } from "@/utils/orpc";
 
 /** Whole days from today (host's local date) to a YYYY-MM-DD card date; both read as UTC so DST cannot shift it. */
@@ -84,6 +85,7 @@ export function InvitationTile({ invitation }: { invitation: ListedInvitation })
   const { id, card, role, guests } = invitation;
   const queryClient = useQueryClient();
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const canCreate = useAccount().data?.canCreate === true;
   const title = invitationTitle(card);
   const venue = venueLine(card);
 
@@ -163,10 +165,12 @@ export function InvitationTile({ invitation }: { invitation: ListedInvitation })
             <Printer className="size-5" strokeWidth={1.75} aria-hidden />
             Print or PDF
           </MenuItem>
-          <MenuItem onClick={() => void duplicate()}>
-            <Copy className="size-5" strokeWidth={1.75} aria-hidden />
-            Duplicate
-          </MenuItem>
+          {canCreate ? (
+            <MenuItem onClick={() => void duplicate()}>
+              <Copy className="size-5" strokeWidth={1.75} aria-hidden />
+              Duplicate
+            </MenuItem>
+          ) : null}
           {role === "owner" ? (
             <>
               <MenuSeparator />
@@ -219,6 +223,7 @@ type ListFilter = "all" | "upcoming" | "past";
 /** The signed-in invitations screen: every card, soonest wedding first, with search and an upcoming/past filter once the list is long. */
 export function InvitationList({ title }: { title: string }) {
   const openNew = useNewInvitation();
+  const canCreate = useAccount().data?.canCreate === true;
   const list = useQuery(orpc.invitations.list.queryOptions());
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<ListFilter>("all");
@@ -244,9 +249,11 @@ export function InvitationList({ title }: { title: string }) {
             <Link to="/designs" className={buttonStyles({ variant: "secondary" })}>
               Browse designs
             </Link>
-            <Button icon={<Plus className="size-5" strokeWidth={1.75} aria-hidden />} onClick={openNew}>
-              New invitation
-            </Button>
+            {canCreate ? (
+              <Button icon={<Plus className="size-5" strokeWidth={1.75} aria-hidden />} onClick={openNew}>
+                New invitation
+              </Button>
+            ) : null}
           </div>
         )}
       </header>

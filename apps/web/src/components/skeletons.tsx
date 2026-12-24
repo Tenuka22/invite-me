@@ -26,21 +26,18 @@ const SECTION = "grid gap-5 border-t-[3px] border-border pt-5";
 /** Stands in for `InvitationHeading`: poster, names, date and the actions. */
 function HeadingSkeleton({ actions = 2 }: { actions?: number }) {
   return (
-    <div className="flex flex-wrap items-end justify-between gap-6">
-      <div className="flex min-w-0 flex-1 items-end gap-5 md:gap-8">
-        <Skeleton className="aspect-[9/16] w-24 shrink-0 rounded-none md:w-32" />
-        <div className="grid min-w-0 flex-1 gap-3">
-          <Skeleton className="h-[clamp(2.25rem,6vw,4.75rem)] w-full max-w-md" />
-          <Skeleton className="h-5 w-52 max-w-full" />
-          <Skeleton className="h-5 w-40 max-w-full" />
-          <Skeleton className="h-5 w-24" />
-        </div>
+    <div className="grid border-y-[3px] border-border md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+      <div className="grid place-items-center bg-sunken px-6 py-8 md:py-12">
+        <Skeleton className="aspect-[9/16] w-44 rounded-none md:w-56 xl:w-64" />
       </div>
-      {/* The real buttons drop under the names once there are more than two. */}
-      <div className={cn("flex flex-wrap gap-2", actions > 2 && "basis-full")}>
-        {Array.from({ length: actions }, (_, i) => (
-          <Skeleton key={i} className="h-11 w-32" />
-        ))}
+      <div className="grid content-center gap-6 py-8 md:pl-10 lg:pl-14">
+        <Skeleton className="h-[clamp(2.75rem,6vw,6rem)] w-full max-w-lg" />
+        <Skeleton className="h-20 w-full max-w-md" />
+        <div className="flex flex-wrap gap-2">
+          {Array.from({ length: actions }, (_, i) => (
+            <Skeleton key={i} className="h-11 w-32" />
+          ))}
+        </div>
       </div>
     </div>
   );
