@@ -18,7 +18,7 @@ export function CardPreview({ card, open, onOpenChange }: { card: Card; open: bo
           {/* Clicking the empty space around the card closes it, like the backdrop. */}
           <div aria-hidden className="absolute inset-0" onClick={() => onOpenChange(false)} />
           <div className="relative w-[min(100%,calc((100dvh-4rem)*9/16))]">
-            <InvitationCard card={card} mode="print" className="shadow-overlay" />
+            <InvitationCard card={card} mode="print" />
           </div>
           <Dialog.Close
             aria-label="Close preview"

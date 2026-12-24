@@ -1,14 +1,14 @@
 import type { PartyView } from "@invite-me/api/invites/store";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Copy, Download, RotateCw, UserPlus } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 
 import { guestLink, useGuestShare } from "@/components/guest-share";
 import { GuestRow, GuestTableRow } from "@/components/guest-row";
 import { guestStatus, STATUS, STATUS_ORDER, type GuestStatus } from "@/components/guest-status";
-import { POLL_MS } from "@/components/host-meter";
 import { PeopleGroup } from "@/components/person-avatar";
 import { PrintDialog } from "@/components/print-dialog";
+import { GuestRowsSkeleton } from "@/components/skeletons";
 import { toast } from "@invite-me/ui/components/toast";
 import {
   AlertDialog,
@@ -20,13 +20,13 @@ import {
   EmptyState,
   FilterChips,
   SearchField,
-  Skeleton,
   Table,
   TableBody,
   TableHead,
   TableHeader,
   TableRow,
 } from "@invite-me/ui/components";
+import { useParties } from "@/lib/use-parties";
 import { orpc } from "@/utils/orpc";
 
 type Filter = "all" | GuestStatus;
@@ -54,10 +54,7 @@ function downloadGuestCsv(rows: PartyView[]) {
 
 export function GuestList({ eventId, onAddFirst }: { eventId: string; onAddFirst: () => void }) {
   const queryClient = useQueryClient();
-  const parties = useQuery({
-    ...orpc.parties.list.queryOptions({ input: { eventId } }),
-    refetchInterval: POLL_MS,
-  });
+  const parties = useParties(eventId);
   const share = useGuestShare(eventId);
   const revoke = useMutation(
     orpc.parties.revoke.mutationOptions({
@@ -114,18 +111,12 @@ export function GuestList({ eventId, onAddFirst }: { eventId: string; onAddFirst
     );
   }
   if (!parties.data) {
-    return (
-      <div className="grid gap-3">
-        <Skeleton className="h-20 w-full rounded-lg" />
-        <Skeleton className="h-20 w-full rounded-lg" />
-        <Skeleton className="h-20 w-full rounded-lg" />
-      </div>
-    );
+    return <GuestRowsSkeleton />;
   }
   if (parties.data.length === 0) {
     return (
       <EmptyState
-        art={<PeopleGroup names={["Silva family", "Perera family", "Aunty Nimala", "Kasun & Dilini"]} size={48} />}
+        art={<PeopleGroup names={["Silva family", "Perera family", "Aunty Nirmala", "Kasun & Dilini"]} size={64} />}
         title="No guests yet"
         description="Add the first family and we'll make their private link, ready for WhatsApp."
         action={
@@ -150,14 +141,12 @@ export function GuestList({ eventId, onAddFirst }: { eventId: string; onAddFirst
 
   return (
     <div ref={root} className="grid grid-cols-[minmax(0,1fr)] gap-4">
-      <div className="grid gap-3 lg:grid-cols-[minmax(0,20rem)_minmax(0,1fr)] lg:items-end">
-        <SearchField label="Find a guest (press /)" value={query} onValueChange={setQuery} placeholder="Name, family or table" count={needle ? visible.length : undefined} countText={(n) => `${n} ${n === 1 ? "guest matches" : "guests match"}`} />
-        <div className="flex flex-wrap items-center gap-2 lg:justify-end">
-          <FilterChips aria-label="Show guests" value={filter} onValueChange={(v) => setFilter(v as Filter)} options={chips} />
-          <Button variant="secondary" size="compact" icon={<Download className="size-4" strokeWidth={1.75} aria-hidden />} onClick={() => downloadGuestCsv(visible)} disabled={visible.length === 0}>
-            Export CSV
-          </Button>
-        </div>
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <SearchField className="w-full sm:w-80" label="Find a guest (press /)" value={query} onValueChange={setQuery} placeholder="Name, family or table" count={needle ? visible.length : undefined} countText={(n) => `${n} ${n === 1 ? "guest matches" : "guests match"}`} />
+        <Button variant="secondary" icon={<Download className="size-5" strokeWidth={1.75} aria-hidden />} onClick={() => downloadGuestCsv(visible)} disabled={visible.length === 0}>
+          Export CSV
+        </Button>
+        <FilterChips className="w-full" aria-label="Show guests" value={filter} onValueChange={(v) => setFilter(v as Filter)} options={chips} />
       </div>
 
       {visible.length === 0 ? (
@@ -178,12 +167,12 @@ export function GuestList({ eventId, onAddFirst }: { eventId: string; onAddFirst
         />
       ) : (
         <>
-          <ul className="grid grid-cols-[minmax(0,1fr)] gap-3 lg:hidden">
+          <ul className="grid grid-cols-[minmax(0,1fr)] divide-y divide-border border-t-[3px] border-text lg:hidden">
             {visible.map((party) => (
               <GuestRow key={party.id} party={party} actions={actions} />
             ))}
           </ul>
-          <div className="hidden overflow-hidden rounded-lg border border-border bg-surface-raised lg:block">
+          <div className="hidden lg:block">
             <Table density="compact">
               <TableHeader>
                 <TableRow>

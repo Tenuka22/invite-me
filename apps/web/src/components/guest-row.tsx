@@ -69,8 +69,9 @@ export function GuestRow({ party, actions }: { party: PartyView; actions: GuestA
   let meta: ReactNode = [`${party.seats} ${party.seats === 1 ? "seat" : "seats"}`, party.seatLabel].filter(Boolean).join(" · ");
   if (party.rules) meta = `${meta} · Note: ${party.rules}`;
   return (
-    <li className="rounded-lg border border-border bg-surface-raised">
+    <li>
       <ListRow
+        className="px-0 hover:bg-transparent"
         leading={<Avatar party={party} className="size-12" />}
         title={party.displayName}
         meta={
@@ -101,7 +102,7 @@ export function GuestTableRow({ party, actions }: { party: PartyView; actions: G
         <span className="flex items-center gap-3">
           <Avatar party={party} className="size-9 shrink-0" />
           <span className="grid min-w-0">
-            <span className="font-medium">{party.displayName}</span>
+            <span className="font-ceremony text-title leading-tight">{party.displayName}</span>
             {party.seatLabel || party.rules ? (
               <span className="max-w-[32ch] truncate text-label text-text-muted" title={party.rules ?? undefined}>
                 {[party.seatLabel, party.rules ? `Note: ${party.rules}` : null].filter(Boolean).join(" · ")}

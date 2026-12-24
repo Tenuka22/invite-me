@@ -1,234 +1,396 @@
-/* Beira Dusk, one screen: the evening sky over the lake. */
+/* Beira Dusk: words on the front sheet of sky, the lake as a paper theatre, then the date and the place on the near water.
+   --u is one unit of a 390 x 760 card. The view keeps its own unit, --k, from its height. */
 
 .bd {
-  --s0: #f7c98a;
-  --s1: #f2a66e;
-  --s2: #df7a5f;
-  --sun: #fcd98c;
-  --sun-y: 0px;
-  --ink: #33131f;
-  --ink-soft: #5a2a33;
-  --sil: #4a1d2c;
-  --w0: #8e4458;
-  --w1: #3d2340;
-  --u: min(1.5cqh, 3cqw);
+  --u: min(100cqw / 390, 100cqh / 744);
   position: absolute;
   inset: 0;
-  display: grid;
-  grid-template-rows: auto 1fr auto auto;
-  justify-items: center;
-  text-align: center;
-  color: var(--ink);
-  background: linear-gradient(180deg, var(--s0) 0%, var(--s1) 46%, var(--s2) 100%);
-  font-family: "Hanken Grotesk", ui-sans-serif, system-ui, sans-serif;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: calc(var(--u) * 22) 0 calc(var(--bar-h, 4.75rem) + var(--u) * 16);
   overflow: hidden;
-}
-.bd[data-hour="golden"] {
-  --s0: #fbe6b0;
-  --s1: #f6c98a;
-  --s2: #eea06c;
-  --sun: #fff0b8;
-  --sun-y: -22px;
-}
-/* The lake is part of the stage floor so the floating buttons float over water, not paper. */
-.bd-words {
-  display: grid;
-  gap: calc(var(--u) * 0.9);
-  justify-items: center;
-  max-width: 34rem;
-  padding: calc(var(--u) * 3) calc(var(--u) * 2) 0;
-}
-.bd-hello {
-  font-size: max(calc(var(--b-floor, 0px) / var(--fit, 1)), calc(var(--u) * 1.9));
-  font-weight: 600;
-}
-.bd-hosts {
-  display: grid;
-  gap: 2px;
-  font-size: max(calc(var(--t-floor, 0px) / var(--fit, 1)), calc(var(--u) * 1.45));
-  font-weight: 600;
-  letter-spacing: 0.16em;
-  line-height: 1.5;
-  text-transform: uppercase;
-}
-.bd-join {
-  font-weight: 400;
-  color: var(--ink-soft);
-}
-.bd-request {
-  max-width: 28ch;
-  font-size: max(calc(var(--t-floor, 0px) / var(--fit, 1)), calc(var(--u) * 1.55));
-  line-height: 1.45;
-  text-transform: lowercase;
-  color: var(--ink-soft);
-}
-.bd-request::first-letter {
-  text-transform: uppercase;
-}
-.bd-names {
-  display: grid;
-  justify-items: center;
-  align-self: end;
-  font-family: Gloock, Georgia, serif;
-  font-weight: 400;
-  font-size: calc(var(--u) * 7.4);
-  line-height: 0.92;
-  letter-spacing: 0.01em;
-  color: var(--ink);
-}
-.bd-amp {
-  margin: 0.12em 0 0.18em;
-  font-family: "Hanken Grotesk", sans-serif;
-  font-size: max(calc(var(--t-floor, 0px) / var(--fit, 1)), 0.17em);
-  font-weight: 600;
-  letter-spacing: 0.4em;
-  text-transform: uppercase;
-  color: var(--ink-soft);
-}
-.bd-when {
-  display: grid;
-  gap: 2px;
-  padding: calc(var(--u) * 1.4) calc(var(--u) * 2) calc(var(--u) * 0.6);
-  font-size: max(calc(var(--b-floor, 0px) / var(--fit, 1)), calc(var(--u) * 1.5));
-  font-weight: 600;
-}
-.bd-date {
-  font-family: Gloock, Georgia, serif;
-  font-size: calc(var(--u) * 2.3);
-  font-weight: 400;
-}
-.bd-lake {
-  align-self: end;
-  width: 100%;
-}
-.bd-horizon {
-  display: block;
-  width: min(100%, 720px);
-  height: calc(var(--u) * 11);
-  margin: 0 auto;
-  color: var(--sil);
-}
-.bd-sil {
-  fill: currentColor;
-}
-.bd-sun {
-  fill: var(--sun);
-  transform: translateY(var(--sun-y));
-}
-.bd-water {
-  position: relative;
-  height: calc(5.5rem + env(safe-area-inset-bottom) + var(--u) * 2);
-  overflow: hidden;
-  background: linear-gradient(180deg, var(--w0), var(--w1));
-}
-.bd[data-age="elder"] {
-  --u: min(1.65cqh, 3.3cqw);
-}
-
-/* Landscape: words on the left, names on the right, horizon across the bottom. */
-@container stage (min-aspect-ratio: 5/4) {
-  .bd {
-    --u: min(1.5cqh, 0.95cqw);
-    grid-template-columns: 1fr 1fr;
-    grid-template-rows: 1fr auto auto;
-    grid-template-areas:
-      "words names"
-      "when names"
-      "lake lake";
-    justify-items: stretch;
-    text-align: left;
-  }
-  .bd-words {
-    grid-area: words;
-    justify-items: start;
-    align-self: start;
-    padding: calc(var(--u) * 4) calc(var(--u) * 4) 0;
-  }
-  .bd-when {
-    grid-area: when;
-    align-self: end;
-    padding: 0 calc(var(--u) * 4) calc(var(--u) * 2);
-  }
-  .bd > .bd-names {
-    grid-area: names;
-    align-self: center;
-    justify-items: end;
-    padding-right: calc(var(--u) * 5);
-    font-size: calc(var(--u) * 9);
-    text-align: right;
-  }
-  .bd-lake {
-    grid-area: lake;
-  }
-  .bd-horizon {
-    height: calc(var(--u) * 9);
-  }
-  .bd-water {
-    height: calc(5rem + var(--u));
-  }
-}
-
-/* ---- Fit ---- */
-.bd > * {
-  min-width: 0;
-  max-width: 100%;
-}
-.bd-names {
-  font-size: min(calc(var(--u) * 7.4), 15.5cqw);
-}
-.bd-when {
-  font-size: max(calc(var(--t-floor, 0px) / var(--fit, 1)), calc(var(--u) * 1.4));
-}
-@container stage (min-aspect-ratio: 5/4) {
-  .bd > .bd-names {
-    font-size: calc(var(--u) * 9);
-  }
-}
-
-/* Small cream rings and dots behind the words: crisp shapes, no soft colour clouds. */
-.bd {
   isolation: isolate;
+  text-align: center;
+  font-family: "Hanken Grotesk", ui-sans-serif, system-ui, sans-serif;
+  line-height: 1.35;
+  color: #fff4de;
+  background: linear-gradient(var(--s0) 50%, var(--w2) 50%);
 }
-.bd-glow {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background:
-    radial-gradient(circle at 14% 46%, rgb(255 244 214 / 0.7) 0 0.3rem, transparent calc(0.3rem + 1px)),
-    radial-gradient(circle at 88% 16%, rgb(255 244 214 / 0.6) 0 0.45rem, transparent calc(0.45rem + 1px)),
-    radial-gradient(circle at 72% 40%, transparent 0 0.8rem, rgb(255 244 214 / 0.7) calc(0.8rem + 1px) calc(0.8rem + 2px), transparent calc(0.8rem + 3px)),
-    radial-gradient(circle at 6% 70%, transparent 0 1.1rem, rgb(255 244 214 / 0.55) calc(1.1rem + 1px) calc(1.1rem + 2px), transparent calc(1.1rem + 3px)),
-    radial-gradient(circle at 36% 8%, rgb(255 244 214 / 0.65) 0 0.22rem, transparent calc(0.22rem + 1px)),
-    radial-gradient(circle at 94% 52%, rgb(255 244 214 / 0.6) 0 0.26rem, transparent calc(0.26rem + 1px));
+.is-lite .bd {
+  padding-bottom: calc(var(--u) * 48);
 }
 
-/* Long names and long cards: words wrap, big words shrink to the column, and the shared fit
-   hook sets --fit when the whole card still would not fit. */
+/* ---- Words. The fit hook zooms them; floors are divided by the zoom so they hold on screen. ---- */
 .bd-words,
 .bd-names,
 .bd-when {
+  --small: max(calc(var(--t-floor, 0px) / var(--fit, 1)), calc(var(--u) * 15));
+  --body: max(calc(var(--b-floor, 0px) / var(--fit, 1)), calc(var(--u) * 17));
+  position: relative;
+  z-index: 1;
+  flex: none;
+  width: calc(var(--u) * 340);
+  max-width: calc(100% - 28px);
   zoom: var(--fit, 1);
 }
-.bd-names span,
-.bd-when p,
-.bd-words p {
+.bd-words,
+.bd-when {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  font-size: var(--small);
+}
+.bd p {
   max-width: 100%;
   overflow-wrap: anywhere;
   text-wrap: balance;
 }
-.bd-names {
-  font-size: min(calc(var(--u) * 7.4), calc(94cqw / var(--len, 8)));
+.bd-hello {
+  font-size: var(--body);
+  font-weight: 600;
 }
-@container stage (min-aspect-ratio: 5/4) {
-  .bd > .bd-names {
-    font-size: min(calc(var(--u) * 9), calc(42cqw / var(--len, 8)));
+.bd-hosts {
+  margin-top: 0.5em;
+  font-size: var(--body);
+  font-weight: 600;
+  line-height: 1.3;
+}
+.bd-hosts span {
+  display: block;
+}
+.bd-hosts i,
+.bd-names i {
+  font-style: normal;
+}
+.bd-hosts i {
+  font-weight: 400;
+  font-size: var(--small);
+}
+.bd-request {
+  width: 24em;
+  margin-top: 0.4em;
+}
+
+/* The names are letters cut from cream card and laid on the sheet. */
+.bd-names {
+  margin-top: calc(var(--u) * 14);
+  font-family: Gloock, Georgia, serif;
+  /* The second size fits the longest word to the card; the zoom is divided out because it would shrink it twice. */
+  width: calc(100% - 20px);
+  max-width: calc(100% / var(--fit, 1) - 20px);
+  font-size: min(calc(var(--u) * 66), calc(var(--u) * 630 / var(--len, 8) / var(--fit, 1)));
+  font-weight: 400;
+  line-height: 0.98;
+  letter-spacing: -0.012em;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+  text-shadow:
+    0.012em 0.018em 0 color-mix(in oklab, var(--s0) 55%, #d9b98c),
+    0.03em 0.045em 0.03em color-mix(in srgb, var(--shade) 60%, transparent),
+    0.07em 0.1em 0.14em color-mix(in srgb, var(--shade) 45%, transparent);
+}
+.bd-names span {
+  display: block;
+}
+.bd-names i {
+  display: block;
+  margin: 0.1em 0 -0.05em;
+  font-size: max(calc(var(--b-floor, 0px) / var(--fit, 1)), 0.36em);
+  line-height: 1;
+}
+
+.bd-when {
+  gap: 0.12em;
+  margin-top: calc(var(--u) * 6);
+}
+.bd-date {
+  font-family: Gloock, Georgia, serif;
+  font-size: max(calc(var(--b-floor, 0px) * 1.25 / var(--fit, 1)), calc(var(--u) * 26));
+  line-height: 1.2;
+}
+.bd-date span {
+  white-space: nowrap;
+}
+.bd-time,
+.bd-place {
+  font-size: var(--body);
+  font-weight: 600;
+}
+.bd .invited {
+  justify-content: center;
+}
+.bd .invited-label {
+  font-size: 1em;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.bd[data-age="elder"] :is(.bd-words, .bd-when) {
+  --small: max(calc(var(--b-floor, 0px) / var(--fit, 1)), calc(var(--u) * 16.5));
+  --body: max(calc(var(--b-floor, 0px) * 1.15 / var(--fit, 1)), calc(var(--u) * 19));
+}
+
+/* ---- The lake ---- */
+.bd .bd-view {
+  z-index: 0;
+  flex: 1 1 calc(var(--u) * 285);
+  width: 100%;
+  min-height: calc(var(--u) * 205);
+  max-height: 80cqw;
+}
+.bd .bd-plane {
+  will-change: transform;
+}
+.bd .bd-tap {
+  position: absolute;
+  inset: 58% 0 -2%;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.bd .bd-tap:focus-visible {
+  outline: 3px solid var(--window);
+  outline-offset: -4px;
+  border-radius: 1rem;
+}
+
+/* ---- The opening, about two seconds: the sun goes down, the sky closes in round it, the town, the hall and the
+   palm come up out of the lake, and the lamps are lit. The words are there from the start. ---- */
+.stage-art > .bd {
+  animation: stage-fade 300ms ease-out both;
+}
+.bd .bd-plane > svg {
+  animation: 1100ms cubic-bezier(0.2, 0.75, 0.25, 1) backwards;
+}
+.bd .bd-plane-sun > svg {
+  animation-name: bd-sink;
+  animation-duration: 2100ms;
+  animation-timing-function: cubic-bezier(0.35, 0.05, 0.25, 1);
+}
+.bd .bd-plane-s3 > svg,
+.bd .bd-plane-s2 > svg,
+.bd .bd-plane-s1 > svg {
+  transform-origin: 37% 53%;
+  animation-name: bd-close-in;
+  animation-duration: 1900ms;
+}
+.bd .bd-plane-s3 > svg {
+  --wide: 1.9;
+}
+.bd .bd-plane-s2 > svg {
+  --wide: 1.6;
+}
+.bd .bd-plane-s1 > svg {
+  --wide: 1.3;
+}
+.bd .bd-plane-city > svg,
+.bd .bd-plane-trees > svg,
+.bd .bd-plane-small > svg,
+.bd .bd-plane-hall > svg {
+  animation-name: bd-rise;
+}
+.bd .bd-plane-city > svg {
+  --from: 52%;
+  animation-delay: 250ms;
+}
+.bd .bd-plane-trees > svg {
+  --from: 26%;
+  animation-delay: 420ms;
+}
+.bd .bd-plane-small > svg {
+  --from: 24%;
+  animation-delay: 620ms;
+}
+.bd .bd-plane-hall > svg {
+  --from: 50%;
+  animation-delay: 680ms;
+}
+.bd .bd-plane-palm > svg {
+  transform-origin: 98% 100%;
+  animation:
+    bd-lean-in 1300ms 700ms cubic-bezier(0.2, 0.75, 0.25, 1) backwards,
+    bd-sway 5200ms 2000ms ease-in-out infinite alternate;
+}
+.bd .bd-window {
+  animation: bd-light 420ms 1750ms steps(3) backwards;
+}
+.bd .bd-plane-light0 > svg {
+  animation: bd-shine 2600ms 1700ms ease-in-out infinite alternate backwards;
+}
+.bd .bd-plane-light1 > svg {
+  animation: bd-shine 2600ms -900ms ease-in-out infinite alternate backwards;
+}
+@keyframes bd-sink {
+  from {
+    transform: translateY(-34%);
+  }
+}
+@keyframes bd-close-in {
+  from {
+    transform: scale(var(--wide));
+  }
+}
+@keyframes bd-rise {
+  from {
+    transform: translateY(var(--from));
+  }
+}
+@keyframes bd-lean-in {
+  from {
+    transform: translateX(55%) rotate(16deg);
+  }
+}
+@keyframes bd-sway {
+  to {
+    transform: rotate(-1.1deg);
+  }
+}
+@keyframes bd-light {
+  from {
+    fill: var(--timber-dark);
+  }
+}
+@keyframes bd-shine {
+  from {
+    opacity: 0.25;
+    transform: translateX(-3px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(2px);
   }
 }
 
-/* Desktop and tablet landscape read small at the phone-first scale. */
+/* ---- Lamps: set down on the water, then they rock. A new one sends out a ring. ---- */
+.bd .bd-lamp svg {
+  transform-origin: 50% 85%;
+  animation:
+    bd-set-down 700ms 1800ms cubic-bezier(0.3, 1.5, 0.5, 1) backwards,
+    bd-rock 3400ms calc(2500ms + var(--i) * -700ms) ease-in-out infinite alternate;
+}
+.bd .bd-lamp.is-new svg,
+.bd .bd-lamp.is-fleet svg {
+  animation-delay: 0ms, calc(var(--i) * -700ms);
+}
+.bd .bd-lamp.is-fleet svg {
+  animation-delay: calc(var(--i) * 160ms), calc(var(--i) * -700ms);
+}
+.bd .bd-lamp.is-new::before {
+  content: "";
+  position: absolute;
+  inset: 62% -30% -22%;
+  border: 1.5px solid var(--slit);
+  border-radius: 50%;
+  opacity: 0;
+  animation: bd-ring 1300ms 120ms ease-out;
+}
+@keyframes bd-set-down {
+  from {
+    opacity: 0;
+    transform: translateY(-70%) scale(0.5);
+  }
+}
+@keyframes bd-rock {
+  from {
+    transform: rotate(-3.5deg);
+  }
+  to {
+    transform: translateY(-4%) rotate(3.5deg);
+  }
+}
+@keyframes bd-ring {
+  from {
+    opacity: 0.9;
+    transform: scale(0.35);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.6);
+  }
+}
+
+/* ---- Landscape: words on the left, the lake on the right ---- */
 @container stage (min-aspect-ratio: 5/4) {
   .bd {
-    --u: min(2.2cqh, 1.3cqw);
+    --u: min(100cqh / 316, 100cqw / 780);
+    display: grid;
+    grid-template-columns: 50cqw;
+    justify-content: start;
+    align-content: center;
+    justify-items: center;
+    padding: 0 0 calc(var(--bar-h, 4.75rem) + var(--u) * 14);
   }
+  .bd > .bd-view {
+    position: absolute;
+    right: 0;
+    bottom: calc(var(--u) * 6);
+    width: 47cqw;
+    height: calc(var(--u) * 316);
+    max-height: none;
+  }
+  .bd-words,
+  .bd-when {
+    width: calc(100% - 32px);
+  }
+  /* A short screen: hosts and names run on one line for as long as they fit. */
+  .bd-hosts {
+    margin-top: 0.15em;
+  }
+  .bd-hosts :is(span, i),
+  .bd-names :is(span, i) {
+    display: inline;
+  }
+  .bd-hosts i {
+    padding-inline: 0.4em;
+  }
+  .bd-request {
+    margin-top: 0.2em;
+  }
+  .bd-names {
+    margin: calc(var(--u) * 8) 0 calc(var(--u) * 4);
+    font-size: min(calc(var(--u) * 46), calc(var(--u) * 700 / var(--len, 8) / var(--fit, 1)));
+  }
+  .bd-names i {
+    padding-inline: 0.3em;
+    font-size: 0.5em;
+  }
+  .bd-when {
+    margin: 0;
+  }
+}
+
+/* A short screen keeps the buttons under the words, so the lake is clear to the bottom edge. The bar itself stays the
+   same size when the card scrolls: the fit hook measures again whenever that size changes. */
+@media (orientation: landscape) and (min-aspect-ratio: 5/4) and (max-height: 37.49rem) {
+  .tone-beira .stage-bar {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 20rem) auto minmax(0, 1fr) 49%;
+    padding-bottom: calc(0.75rem + env(safe-area-inset-bottom));
+  }
+  .tone-beira[data-scroll] .stage-bar {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 20rem) auto minmax(0, 1fr);
+  }
+  .tone-beira .stage-cta {
+    grid-column: 2;
+    height: 3rem;
+  }
+  .tone-beira .stage-more {
+    grid-column: 3;
+    width: 3rem;
+    height: 3rem;
+  }
+}
+
+/* The one-line hint above the button needs a taller screen; the invitation comes first. */
+@media (max-height: 42rem) {
+  .tone-beira .stage-bar > .tour {
+    display: none;
+  }
+}
+
+/* Too much to say for one screen: the card scrolls, so the words take the full width again. */
+.stage[data-scroll] .bd {
+  --u: min(100cqw / 390, 1.15px);
 }

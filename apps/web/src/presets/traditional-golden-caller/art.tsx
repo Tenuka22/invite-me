@@ -1,103 +1,166 @@
-import "@fontsource/cormorant-garamond/latin-400.css";
-import "@fontsource/cormorant-garamond/latin-500.css";
-import { cardDateParts, formatTime, hostBlock, tidyText } from "@invite-me/api/invites/card";
+import "@fontsource/cormorant-garamond/latin-500-italic.css";
+import "@fontsource/cormorant-garamond/latin-600.css";
+import "@fontsource/cormorant-garamond/latin-700.css";
+import "@fontsource/hanken-grotesk/latin-400.css";
+import "@fontsource/hanken-grotesk/latin-600.css";
+import { cardDateParts, formatTime, hostBlock } from "@invite-me/api/invites/card";
 import { type CSSProperties, useEffect, useRef, useState } from "react";
 
+import { mapsLinkFor } from "../calendar";
 import { useFit } from "../fit";
+import { calm, daysLeft, useJustSaidYes } from "../guest-kit";
 import { Invited } from "../invited";
 import { GuestStage } from "../stage";
-import type { GuestPageProps } from "../types";
 import { TimeRange } from "../time-range";
-import "./art.css";
+import type { GuestPageProps } from "../types";
 import { resolveLook } from "./config";
-import { Mandala } from "./mandala";
+import { HANG, Headpiece, Necklaces, Padakkam } from "./jewellery";
+import { useSway } from "./sway";
+import "./art.css";
 
-function useDrawn(lite: boolean) {
-  const [drawn, setDrawn] = useState(lite);
-  // The mandala draws itself once the page has painted; previews show it finished.
-  useEffect(() => {
-    const id = requestAnimationFrame(() => setDrawn(true));
-    return () => cancelAnimationFrame(id);
-  }, []);
-  return drawn || lite;
-}
 const CARD_EVENTS = 2;
+const GEMS: Record<string, string> = { ruby: "kb-ruby", sapphire: "kb-sapphire", pearl: "kb-pearl-stones" };
+
+/** The box the words must stay inside: under the headpiece and above the buttons. */
 function limits(el: HTMLElement) {
   const r = el.getBoundingClientRect();
-  const pad = 16;
-  const sides = { left: r.left + pad, right: r.right - pad };
-  // Previews and print hide the floating bar, and a hidden element measures as an empty box at the
-  // top of the page. Reading it there would leave no room for the words at all, so the text would
-  // shrink to its floor. Without a bar, the card's own bottom edge is the limit.
-  const bar = document.querySelector(".stage-bar");
-  const barBox = bar?.getBoundingClientRect();
-  const barTop = barBox && barBox.height > 0 ? barBox.top : r.bottom;
+  // Previews and print hide the floating bar; a hidden element measures as an empty box at the page top.
+  const bar = el.closest(".stage")?.querySelector(".stage-bar")?.getBoundingClientRect();
+  const bottom = (bar && bar.height > 0 ? Math.min(bar.top, r.bottom) : r.bottom) - 8;
+  const sides = { bottom, left: r.left + 10, right: r.right - 10 };
   // Same switch as the @container stage (min-aspect-ratio: 5/4) layout in art.css.
-  if (r.width / r.height >= 5 / 4)
-    return { ...sides, top: r.top + pad, bottom: r.bottom - pad };
-  const mandala = el.querySelector(".ga-top")?.getBoundingClientRect();
-  return { ...sides, top: (mandala?.bottom ?? r.top) - 6, bottom: barTop - 6 };
+  if (r.width / r.height >= 5 / 4) return { ...sides, top: r.top + 10, left: r.left + r.width * 0.46 + 10 };
+  return { ...sides, top: r.top + (el.querySelector(".ga-head .kb")!.getBoundingClientRect().width * 112) / 390 };
 }
 
-function longestWord(...names: string[]) {
-  return Math.max(1, ...names.flatMap((n) => n.split(/\s+/).map((w) => w.length)));
+/** The date on the great pendant; a tap turns it over to the days left. */
+function DatePendant({ iso }: { iso: string }) {
+  const date = cardDateParts(iso);
+  // Worked out on the first tap, so the server and the browser draw the same page.
+  const [left, setLeft] = useState(0);
+  const [turned, setTurned] = useState(false);
+  return (
+    <button
+      type="button"
+      className="ga-coin"
+      aria-pressed={turned}
+      title="Tap for the days left"
+      onClick={() => {
+        setLeft(daysLeft(iso));
+        setTurned((t) => !t);
+      }}
+    >
+      <span className="ga-face ga-face-front" aria-hidden={turned}>
+        <Padakkam />
+        <span>{calm(date.weekday, "names").slice(0, 3)}</span> <b>{date.day}</b> <span>{calm(date.month, "names").slice(0, 3)}</span>
+      </span>
+      <span className="ga-face ga-face-back" aria-hidden={!turned}>
+        <Padakkam />
+        <span>{left > 0 ? "In" : left < 0 ? "Days" : ""}</span> <b>{left === 0 ? "" : Math.abs(left)}</b>{" "}
+        <span className="ga-unit">{left === 0 ? "Today" : left < 0 ? "ago" : left === 1 ? "day" : "days"}</span>
+      </span>
+    </button>
+  );
 }
 
 /**
- * The card on one screen. Portrait: everything on a centre line. Landscape: hosts and request on
- * the left, the mandala and the couple in the middle, date and place on the right.
+ * The invitation is dressed as a Kandyan bride: the nalalpatiya with its sun and moon across the top, and
+ * the seven necklaces under the couple's names, ending in a pendant that carries the date. The necklaces are
+ * laid on one by one, swing when brushed, and dance when the guest says yes.
  */
 export function GoldenGuestPage(props: GuestPageProps) {
-  const { card, party, lite = false } = props;
+  const { card, party, lite = false, print = false } = props;
   const look = resolveLook(card.look);
   const date = cardDateParts(card.date);
   const host = hostBlock(card);
-  const drawn = useDrawn(lite);
+  const venue = calm(card.venueName, "names");
+  const city = calm(card.city, "names");
+  const map = lite ? "" : mapsLinkFor(card);
+  const names = [calm(card.name1, "names"), calm(card.name2, "names")] as const;
+  const request = calm(`${host.request} ${host.occasion}`, "sentence");
+  const longest = Math.max(...names.flatMap((name, i) => name.split(" ").map((word, k) => word.length + (i === 1 && k === 0 ? 2 : 0))));
+  const { pendant, strandRef, push, pushAll, brush } = useSway(HANG, !lite);
+  const saidYes = useJustSaidYes(props.answer);
   const root = useRef<HTMLElement>(null);
-  useFit(root, ".ga-hosts, .ga-names, .ga-when", limits, [card, party.displayName, lite]);
+  useFit(root, ".ga-hosts, .ga-when", limits, [card, party.displayName, party.ageGroup, lite]);
+  useEffect(() => {
+    if (saidYes) pushAll(46);
+  }, [saidYes, pushAll]);
 
   return (
-    <GuestStage {...props} toneClass={`tone-golden-${look.backdrop}`}>
-      <article ref={root} className={`ga ${drawn ? "is-in" : ""} ${props.print ? "is-print" : ""}`} data-age={party.ageGroup ?? "adult"} aria-label={`Invitation for ${party.displayName}`}>
-        <div className="ga-glow" aria-hidden />
-        <div className="ga-frame" aria-hidden />
-        <div className="ga-top" aria-hidden>
-          <Mandala />
+    <GuestStage {...props} toneClass={`tone-golden-${look.backdrop} tone-kandy`}>
+      <article
+        ref={root}
+        className={`ga kb-${look.backdrop} ${GEMS[look.gem!]}`}
+        data-age={party.ageGroup ?? "adult"}
+        aria-label={party.displayName ? `Invitation for ${party.displayName}` : "Invitation"}
+      >
+        <div className="ga-head">
+          <Headpiece />
         </div>
 
-        <header className="ga-hosts ga-caps">
-          {party.displayName ? <p className="ga-for">For {party.displayName}</p> : null}
-          {host.hosts[0] ? <p>{host.hosts[0]}</p> : null}
-          {host.connector ? <p className="ga-soft">{host.connector}</p> : null}
-          {host.hosts[1] ? <p>{host.hosts[1]}</p> : null}
-          <p className="ga-request">{host.request}</p>
-          <p className="ga-soft ga-occasion">{host.occasion}</p>
+        <header className="ga-hosts">
+          {host.hosts[0] ? <p className="ga-host">{calm(host.hosts[0], "names")}</p> : null}
+          {host.connector ? <p className="ga-soft">{calm(host.connector, "sentence")}</p> : null}
+          {host.hosts[1] ? <p className="ga-host">{calm(host.hosts[1], "names")}</p> : null}
+          <p className="ga-request">{host.hosts.length ? request : request.charAt(0).toUpperCase() + request.slice(1)}</p>
         </header>
 
-        <h1 className="ga-names" style={{ "--len": longestWord(card.name1, card.name2) } as CSSProperties}>
-          <span>{card.name1}</span>
-          <span className="ga-and">and</span>
-          <span>{card.name2}</span>
-        </h1>
-
-        <section className="ga-when ga-caps">
-          <div className="ga-date">
-            <span>{date.month}</span>
-            <b>{date.day}</b>
-            <span>{date.weekday}</span>
+        <div className="ga-couple">
+          <h1 className="ga-names" style={{ "--len": Math.max(longest, 6) } as CSSProperties}>
+            <span>{names[0]}</span>
+            <span>
+              <i>&amp;</i> {names[1]}
+            </span>
+          </h1>
+          <div
+            className="ga-neck"
+            {...brush}
+            onAnimationEnd={(e) => {
+              // A necklace that has just landed swings a little, each the other way from the last.
+              const strand = e.animationName === "ga-lay-on" ? (e.target as Element).getAttribute("data-strand") : null;
+              if (strand !== null) push(Number(strand), Number(strand) % 2 ? 11 : -11);
+            }}
+          >
+            <Necklaces light={look.strands === "three"} strandRef={strandRef} />
+            <div className="ga-hang">
+              <div ref={pendant} className="ga-pendant">
+                <DatePendant key={card.date} iso={card.date} />
+              </div>
+            </div>
           </div>
-          <p>
-            <TimeRange card={card} lead={date.year} />
+        </div>
+
+        <section className="ga-when">
+          <p className="ga-time">
+            {calm(date.weekday, "names")}, {date.day} {calm(date.month, "names")} {date.year}
+          </p>
+          <p className="ga-time">
+            <TimeRange card={card} />
           </p>
           {card.subEvents.slice(0, CARD_EVENTS).map((s, i) => (
             <p key={i} className="ga-soft" data-fit-optional>
-              {[s.label, formatTime(s.time)].filter(Boolean).join(" at ")}
+              {[calm(s.label, "names"), formatTime(s.time)].filter(Boolean).join(" at ")}
             </p>
           ))}
-          {card.subEvents.length > CARD_EVENTS ? <p className="ga-soft" data-fit-optional>+ {card.subEvents.length - CARD_EVENTS} more in the schedule</p> : null}
-          {tidyText(card.venueName) ? <p className="ga-venue">{tidyText(card.venueName)}</p> : null}
-          {tidyText(card.city) ? <p className="ga-soft">{tidyText(card.city)}</p> : null}
-          <Invited party={party} print={props.print} />
+          {card.subEvents.length > CARD_EVENTS ? (
+            <p className="ga-soft" data-fit-optional>
+              + {card.subEvents.length - CARD_EVENTS} more in the schedule
+            </p>
+          ) : null}
+          {venue ? (
+            <p className="ga-venue">
+              {map ? (
+                <a href={map} target="_blank" rel="noopener noreferrer" title="Open in Google Maps">
+                  {venue}
+                </a>
+              ) : (
+                <span>{venue}</span>
+              )}
+            </p>
+          ) : null}
+          {city ? <p className="ga-soft">{city}</p> : null}
+          <Invited party={party} print={print} />
         </section>
       </article>
     </GuestStage>

@@ -14,7 +14,7 @@ Every preset is one folder in `apps/web/src/presets/<id>/`, with these files:
 | `thumb.tsx` | `<Name>Thumb` of type `ComponentType<ThumbArtProps>` | Static poster art for the design picker |
 | `*.css` | (none) | Styles for the artwork. Import them from `art.tsx`. |
 
-The four current presets are `traditional-golden-caller`, `beira-dusk`, `ceylon-block-print` and `sanni-tiles`.
+The six current presets are `traditional-golden-caller`, `beira-dusk`, `ceylon-block-print`, `sanni-tiles`, `poppy-press` and `palace-doors`.
 
 Shared pieces you can reuse:
 
@@ -85,6 +85,12 @@ unknown values, so an old or hand-edited card still renders. Always read the loo
 - **Keep the RSVP reachable.** The yes, maybe and no buttons must stay visible and have touch targets of at least 44 px.
 - **Accessibility.** Meet the contrast and target rules in [design-system/accessibility.md](design-system/accessibility.md).
   Use the tokens from `packages/ui` for shared colours. Artwork can use its own palette, and it must still pass contrast for text.
+
+## Artwork credits
+
+Record every outside source in `CREDITS.md` in the preset folder: link, author and licence. If the licence asks for
+attribution (for example CC BY), also add the author to `presets/art-credit.tsx`, which names them on the design page
+and in the guest's info sheet.
 
 ## Testing a preset
 

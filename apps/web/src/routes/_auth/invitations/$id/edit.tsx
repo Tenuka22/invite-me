@@ -4,16 +4,17 @@ import { ORPCError } from "@orpc/client";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { AlertTriangle, Check, CloudOff, Eye, Loader2, TriangleAlert } from "lucide-react";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 
 import { MapsLinkField, TextField } from "@/components/card-fields";
 import { CardPreview } from "@/components/card-preview";
 import { CustomizeList } from "@/components/customize-dialogs";
 import { FlowBar } from "@/components/host-shell";
 import { InvitationCard, invitationTitle } from "@/components/invitation-card";
+import { EditorSkeleton } from "@/components/skeletons";
 import { NotFound } from "@/components/not-found";
 import { toast } from "@invite-me/ui/components/toast";
-import { Button, Card as Panel, EmptyState, Field, PageHeader, Skeleton, Textarea, TimeField } from "@invite-me/ui/components";
+import { Button, EmptyState, Field, PageHeader, Textarea, TimeField } from "@invite-me/ui/components";
 import { cn } from "@invite-me/ui/lib/utils";
 import { BackLink } from "@/components/back-link";
 import { client, orpc } from "@/utils/orpc";
@@ -42,25 +43,6 @@ function CardEditor() {
   }
   if (!invitation.data) return <EditorSkeleton />;
   return <Editor key={invitation.data.id} id={id} initial={invitation.data.card} />;
-}
-
-function EditorSkeleton() {
-  return (
-    <div role="status" aria-busy="true" aria-label="Loading card" className="grid gap-6">
-      <Skeleton className="h-11 w-24" />
-      <Skeleton className="h-10 w-48" />
-      <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_22rem]">
-        <div className="grid max-w-xl gap-4">
-          <Skeleton className="h-20 w-full" />
-          <Skeleton className="h-20 w-full" />
-          <Skeleton className="h-20 w-full" />
-          <Skeleton className="h-16 w-full" />
-          <Skeleton className="h-16 w-full" />
-        </div>
-        <Skeleton className="hidden aspect-[9/16] w-full max-w-[22rem] rounded-lg lg:block" />
-      </div>
-    </div>
-  );
 }
 
 type Status = "saved" | "saving" | "invalid" | "failed";
@@ -183,9 +165,9 @@ function Editor({ id, initial }: { id: string; initial: Card }) {
         breadcrumbs={<BackLink to="/invitations/$id" params={{ id }} label="Invitation" />}
       />
 
-      <div className="sticky top-[var(--header-h,4rem)] z-10 flex items-center gap-3 border-b border-border bg-background py-2 lg:hidden">
+      <div className="sticky top-0 z-10 max-md:-mx-(--gutter) max-md:px-(--gutter) md:top-[var(--header-h,4rem)] flex items-center gap-3 border-b border-border bg-background py-2 lg:hidden">
         <div className="w-10 shrink-0">
-          <InvitationCard card={draft} mode="print"  />
+          <InvitationCard card={draft} mode="print" className="paper-sm" />
         </div>
         <p className="min-w-0 flex-1 text-label text-text-muted">Live preview</p>
         <Button variant="secondary" icon={<Eye className="size-5" strokeWidth={1.75} aria-hidden />} onClick={() => setPreviewOpen(true)}>
@@ -200,73 +182,58 @@ function Editor({ id, initial }: { id: string; initial: Card }) {
               <li key={s.id}>
                 <a href={`#${s.id}`} aria-current={active === s.id ? "location" : undefined}
                   className={cn(
-                    "relative flex min-h-11 items-center justify-between gap-2 rounded-full px-3 transition-colors",
+                    "relative flex min-h-11 items-center justify-between gap-2 rounded-md px-3 transition-colors",
                     active === s.id ? "bg-text font-semibold text-background" : "text-text-muted hover:bg-sunken hover:text-text",
                   )}>
                   {s.label}
-                  {filled[s.id] ? <Check className="size-4 shrink-0 text-success" strokeWidth={2} aria-label="Filled in" /> : null}
+                  {filled[s.id] ? <Check className="size-4 shrink-0" strokeWidth={2} aria-label="Filled in" /> : null}
                 </a>
               </li>
             ))}
           </ol>
         </nav>
 
-        <div className="grid min-w-0 gap-4 pb-6">
-          <Panel id="essentials" role="region" aria-labelledby="essentials-title" className="grid scroll-mt-24 gap-4">
-            <h2 id="essentials-title" className="font-ceremony text-heading leading-[0.98] tracking-[-0.03em] text-text">
-              Names
-            </h2>
+        <div className="grid min-w-0 gap-12 pb-6">
+          <EditorSection id="essentials" labelId="essentials-title" title="Names">
             <div className="grid gap-4 sm:grid-cols-2">
               <TextField label="First name" placeholder="e.g. Binuri" value={draft.name1} max={40} error={errors.name1} onChange={(v) => set("name1", v)} />
               <TextField label="Second name" placeholder="e.g. Sameera" value={draft.name2} max={40} error={errors.name2} onChange={(v) => set("name2", v)} />
             </div>
-          </Panel>
+          </EditorSection>
 
-          <Panel id="date-time" role="region" aria-labelledby="date-time-title" className="grid scroll-mt-24 gap-4">
-            <h2 id="date-time-title" className="font-ceremony text-heading leading-[0.98] tracking-[-0.03em] text-text">
-              {"Date & time"}
-            </h2>
+          <EditorSection id="date-time" labelId="date-time-title" title="Date & time">
             <DatePicker label="Date" error={errors.date} value={draft.date} onChange={(v) => set("date", v)} />
             <div className="grid gap-4 sm:grid-cols-2">
               <TimeField label="Starts" value={draft.timeFrom} onChange={(v) => set("timeFrom", v)} />
               <TimeField label="Ends (optional)" placeholder="2.30 PM" value={draft.timeTo} onChange={(v) => set("timeTo", v)} />
             </div>
-          </Panel>
+          </EditorSection>
 
-          <Panel id="venue" role="region" aria-labelledby="venue-title" className="grid scroll-mt-24 gap-4">
-            <h2 id="venue-title" className="font-ceremony text-heading leading-[0.98] tracking-[-0.03em] text-text">
-              Venue
-            </h2>
+          <EditorSection id="venue" labelId="venue-title" title="Venue">
             <div className="grid gap-4 sm:grid-cols-2">
               <TextField label="Venue" placeholder="e.g. The Kingsbury" value={draft.venueName} max={80} onChange={(v) => set("venueName", v)} />
               <TextField label="City" placeholder="e.g. Colombo" value={draft.city} max={60} onChange={(v) => set("city", v)} />
             </div>
             <MapsLinkField url={draft.mapsUrl} geo={draft.venueGeo} onChange={(mapsUrl, venueGeo) => patch({ mapsUrl, venueGeo })} />
-          </Panel>
+          </EditorSection>
 
-          <Panel role="region" aria-labelledby="customize-title" className="grid scroll-mt-24 gap-3">
-            <h2 id="customize-title" className="font-ceremony text-heading leading-[0.98] tracking-[-0.03em] text-text">
-              Hosts, wording and design
-            </h2>
+          <EditorSection labelId="customize-title" title="Hosts, wording and design">
             <CustomizeList draft={draft} set={set} patch={patch} />
-          </Panel>
+          </EditorSection>
 
-          <Panel id="rules" role="region" aria-labelledby="rules-title" className="grid scroll-mt-24 gap-4">
-            <h2 id="rules-title" className="font-ceremony text-heading leading-[0.98] tracking-[-0.03em] text-text">
-              Rules
-            </h2>
+          <EditorSection id="rules" labelId="rules-title" title="Rules">
             <Field label="Note for every guest" optional description="Dress code or anything else.">
               <Textarea placeholder="e.g. No whites, please" maxLength={400} value={draft.rules} onChange={(e) => set("rules", e.target.value)} />
             </Field>
-          </Panel>
+          </EditorSection>
         </div>
 
         <aside aria-label="Live preview" className="hidden lg:sticky lg:top-24 lg:grid lg:gap-3 lg:self-start">
           {/* Fits between the nav pill and the action bar, so the whole card is always in view. */}
           <div className="mx-auto w-full" style={{ maxWidth: "min(100%, calc((100dvh - 14rem) * 0.5625))" }}>
-            <InvitationCard card={draft} mode="print" className="shadow-overlay" />
+            <InvitationCard card={draft} mode="print" />
           </div>
-          <p className="text-center text-label text-text-muted">Live preview · updates as you type</p>
+          <p className="text-center text-label text-text-muted">Updates as you type</p>
         </aside>
       </div>
 
@@ -283,6 +250,18 @@ function Editor({ id, initial }: { id: string; initial: Card }) {
         </div>
       </FlowBar>
     </div>
+  );
+}
+
+/** One step of the card: a ruled heading and its fields. */
+function EditorSection({ id, labelId, title, children }: { id?: string; labelId: string; title: string; children: ReactNode }) {
+  return (
+    <section id={id} aria-labelledby={labelId} className="grid scroll-mt-24 gap-5 border-t-[3px] border-text pt-5">
+      <h2 id={labelId} className="font-ceremony text-display leading-none tracking-[-0.02em]">
+        {title}
+      </h2>
+      {children}
+    </section>
   );
 }
 

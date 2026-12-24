@@ -12,7 +12,7 @@ import { NO_GUEST, SAMPLE_PARTY, sampleCard } from "@/presets/sample";
  * previews. Inside the card editor's iframe the parent sends the host's draft as they type.
  */
 export const Route = createFileRoute("/preview/$preset")({
-  validateSearch: z.object({ lite: z.coerce.boolean().optional(), print: z.coerce.boolean().optional() }),
+  validateSearch: z.object({ lite: z.coerce.boolean().optional(), print: z.coerce.boolean().optional(), look: z.record(z.string(), z.string()).optional() }),
   head: () => ({ meta: [{ title: "Preview" }, { name: "robots", content: "noindex, nofollow" }] }),
   beforeLoad: ({ params }) => {
     if (!(PRESET_IDS as readonly string[]).includes(params.preset)) throw notFound();
@@ -22,29 +22,38 @@ export const Route = createFileRoute("/preview/$preset")({
 
 function Preview() {
   const id = Route.useParams().preset as PresetId;
-  const { lite: liteParam, print } = Route.useSearch();
+  const { lite: liteParam, print, look } = Route.useSearch();
   const lite = liteParam || print;
   const [answer, setAnswer] = useState("pending");
   const [draft, setDraft] = useState<Card | null>(null);
   const [guest, setGuest] = useState<typeof SAMPLE_PARTY | null>(null);
   const [fromParent, setFromParent] = useState(false);
+  const [plays, setPlays] = useState(0);
 
   useEffect(() => {
+    let heard = false;
+    const hello = () => window.parent?.postMessage({ type: "invite-preview-ready" }, window.location.origin);
     const onMessage = (e: MessageEvent) => {
-      if (e.origin !== window.location.origin || e.data?.type !== "invite-preview") return;
+      if (e.origin !== window.location.origin) return;
+      if (e.data?.type === "invite-preview-play") setPlays((n) => n + 1);
+      if (e.data?.type !== "invite-preview") return;
       setDraft(e.data.card as Card);
       setGuest((e.data.party as typeof SAMPLE_PARTY | undefined) ?? null);
       setFromParent(true);
+      // Whichever side woke up last, the parent learns that this page is listening.
+      if (!heard) hello();
+      heard = true;
     };
     window.addEventListener("message", onMessage);
-    window.parent?.postMessage({ type: "invite-preview-ready" }, window.location.origin);
+    hello();
     return () => window.removeEventListener("message", onMessage);
   }, []);
 
-  const card = draft ?? sampleCard(id);
+  const card = draft ?? sampleCard(id, look);
   const { GuestPage } = PRESETS[card.preset] ?? PRESETS[id];
   // A card sent by its owner is the truth: no guest means no guest, not a sample one. Only a page
   // that nothing has spoken to (the design catalogue) borrows the sample so the card looks alive.
   const party = fromParent ? (guest ?? NO_GUEST) : SAMPLE_PARTY;
-  return <GuestPage card={card} party={party} answer={answer} lite={lite} print={print} onAnswer={(s) => setAnswer(s)} />;
+  // The parent asks for a play once it has uncovered this page. Starting afresh lets the opening be seen from its first frame.
+  return <GuestPage key={plays} card={card} party={party} answer={answer} lite={lite} print={print} onAnswer={(s) => setAnswer(s)} />;
 }

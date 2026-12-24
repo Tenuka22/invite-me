@@ -13,6 +13,8 @@ export const getRouter = () => {
   const router = createTanStackRouter({
     routeTree,
     scrollRestoration: true,
+    // Posters and the active tab glide to their place on the next page (see "Page changes" in globals.css).
+    defaultViewTransition: true,
     defaultPreload: "intent",
     // Hover/touch preloads stay fresh for 30s so the click that follows reuses them instead of refetching.
     defaultPreloadStaleTime: 30_000,

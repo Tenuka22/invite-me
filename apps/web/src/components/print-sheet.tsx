@@ -1,4 +1,5 @@
 import type { Card } from "@invite-me/api/invites/card";
+import { cn } from "@invite-me/ui/lib/utils";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 
 import type { GuestPartyView } from "@/presets/types";
@@ -116,7 +117,7 @@ export function SheetPreview({
   return (
     <div
       ref={stage}
-      className={`relative grid min-w-0 place-items-center overflow-hidden rounded-lg bg-sunken p-4 md:p-6 ${className}`}
+      className={cn("relative grid min-w-0 place-items-center overflow-hidden rounded-lg bg-sunken p-4 md:p-6", className)}
     >
       {scale > 0 ? (
         <div className="relative" style={{ width: paperW * scale, height: paperH * scale }}>

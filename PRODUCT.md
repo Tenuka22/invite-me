@@ -27,7 +27,7 @@ Links travel through WhatsApp. Guests read on small phones, often outdoors or in
 
 - Presets live in `apps/web/src/presets/<preset>/`; each preset owns its guest page, its look options, and its editor fields. Golden Caller stays; new presets are added beside it.
 - Venue location: the host pastes a Google Maps link; the guest page shows a map from it and an "Open in Google Maps" action. Map tiles are free OpenStreetMap tiles via Leaflet (as in the school-admissions project).
-- Languages: English and Sinhala are in scope now (fonts, line height and layouts are tested with Sinhala strings). Tamil is ready in the font stack but the UI is not translated yet.
+- Languages: English only for now. Sinhala and Tamil fonts are ready in the stack, but the UI is not translated.
 - Email sign-in (one-time code) is designed but stays behind a feature flag that is off until the email sender is wired. Social sign-in is the default.
 - Co-hosts (a bride or groom sharing an invitation) have a schema table but no API; the IA reserves a slot for them and no UI ships until the API exists.
 - Dark mode is for hosts only. Guest pages never go dark.
@@ -41,8 +41,15 @@ Sri Lankan heritage references the user chose for the new invitation: the moonst
 
 - **Tone:** warm, calm, traditional-but-premium. The host app should feel like a finished consumer app, not a form-heavy tool.
 - **Anti-references:** wizard-heavy forms, and cold admin panels. The host app may use dashboard structure (sidebar, top bar, command palette, dense tables) on tablet and desktop, but its tokens, copy and ornament must still feel like an invitation product. This rule covers the host app only; guest pages stay ceremonial.
-- **Locked visual identity (host app, v6 "Joy"):** cream paper, deep-violet ink, flat colour blocks (tomato, lilac, sun, coral), Gloock display, Noto Sans + Sinhala UI, DM Mono labels, outlined pill buttons, one centred nav pill with no sidebar. Inter is not used.
+- **Locked visual identity (host app, v8 "The sheaf"):** betel ink on pale chunam, young-leaf and betel fields, one areca-red action, Anek Latin headlines, Manrope text, and a betel leaf for every seat. See DESIGN.md.
 - **Locked visual identity (guest pages):** each preset keeps its artwork, fonts and serif display. Existing card artwork (Golden Caller, Beira Dusk, Mandala and the other presets) stays as it is.
+
+### Changes in v8 (2026-12-23)
+
+| Rule | Was | Now | Why | Status |
+|---|---|---|---|---|
+| Direction | "Garden" in the app, "Reply bars" in the design files | "The sheaf": one betel leaf per seat | Betel is how close family are traditionally invited, so the symbol belongs to this product | Approved by owner |
+| Languages | English and Sinhala | English only for now | Owner's call; the Sinhala fonts stay in the stack | Approved by owner |
 
 ### Changes in v5 (2026-12-15)
 

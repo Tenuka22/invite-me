@@ -4,9 +4,11 @@ import { Link, useNavigate } from "@tanstack/react-router";
 import { CheckCircle2, Copy, MailOpen, MoreHorizontal, Pencil, Plus, Printer, Send, TriangleAlert, Trash2 } from "lucide-react";
 import { useMemo, useState } from "react";
 
+import { Sheaf } from "@/components/betel";
 import { invitationDate, invitationTitle } from "@/components/invitation-card";
 import { InvitationThumb } from "@/components/invitation-thumb";
 import { useNewInvitation } from "@/components/host-shell";
+import { TilesSkeleton } from "@/components/skeletons";
 import { TemplatePicker } from "@/components/new-invitation-dialog";
 import { toast } from "@invite-me/ui/components/toast";
 import {
@@ -22,7 +24,7 @@ import {
   MenuItem,
   MenuSeparator,
   MenuTrigger,
-  Skeleton,
+  buttonStyles,
 } from "@invite-me/ui/components";
 import { orpc } from "@/utils/orpc";
 
@@ -139,20 +141,20 @@ export function InvitationTile({ invitation }: { invitation: Invitation }) {
 
   const replies = summary.loading ? "Counting replies…" : summary.total === 0 ? "No guests yet" : `${summary.replied} of ${summary.total} replied`;
   return (
-    <li className="relative grid grid-cols-[7.5rem_minmax(0,1fr)] gap-4 rounded-xl border border-border bg-surface-raised p-4 transition-[border-color] duration-(--duration-fast) hover:border-border-strong has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-2 has-[a:focus-visible]:outline-focus-ring">
-      <div className="relative grid place-items-center self-center">
-        <InvitationThumb card={card} size="sm" className="relative" />
+    <li className="group relative grid grid-cols-[7rem_minmax(0,1fr)] gap-5 border-t-[3px] border-text pb-6 pt-5 has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-2 has-[a:focus-visible]:outline-focus-ring">
+      <div style={{ viewTransitionName: `card-${id}` }}>
+        <InvitationThumb card={card} size="sm" className="w-full transition-transform duration-(--duration-slow) ease-(--ease-out) group-hover:-rotate-2 group-hover:scale-[1.03]" />
       </div>
       <div className="flex min-w-0 flex-col gap-1.5 pr-10">
-        <h2 className="font-ceremony text-heading leading-tight tracking-[-0.02em]">
+        <h2 className="font-ceremony text-display leading-none tracking-[-0.02em]">
           {/* The link covers the whole card; the menu sits above it. */}
-          <Link to="/invitations/$id" params={{ id }} className="outline-none after:absolute after:inset-0 after:rounded-xl">
+          <Link to="/invitations/$id" params={{ id }} className="outline-none after:absolute after:inset-0">
             {title}
           </Link>
         </h2>
         <p className="text-label text-text-muted">{invitationDate(card)}</p>
         {venue ? <p className="truncate text-label text-text-muted">{venue}</p> : null}
-        <p className="font-label text-caption text-ceremony-text">{daysLabel(card.date)}</p>
+        <p className="text-label font-bold">{daysLabel(card.date)}</p>
         <div className="mt-auto flex flex-wrap items-center gap-x-3 gap-y-2 pt-2 text-label">
           <StatusBadge {...summary} />
           <span className="text-text-muted">{replies}</span>
@@ -160,7 +162,7 @@ export function InvitationTile({ invitation }: { invitation: Invitation }) {
       </div>
       <Menu>
         <MenuTrigger
-          render={<Button variant="ghost" size="icon" aria-label={`More actions for ${title}`} disabled={duplicating} className="absolute right-2 top-2 z-(--z-sticky)" />}
+          render={<Button variant="ghost" size="icon" aria-label={`More actions for ${title}`} disabled={duplicating} className="absolute right-0 top-3 z-(--z-sticky)" />}
         >
           <MoreHorizontal className="size-5" strokeWidth={1.75} aria-hidden />
         </MenuTrigger>
@@ -205,10 +207,10 @@ function FirstInvitation() {
   return (
     <section aria-label="Choose a design" className="grid gap-5">
       <EmptyState
-        icon={MailOpen}
+        art={<Sheaf counts={{ coming: 0, maybe: 0, declined: 0, waiting: 9 }} label="An empty sheaf of betel leaves" className="max-w-56" />}
         title="Make your first invitation"
         description="Pick a design. You can change every word on it afterwards."
-        className="border-transparent bg-mist"
+        className="border-0 bg-transparent py-4"
       />
       <TemplatePicker value={picked} onChange={setPicked} />
       <div>
@@ -217,25 +219,6 @@ function FirstInvitation() {
         </Button>
       </div>
     </section>
-  );
-}
-
-/** Stands in for the invitation cards while the list loads. */
-function InvitationGridSkeleton() {
-  return (
-    <div role="status" aria-busy="true" aria-label="Loading invitations" className="grid gap-4 md:grid-cols-2 2xl:grid-cols-3">
-      {Array.from({ length: 3 }, (_, i) => (
-        <div key={i} className="grid grid-cols-[7.5rem_minmax(0,1fr)] gap-4 rounded-xl border border-border bg-surface-raised p-4">
-          <Skeleton className="mx-auto h-[171px] w-24 rounded-lg" />
-          <div className="grid content-start gap-2 py-1">
-            <Skeleton className="h-7 w-3/4" />
-            <Skeleton className="h-4 w-1/2" />
-            <Skeleton className="h-4 w-2/3" />
-            <Skeleton className="h-6 w-28 rounded-full" />
-          </div>
-        </div>
-      ))}
-    </div>
   );
 }
 
@@ -258,16 +241,21 @@ export function InvitationList({ title }: { title: string }) {
     return { shown: matching, counts: { all: all.length, upcoming: upcoming.length, past: past.length } };
   }, [list.data, filter, query]);
   return (
-    <div className="grid gap-5 md:gap-6">
+    <div className="grid gap-8">
       <header className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
-        <h1 className="flex items-baseline gap-3 text-heading font-semibold leading-tight">
+        <h1 className="flex items-baseline gap-3 font-ceremony text-[clamp(2.5rem,5vw,4rem)] leading-[0.9] tracking-[-0.025em]">
           {title}
-          {list.data ? <span className="text-label font-normal text-text-muted tabular-nums">{counts.all}</span> : null}
+          {list.data ? <span className="text-heading text-text-muted tabular-nums">{counts.all}</span> : null}
         </h1>
         {empty ? null : (
-          <Button icon={<Plus className="size-5" strokeWidth={1.75} aria-hidden />} onClick={openNew}>
-            New invitation
-          </Button>
+          <div className="flex flex-wrap gap-2">
+            <Link to="/designs" className={buttonStyles({ variant: "secondary" })}>
+              Browse designs
+            </Link>
+            <Button icon={<Plus className="size-5" strokeWidth={1.75} aria-hidden />} onClick={openNew}>
+              New invitation
+            </Button>
+          </div>
         )}
       </header>
       {list.isError ? (
@@ -278,7 +266,7 @@ export function InvitationList({ title }: { title: string }) {
           action={<Button onClick={() => void list.refetch()} loading={list.isFetching}>Try again</Button>}
         />
       ) : !list.data ? (
-        <InvitationGridSkeleton />
+        <TilesSkeleton />
       ) : empty ? (
         <FirstInvitation />
       ) : (
@@ -303,7 +291,7 @@ export function InvitationList({ title }: { title: string }) {
           {shown.length === 0 ? (
             <EmptyState icon={MailOpen} title="No invitations match" description="Try a different name, or show all invitations." action={<Button variant="secondary" onClick={() => { setQuery(""); setFilter("all"); }}>Show all</Button>} />
           ) : (
-            <ul className="grid gap-4 md:grid-cols-2">
+            <ul className="grid gap-x-10 gap-y-4 md:grid-cols-2 xl:grid-cols-3">
               {shown.map((inv) => (
                 <InvitationTile key={inv.id} invitation={inv} />
               ))}

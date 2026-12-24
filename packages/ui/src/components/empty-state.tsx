@@ -39,7 +39,7 @@ export function EmptyState({
       )}
     >
       {art ?? (moonstone ? <Moonstone size={112} /> : Icon ? <Icon className="size-8 text-text-muted" strokeWidth={1.75} aria-hidden /> : null)}
-      <h2 className="text-title font-semibold text-text">{title}</h2>
+      <h2 className="font-ceremony text-display leading-none tracking-[-0.02em] text-text">{title}</h2>
       {description ? <p className="max-w-[52ch] text-body text-text-muted">{description}</p> : null}
       {action || secondaryAction ? (
         <div className="mt-2 flex flex-wrap items-center gap-2">

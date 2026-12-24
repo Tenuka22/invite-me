@@ -9,6 +9,11 @@ entries are grouped by the period they describe. The format follows
 
 ### Added
 
+- A public Designs page: anyone can open a design, try it live and change its colours before signing in. Designs are listed with the most chosen first, and the look you pick is kept when you start the invitation.
+- Two new guest designs: Poppy Press, a die-cut card with letterpressed poppies, and Palace Doors, painted doors that open on a scalloped arch.
+- Beira Dusk has a third colour, Full moon.
+- Every page has a loading screen in its own shape.
+- A note from the maker, on the landing page and in Profile.
 - Command palette for hosts: press Ctrl+K (or Cmd+K), or use Search in the nav, to jump to a page, an invitation or its guest list, start a new invitation, or switch between light and dark.
 - Guest list: "Export CSV" saves the guests on screen (name, seats, answer, table, private link) and "/" jumps to the search box.
 - Documentation rewritten for contributors: README, getting started, architecture, deployment and presets guides.
@@ -18,8 +23,13 @@ entries are grouped by the period they describe. The format follows
 
 ### Changed
 
-- New "Garden" look for the whole host app and public site: white paper, forest ink, mint panels, heavy rounded headlines (Bricolage Grotesque), black pill buttons with a round arrow, soft grey cards and large rounded photographs. Light and dark themes both follow it. Guest invitation designs are unchanged.
-- Photographs on the public site are CC0 images from Wikimedia Commons; sources are listed in `apps/web/public/garden/CREDITS.txt`.
+- New look for the public site and the whole host app: betel green, condensed headlines and a betel leaf for every seat. A leaf turns green for yes, half fills for maybe and dries when someone can't come.
+- Home, the invitation page and the guest list now show the same reply count. Seats a family won't use count as "can't come".
+- The landing page shows replies arriving, and you can tap a family to change their answer.
+- Traditional Golden Caller, Beira Dusk, Ceylon Block Print and Sanni Tiles are redrawn with real depth, a short opening and something to tap. Existing invitations get the new artwork; their words and chosen colours stay.
+- Invitation cards look like real card: a cut edge, light from one side and a layered shadow. They lift when you point at them.
+- Hosts who have signed in before see Home loading, not the public page, while their session is checked.
+- Moving between pages glides the invitation poster to its new place.
 - Repository docs for the old scaffold were replaced. `HANDOVER.md` was removed. The original product spec
   and app flow notes moved to `docs/history/`.
 
@@ -32,7 +42,7 @@ These are the capabilities the app has today, described by area rather than by d
 - Sign in with Google or GitHub. A provider appears only when its credentials are set.
 - Create and edit a card: names, date, times, venue (with a map link), host lines, RSVP contacts and house rules.
   The card has a live preview.
-- Choose one of the four designs, with look options per design.
+- Choose one of the six designs, with look options per design.
 - Add guest parties with seat counts. Revoke a party's link.
 - See totals for allotted, confirmed, maybe, declined and not-yet-opened seats.
 - Print cards on A4, A5 or A6 sheets, in portrait or landscape, with optional cut marks, or download a PDF.

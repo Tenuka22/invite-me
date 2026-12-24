@@ -1,0 +1,156 @@
+/* The paper theatre. Colours for each hour, from the back sheet to the nearest: s4 is the sky behind the sun, s0 carries the
+   words; w0 is the far water, w2 carries the date and the place. */
+.bd-hour-dusk {
+  --sun: #ffe3a1;
+  --s4: #f9ad55;
+  --s3: #e8794a;
+  --s2: #b4545a;
+  --s1: #5f4a66;
+  --s0: #1d3a4e;
+  --w0: #4f9188;
+  --w1: #2a6c6e;
+  --w2: #113642;
+  --city: #a24c55;
+  --city-dark: #7c3b4d;
+  --tower: #54344c;
+  --bud: #c25a4a;
+  --trees: #2c4350;
+  --trees-light: #40606a;
+  --near: #0a1c26;
+  --near-back: #1c3d45;
+  --shade: #0b1420;
+}
+.bd-hour-golden {
+  --sun: #fffbe4;
+  --s4: #fddb87;
+  --s3: #f9bd5b;
+  --s2: #ee9540;
+  --s1: #d06c33;
+  --s0: #a0432a;
+  --w0: #5aa596;
+  --w1: #37857c;
+  --w2: #17474b;
+  --city: #dc8c4d;
+  --city-dark: #b96a3c;
+  --tower: #8a4a35;
+  --bud: #d9703c;
+  --trees: #4d6d4d;
+  --trees-light: #6f9160;
+  --near: #1d2c26;
+  --near-back: #3c5a3c;
+  --shade: #3a1410;
+}
+.bd-hour-moon {
+  --sun: #fdf5dc;
+  --s4: #a3bfcd;
+  --s3: #6a8cae;
+  --s2: #3f5d8b;
+  --s1: #253b66;
+  --s0: #142242;
+  --w0: #35608a;
+  --w1: #234975;
+  --w2: #0f2240;
+  --city: #45638e;
+  --city-dark: #2c4570;
+  --tower: #223960;
+  --bud: #7f78a8;
+  --trees: #182d4c;
+  --trees-light: #27456e;
+  --near: #070f20;
+  --near-back: #13264a;
+  --shade: #030818;
+}
+.bd-hour {
+  --roof: #2c55ad;
+  --roof-dark: #1f3f88;
+  --roof-light: #6f97e6;
+  --ridge: #e9d9c0;
+  --timber: #2a1519;
+  --timber-light: #5a3029;
+  --timber-dark: #160b10;
+  --window: #ffc766;
+  --wall: #f0d6b4;
+  --wall-light: #fff3dc;
+  --wall-dark: #c99f82;
+  --floor: #b9826a;
+  --deck: #9a5a44;
+  --deck-dark: #6f3b31;
+  --slit: var(--sun);
+}
+.bd-hour-moon {
+  --roof: #27468f;
+  --roof-dark: #1a3270;
+  --roof-light: #5c80cc;
+  --wall: #b9c1d2;
+  --wall-light: #e8eaf0;
+  --wall-dark: #7f8cab;
+  --floor: #6a7393;
+  --deck: #5c5670;
+  --deck-dark: #3c3a55;
+  --ridge: #ccd3e2;
+}
+
+.bd-set {
+  position: relative;
+  container-type: size;
+}
+.bd-plane {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.bd-plane > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.bd-shade {
+  flood-color: var(--shade);
+}
+.bd-edge-dark {
+  fill: var(--shade);
+  opacity: 0.55;
+}
+.bd-window {
+  fill: var(--window);
+}
+.bd-slit {
+  fill: var(--slit);
+}
+.bd-slit-edge {
+  fill: var(--shade);
+  opacity: 0.6;
+}
+.bd-lamp-lit {
+  fill: #ffe9dc;
+}
+.bd-lamp-side {
+  fill: #f6b9a6;
+}
+.bd-lamp-shade {
+  fill: #d9806f;
+}
+.bd-lamp-back {
+  fill: #e79a88;
+}
+.bd-lamp-base {
+  fill: #2f6a4e;
+}
+.bd-lamp-flame {
+  fill: #ffd873;
+}
+.bd-lamp-water {
+  fill: var(--slit);
+  opacity: 0.55;
+}
+.bd-lamp {
+  position: absolute;
+  width: calc((13 + var(--reach, 1) * 20) * 100cqh / 285);
+  transform: translate(-50%, -80%);
+}
+.bd-lamp svg {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}

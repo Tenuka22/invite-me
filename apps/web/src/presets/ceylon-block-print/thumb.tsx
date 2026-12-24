@@ -1,71 +1,51 @@
-import "@fontsource/hanken-grotesk/latin-400.css";
-import "@fontsource/hanken-grotesk/latin-600.css";
+import "@fontsource/eczar/latin-700.css";
+import "@fontsource/rakkas/latin-400.css";
+
+import type { CSSProperties } from "react";
 
 import { type NameFace, thumbText, type ThumbArtProps } from "../thumb-text";
+import { Block, Cloth, Hansa } from "./cloth";
 import { resolveLook } from "./config";
 
-type Tone = { paper: string; ink: string; text: string; leaf: string; dark: string };
+/** Rakkas is narrow, so the shared size limit leaves room to spare: names are measured, and set, this much larger. */
+const BIG = 1.22;
+const FACE: NameFace = { em: 0.5 * BIG, boxCqw: 84, lineHeight: 0.96 * BIG, zone: [0.27, 0.64], padCqw: 2 };
 
-const TONES: Record<string, Tone> = {
-  crimson: { paper: "#e8e1d3", ink: "#a50f2b", text: "#7a0d20", leaf: "#a50f2b", dark: "#7a0d20" },
-  coral: { paper: "#d86a5e", ink: "#1c2748", text: "#1c2748", leaf: "#55764f", dark: "#1c2748" },
-};
+/** Posters are pictures: the block lies where the opening leaves it. */
+const REST = {
+  "--rest": "translate3d(3%, 1%, 0) rotateX(15deg) rotateY(-12deg) rotateZ(-6deg)",
+  "--near": "translate(5%, 5%) rotate(-6deg)",
+  "--far": "translate(9%, 12%) rotate(-6deg)",
+  right: "0.5cqw",
+  top: "3.4cqw",
+} as CSSProperties;
 
-const FACE: NameFace = { em: 0.66, boxCqw: 80, lineHeight: 1.05, zone: [0.17, 0.53], padCqw: 6 };
-const CELLS = Array.from({ length: 6 }, (_, i) => 12 + i * 11 + 5.5);
-
-/** A block-print card: paper with a double rule, corner pieces, a name band and a row of ornaments. Grid 90 x 160. */
+/** The printed cloth at poster size: one pair of birds, the block about to print the next, the names, and the border. */
 export function CeylonThumb({ card, size }: ThumbArtProps) {
-  const t = TONES[resolveLook(card.look).palette]!;
+  const { palette } = resolveLook(card.look);
   const { name1, name2, date, nameStyle } = thumbText(card, size, FACE);
   return (
-    <div className="absolute inset-0 overflow-hidden">
-      <div className="absolute" style={{ inset: 0, background: t.paper, color: t.text }}>
-        <svg viewBox="0 0 90 160" className="absolute inset-0 size-full" aria-hidden>
-          <rect x="3.6" y="3.6" width="82.8" height="152.8" fill="none" stroke={t.ink} strokeWidth="0.5" />
-          <rect x="5.2" y="5.2" width="79.6" height="149.6" fill="none" stroke={t.ink} strokeWidth="0.2" />
-          <g transform="translate(6 6)">
-            <path d="M0 0h10C10 5.5 5.5 10 0 10Z" fill={t.leaf} />
-            <circle cx="1.6" cy="1.6" r="2.8" fill={t.dark} />
-          </g>
-          <g transform="translate(84 6) scale(-1 1)">
-            <path d="M0 0h10C10 5.5 5.5 10 0 10Z" fill={t.leaf} />
-            <circle cx="1.6" cy="1.6" r="2.8" fill={t.dark} />
-          </g>
-          <path d="M12 128H78M12 146H78" stroke={t.ink} strokeWidth="0.4" />
-          {CELLS.map((cx, i) =>
-            i % 2 === 0 ? (
-              <path
-                key={i}
-                d={`M${cx} 131.5 L${cx + 5.5} 137 L${cx} 142.5 L${cx - 5.5} 137Z`}
-                fill="none"
-                stroke={t.ink}
-                strokeWidth="0.45"
-              />
-            ) : (
-              <circle key={i} cx={cx} cy="137" r="4.2" fill={t.ink} fillOpacity="0.18" stroke={t.ink} strokeWidth="0.45" />
-            ),
-          )}
-          {CELLS.map((cx, i) => (
-            <circle key={`d${i}`} cx={cx} cy="137" r="1" fill={t.ink} />
-          ))}
-        </svg>
-        <p
-          className="absolute left-[10%] right-[10%] border-y py-[3cqw] font-semibold"
-          style={{
-            ...nameStyle,
-            top: "17%",
-            fontFamily: '"Fraunces Variable", Fraunces, Georgia, serif',
-            borderColor: t.ink,
-            color: t.ink,
-            lineHeight: 1.05,
-          }}
-        >
-          {name1} &amp; {name2}
-        </p>
-        <p className="absolute left-[10%] font-semibold" style={{ top: "60%", fontSize: "max(12px, 13cqw)", color: t.text }}>
-          {date}
-        </p>
+    <div
+      className="bp bp-table absolute inset-0 overflow-hidden"
+      data-palette={palette}
+      style={{ "--c": "42.5cqw", "--ph": "25cqw", color: "var(--text)" } as CSSProperties}
+    >
+      <div className="absolute" style={{ inset: "3cqw 2.6cqw 8.5cqw" }}>
+        <Cloth />
+        <div className="absolute" style={{ left: "4cqw", top: "5.5cqw" }}>
+          <Hansa />
+        </div>
+        <i className="bp-beads absolute" style={{ insetInline: "2px", top: "40.5cqw" }} />
+        <div className="absolute grid content-center gap-[4.5cqw]" style={{ inset: "44cqw 5.5cqw 27cqw" }}>
+          <p className="bp-worn" style={{ ...nameStyle, fontSize: `calc(${nameStyle.fontSize} * ${BIG})`, lineHeight: 0.96, paddingBottom: "0.22em", marginBottom: "-0.22em" }}>
+            {name1} &amp; {name2}
+          </p>
+          <p style={{ fontFamily: "Eczar, Georgia, serif", fontWeight: 700, fontSize: "max(12px, 11cqw)", lineHeight: 1 }}>{date}</p>
+        </div>
+        <i className="bp-panel absolute" style={{ insetInline: "2px", bottom: "1cqw" }} />
+        <div className="bp-block" style={REST}>
+          <Block still />
+        </div>
       </div>
     </div>
   );

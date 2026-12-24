@@ -3,8 +3,9 @@ import { Download, Printer, RectangleHorizontal, RectangleVertical } from "lucid
 import { useEffect, useMemo, useRef, useState } from "react";
 
 import { PX_PER_MM, SIZES, SheetPreview, encodePrintJob, layoutFor, type PrintPayload, type SizeId } from "@/components/print-sheet";
+import { PrintSkeleton } from "@/components/skeletons";
 import { toast } from "@invite-me/ui/components/toast";
-import { Button, Dialog, DialogContent, EmptyState, Field, SegmentedControl, Select, Skeleton, Switch } from "@invite-me/ui/components";
+import { Button, Dialog, DialogContent, EmptyState, Field, SegmentedControl, Select, Switch } from "@invite-me/ui/components";
 import { ENV } from "@/env.public";
 import type { GuestPartyView } from "@/presets/types";
 import { orpc } from "@/utils/orpc";
@@ -176,10 +177,7 @@ export function PrintStudio({ invitationId, guestId, active = true }: { invitati
       {invitation.isError ? (
         <EmptyState title="We can't open that invitation" description="It may have been deleted." action={<Button variant="secondary" onClick={() => void invitation.refetch()}>Retry</Button>} />
       ) : !card ? (
-        <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(22rem,24rem)]">
-          <Skeleton className="aspect-[3/4] w-full" />
-          <Skeleton className="h-96 w-full" />
-        </div>
+        <PrintSkeleton />
       ) : (
         <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(22rem,24rem)] lg:gap-10">
           <div className="grid min-w-0 gap-3 lg:sticky lg:top-24 lg:self-start">
@@ -191,7 +189,7 @@ export function PrintStudio({ invitationId, guestId, active = true }: { invitati
               className="h-[min(60vh,40rem)] lg:h-[min(72vh,52rem)]"
             />
             <p className="text-center text-label text-text-muted">
-              {SIZES[size].label} · {landscape ? "Landscape" : "Portrait"} · {SIZES[size].w} × {SIZES[size].h} mm
+              {SIZES[size].label}, {landscape ? "landscape" : "portrait"}, {SIZES[size].w} × {SIZES[size].h} mm
             </p>
             {sheets.length > 1 ? <p className="text-center text-label text-text-muted">Showing the first of {sheets.length} pages</p> : null}
           </div>
@@ -217,8 +215,8 @@ export function PrintStudio({ invitationId, guestId, active = true }: { invitati
             </Field>
             <Switch checked={marks} onCheckedChange={setMarks} label="Bleed and crop marks" description="For print shops: 3 mm of colour past the edge and cut marks." />
 
-            <section aria-labelledby="print-how" className="grid gap-2 rounded-lg bg-mist p-4 text-text">
-              <h2 id="print-how" className="font-label text-label">
+            <section aria-labelledby="print-how" className="grid gap-2 border-t border-border pt-5">
+              <h2 id="print-how" className="font-ceremony text-title">
                 Printing at home
               </h2>
               <ol className="grid list-decimal gap-1.5 pl-5 text-label text-text-muted">

@@ -2,16 +2,17 @@ import { type Look, type LookOption, resolveLook as resolveWith } from "../look"
 
 export const PRESET_NAME = "Beira Dusk";
 
-/** Everything a host can change about the Beira Dusk page; handled in `beira.css` and `page.tsx`. */
+/** Everything a host can change about the Beira Dusk page; the colours of each hour are in `scene.css`. */
 export const LOOK_OPTIONS = [
   {
     key: "hour",
     label: "Time of evening",
-    hint: "When the sky is set on the first screen. Guests always scroll into night.",
+    hint: "The colour of the sky and the lake.",
     default: "dusk",
     choices: [
       { value: "golden", label: "Golden hour" },
       { value: "dusk", label: "Dusk" },
+      { value: "moon", label: "Full moon" },
     ],
   },
   {

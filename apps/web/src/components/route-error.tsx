@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
-import { HeartBurst } from "trazo-stickers";
 
+import { Leaf } from "@/components/betel";
 import { Button, buttonStyles } from "@invite-me/ui/components";
 
 /** A request that never reached the server reads as jargon; say what the visitor can do instead. */
@@ -17,9 +17,9 @@ export function RouteError({ error, reset }: { error: unknown; reset: () => void
   return (
     <main className="grid min-h-svh place-items-center px-6 py-16 text-center">
       <div className="grid w-full max-w-md justify-items-center gap-6">
-        <HeartBurst size={96} color="var(--ember)" rotate={-8} aria-hidden />
+        <Leaf state="declined" className="w-32" />
         <div className="grid gap-3">
-          <h1 className="text-display font-ceremony tracking-[-0.03em] leading-[0.98] text-balance text-text">Something went wrong</h1>
+          <h1 className="text-balance font-ceremony text-[clamp(2.5rem,7vw,4rem)] leading-[0.9] tracking-[-0.025em]">Something went wrong</h1>
           <p role="alert" className="text-pretty text-body text-text-muted">
             {friendly(error)}
           </p>

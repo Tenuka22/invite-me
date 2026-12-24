@@ -1,7 +1,8 @@
 import { Link } from "@tanstack/react-router";
 
-import { Moonstone, buttonStyles } from "@invite-me/ui/components";
-import { Blob } from "./joy-shapes";
+import { buttonStyles } from "@invite-me/ui/components";
+
+import { Leaf } from "@/components/betel";
 
 /** Fallback for unknown URLs. */
 export function NotFound({
@@ -17,12 +18,9 @@ export function NotFound({
   return (
     <div className={`grid place-items-center px-6 text-center ${inline ? "py-16" : "min-h-svh py-16"}`}>
       <div className="grid w-full max-w-md justify-items-center gap-6">
-        <div className="relative grid place-items-center">
-          <Blob shape="circle" className="absolute size-56 text-mint" />
-          <Moonstone size={96} rings={3} className="relative text-primary" />
-        </div>
+        <Leaf state="waiting" className="w-32" />
         <div className="grid gap-3">
-          <h1 className="text-display font-ceremony tracking-[-0.03em] leading-[0.98] text-balance text-text">{title}</h1>
+          <h1 className="text-balance font-ceremony text-[clamp(2.5rem,7vw,4rem)] leading-[0.9] tracking-[-0.025em]">{title}</h1>
           <p className="text-pretty text-body text-text-muted">{description}</p>
         </div>
         <Link to="/" className={buttonStyles({ variant: "primary", size: "lg" })}>

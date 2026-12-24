@@ -1,444 +1,364 @@
-import type { PartyView } from "@invite-me/api/invites/store";
-import { computeMeter } from "@invite-me/api/invites/meter";
+import { PRESETS as PRESET_IDS } from "@invite-me/api/invites/card";
+import { AnimatedNumber } from "@invite-me/ui/components/animated-number";
+import { cn } from "@invite-me/ui/lib/utils";
 import { Link } from "@tanstack/react-router";
-import { useState } from "react";
+import { motion, useInView, useReducedMotion } from "motion/react";
+import { useEffect, useRef, useState } from "react";
 
-import { GuestRow, type GuestActions } from "@/components/guest-row";
-import { ArrowUpRight, Check } from "lucide-react";
-
+import { AuthorNote } from "@/components/author-note";
+import { HeroSheaf, Leaf, type LeafState } from "@/components/betel";
 import { InvitationCard } from "@/components/invitation-card";
-import { AvatarGroup } from "@winkfold/avatars";
-import { SAMPLE_PARTY, sampleCard } from "@/presets/sample";
+import { InvitationThumb } from "@/components/invitation-thumb";
+import { PeopleGroup, PersonAvatar } from "@/components/person-avatar";
+import { type SizeId, SIZES, SheetPreview, layoutFor } from "@/components/print-sheet";
+import { Tilt } from "@/components/tilt";
+import { PRESETS } from "@/presets";
+import { NO_GUEST, SAMPLE_PARTY, sampleCard } from "@/presets/sample";
+import type { GuestPartyView } from "@/presets/types";
 
-const NOW = Date.now();
-const MINUTE = 60_000;
+/** One content column for every landing section. */
+const WRAP = "mx-auto w-full max-w-(--content-max) px-(--gutter)";
+const SECTION = `${WRAP} py-20 md:py-32`;
+const TITLE = "max-w-[14ch] text-balance font-ceremony text-[clamp(2.75rem,6.4vw,5.5rem)] leading-[0.9] tracking-[-0.025em]";
+const SPRING = { type: "spring", stiffness: 140, damping: 18 } as const;
 
-function guest(input: Pick<PartyView, "displayName" | "seats"> & Partial<PartyView>): PartyView {
-  return {
-    id: input.displayName,
-    eventId: "sample",
-    invitedAs: "single",
-    ageGroup: null,
-    gender: null,
-    seatLabel: null,
-    rules: null,
-    locale: "en",
-    shared: true,
-    opens: 0,
-    firstOpenedAt: null,
-    lastOpenedAt: null,
-    rsvp: "pending",
-    confirmedSeats: 0,
-    revoked: false,
-    status: "shared",
-    guestPath: "",
-    createdAt: NOW,
-    ...input,
-  };
-}
-
-/** Sample guests for the picture of the list. Names are invented; nothing here is real data. */
-const SAMPLE_GUESTS: PartyView[] = [
-  guest({ displayName: "Silva Family", invitedAs: "group", ageGroup: "family", seats: 4, seatLabel: "Hall B, table 4", rules: "Please arrive by 9.00 AM", opens: 2, lastOpenedAt: NOW - 25 * MINUTE, rsvp: "yes", confirmedSeats: 3 }),
-  guest({ displayName: "Nimal & Dilani Perera", invitedAs: "couple", ageGroup: "adult", seats: 2, opens: 1, lastOpenedAt: NOW - 3 * 60 * MINUTE }),
-  guest({ displayName: "Aunty Kumari", invitedAs: "single", ageGroup: "elder", seats: 1, rsvp: "no", opens: 1, lastOpenedAt: NOW - 26 * 60 * MINUTE }),
-  guest({ displayName: "Mahesh Fernando", invitedAs: "single", ageGroup: "teen", seats: 1, shared: false }),
-];
-const METER = computeMeter(SAMPLE_GUESTS);
-const CONFIRMED_PERCENT = METER.allottedSeats ? Math.round((100 * METER.confirmedSeats) / METER.allottedSeats) : 0;
-
-const GUEST_CARD = sampleCard("sanni-tiles");
-
-const noop = () => undefined;
-/** The guest rows are a picture here: `inert` stops every control, so these handlers can never run. */
-const INERT_ACTIONS: GuestActions = { copy: noop, share: noop, whatsapp: noop, showLink: noop, print: noop, revoke: noop };
-
-
-/** One content column for every landing section; colour panels behind it are inset and rounded. */
-export const WRAP = "mx-auto w-full max-w-(--content-max) px-(--gutter)";
-const SECTION = `${WRAP} py-16 md:py-24`;
-/** A big rounded panel inset from the viewport edge, the page's main way to carry colour. */
-export const PANEL = "mx-3 overflow-hidden rounded-[2rem] md:mx-4 md:rounded-[2.5rem]";
-/** Display type: heavy rounded grotesk, tracked tight. */
-export const DISPLAY = "font-ceremony tracking-[-0.035em] text-balance leading-[0.98]";
-
-/** A decorative photograph that fills its parent. Sources and licences are in public/garden/CREDITS.txt. */
-export function Photo({ name, className }: { name: string; className?: string }) {
-  return <img src={`/garden/${name}.webp`} alt="" loading="lazy" decoding="async" className={`size-full object-cover ${className ?? ""}`} />;
-}
-
-/**
- * A muted looping video wallpaper that fills its parent, with its first frame as the poster. Reduced-motion
- * visitors and slow connections see the still. Sources and licences are in public/garden/CREDITS.txt.
- */
-export function LoopVideo({ name, className, priority = false }: { name: string; className?: string; priority?: boolean }) {
-  const poster = `/garden/${name}-poster.webp`;
+/** The one action of the page. */
+function StartAction() {
   return (
-    <>
-      <img src={poster} alt="" loading={priority ? "eager" : "lazy"} fetchPriority={priority ? "high" : "auto"} decoding="async" className={`size-full object-cover ${className ?? ""}`} />
-      <video
-        aria-hidden
-        autoPlay
-        muted
-        loop
-        playsInline
-        disablePictureInPicture
-        disableRemotePlayback
-        preload={priority ? "auto" : "metadata"}
-        poster={poster}
-        className={`absolute inset-0 size-full object-cover motion-reduce:hidden ${className ?? ""}`}
-      >
-        <source src={`/garden/${name}.webm`} type="video/webm" />
-        <source src={`/garden/${name}.mp4`} type="video/mp4" />
-      </video>
-    </>
-  );
-}
-
-/** The call-to-action shape: a pill with a round arrow at its end. "light" is for photographs and dark panels. */
-export function PillAction({ children, to, search, href, tone = "ink" }: { children: string; to?: "/login"; search?: { next: string }; href?: string; tone?: "ink" | "light" | "cream" }) {
-  const light = tone !== "ink";
-  const pill = `group inline-flex h-12 items-center gap-3 rounded-full pl-6 pr-2 font-label text-label font-semibold no-underline transition-colors duration-(--duration-base) ease-(--ease-out) ${light ? "bg-white text-[#071b09] hover:bg-mint" : "bg-primary text-primary-foreground hover:bg-primary-hover"}`;
-  const dot = `grid size-8 place-items-center rounded-full ${light ? "bg-[#071b09] text-white" : "bg-primary-foreground text-primary"}`;
-  const inner = (
-    <>
-      {children}
-      <span aria-hidden className={dot}>
-        <ArrowUpRight className="size-4 transition-transform duration-(--duration-base) ease-(--ease-out) group-hover:translate-x-px group-hover:-translate-y-px motion-reduce:transition-none" strokeWidth={2.25} />
-      </span>
-    </>
-  );
-  return to ? (
-    <Link to={to} search={search} className={pill}>
-      {inner}
+    <Link
+      to="/login"
+      search={{ next: "/invitations/new" }}
+      className="inline-flex min-h-13 items-center rounded-md bg-areca px-7 text-body font-bold text-white no-underline transition-[background-color,transform] duration-(--duration-base) hover:bg-areca-hover active:scale-[0.96]"
+    >
+      Make your invitation
     </Link>
-  ) : (
-    <a href={href} className={pill}>
-      {inner}
-    </a>
   );
 }
 
-/** A small outlined chip, as in the editorial look: names a topic without shouting. */
-export function Chip({ children, className }: { children: string; className?: string }) {
-  return <span className={`inline-block rounded-full border border-border-strong/40 bg-surface px-3.5 py-1.5 text-label font-medium text-text ${className ?? ""}`}>{children}</span>;
+/** One word, asked with a full sheaf of betel laid across it. */
+export function HomeHero() {
+  return (
+    <section aria-labelledby="hero-title" className="relative isolate flex min-h-svh flex-col overflow-hidden bg-young">
+      <div className="flex flex-1 items-start px-(--gutter) pt-28 md:items-center md:px-[5vw] md:pt-20">
+        <h1 id="hero-title" className="-ml-[0.04em] whitespace-nowrap font-ceremony text-[47vw] leading-[0.72] tracking-[-0.03em] md:text-[min(44vw,80svh)]">
+          <span className="sr-only">Come.</span>
+          <span aria-hidden>
+            {[..."Come."].map((letter, i) => (
+              <span key={i} className="letter-rise origin-bottom" style={{ animationDelay: `${i * 70}ms` }}>
+                {letter}
+              </span>
+            ))}
+          </span>
+        </h1>
+      </div>
+      <HeroSheaf className="pointer-events-none absolute right-[-52vw] top-[calc(47vw+3.75rem)] w-[150vw] md:bottom-[-5vw] md:right-[-3vw] md:top-auto md:w-[min(54vw,104svh)]" />
+      <div className="relative grid justify-items-start gap-6 px-(--gutter) pb-8 md:px-[5vw] md:pb-12">
+        <p className="max-w-[31ch] text-pretty text-lead font-semibold md:text-title">
+          With Invite Me, every family gets a private link on WhatsApp, and you see who says yes.
+        </p>
+        <StartAction />
+      </div>
+    </section>
+  );
 }
 
-const TOPICS = ["Private links", "Live RSVP count", "English and Sinhala", "Print and PDF", "Seats and tables", "No app for guests"];
+const STATES: { state: LeafState; name: string; text: string }[] = [
+  { state: "coming", name: "Coming", text: "The leaf turns green." },
+  { state: "maybe", name: "Maybe", text: "Half filled, so you know to ask again." },
+  { state: "declined", name: "Can't come", text: "The leaf dries, and the seat is free." },
+  { state: "waiting", name: "No reply", text: "A dotted leaf, still waiting." },
+];
 
-/** After the hero: topic chips on the left, one big statement on the right, then a row of soft feature cards and two photographs. */
-export function Intro() {
+/** Where the leaf comes from and how to read it. */
+export function Betel() {
   return (
-    <section aria-labelledby="intro-title" className={SECTION}>
-      <div className="grid gap-10 lg:grid-cols-[minmax(0,18rem)_minmax(0,1fr)] lg:gap-16">
-        <div className="grid content-start gap-5">
-          <p className="text-label font-semibold text-text">Why Invite Me</p>
-          <ul className="flex flex-wrap gap-2" aria-label="Topics">
-            {TOPICS.map((t) => (
-              <li key={t}>
-                <Chip>{t}</Chip>
-              </li>
-            ))}
-          </ul>
-        </div>
-        <div className="grid justify-items-start gap-6">
-          <h2 id="intro-title" className={`text-[2rem] sm:text-[2.75rem] lg:text-[3.25rem] ${DISPLAY}`}>
-            Wedding invitations that know who opened them, who is coming and where they sit.
+    <section aria-labelledby="betel-title" className="bg-betel">
+      <div className={SECTION}>
+        <div className="grid gap-8 lg:grid-cols-[7fr_5fr] lg:items-end lg:gap-16">
+          <h2 id="betel-title" className={TITLE}>
+            A sheaf of betel is how you ask.
           </h2>
-          <p className="max-w-[58ch] text-pretty text-lead text-text-muted">
-            Make one design your own, add each family as a guest and send them a link only they can open. Replies come back to you in one list that updates on its own.
+          <p className="max-w-[44ch] text-pretty text-lead">
+            In Sri Lanka, close family are traditionally invited to a wedding with a sheaf of betel leaves. Here, every seat you offer is a leaf.
           </p>
-          <PillAction to="/login" search={{ next: "/invitations/new" }}>Start an invitation</PillAction>
         </div>
+        <ul className="mt-14 grid grid-cols-2 gap-x-6 gap-y-12 md:mt-24 lg:grid-cols-4">
+          {STATES.map((s, i) => (
+            <li key={s.state} className="grid content-start gap-1.5">
+              <motion.div
+                className="mb-4 w-full max-w-36 origin-bottom"
+                initial={{ rotate: -40, scale: 0.4 }}
+                whileInView={{ rotate: 0, scale: 1 }}
+                whileHover={{ rotate: 8 }}
+                viewport={{ once: true, amount: 0.4 }}
+                transition={{ ...SPRING, delay: i * 0.09 }}
+              >
+                <Leaf state={s.state} className="w-full" />
+              </motion.div>
+              <h3 className="font-ceremony text-heading leading-tight">{s.name}</h3>
+              <p className="max-w-[26ch] text-body text-text-muted">{s.text}</p>
+            </li>
+          ))}
+        </ul>
       </div>
+    </section>
+  );
+}
 
-      <ul className="mt-14 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <FeatureCard big="1 link" title="For every family" text="Nobody sees anyone else's page, and a turned-off link stops working at once." href="#guests" />
-        <li className="min-h-56 overflow-hidden rounded-lg sm:min-h-64">
-          <Photo name="coneflower-bee" />
-        </li>
-        <FeatureCard big="Live" title="Replies as they land" text="See who has opened the link, who is coming and how many seats are confirmed." href="#manage" />
-        <li className="min-h-56 overflow-hidden rounded-lg sm:min-h-64">
-          <Photo name="butterfly" className="object-[50%_30%]" />
-        </li>
+/** The real designs, dealt onto the page like cards. */
+export function Designs() {
+  return (
+    <section aria-labelledby="designs-title" className={cn(SECTION, "overflow-x-clip")}>
+      <div className="grid gap-6 lg:grid-cols-[7fr_5fr] lg:items-end lg:gap-16">
+        <h2 id="designs-title" className={TITLE}>
+          Choose the card they open.
+        </h2>
+        <p className="max-w-[44ch] text-pretty text-lead text-text-muted">Open any design and try it as a guest would. When one feels right, add your names, date and venue.</p>
+      </div>
+      <ul className="mt-12 grid grid-cols-2 gap-x-4 gap-y-10 md:mt-16 md:gap-x-8 lg:grid-cols-4">
+        {PRESET_IDS.map((id, i) => (
+          <li key={id} data-tilt-area className="group relative grid content-start gap-6">
+            <motion.div
+              initial={{ y: 90, rotate: ((i % 4) - 1.5) * 7 }}
+              whileInView={{ y: 0, rotate: 0 }}
+              viewport={{ once: true, amount: 0.2 }}
+              transition={{ ...SPRING, delay: (i % 4) * 0.05 }}
+            >
+              <Tilt>
+                <InvitationThumb card={sampleCard(id)} size="lg" className="w-full" />
+              </Tilt>
+            </motion.div>
+            <div className="grid gap-1">
+              <h3 className="font-ceremony text-title leading-tight">
+                <Link to="/designs/$preset" params={{ preset: id }} className="after:absolute after:inset-0">
+                  {PRESETS[id].name}
+                </Link>
+              </h3>
+              <p className="text-pretty text-label text-text-muted">{PRESETS[id].blurb}</p>
+            </div>
+          </li>
+        ))}
       </ul>
     </section>
   );
 }
 
-function FeatureCard({ big, title, text, href }: { big: string; title: string; text: string; href: string }) {
-  return (
-    <li className="relative grid min-h-44 content-between gap-6 rounded-lg bg-sunken p-5 sm:min-h-64">
-      <a href={href} aria-label={title} className="absolute right-4 top-4 grid size-9 place-items-center rounded-full bg-primary text-primary-foreground transition-colors duration-(--duration-fast) hover:bg-primary-hover">
-        <ArrowUpRight className="size-4" strokeWidth={2.25} aria-hidden />
-      </a>
-      <p className="font-ceremony text-[2.5rem] leading-none tracking-[-0.035em]">{big}</p>
-      <div className="grid gap-1.5">
-        <h3 className="text-title font-semibold">{title}</h3>
-        <p className="text-pretty text-label text-text-muted">{text}</p>
-      </div>
-    </li>
-  );
-}
-
-
-const MOMENTS = [
-  { title: "Make it yours", text: "Pick a design, then set the names, date, venue and wording. Changes save as you type." },
-  { title: "Add each family", text: "Every guest gets a private link. Only someone holding it can open their invitation." },
-  { title: "Follow the replies", text: "See who has opened the link, who is coming and how many seats are confirmed." },
-  { title: "Print for the elders", text: "A6 card, A5 invitation or A4 poster, as a PDF, with crop marks when the printer asks." },
+/** Sample families for the reply demo. The names are invented; nothing here is real data. */
+const DEMO: { name: string; seats: number; answer: LeafState }[] = [
+  { name: "Silva family", seats: 4, answer: "coming" },
+  { name: "Aunty Nirmala", seats: 2, answer: "coming" },
+  { name: "Kasun & Dilini", seats: 2, answer: "maybe" },
+  { name: "Uncle Ranjith", seats: 1, answer: "declined" },
+  { name: "Perera family", seats: 3, answer: "coming" },
 ];
-const MOMENT_PHOTO = ["meadow-hero", "coneflower-bee", "meadow-two", "butterfly"] as const;
+const DEMO_SEATS = DEMO.reduce((sum, family) => sum + family.seats, 0);
+const NEXT: Record<LeafState, LeafState> = { waiting: "coming", coming: "maybe", maybe: "declined", declined: "waiting" };
+const NAME = Object.fromEntries(STATES.map((s) => [s.state, s.name])) as Record<LeafState, string>;
 
-/** A list of the four steps. The open one turns mint and its photograph shows on the right. */
-export function HowItWorks() {
-  const [open, setOpen] = useState(0);
+/** Replies arriving, live: each family answers in turn once this is on screen, and a tap changes any answer. */
+export function ReplyDemo() {
+  const list = useRef<HTMLUListElement>(null);
+  const seen = useInView(list, { once: true, amount: 0.4 });
+  const still = useReducedMotion();
+  const touched = useRef(new Set<number>());
+  const [answers, setAnswers] = useState<LeafState[]>(() => DEMO.map(() => "waiting"));
+  const coming = DEMO.reduce((sum, family, i) => sum + (answers[i] === "coming" ? family.seats : 0), 0);
+
+  function answer(index: number, to: (now: LeafState) => LeafState) {
+    setAnswers((all) => all.map((now, i) => (i === index ? to(now) : now)));
+  }
+  useEffect(() => {
+    if (!seen) return;
+    const timers = DEMO.map((family, i) =>
+      window.setTimeout(
+        () => {
+          // An answer the visitor already changed is theirs.
+          if (!touched.current.has(i)) answer(i, () => family.answer);
+        },
+        still ? 0 : 500 + i * 850,
+      ),
+    );
+    return () => timers.forEach(clearTimeout);
+  }, [seen, still]);
+
   return (
-    <section aria-labelledby="how-title" className={SECTION}>
-      <div className="mx-auto grid max-w-3xl justify-items-center gap-4 text-center">
-        <Chip>How it works</Chip>
-        <h2 id="how-title" className={`text-[2.5rem] md:text-[4.25rem] ${DISPLAY}`}>
-          Everything a wedding list needs.
-        </h2>
-      </div>
-      <div className="mt-12 grid items-stretch gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,28rem)]">
-        <ol className="grid content-start">
-          {MOMENTS.map((m, i) => {
-            const on = open === i;
-            return (
-              <li key={m.title} className="border-t border-border first:border-t-0">
-                <button
-                  type="button"
-                  aria-expanded={on}
-                  onClick={() => setOpen(i)}
-                  onMouseEnter={() => setOpen(i)}
-                  className={`flex w-full items-start justify-between gap-4 rounded-lg px-5 py-5 text-left transition-colors duration-(--duration-base) ease-(--ease-out) ${on ? "bg-mint text-[#071b09]" : "hover:bg-sunken"}`}
-                >
-                  <span className="grid gap-1.5">
-                    <span className="font-ceremony text-[1.75rem] leading-tight tracking-[-0.03em] md:text-[2.25rem]">{m.title}</span>
-                    <span className={`max-w-[44ch] text-pretty text-label ${on ? "text-[#1f3a22]" : "text-text-muted"}`}>{m.text}</span>
-                  </span>
-                  <ArrowUpRight className={`mt-2 size-6 shrink-0 transition-transform duration-(--duration-base) ${on ? "rotate-0" : "rotate-45"}`} strokeWidth={2} aria-hidden />
-                </button>
-              </li>
-            );
-          })}
-        </ol>
-        <div className="relative min-h-72 overflow-hidden rounded-lg bg-sunken max-lg:order-first lg:min-h-[26rem]">
-          <Photo key={open} name={MOMENT_PHOTO[open]!} />
+    <section id="manage" aria-labelledby="manage-title" className="scroll-mt-16 bg-young">
+      <div className={cn(SECTION, "grid gap-12 lg:grid-cols-[5fr_7fr] lg:gap-20")}>
+        <div className="flex flex-col justify-between gap-10">
+          <div className="grid gap-6">
+            <h2 id="manage-title" className={TITLE}>
+              Know who is coming, without asking.
+            </h2>
+            <p className="max-w-[40ch] text-pretty text-lead">Each reply turns that family&apos;s leaves and moves your count.</p>
+          </div>
+          <p className="grid gap-3 text-lead font-bold" aria-live="polite">
+            <AnimatedNumber value={coming} duration={0.6} startOnView={false} className="font-ceremony text-[clamp(8rem,16vw,14rem)] leading-[0.74] tracking-[-0.05em]" />
+            of {DEMO_SEATS} seats coming
+          </p>
+        </div>
+        <div>
+          <ul ref={list} className="border-b-2 border-text">
+            {DEMO.map((family, i) => {
+              const state = answers[i]!;
+              return (
+                <li key={family.name} className="border-t-2 border-text">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      touched.current.add(i);
+                      answer(i, (now) => NEXT[now]);
+                    }}
+                    aria-label={`${family.name}, ${NAME[state]}. Change their answer`}
+                    className="group grid w-full grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-4 py-4 text-left md:gap-6 md:py-5"
+                  >
+                    <span aria-hidden className="transition-transform duration-(--duration-base) group-hover:-rotate-6 group-active:scale-90 max-sm:[&>*]:size-12!">
+                      <PersonAvatar name={family.name} size={72} />
+                    </span>
+                    <span className="min-w-0">
+                      <span className="block font-ceremony text-[clamp(1.625rem,3.6vw,2.875rem)] font-extrabold leading-[0.95] tracking-[-0.02em]">{family.name}</span>
+                      <span className="mt-1 block text-body font-semibold">{NAME[state]}</span>
+                    </span>
+                    <span aria-hidden className="flex">
+                      {Array.from({ length: family.seats }, (_, seat) => (
+                        <motion.span
+                          key={`${seat}-${state}`}
+                          className="-ml-1 block origin-bottom sm:ml-0"
+                          initial={{ rotate: -60, scale: 0.3 }}
+                          animate={{ rotate: 0, scale: 1 }}
+                          transition={{ type: "spring", stiffness: 260, damping: 14, delay: seat * 0.07 }}
+                        >
+                          <Leaf state={state} className="w-6 sm:w-9 md:w-12" />
+                        </motion.span>
+                      ))}
+                    </span>
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+          <p className="mt-4 text-label font-semibold">Sample families. Tap one to change their answer.</p>
         </div>
       </div>
     </section>
   );
 }
 
-const GUEST_POINTS = ["A personal greeting, such as Silva Family", "Seats and table, so nobody has to ask", "A map to the venue", "Yes, maybe or no, with the number coming"];
+const GUEST_CARD = sampleCard("sanni-tiles");
+const GUEST_POINTS = ["A greeting with their own name", "Their seats and table", "A map to the venue", "Yes, maybe or no, and how many are coming"];
 
-/** A guest's view of the invitation on a dark forest panel. The preview is the real card. */
+/** A guest's view of the invitation. The preview is the real card. */
 export function GuestExperience() {
   return (
-    <section id="guests" aria-labelledby="guest-title" className={`${PANEL} scroll-mt-24 bg-forest text-text`}>
-      <div className={`${WRAP} grid items-center gap-8 py-12 md:py-16 lg:grid-cols-2 lg:gap-12`}>
-        <div className="grid justify-items-start gap-6">
-          <Chip className="border-white/30 bg-transparent text-on-forest">For your guests</Chip>
-          <h2 id="guest-title" className={`text-[2.5rem] md:text-[4.25rem] ${DISPLAY}`}>
-            What your guests see.
+    <section aria-labelledby="guest-title" className="bg-betel">
+      <div className={cn(SECTION, "grid items-center gap-14 lg:grid-cols-[7fr_5fr] lg:gap-16")}>
+        <div className="grid justify-items-start gap-8">
+          <h2 id="guest-title" className={TITLE}>
+            Each family opens their own page.
           </h2>
-          <p className="max-w-[48ch] text-pretty text-lead text-text-muted">
-            Each guest opens their own page. It greets them by name, shows their seats, places the venue on a map and asks for an RSVP in one tap.
-          </p>
-          <ul className="grid gap-2.5 text-body">
+          <ul className="w-full max-w-xl border-t border-border text-lead">
             {GUEST_POINTS.map((point) => (
-              <li key={point} className="flex gap-3">
-                <span className="mt-0.5 grid size-6 shrink-0 place-items-center rounded-full bg-mint text-[#071b09]">
-                  <Check className="size-3.5" strokeWidth={3} aria-hidden />
-                </span>
+              <li key={point} className="border-b border-border py-4">
                 {point}
               </li>
             ))}
           </ul>
+          <p className="max-w-[48ch] text-pretty text-body text-text-muted">Guests need no app. Nobody sees another family&apos;s page, and a link you turn off stops working at once.</p>
         </div>
-        <div className="relative grid min-h-[28rem] place-items-center overflow-hidden rounded-lg py-8 lg:min-h-[36rem]">
-          <div className="absolute inset-0 opacity-50">
-            <LoopVideo name="hero-loop" />
-          </div>
-          <div className="relative w-[17rem] rotate-3 shadow-overlay transition-transform duration-(--duration-slow) ease-(--ease-out) hover:rotate-1 motion-reduce:transition-none sm:w-[20rem] lg:w-[24rem]">
-            <InvitationCard card={GUEST_CARD} party={SAMPLE_PARTY} label="Guest's view of the invitation" />
-          </div>
-        </div>
+        <Tilt className="mx-auto w-full max-w-[21rem]">
+          <InvitationCard card={GUEST_CARD} party={SAMPLE_PARTY} label="Guest's view of the invitation" />
+        </Tilt>
       </div>
     </section>
   );
 }
 
-/** A small floating note beside the sample list. */
-function Note({ children, className }: { children: string; className: string }) {
-  return <p className={`absolute hidden rounded-full bg-mint px-4 py-2 text-label font-semibold text-[#071b09] shadow-overlay xl:block ${className}`}>{children}</p>;
-}
+const PRINT_CARD = sampleCard("traditional-golden-caller");
+/** The three papers at their true sizes next to each other, as a share of the desk's width. */
+const PAPERS: { size: SizeId; use: string; party: GuestPartyView; left: number; top: number; rotate: number }[] = [
+  { size: "a4", use: "for the door", party: NO_GUEST, left: 0, top: 2, rotate: -5 },
+  { size: "a5", use: "to post", party: SAMPLE_PARTY, left: 40, top: 17, rotate: 4 },
+  { size: "a6", use: "to put in their hand", party: { ...NO_GUEST, displayName: "Aunty Kumari", ageGroup: "elder", seats: 1 }, left: 71, top: 40, rotate: 11 },
+];
+/** Desk width taken by one millimetre of paper. */
+const DESK_PER_MM = 52 / SIZES.a4.w;
 
-/** The real guest rows, frozen. The headline and bar come from the host's own meter counts. */
-export function GuestListSample() {
+/** The real print artwork on three papers. They start in one pile and spread when you reach them. */
+export function PrintSection() {
+  const desk = useRef<HTMLDivElement>(null);
+  const near = useInView(desk, { once: true, margin: "400px" });
+  const seen = useInView(desk, { once: true, amount: 0.35 });
   return (
-    <section id="manage" aria-labelledby="manage-title" className={`${SECTION} scroll-mt-24`}>
-      <div className="mx-auto grid max-w-3xl justify-items-center gap-4 text-center">
-        <Chip>The guest list</Chip>
-        <h2 id="manage-title" className={`text-[2.5rem] md:text-[4.25rem] ${DISPLAY}`}>
-          Know who is coming, without asking.
-        </h2>
-        <p className="max-w-[52ch] text-pretty text-lead text-text-muted">
-          The list shows where each family stands: opened, awaiting a reply, confirmed or declined. It updates on its own as replies arrive.
-        </p>
-      </div>
-      <div className="relative mx-auto mt-12 max-w-2xl">
-        <Note className="-left-52 top-4">Opened 25 min ago</Note>
-        <Note className="-right-72 top-24">Seats and table on every link</Note>
-        <Note className="-left-48 bottom-16">Yes, maybe or no</Note>
-        <div className="grid grid-cols-[minmax(0,1fr)] gap-5 rounded-lg bg-sunken p-4 sm:p-6">
-          <div className="grid gap-2 rounded-md bg-surface p-5">
-            <p className="text-title">
-              <span className="font-ceremony text-[3.25rem] leading-none">{METER.confirmedSeats}</span> <span className="text-text-muted">of</span>{" "}
-              <span className="font-ceremony text-heading">{METER.allottedSeats}</span> {METER.allottedSeats === 1 ? "seat" : "seats"} confirmed
-            </p>
-            <div aria-hidden className="h-3 overflow-hidden rounded-full bg-sunken">
-              <div className="h-full rounded-full bg-leaf" style={{ width: `${CONFIRMED_PERCENT}%` }} />
-            </div>
-            <p className="text-label text-text-muted tabular-nums">
-              {METER.maybe} maybe · {METER.no} declined · {METER.notOpened} not opened yet
-            </p>
-          </div>
-          <ul inert className="divide-y divide-border rounded-md bg-surface px-1">
-            {SAMPLE_GUESTS.map((party) => (
-              <GuestRow key={party.id} party={party} actions={INERT_ACTIONS} />
+    <section aria-labelledby="print-title" className="overflow-x-clip bg-areca">
+      <div className={cn(SECTION, "grid items-center gap-14 lg:grid-cols-[5fr_7fr] lg:gap-16")}>
+        <div className="grid gap-8">
+          <h2 id="print-title" className={TITLE}>
+            Print one for the elders.
+          </h2>
+          <p className="max-w-[40ch] text-pretty text-lead">The same design on paper, with their name on it. Print at home, or save a PDF with crop marks for the print shop.</p>
+          <ul className="max-w-md border-t border-border">
+            {PAPERS.map((paper) => (
+              <li key={paper.size} className="flex items-baseline justify-between gap-4 border-b border-border py-3.5">
+                <span className="font-ceremony text-title">{SIZES[paper.size].label}</span>
+                <span className="text-text-muted">{paper.use}</span>
+              </li>
             ))}
           </ul>
         </div>
-      </div>
-    </section>
-  );
-}
-
-const STATS = [
-  { n: "4", word: "designs", text: "Each with its own artwork and wording. Pick one, change every word.", tone: "bg-mint" },
-  { n: "1", word: "link per family", text: "Nobody sees anyone else's page, and a turned-off link stops working at once.", tone: "bg-forest" },
-  { n: "2", word: "languages", text: "English and Sinhala from day one, tested at every screen size.", tone: "bg-gold" },
-];
-
-/** Three rounded colour cards: one huge numeral, what it counts. */
-export function StatBlocks() {
-  return (
-    <section aria-label="At a glance" className={`${WRAP} grid gap-4 pb-16 md:grid-cols-3 md:pb-24`}>
-      {STATS.map((s) => (
-        <div key={s.n} className={`${s.tone} grid min-h-72 content-between gap-8 overflow-hidden rounded-xl p-6 text-text md:p-8`}>
-          <span className="font-ceremony text-[7.5rem] leading-[0.8] tracking-[-0.05em] md:text-[9rem]">{s.n}</span>
-          <div className="grid gap-2">
-            <h3 className="font-ceremony text-[2rem] leading-none tracking-[-0.03em]">{s.word}</h3>
-            <p className="max-w-[32ch] text-pretty text-label text-text-muted">{s.text}</p>
-          </div>
-        </div>
-      ))}
-    </section>
-  );
-}
-
-const PRINT_POINTS = ["A6 card, A5 invitation or A4 poster", "Portrait or landscape", "Save as PDF for a print shop", "Crop marks and bleed when the printer asks for them"];
-
-/** The three papers the host can print on, drawn to scale against the A4 height. */
-const PAPERS = [
-  { label: "A6 card", w: 105, h: 148 },
-  { label: "A5 invitation", w: 148, h: 210 },
-  { label: "A4 poster", w: 210, h: 297 },
-] as const;
-/** The tallest paper (A4) is this tall; the others scale from it. Capped so the row fits a phone. */
-const PAPER_HEIGHT = "min(380px, 42cqw)";
-
-/** The same card at each paper size, bottom-aligned, with the real print artwork. */
-export function PrintingSample() {
-  return (
-    <section aria-labelledby="print-title" className={`${WRAP} grid items-center gap-8 py-12 md:py-16 lg:grid-cols-2 lg:gap-12`}>
-      <div className="grid justify-items-start gap-6">
-        <Chip>Print and PDF</Chip>
-        <h2 id="print-title" className={`text-[2.5rem] text-text md:text-[4.25rem] ${DISPLAY}`}>
-          Print at home or send to a printer.
-        </h2>
-        <ul className="grid gap-2.5 text-body">
-          {PRINT_POINTS.map((point) => (
-            <li key={point} className="flex gap-3">
-              <span className="mt-0.5 grid size-6 shrink-0 place-items-center rounded-full bg-mint text-[#071b09]">
-                <Check className="size-3.5" strokeWidth={3} aria-hidden />
-              </span>
-              {point}
-            </li>
-          ))}
-        </ul>
-      </div>
-      <div className="relative grid min-w-0 place-items-center rounded-xl bg-sunken p-5 sm:p-8">
-        <div className="@container w-full">
-          <div className="flex items-end justify-center gap-[4cqw]">
-            {PAPERS.map((paper) => (
-              <figure key={paper.label} className="flex flex-col items-center justify-end gap-3" style={{ height: PAPER_HEIGHT }}>
-                <div style={{ width: `calc(${PAPER_HEIGHT} * ${paper.w / 297})` }}>
-                  <div role="img" aria-label={`${paper.label}, blank sheet`} style={{ aspectRatio: `${paper.w} / ${paper.h}` }} className="grid content-center justify-items-center gap-[6%] rounded-[2px] bg-surface p-[12%] shadow-overlay ring-1 ring-border">
-                    <span className="h-[3%] w-3/5 rounded-full bg-sunken" />
-                    <span className="h-[3%] w-2/5 rounded-full bg-sunken" />
-                    <span className="mt-[10%] h-[2%] w-4/5 rounded-full bg-sunken" />
-                    <span className="h-[2%] w-3/5 rounded-full bg-sunken" />
-                  </div>
-                </div>
-                <figcaption className="whitespace-nowrap font-label text-caption text-text-muted">{paper.label}</figcaption>
-              </figure>
-            ))}
-          </div>
+        <div ref={desk} role="img" aria-label="The same invitation as an A4 poster, an A5 invitation and an A6 card for Aunty Kumari" className="relative aspect-[100/88] w-full">
+          {PAPERS.map((paper, i) => {
+            const spec = { size: paper.size, landscape: false, marks: false };
+            const { w, h } = SIZES[paper.size];
+            return (
+              <motion.div
+                key={paper.size}
+                className="absolute shadow-overlay"
+                style={{ width: `${w * DESK_PER_MM}%`, aspectRatio: `${w} / ${h}`, top: `${paper.top}%`, zIndex: i }}
+                initial={{ left: "24%", rotate: 0 }}
+                animate={seen ? { left: `${paper.left}%`, rotate: paper.rotate } : undefined}
+                whileHover={{ scale: 1.04, rotate: 0 }}
+                transition={{ ...SPRING, delay: i * 0.08 }}
+              >
+                {near ? <SheetPreview card={PRINT_CARD} party={paper.party} {...layoutFor(spec)} marks={false} className="size-full rounded-none bg-[#fbf6e9] p-0 md:p-0" /> : null}
+              </motion.div>
+            );
+          })}
         </div>
       </div>
     </section>
   );
 }
 
-/** One closing action over a photograph, after the last picture. */
+const CROWD = ["Silva family", "Aunty Nirmala", "Uncle Ranjith", "Kasun & Dilini", "Perera family", "Aunty Kumari", "Ravindu"];
+
 export function StartBand() {
   return (
-    <section aria-labelledby="start-title" className={`${PANEL} relative isolate text-white`}>
-      <div className="absolute inset-0 -z-10">
-        <LoopVideo name="bloom-loop" className="object-[50%_50%]" />
-        <div className="absolute inset-0 bg-[#071b09]/55" />
-      </div>
-      <div className={`${WRAP} relative grid justify-items-center gap-7 py-24 text-center md:py-36`}>
-        <AvatarGroup names={["Silva family", "Perera family", "Aunty Nimala", "Kasun & Dilini", "Ravindu", "Fernando family"]} variant="doodles" size={48} max={6} />
-        <h2 id="start-title" className={`max-w-[16ch] text-[3rem] md:text-[6rem] [text-shadow:0_2px_24px_rgb(0_0_0/0.3)] ${DISPLAY}`}>
-          Your first invitation takes a few minutes.
+    <section aria-labelledby="start-title" className="bg-young">
+      <div className={cn(SECTION, "grid justify-items-start gap-8")}>
+        <div className="max-sm:[zoom:0.75]">
+          <PeopleGroup names={CROWD} size={72} max={7} />
+        </div>
+        <h2 id="start-title" className={cn(TITLE, "text-[clamp(3.5rem,11vw,10rem)] leading-[0.84]")}>
+          Who will you ask first?
         </h2>
-        <p className="max-w-[40ch] text-pretty text-lead text-white/90">Sign in, choose a design and add your first family.</p>
-        <PillAction to="/login" search={{ next: "/invitations/new" }} tone="light">
-          Start an invitation
-        </PillAction>
+        <p className="max-w-[40ch] text-pretty text-lead font-semibold">Sign in, choose a design and add your first family.</p>
+        <StartAction />
       </div>
     </section>
   );
 }
 
-/** The site's footer: the wordmark large, who built it and where the code is. */
 export function SiteFooter() {
   return (
-    <footer className="text-text">
-      <div className={`${WRAP} grid gap-10 pb-8 pt-16 md:grid-cols-[1fr_auto]`}>
-        <div className="grid content-start gap-3">
-          <span className="font-ceremony text-[3rem] leading-none tracking-[-0.04em] md:text-[5rem]">Invite Me</span>
-          <p className="max-w-[36ch] text-label text-text-muted">Private wedding invitations, one link for every family.</p>
-        </div>
-        <nav aria-label="Footer" className="grid content-start gap-2 text-label">
-          <p className="font-semibold">Product</p>
-          <a className="text-text-muted hover:text-text" href="#guests">Guest page</a>
-          <a className="text-text-muted hover:text-text" href="#manage">Guest list</a>
+    <footer className="bg-betel">
+      <AuthorNote className={cn(WRAP, "py-16 md:py-24")} />
+      <div className={cn(WRAP, "flex flex-wrap items-center justify-between gap-x-8 gap-y-4 border-t border-border py-8 text-label")}>
+        <span className="font-ceremony text-heading">Invite Me</span>
+        <nav aria-label="Footer" className="flex flex-wrap gap-x-6">
+          <a className="inline-flex min-h-11 items-center" href="#manage">Guest list</a>
+          <a className="inline-flex min-h-11 items-center" href="https://github.com/Tenuka22/invite-me" target="_blank" rel="noreferrer">
+            Source code
+          </a>
         </nav>
-      </div>
-      <div className={`${WRAP} flex flex-wrap items-center gap-x-3 gap-y-2 border-t border-border py-6 text-label text-text-muted`}>
-        <span>Built by Tenu22</span>
-        <span aria-hidden>·</span>
-        <a className="rounded-sm text-text underline underline-offset-4" href="https://github.com/Tenuka22/invite-me" target="_blank" rel="noreferrer">
-          Source code
-        </a>
-        <span aria-hidden>·</span>
-        <span>Photographs and video: Wikimedia Commons, public domain</span>
       </div>
     </footer>
   );

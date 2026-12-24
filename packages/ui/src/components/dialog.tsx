@@ -51,8 +51,8 @@ export function DialogContent({
       <BaseDialog.Popup className={cn(POPUP, className)} style={{ ["--dialog-w" as string]: WIDTH[size] }} finalFocus={finalFocus}>
         <div className={cn("flex items-start justify-between gap-4 px-5 pt-5 md:px-6", hideTitle && "sr-only")}>
           <div className="min-w-0">
-            <BaseDialog.Title className="text-title font-semibold">{title}</BaseDialog.Title>
-            {description ? <BaseDialog.Description className="mt-1 text-text-muted">{description}</BaseDialog.Description> : null}
+            <BaseDialog.Title className="pr-10 font-ceremony text-display leading-none tracking-[-0.02em]">{title}</BaseDialog.Title>
+            {description ? <BaseDialog.Description className="mt-2 text-text-muted">{description}</BaseDialog.Description> : null}
           </div>
         </div>
         <BaseDialog.Close render={<Button variant="ghost" size="icon" aria-label="Close" className="absolute right-3 top-3" />}>
@@ -90,8 +90,8 @@ export function AlertDialogContent({
     <BaseAlertDialog.Portal>
       <BaseAlertDialog.Backdrop className={BACKDROP} />
       <BaseAlertDialog.Popup className={cn(POPUP, "md:[--dialog-w:28rem]")}>
-        <div className="grid gap-1 px-5 pt-5 md:px-6">
-          <BaseAlertDialog.Title className="text-title font-semibold">{title}</BaseAlertDialog.Title>
+        <div className="grid gap-2 px-5 pt-5 md:px-6">
+          <BaseAlertDialog.Title className="font-ceremony text-display leading-none tracking-[-0.02em]">{title}</BaseAlertDialog.Title>
           <BaseAlertDialog.Description className="text-text-muted">{description}</BaseAlertDialog.Description>
         </div>
         <div className="flex flex-wrap items-center justify-end gap-2 px-5 pb-[max(1rem,env(safe-area-inset-bottom))] pt-5 md:px-6 md:pb-5">

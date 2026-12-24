@@ -1,0 +1,97 @@
+/* The painted wall for each paper colour. --wall: ground; --band: behind the rosettes; --vine: scrolls;
+   --gilt: edges and rosettes; --lit: rosettes once the guest has said yes; --paper: inside the arch. */
+.pw-ivory {
+  --wall: #7a2331;
+  --band: #5e1723;
+  --vine: #c9974a;
+  --gilt: #dcb263;
+  --lit: #ffe9ae;
+  --paper: #fbf6e9;
+}
+.pw-rose {
+  --wall: #a14a58;
+  --band: #84323f;
+  --vine: #e6b98f;
+  --gilt: #f0cda0;
+  --lit: #fff3d6;
+  --paper: #fdf1ef;
+}
+.pw-midnight {
+  --wall: #1f2a52;
+  --band: #0e1428;
+  --vine: #a98b4c;
+  --gilt: #d6b05a;
+  --lit: #fff0c2;
+  --paper: #141b33;
+}
+.pw-emerald {
+  --wall: #18463a;
+  --band: #0a201a;
+  --vine: #a98f4e;
+  --gilt: #d6b05a;
+  --lit: #fff0c2;
+  --paper: #0f2b23;
+}
+
+.pw {
+  display: block;
+  overflow: visible;
+}
+.pw-ground {
+  fill: var(--wall);
+}
+.pw-door {
+  fill: var(--band);
+}
+.pw-stem {
+  fill: none;
+  stroke: var(--vine);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+}
+.pw-leaf {
+  fill: var(--vine);
+}
+.pw-edge {
+  fill: none;
+  stroke: var(--gilt);
+}
+/* Light falls from the top left: every raised shape has a pale edge there and a dark one below. */
+.pw-glint {
+  fill: none;
+  stroke: #fff3cf;
+  opacity: 0.55;
+}
+.pw-band {
+  fill: none;
+  stroke: var(--band);
+}
+.pw-paper {
+  fill: none;
+  stroke: var(--paper);
+}
+.pw-rosette {
+  fill: var(--gilt);
+  transition: fill 400ms ease-out calc(var(--d, 0) * 1100ms);
+}
+.is-lit .pw-rosette {
+  fill: var(--lit);
+}
+.pw-shade {
+  fill: none;
+  stroke: #160606;
+}
+.pw-cast {
+  fill: #160606;
+  opacity: 0.4;
+}
+.pw-petal {
+  fill: var(--wall);
+  stroke: var(--gilt);
+  stroke-width: 1.2;
+}
+.pw-petal-back {
+  fill: var(--band);
+  stroke: var(--gilt);
+  stroke-width: 0.8;
+}

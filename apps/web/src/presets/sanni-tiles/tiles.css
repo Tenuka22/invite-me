@@ -1,268 +1,522 @@
-/* Sanni Tiles: a printed card of flat-colour tiles on a dark table. Heavy capitals, plain sentences, one left edge, lots of air. */
+/* Sanni Tiles: the front wall of the couple's house. Their names are raised letters on a plain glazed wall,
+   the date is the number plate screwed to the patterned tiles below. Light comes from the top left throughout;
+   the tiles, moulding and plate in glaze/ were baked with that same light, so every shadow here falls down and right.
+   Back to front: mortar, tiles, rope moulding, letters, plate. --u is one unit of a 390-wide card, --m one tile. */
 
+.st,
+.st-poster {
+  --wall: #0c6b71;
+  --wall-img: url("./glaze/wall-teal.webp");
+  --tiles-img: url("./glaze/tiles-teal.webp");
+  --rope-img: url("./glaze/rope-teal.webp");
+  --shade: 3 32 38;
+  --mortar: #d5cdb2;
+  --bed: #8a7c5f;
+  --cream: #fff4da;
+  --cream-side: #cdb585;
+  --cream-under: #8f7a4e;
+  --amp: #ffbe3d;
+  --number: #c5341c;
+  --number-side: #7d1c0e;
+  --plate-ink: #16303f;
+  --plate-soft: #40545c;
+  /* the floating bar's height until the page has measured it */
+  --bar-first: calc(4.75rem + env(safe-area-inset-bottom));
+  --u: min(100cqw / 390, 100cqh / var(--need, 676));
+  --m: calc(100cqw / 6);
+}
+/* No buttons to leave room for, so the same words fit a shorter card. */
+.is-lite .st {
+  --bar-first: 0px;
+  --need: 600;
+  --need-wide: 245;
+}
+.st-poster {
+  --u: calc(100cqw / 390);
+}
+.st[data-palette="clay"],
+.st-poster[data-palette="clay"] {
+  --wall: #a5412a;
+  --wall-img: url("./glaze/wall-clay.webp");
+  --tiles-img: url("./glaze/tiles-clay.webp");
+  --rope-img: url("./glaze/rope-clay.webp");
+  --shade: 46 10 8;
+  --mortar: #dccbaf;
+  --bed: #8a6a50;
+  --number: #9f1f3d;
+  --number-side: #5c0f22;
+  --plate-ink: #3a1220;
+  --plate-soft: #64434a;
+}
+
+.stage-art > .st {
+  animation: none;
+}
 .st {
-  --st-back: #16282b;
-  --st-paper: #dcd8c0;
-  --st-tile: #86a9ab;
-  --st-ink: #1f3033;
-  --st-soft: #46585a;
-  --st-outline: #2a2420;
-  --u: min(1.4cqh, 3cqw);
-  --bar: calc(6rem + env(safe-area-inset-bottom));
   position: absolute;
   inset: 0;
+  display: flex;
+  flex-direction: column;
   overflow: hidden;
-  background: var(--st-back);
-  font-family: "Hanken Grotesk", "Inter Variable", ui-sans-serif, system-ui, sans-serif;
-}
-.st[data-palette="clay"] {
-  --st-back: #2e1a15;
-  --st-paper: #ead9c3;
-  --st-tile: #cf8a70;
-  --st-ink: #3a1f17;
-  --st-soft: #6b4638;
-}
-
-.st-card {
-  position: absolute;
-  inset: calc(var(--u) * 1.6) calc(var(--u) * 1.6) var(--bar);
-  display: grid;
-  grid-template-rows: auto auto auto;
-  gap: calc(var(--u) * 2.2);
-  padding: calc(var(--u) * 3);
-  padding-bottom: calc(var(--u) * 3 + var(--bar-h, 0px));
-  overflow: hidden;
-  color: var(--st-ink);
-  background: var(--st-paper);
-  border-radius: calc(var(--u) * 2.2);
-  box-shadow: 0 calc(var(--u) * 1.4) calc(var(--u) * 3) calc(var(--u) * -1) rgb(0 0 0 / 0.55);
   isolation: isolate;
-}
-/* Scroll mode: the card grows with its text; the stage pads the bottom by the bar instead. */
-.stage[data-scroll] .st-card {
-  position: relative;
-  inset: auto;
-  padding-bottom: calc(var(--u) * 3);
-}
-/* Paper grain: one small tile, no filters. */
-.st-card::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  opacity: 0.45;
-  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.35  0 0 0 0 0.3  0 0 0 0 0.25  0 0 0 0.5 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  font-family: "Hanken Grotesk", ui-sans-serif, system-ui, sans-serif;
+  line-height: 1.35;
+  background: var(--wall);
 }
 
-.st-head {
+/* ---- Tiles ---- */
+.st-tiles {
   display: grid;
-  gap: calc(var(--u) * 0.9);
-  justify-items: start;
-  align-content: start;
-  text-align: left;
+  grid-template-columns: repeat(6, 1fr);
+  grid-auto-rows: var(--m);
+  background: var(--mortar);
+}
+.st-tile {
+  position: relative;
+  margin: calc(var(--u) * 0.9);
+  border-radius: calc(var(--u) * 2.5);
+  /* the hole a tile leaves while it turns: mortar combed with a notched trowel */
+  background: repeating-linear-gradient(96deg, rgb(255 244 214 / 0.28) 0 6%, rgb(var(--shade) / 0.3) 11%, transparent 15% 16%) var(--bed);
+  box-shadow: inset calc(var(--u) * 2) calc(var(--u) * 3) calc(var(--u) * 5) rgb(var(--shade) / 0.75);
+  transform: rotate(var(--tilt));
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 160ms ease-out;
+}
+.st-tile:active {
+  transform: rotate(var(--tilt)) scale(0.93);
+}
+.st-pattern,
+.st-face {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  backface-visibility: hidden;
+  /* clay edge, contact shadow, soft shadow */
+  box-shadow:
+    calc(var(--u) * 0.5) calc(var(--u) * 0.9) 0 rgb(var(--shade) / 0.85),
+    calc(var(--u) * 1.2) calc(var(--u) * 2) calc(var(--u) * 2) rgb(var(--shade) / 0.5);
+}
+.st-pattern {
+  background:
+    linear-gradient(118deg, transparent calc(var(--sheen) - 34%), rgb(255 255 255 / 0.16) var(--sheen), transparent calc(var(--sheen) + 9%)),
+    var(--tiles-img) var(--pattern) / 400% 300%;
+}
+.st-face {
+  background: url("./glaze/faces.webp") var(--face) / 400% 200%;
+}
+
+/* ---- Turning over ---- */
+.stage:not(.is-lite) .st-pattern,
+.stage:not(.is-lite) .st-face {
+  --lens: perspective(calc(var(--m) * 5));
+  transition:
+    transform 560ms cubic-bezier(0.3, 1.25, 0.45, 1) var(--wait, 0ms),
+    opacity 0s var(--wait, 0ms);
+}
+.stage:not(.is-lite) .st-tile[data-turned] .st-pattern {
+  transform: var(--lens) rotateY(180deg);
+}
+.stage:not(.is-lite) .st-tile:not([data-turned]) .st-face {
+  transform: var(--lens) rotateY(-180deg);
+  opacity: 0;
+  transition-delay: var(--wait, 0ms), calc(var(--wait, 0ms) + 560ms);
+}
+/* The opening: every face looks out, then the wall turns to its patterns from the top left corner. */
+.stage:not(.is-lite) .st-tile:not([data-stays]) .st-pattern {
+  animation: st-pattern-in 720ms calc(450ms + var(--wave) * 75ms) linear backwards;
+}
+.stage:not(.is-lite) .st-tile:not([data-stays]) .st-face {
+  animation: st-face-out 720ms calc(450ms + var(--wave) * 75ms) linear backwards;
+}
+@keyframes st-pattern-in {
+  from {
+    transform: var(--lens) rotateY(-180deg);
+    animation-timing-function: cubic-bezier(0.5, 0, 0.8, 0.5);
+  }
+  50% {
+    transform: var(--lens) translateZ(calc(var(--m) * 0.5)) rotateY(-90deg);
+    animation-timing-function: cubic-bezier(0.15, 0.45, 0.3, 1.25);
+  }
+  to {
+    transform: var(--lens) rotateY(0deg);
+  }
+}
+@keyframes st-face-out {
+  from {
+    opacity: 1;
+    transform: var(--lens) rotateY(0deg);
+    animation-timing-function: cubic-bezier(0.5, 0, 0.8, 0.5);
+  }
+  50% {
+    transform: var(--lens) translateZ(calc(var(--m) * 0.5)) rotateY(90deg);
+    animation-timing-function: cubic-bezier(0.15, 0.45, 0.3, 1.25);
+  }
+  to {
+    opacity: 1;
+    transform: var(--lens) rotateY(180deg);
+  }
+}
+/* One loose tile rocks now and then until somebody taps the wall. */
+.stage:not(.is-lite) .st-tile[data-peek] .st-pattern {
+  animation:
+    st-pattern-in 720ms calc(450ms + var(--wave) * 75ms) linear backwards,
+    st-rock 9s 1s ease-in-out infinite;
+}
+@keyframes st-rock {
+  0%,
+  88%,
+  100% {
+    transform: none;
+  }
+  92% {
+    transform: var(--lens) rotateY(-46deg);
+  }
+  96% {
+    transform: var(--lens) rotateY(12deg);
+  }
+}
+/* Yes: the whole wall turns its faces out, one after another. */
+.st-tiles.is-waving .st-tile {
+  --wait: calc(200ms + var(--wave) * 70ms);
+}
+
+/* ---- Rope moulding: stands proud of both walls ---- */
+.st-rope {
+  position: relative;
+  z-index: 2;
+  flex: none;
+  height: calc(var(--u) * 14);
+  background: var(--rope-img) 0 0 / auto 100% repeat-x;
+  box-shadow:
+    0 calc(var(--u) * 1.5) calc(var(--u) * 1) rgb(var(--shade) / 0.8),
+    0 calc(var(--u) * 5) calc(var(--u) * 6) rgb(var(--shade) / 0.5),
+    0 calc(var(--u) * 12) calc(var(--u) * 16) rgb(var(--shade) / 0.28);
+}
+
+/* ---- The plain wall and the names ---- */
+.st-frieze {
+  flex: none;
+  height: var(--m);
+  overflow: hidden;
+}
+.st-head {
+  position: relative;
+  z-index: 1;
+  flex: 1 0 auto;
+  display: grid;
+  align-items: center;
+  padding: calc(var(--u) * 18) calc(var(--u) * 24) calc(var(--u) * 36);
+  color: var(--cream);
+  background: var(--wall-img) 0 0 / calc(var(--m) * 3);
+}
+.st-say,
+.st-plate-words {
+  --small: max(calc(var(--t-floor, 0px) / var(--fit, 1)), calc(var(--u) * 15));
+  --body: max(calc(var(--b-floor, 0px) / var(--fit, 1)), calc(var(--u) * 17));
   zoom: var(--fit, 1);
 }
-.st-hello {
-  font-size: max(calc(var(--b-floor, 0px) / var(--fit, 1)), calc(var(--u) * 1.7));
+.st-say {
+  display: grid;
+  gap: calc(var(--u) * 12);
   font-weight: 600;
-  color: var(--st-soft);
+  /* flat print fired under the glaze: just enough shade to lift it off a seam */
+  text-shadow: 0 calc(var(--u) * 1) calc(var(--u) * 1.5) rgb(var(--shade) / 0.65);
+}
+.st p {
+  overflow-wrap: anywhere;
+}
+.st-hello {
+  font-size: var(--body);
 }
 .st-names {
   display: grid;
-  gap: calc(var(--u) * 0.2);
+  gap: 0.02em;
+  font-family: "Gemunu Libre", "Hanken Grotesk", sans-serif;
+  /* the names never drop to the size of the lines around them */
+  --least: calc(var(--b-floor, 0px) * 1.35 / var(--fit, 1));
+  font-size: max(var(--least), min(calc(var(--u) * 78), calc(100cqw * 1.54 / var(--len, 9))));
   font-weight: 800;
-  font-size: min(calc(var(--u) * 5), calc(76cqw / var(--len, 8) * 1.25));
-  line-height: 1;
+  line-height: 0.9;
+  /* small letters stand further apart, or their sides run into the next face */
+  letter-spacing: clamp(0.005em, calc((var(--len, 9) - 11) * 0.0025em), 0.03em);
+  overflow-wrap: anywhere;
   text-transform: uppercase;
+}
+/* Letters cut from thick glazed clay: a lit top edge, a side, an underside, then the shadow they throw. */
+.st-names,
+.st-poster-names {
+  color: var(--cream);
+  text-shadow:
+    -0.008em -0.012em 0 #fff,
+    0.0065em 0.0087em 0 var(--cream-side),
+    0.0130em 0.0174em 0 var(--cream-side),
+    0.0195em 0.0261em 0 var(--cream-side),
+    0.0260em 0.0348em 0 var(--cream-side),
+    0.0325em 0.0435em 0 var(--cream-side),
+    0.0390em 0.0522em 0 var(--cream-under),
+    0.0455em 0.0609em 0 var(--cream-under),
+    0.06em 0.09em 0.03em rgb(var(--shade) / 0.9),
+    0.11em 0.17em 0.1em rgb(var(--shade) / 0.6),
+    0.2em 0.32em 0.3em rgb(var(--shade) / 0.4);
+}
+.st-names span {
+  display: block;
+  animation: st-press 460ms 80ms cubic-bezier(0.2, 0.9, 0.3, 1) backwards;
+}
+.st-names span + span {
+  animation-delay: 220ms;
+}
+@keyframes st-press {
+  from {
+    opacity: 0;
+    transform: translate(-0.04em, -0.08em) scale(1.06);
+  }
+}
+.st-names i {
+  font-style: normal;
+  color: var(--amp);
+}
+.st-ask {
+  display: grid;
+  gap: calc(var(--u) * 3);
+  font-size: var(--small);
+  text-wrap: pretty;
 }
 .st-hosts {
-  font-size: max(calc(var(--t-floor, 0px) / var(--fit, 1)), calc(var(--u) * 1.5));
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--st-soft);
-}
-.st-sub {
-  max-width: 36ch;
-  font-size: max(calc(var(--t-floor, 0px) / var(--fit, 1)), calc(var(--u) * 1.6));
-  line-height: 1.5;
-  color: var(--st-soft);
-  text-transform: lowercase;
-}
-.st-sub::first-letter {
-  text-transform: uppercase;
+  font-size: var(--body);
 }
 
-/* Twelve tiles, four across in portrait, three across in landscape, with room between them. */
-.st-grid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  grid-template-rows: repeat(3, auto);
-  gap: calc(var(--u) * 1);
-  align-self: start;
-  zoom: var(--fit, 1);
+/* ---- The number plate ---- */
+.st-lower {
+  position: relative;
+  flex: 1 0 auto;
+  padding: 0 calc(var(--m) + var(--u) * 8) calc(var(--bar-h, var(--bar-first)) + var(--u) * 16) calc(var(--u) * 16);
 }
-.st-tile {
-  display: grid;
-  place-items: center;
-  min-width: 0;
-  min-height: 0;
-  aspect-ratio: 1;
+.st-lower > .st-tiles {
+  position: absolute;
+  inset: 0;
   overflow: hidden;
-  padding: 12%;
-  background: var(--st-tile);
-  border-radius: calc(var(--u) * 0.5);
 }
-.st-tile svg {
-  width: 100%;
-  height: 100%;
+.st-plate {
+  --c: calc(var(--u) * 36);
+  position: relative;
+  z-index: 3;
+  margin-top: calc(var(--u) * -22);
+  padding: calc(var(--u) * 24) calc(var(--u) * 24) calc(var(--u) * 18);
+  color: var(--plate-ink);
+  border-radius: calc(var(--u) * 6);
+  background:
+    url("./glaze/plate-tl.webp") 0 0 / var(--c) var(--c) no-repeat,
+    url("./glaze/plate-tr.webp") 100% 0 / var(--c) var(--c) no-repeat,
+    url("./glaze/plate-bl.webp") 0 100% / var(--c) var(--c) no-repeat,
+    url("./glaze/plate-br.webp") 100% 100% / var(--c) var(--c) no-repeat,
+    url("./glaze/plate-t.webp") 0 0 / auto var(--c) repeat-x,
+    url("./glaze/plate-b.webp") 0 100% / auto var(--c) repeat-x,
+    url("./glaze/plate-l.webp") 0 0 / var(--c) auto repeat-y,
+    url("./glaze/plate-r.webp") 100% 0 / var(--c) auto repeat-y,
+    #fff7e3;
+  box-shadow:
+    calc(var(--u) * 0.7) calc(var(--u) * 1.4) 0 #d8c59b,
+    calc(var(--u) * 1.4) calc(var(--u) * 2.8) 0 #a8925f,
+    calc(var(--u) * 2.2) calc(var(--u) * 4.5) calc(var(--u) * 2.5) rgb(var(--shade) / 0.75),
+    calc(var(--u) * 6) calc(var(--u) * 11) calc(var(--u) * 12) rgb(var(--shade) / 0.5),
+    calc(var(--u) * 13) calc(var(--u) * 24) calc(var(--u) * 30) rgb(var(--shade) / 0.42);
 }
-
-.st-credits {
+.st-plate-words {
   display: grid;
-  gap: calc(var(--u) * 0.5);
-  padding-top: calc(var(--u) * 1.6);
-  border-top: 2px solid var(--st-ink);
-  font-size: max(calc(var(--t-floor, 0px) / var(--fit, 1)), calc(var(--u) * 1.7));
-  zoom: var(--fit, 1);
+  gap: calc(var(--u) * 3);
+  font-size: var(--body);
 }
 .st-day {
   display: flex;
   align-items: center;
-  gap: calc(var(--u) * 1.2);
-  line-height: 1.1;
+  gap: calc(var(--u) * 13);
+  margin-bottom: calc(var(--u) * 3);
+  font-family: "Gemunu Libre", "Hanken Grotesk", sans-serif;
+  font-weight: 800;
+  text-transform: uppercase;
 }
 .st-day b {
-  font-size: calc(var(--u) * 5.2);
+  font-size: max(calc(var(--b-floor, 0px) * 2.6 / var(--fit, 1)), calc(var(--u) * 78));
   font-weight: 800;
-  line-height: 0.9;
+  line-height: 0.76;
+}
+.st-day b,
+.st-poster-day {
+  color: var(--number);
+  text-shadow:
+    -0.01em -0.014em 0 #fff,
+    0.0065em 0.0087em 0 var(--number-side),
+    0.0130em 0.0174em 0 var(--number-side),
+    0.0195em 0.0261em 0 var(--number-side),
+    0.0260em 0.0348em 0 var(--number-side),
+    0.045em 0.07em 0.03em rgb(70 40 10 / 0.5),
+    0.09em 0.14em 0.09em rgb(70 40 10 / 0.28);
 }
 .st-day span {
-  font-size: max(calc(var(--t-floor, 0px) / var(--fit, 1)), calc(var(--u) * 2));
-  font-weight: 800;
-  text-transform: uppercase;
+  font-size: max(calc(var(--b-floor, 0px) * 1.1 / var(--fit, 1)), calc(var(--u) * 27));
+  line-height: 0.98;
 }
-.st-line {
-  color: var(--st-soft);
+.st-time,
+.st-place b {
+  font-weight: 700;
+}
+.st-place span,
+.st-event {
+  display: block;
+  font-size: var(--small);
+  color: var(--plate-soft);
+}
+.st .invited {
+  margin-top: calc(var(--u) * 4);
+  padding-top: calc(var(--u) * 7);
+  border-top: 1.5px solid color-mix(in srgb, var(--plate-ink) 22%, transparent);
+}
+.st .invited-label {
+  letter-spacing: 0;
+  text-transform: none;
+}
+.st .invited-label,
+.st .invited-detail {
+  font-size: var(--small);
+  color: var(--plate-soft);
+  opacity: 1;
 }
 
-/* Landscape: words on the left, tiles on the right. */
+.st[data-age="elder"] .st-ask,
+.st[data-age="elder"] .st-plate-words {
+  --small: max(calc(var(--t-floor, 0px) * 1.15 / var(--fit, 1)), calc(var(--u) * 17));
+  --body: max(calc(var(--b-floor, 0px) * 1.15 / var(--fit, 1)), calc(var(--u) * 19));
+}
+
+/* ---- Tall screens have room for a whole rosette on top ---- */
+@container stage (max-aspect-ratio: 39/70) {
+  .st-frieze {
+    height: calc(var(--m) * 2);
+  }
+}
+
+/* ---- Landscape: names on the left, the patterned wall and its plate on the right ---- */
 @container stage (min-aspect-ratio: 5/4) {
   .st {
-    --u: min(1.9cqh, 1.1cqw);
+    --u: min(100cqh / var(--need-wide, 312), 100cqw / 800);
+    --m: calc(54cqw / 6);
+    display: grid;
+    grid-template-columns: 46cqw 1fr;
   }
-  .st-card {
-    --gw: calc((100cqh - var(--bar) - var(--u) * 1.6 - var(--u) * 6) * 0.75);
-    inset: calc(var(--u) * 1.6) 0 var(--bar);
-    margin-inline: auto;
-    width: min(calc(100% - var(--u) * 3.2), calc((100cqh - var(--bar) - var(--u) * 1.6) * 1.6));
-    grid-template-columns: minmax(0, 1fr) var(--gw);
-    grid-template-rows: minmax(0, 1fr) auto;
-    grid-template-areas:
-      "head grid"
-      "credits grid";
-    column-gap: calc(var(--u) * 5);
-    padding: calc(var(--u) * 3.4);
+  .st-frieze,
+  .st-rope {
+    display: none;
   }
   .st-head {
-    grid-area: head;
-    align-self: end;
+    padding: calc(var(--u) * 20) calc(var(--u) * 26) calc(var(--bar-h, var(--bar-first)) + var(--u) * 10);
   }
-  .st-credits {
-    grid-area: credits;
-  }
-  .st-grid {
-    grid-area: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    grid-template-rows: repeat(4, minmax(0, 1fr));
-    align-self: stretch;
-    gap: calc(var(--u) * 1.1);
-  }
-  .st-tile {
-    aspect-ratio: auto;
+  /* a plain half-round moulding stands between the two walls */
+  .st-head::after {
+    content: "";
+    position: absolute;
+    inset: 0 calc(var(--u) * -9) 0 auto;
+    width: calc(var(--u) * 9);
+    background: linear-gradient(to right, #a8700f, #f6b52e 18%, #fff0bd 30%, #f3ab22 46%, #b97408 78%, #6e4204);
+    box-shadow:
+      calc(var(--u) * 2) 0 calc(var(--u) * 2) rgb(var(--shade) / 0.8),
+      calc(var(--u) * 6) 0 calc(var(--u) * 9) rgb(var(--shade) / 0.5),
+      calc(var(--u) * 14) 0 calc(var(--u) * 18) rgb(var(--shade) / 0.3);
   }
   .st-names {
-    font-size: min(calc(var(--u) * 5.8), calc(30cqw / var(--len, 8) * 1.25));
+    font-size: max(var(--least), min(calc(var(--u) * 70), calc(46cqw * 1.5 / var(--len, 9))));
+  }
+  .st-lower {
+    display: grid;
+    align-items: start;
+    padding: calc(var(--u) * 22) calc(var(--m) + var(--u) * 6) calc(var(--bar-h, var(--bar-first)) + var(--u) * 14) calc(var(--m) * 0.75);
+  }
+  .st-plate {
+    margin-top: 0;
   }
 }
 
-.st[data-age="elder"] {
-  --u: min(1.55cqh, 3.3cqw);
+/* ---- The buttons are glazed too ---- */
+.stage[class*="tone-sanni-"] .stage-cta {
+  border: 0;
+  background: linear-gradient(to bottom, color-mix(in srgb, var(--st-accent) 88%, #fff), var(--st-accent) 34%, color-mix(in srgb, var(--st-accent) 90%, #000));
+  text-shadow: 0 1px 1px rgb(0 0 0 / 0.35);
+}
+.stage[class*="tone-sanni-"] .stage-more {
+  border: 0;
+  background: linear-gradient(to bottom, #fffaf0, var(--st-bg) 40%, color-mix(in srgb, var(--st-bg) 88%, #5a4310));
+}
+.stage[class*="tone-sanni-"] .stage-cta,
+.stage[class*="tone-sanni-"] .stage-more {
+  box-shadow:
+    inset 0 2px 1px rgb(255 255 255 / 0.5),
+    inset 0 -3px 3px rgb(0 0 0 / 0.22),
+    1px 3px 2px rgb(20 10 5 / 0.6),
+    5px 10px 14px rgb(20 10 5 / 0.45);
+  transition: transform 140ms ease-out;
+}
+.stage[class*="tone-sanni-"] .stage-cta:active,
+.stage[class*="tone-sanni-"] .stage-more:active {
+  transform: translateY(2px) scale(0.985);
+}
+/* Short screens have no room for the one-line hint above the button; the invitation comes first. */
+@media (max-height: 42rem) {
+  .stage[class*="tone-sanni-"] .stage-bar > .tour {
+    display: none;
+  }
 }
 
-/* Thumbnail: the same card shrunk into the list. */
-.st-thumb {
-  --u: 2.2cqw;
-  position: relative;
-  inset: auto;
+/* ---- Poster: the same wall, small. The host is an inline-size container, so sizes are in cqw. ---- */
+.st-poster {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  color: var(--cream);
+  background: var(--wall);
 }
-.st-thumb .st-card {
-  inset: 6%;
-  width: auto;
-  margin: 0;
-  padding: 8%;
-  border-radius: 4cqw;
-  grid-template-columns: none;
-  grid-template-areas: none;
-  grid-template-rows: auto minmax(0, 1fr);
+.st-poster .st-frieze {
+  height: calc(var(--m) * 2);
 }
-.st-thumb-names {
-  font-size: clamp(12px, 8.5cqw, 30px);
+.st-poster .st-head {
+  flex: 1;
+  padding: 3cqw 6cqw 7cqw;
+}
+.st-poster .st-tile {
+  cursor: inherit;
+}
+.st-poster-names {
+  font-family: "Gemunu Libre", "Hanken Grotesk", sans-serif;
   font-weight: 800;
-  line-height: 1;
+  line-height: 0.92;
   text-transform: uppercase;
 }
-.st-thumb .st-grid {
-  grid-area: auto;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  grid-template-rows: repeat(3, minmax(0, 1fr));
-  gap: 2cqw;
-  align-self: end;
+.st-poster .st-lower {
+  flex: none;
+  padding: 0 calc(var(--m) * 1.12) calc(var(--m) * 0.75) 5cqw;
 }
-.st-thumb .st-tile {
-  aspect-ratio: 1;
-  padding: 8%;
-  border-radius: 1cqw;
+.st-poster .st-plate {
+  --c: 10cqw;
+  margin-top: -5cqw;
+  padding: 6.5cqw 4cqw 6cqw 8cqw;
+  border-radius: 2cqw;
 }
-
-/* Previews and print have no floating buttons, so do not reserve room for them. */
-.is-lite .st {
-  --bar: 0px;
-  background: var(--st-paper);
+.st-poster-date {
+  display: flex;
+  align-items: center;
+  gap: 3cqw;
+  font-family: "Gemunu Libre", "Hanken Grotesk", sans-serif;
+  font-weight: 800;
+  line-height: 0.95;
+  text-transform: uppercase;
+  color: var(--plate-ink);
 }
-/* Previews and print are the paper alone: no dark table around it. */
-.is-lite .st-card {
-  inset: 0;
-  border-radius: 0;
-  box-shadow: none;
+.st-poster-day {
+  font-size: 30cqw;
+  line-height: 0.8;
 }
-
-/* Desktop and tablet landscape read small at the phone-first scale. */
-@container stage (min-aspect-ratio: 5/4) {
-  .st {
-    --u: min(1.9cqh, 1.3cqw);
-  }
-}
-
-/* Boxed on desktop (see stage.css): the box is already the card on a dark table, so the paper fills it. */
-@media (orientation: landscape) and (min-aspect-ratio: 5/4) and (min-height: 37.5rem) {
-  .stage:not(.is-lite) .st {
-    background: var(--st-paper);
-  }
-}
-
-/* Portrait: the tiles give way before the words do. On short screens the grid narrows with the
-   height, so the names keep their size instead of the fit shrinking everything. */
-@container stage (max-aspect-ratio: 5/4) {
-  .st-grid {
-    width: min(100%, 52cqh);
-  }
-}
-@media (orientation: landscape) and (min-aspect-ratio: 5/4) and (min-height: 37.5rem) {
-  .stage:not(.is-lite) .st-card {
-    inset: 0 0 var(--bar);
-    border-radius: 0;
-    box-shadow: none;
-  }
+.st-poster-date > span:last-child {
+  font-size: max(12px, 11.5cqw);
 }

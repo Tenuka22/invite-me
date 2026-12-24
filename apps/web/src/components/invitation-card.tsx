@@ -3,6 +3,7 @@ import { cardDateParts, type PresetId } from "@invite-me/api/invites/card";
 import { cn } from "@invite-me/ui/lib/utils";
 import { useEffect, useRef, useState } from "react";
 
+import { InvitationThumb } from "@/components/invitation-thumb";
 import type { GuestPartyView } from "@/presets/types";
 
 /** Title the host sees for an invitation: the couple's names. */
@@ -24,12 +25,14 @@ const REFERENCE_WIDTH = 390;
 /** Width over height of the standard card: a tall phone screen. Print uses the paper's own ratio. */
 export const CARD_ASPECT = 9 / 16;
 
-/** Static tone behind each design until its artwork has booted, so the card never shows as a grey box. */
+/** Static tone behind each design until its artwork has booted. Standard cards show the design's poster on top of it. */
 const TONE: Record<PresetId, string> = {
   "traditional-golden-caller": "oklch(0.95 0.03 88)",
-  "beira-dusk": "oklch(0.8 0.08 50)",
+  "beira-dusk": "#1d3a4e",
   "ceylon-block-print": "oklch(0.93 0.025 75)",
-  "sanni-tiles": "oklch(0.78 0.07 190)",
+  "sanni-tiles": "#0c6b71",
+  "poppy-press": "oklch(0.85 0.025 65)",
+  "palace-doors": "oklch(0.4 0.12 15)",
 };
 
 /**
@@ -109,10 +112,12 @@ export function InvitationCard({
       ref={box}
       role="img"
       aria-label={label ?? `Invitation card for ${invitationTitle(card)}`}
-      className={cn("relative w-full overflow-hidden bg-sunken", className)}
+      className={cn("paper w-full overflow-hidden bg-sunken", className)}
       style={{ aspectRatio: String(aspect) }}
     >
-      <div aria-hidden className={cn("absolute inset-0 transition-opacity duration-(--duration-base)", ready ? "opacity-0" : "opacity-100")} style={{ background: TONE[card.preset] }} />
+      <div aria-hidden className={cn("absolute inset-0 transition-opacity duration-(--duration-base)", ready ? "opacity-0" : "opacity-100")} style={{ background: TONE[card.preset] }}>
+        {aspect === CARD_ASPECT ? <InvitationThumb card={card} className="w-full" /> : null}
+      </div>
       {near ? (
         <iframe
           ref={frame}

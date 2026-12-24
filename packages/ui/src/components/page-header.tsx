@@ -3,8 +3,8 @@ import type { ReactNode } from "react";
 
 /**
  * One title per page. `breadcrumbs` sits above it on desktop; `actions` sit on the right and wrap
- * under the title on narrow screens. The title is UI text (Yaldevi); pass `ceremony` when the title
- * is the couple's names, which are the invitation's own words.
+ * under the title on narrow screens. Pass `ceremony` when the title is
+ * the couple's names: it is set larger.
  */
 export function PageHeader({
   title,
@@ -22,11 +22,11 @@ export function PageHeader({
   className?: string;
 }) {
   return (
-    <header className={cn("mb-6 grid gap-2", className)}>
+    <header className={cn("mb-8 grid gap-2", className)}>
       {breadcrumbs}
       <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-3">
         <div className="min-w-0">
-          <h1 className={cn("font-ceremony text-balance leading-[0.98] tracking-[-0.03em]", ceremony ? "text-[2.5rem] md:text-[3.5rem]" : "text-[2rem] md:text-[2.75rem]")}>{title}</h1>
+          <h1 className={cn("font-ceremony text-balance tracking-[-0.025em]", ceremony ? "text-[clamp(2.5rem,7vw,5.5rem)] leading-[0.9]" : "text-[clamp(2.5rem,5vw,4rem)] leading-[0.9]")}>{title}</h1>
           {description ? <p className="mt-2 text-lead text-text-muted">{description}</p> : null}
         </div>
         {actions ? <div className="flex flex-wrap items-center gap-2">{actions}</div> : null}

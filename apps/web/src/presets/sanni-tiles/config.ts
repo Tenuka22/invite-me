@@ -7,7 +7,7 @@ export const LOOK_OPTIONS = [
   {
     key: "palette",
     label: "Colours",
-    hint: "Cream paper on teal tiles, or sand paper on clay tiles.",
+    hint: "The plain wall behind the names: deep teal, or red clay.",
     default: "teal",
     choices: [
       { value: "teal", label: "Teal tiles" },

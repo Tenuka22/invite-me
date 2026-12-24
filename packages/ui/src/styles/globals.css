@@ -1,22 +1,23 @@
 /*
- * invite-me design tokens: the single source. Direction "Garden" (see DESIGN.md).
+ * invite-me design tokens: the single source. Direction "The sheaf" (see DESIGN.md).
  *
- * White paper, forest-green ink, fresh mint panels and one ember-orange accent, after the PawSync
- * editorial look: heavy rounded grotesk headlines, black pill actions with a round arrow, small
- * outlined chips, soft grey cards and big rounded photographs. Tokens live on :root so every
- * route, portal and popup reads them. Guest pages are isolated by their own .stage tone class.
+ * Betel ink on pale chunam, young-leaf and betel colour fields, one areca-red action per screen.
+ * Headlines are Anek Latin, condensed and heavy; reading text is Manrope. A betel leaf is a seat.
+ * Tokens live on :root so every route, portal and popup reads them. Guest pages keep their own look:
+ * presets/stage.css pins the few tokens their sheets inherit.
  * Dark mode is the .dark class, which only the host shell sets.
  */
 @import "tailwindcss";
+/* Poppins is only for the guest sheets (presets/stage.css). */
 @import "@fontsource/poppins/400.css";
 @import "@fontsource/poppins/500.css";
 @import "@fontsource/poppins/600.css";
 @import "@fontsource/poppins/700.css";
 @import "@fontsource-variable/noto-sans";
 @import "@fontsource-variable/noto-sans-sinhala";
-@import "@fontsource-variable/bricolage-grotesque";
-@import "@fontsource/gloock";
 @import "@fontsource-variable/noto-sans-tamil";
+@import "@fontsource-variable/anek-latin/wdth.css";
+@import "@fontsource-variable/manrope";
 @source "../../../../apps/web/src/**/*.{ts,tsx}";
 @source "../**/*.{ts,tsx}";
 
@@ -26,54 +27,45 @@
 :root {
   color-scheme: light;
 
-  /* Ground and planes. Background is clean paper; surface a card on it; raised a popup over
-     it; sunken the soft grey of a feature card, table head or track. */
-  --background: #fbfbfb;
-  --surface: #ffffff;
-  --surface-raised: #ffffff;
-  --sunken: #f0f1ed;
+  /* Planes, lines, ink. Background is the page; surface a control or popup on it; sunken a track.
+     Border separates; border-strong outlines a control at rest. Primary is the ink used for selection. */
+  --background: #f4f8e9;
+  --surface: #fbfdf5;
+  --surface-raised: #fbfdf5;
+  --sunken: #e6eed3;
+  --border: #c4d0b0;
+  --border-strong: #557062;
+  --text: #12392a;
+  --text-muted: #40604f;
+  --text-placeholder: #4f6b5b;
+  --primary: #12392a;
+  --primary-hover: #1f5240;
+  --primary-soft: #dcedc9;
+  --primary-foreground: #f4f8e9;
+  --ceremony: #b92d1d;
+  --ceremony-text: #8f2417;
+  --ceremony-soft: #f7ddd6;
+  --success: #256b31;
+  --success-soft: #dcedc9;
+  --warning: #7a5200;
+  --warning-soft: #f8e6b8;
+  --danger: #a82617;
+  --danger-soft: #f7ddd6;
+  --focus-ring: #2e7d3a;
 
-  /* Lines. Border separates; border-strong outlines a control at rest (3:1 on every plane). */
-  --border: #e1e4dc;
-  --border-strong: #5d6b5d;
+  /* Colour fields and the leaf. Young and betel are full-bleed fields, areca is the main action,
+     turmeric is "maybe", and leaf green is only ever a yes. */
+  --young: #cfe08a;
+  --betel: #12392a;
+  --areca: #b92d1d;
+  --areca-hover: #9b2314;
+  --turmeric: #e3a21a;
+  --leaf-fill: #2e7d3a;
+  --leaf-fill-alt: #3b8a3e;
+  --leaf-edge: #cfe08a;
+  --leaf-dry: #8c7d5b;
 
-  /* Ink. Deep forest, never pure black; muted and placeholder pass 4.5:1 on every plane. */
-  --text: #071b09;
-  --text-muted: #3d4c3e;
-  --text-placeholder: #5b695c;
-
-  /* App UI accent: forest ink. Primary actions are black-green pills; mint marks the current place. */
-  --primary: #071b09;
-  --primary-hover: #1f3a22;
-  --primary-soft: #d9f8db;
-  --primary-foreground: #ffffff;
-
-  /* Ceremonial accent: ember orange. Only on things that belong to the invitation (thumbnail
-     frames, the send moment, the RSVP flourish). */
-  --ceremony: #d14b12;
-  --ceremony-text: #a63a0c;
-  --ceremony-soft: #ffe6d8;
-
-  /* Colour panels: flat fields for marketing bands, stat blocks and highlights. Never text colours
-     on white; forest ink sits on mint, mist, gold and leaf, light ink on ember and forest. */
-  --mint: #99ed9d;
-  --mist: #dcf8de;
-  --leaf: #52a45f;
-  --gold: #c79e43;
-  --ember: #c2410c;
-  --forest: #0b2a0e;
-  --stone: #b1afa7;
-
-  /* Status. Three hues, always paired with an icon and a word. */
-  --success: #1b6b2f;
-  --success-soft: #dcf5df;
-  --warning: #7a5a00;
-  --warning-soft: #f8ecc6;
-  --danger: #b42318;
-  --danger-soft: #fde4dd;
-
-  --focus-ring: #1f7a32;
-  --overlay: rgb(7 27 9 / 0.5);
+  --overlay: rgb(18 57 42 / 0.55);
   --shadow-tint: #000000;
 
   /* Layout. The shell owns every fixed bar and publishes its height. */
@@ -106,32 +98,31 @@
 }
 
 /* ---------------------------------------------------------------- colour roles: dark (hosts only) */
-/* Garden at night: near-black forest, mint ink. Panels keep their hue; text on them stays dark. */
 .dark {
   color-scheme: dark;
-  --background: #08150a;
-  --surface: #0e2210;
-  --surface-raised: #143018;
-  --sunken: #060f07;
-  --border: #234228;
-  --border-strong: #7fa383;
-  --text: #f1faf1;
-  --text-muted: #b9cfbb;
-  --text-placeholder: #93ad95;
-  --primary: #99ed9d;
-  --primary-hover: #b6f5b9;
-  --primary-soft: #1e4a25;
-  --primary-foreground: #071b09;
-  --ceremony: #f28a5b;
-  --ceremony-text: #ffb08c;
-  --ceremony-soft: #4a2418;
-  --success: #86e19f;
-  --success-soft: #1d3a2d;
-  --warning: #e9c46a;
-  --warning-soft: #3d3810;
-  --danger: #ff9a8a;
-  --danger-soft: #4a1c18;
-  --focus-ring: #99ed9d;
+  --background: #0b231a;
+  --surface: #12392a;
+  --surface-raised: #174534;
+  --sunken: #081b14;
+  --border: #2f5a47;
+  --border-strong: #8fb09d;
+  --text: #f4f8e9;
+  --text-muted: #bccfb8;
+  --text-placeholder: #9db5a0;
+  --primary: #cfe08a;
+  --primary-hover: #dfecab;
+  --primary-soft: #1f5240;
+  --primary-foreground: #12392a;
+  --ceremony: #f2a798;
+  --ceremony-text: #f2a798;
+  --ceremony-soft: #4a2018;
+  --success: #a9d67f;
+  --success-soft: #1f5240;
+  --warning: #f0c464;
+  --warning-soft: #463a12;
+  --danger: #ffa899;
+  --danger-soft: #4a2018;
+  --focus-ring: #cfe08a;
   --overlay: rgb(0 0 0 / 0.6);
   --shadow-tint: #000000;
 }
@@ -161,17 +152,12 @@
   --color-ceremony: var(--ceremony);
   --color-ceremony-text: var(--ceremony-text);
   --color-ceremony-soft: var(--ceremony-soft);
-  --color-mint: var(--mint);
-  --color-mist: var(--mist);
-  --color-leaf: var(--leaf);
-  --color-gold: var(--gold);
-  --color-ember: var(--ember);
-  --color-forest: var(--forest);
-  --color-stone: var(--stone);
+  --color-young: var(--young);
+  --color-betel: var(--betel);
+  --color-areca: var(--areca);
+  --color-areca-hover: var(--areca-hover);
   --color-white: #ffffff;
   --color-black: #000000;
-  --color-on-forest: #f1faf1;
-  --color-on-ember: #ffffff;
   --color-success: var(--success);
   --color-success-soft: var(--success-soft);
   --color-warning: var(--warning);
@@ -183,14 +169,13 @@
 }
 
 @theme {
-  /* Type. Noto Sans + Noto Sans Sinhala for UI, so "Nirmala" and "නිර්මලා" share one baseline.
-     Bricolage Grotesque is the display voice: heavy, rounded, tracked slightly tight. Tamil is in
-     the stack (Noto Sans Tamil) and downloads only when Tamil text appears. */
+  /* Type. Anek Latin (width axis 75-125) is the display voice, Manrope the reading voice. Noto Sans
+     Sinhala and Tamil sit in both stacks and download only when that script appears. */
   --font-*: initial;
-  --font-sans: "Poppins", "Noto Sans Variable", "Noto Sans Sinhala Variable", "Noto Sans Tamil Variable", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Bricolage Grotesque Variable", "Noto Sans Variable", "Noto Sans Sinhala Variable", "Noto Sans Tamil Variable", ui-sans-serif, system-ui, sans-serif;
-  --font-ceremony: "Bricolage Grotesque Variable", "Noto Sans Variable", "Noto Sans Sinhala Variable", "Noto Sans Tamil Variable", ui-sans-serif, system-ui, sans-serif;
-  --font-label: "Poppins", "Noto Sans Variable", "Noto Sans Sinhala Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Manrope Variable", "Noto Sans Variable", "Noto Sans Sinhala Variable", "Noto Sans Tamil Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-label: "Manrope Variable", "Noto Sans Variable", "Noto Sans Sinhala Variable", "Noto Sans Tamil Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Anek Latin Variable", "Noto Sans Variable", "Noto Sans Sinhala Variable", "Noto Sans Tamil Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-ceremony: "Anek Latin Variable", "Noto Sans Variable", "Noto Sans Sinhala Variable", "Noto Sans Tamil Variable", ui-sans-serif, system-ui, sans-serif;
 
   /* Fixed rem scale, ratio ~1.2. Nothing ships below caption (12px). */
   --text-*: initial;
@@ -218,21 +203,21 @@
   --font-weight-bold: 700;
   --font-weight-extrabold: 800;
 
-  /* One radius scale. sm: badges, kbd, bar tracks. md: inputs, rows, menu items. lg: cards, tables,
-     menus, popovers. xl: dialogs, sheets and big panels. full: pills (buttons, chips, nav, avatars). */
+  /* Small corners, so the leaf stays the only soft shape. sm: kbd, segments. md: buttons, inputs, rows.
+     lg: menus, popovers. xl: dialogs, sheets. full: the nav pill, avatars, switches. */
   --radius-*: initial;
-  --radius-sm: 0.625rem;
-  --radius-md: 0.875rem;
-  --radius-lg: 1.5rem;
-  --radius-xl: 2rem;
+  --radius-sm: 0.25rem;
+  --radius-md: 0.375rem;
+  --radius-lg: 0.625rem;
+  --radius-xl: 0.875rem;
 
-  /* Elevation: flat by default (borders and grey cards separate). Overlay lifts menus, popovers,
+  /* Elevation: the app is flat; only invitation cards have depth (see .paper). Overlay lifts menus, popovers,
      toasts, the nav and the command palette; sheet lifts bottom sheets. */
   --shadow-*: initial;
   --inset-shadow-*: initial;
   --drop-shadow-*: initial;
-  --shadow-overlay: 0 12px 32px rgb(7 27 9 / 0.16);
-  --shadow-sheet: 0 -8px 28px rgb(7 27 9 / 0.16);
+  --shadow-overlay: 0 12px 32px rgb(18 57 42 / 0.18);
+  --shadow-sheet: 0 -8px 28px rgb(18 57 42 / 0.18);
 
   /* Motion. State changes only. Out for entering, in-out for moving, sheet for drawers. */
   --ease-*: initial;
@@ -246,6 +231,7 @@
 
   --animate-*: initial;
   --animate-spin: spin 0.9s linear infinite;
+  --animate-pulse: leaf-wait 1.1s ease-in-out infinite alternate both;
 
   /* Breakpoints: mobile < 48rem (768), tablet 48-64rem, desktop >= 64rem (1024). */
   --breakpoint-sm: 40rem;
@@ -333,8 +319,8 @@
   /* The display face is heavy by default; an explicit font-* utility still wins (utilities layer). */
   .font-ceremony,
   .font-display {
-    font-weight: 700;
-    font-optical-sizing: auto;
+    font-weight: 800;
+    font-stretch: 78%;
   }
   .sk {
     position: relative;
@@ -356,64 +342,176 @@
   }
 }
 
-/* Colour panels keep their hue in dark mode, so everything inside them reads with the light palette
-   (forest ink on mint, mist, gold and leaf), whatever the host theme is. */
-.bg-mint,
-.bg-mist,
-.bg-gold,
-.bg-leaf {
+/* Colour fields keep their hue in either theme, so everything on them reads one fixed palette. */
+.bg-young {
   color-scheme: light;
-  --background: #fbfbfb;
-  --surface: #ffffff;
-  --surface-raised: #ffffff;
-  --sunken: #f0f1ed;
-  --border: #e1e4dc;
-  --border-strong: #5d6b5d;
-  --text: #071b09;
-  --text-muted: #3d4c3e;
-  --text-placeholder: #5b695c;
-  --primary: #071b09;
-  --primary-hover: #1f3a22;
-  --primary-soft: #d9f8db;
-  --primary-foreground: #ffffff;
-  --ceremony-text: #a63a0c;
-  --ceremony-soft: #ffe6d8;
-  --success: #1b6b2f;
-  --success-soft: #dcf5df;
-  --warning: #7a5a00;
-  --warning-soft: #f8ecc6;
-  --danger: #b42318;
-  --danger-soft: #fde4dd;
-  --focus-ring: #1f7a32;
+  --background: #f4f8e9;
+  --surface: #fbfdf5;
+  --surface-raised: #fbfdf5;
+  --sunken: #e6eed3;
+  --border: #c4d0b0;
+  --border-strong: #557062;
+  --text: #12392a;
+  --text-muted: #40604f;
+  --text-placeholder: #4f6b5b;
+  --primary: #12392a;
+  --primary-hover: #1f5240;
+  --primary-soft: #dcedc9;
+  --primary-foreground: #f4f8e9;
+  --ceremony: #b92d1d;
+  --ceremony-text: #8f2417;
+  --ceremony-soft: #f7ddd6;
+  --success: #256b31;
+  --success-soft: #dcedc9;
+  --warning: #7a5200;
+  --warning-soft: #f8e6b8;
+  --danger: #a82617;
+  --danger-soft: #f7ddd6;
+  --focus-ring: #2e7d3a;
+  --text-muted: #2c4d3d;
+  --border: #9db35c;
+  --focus-ring: #12392a;
   color: var(--text);
 }
-
-/* Forest and ember panels are dark in either theme: light ink, mint actions. */
-.bg-forest,
-.bg-ember {
+.bg-betel,
+.bg-areca {
   color-scheme: dark;
-  --surface: #143018;
-  --surface-raised: #1b3d20;
-  --sunken: #0b2a0e;
-  --border: #2f5a35;
-  --border-strong: #9cc4a0;
-  --text: #f1faf1;
-  --text-muted: #c4dcc6;
-  --text-placeholder: #a2bea4;
-  --primary: #99ed9d;
-  --primary-hover: #b6f5b9;
-  --primary-soft: #1e4a25;
-  --primary-foreground: #071b09;
-  --focus-ring: #99ed9d;
+  --text: #f4f8e9;
+  --text-muted: #cbd9bd;
+  --border: #2f5a47;
+  --focus-ring: #cfe08a;
   color: var(--text);
 }
+.bg-areca {
+  --text: #ffffff;
+  --text-muted: #fbe3dd;
+  --border: #d9695b;
+  --focus-ring: #ffffff;
+}
 
-/* Marquee band: the ticker repeats its line; reduced motion parks it. */
-@keyframes marquee {
-  to {
-    transform: translate3d(-50%, 0, 0);
+/* ---------------------------------------------------------------- motion */
+/* The landing sheaf: each leaf rests at --a, drawn in by --open (scroll) and leaned by --lean (pointer). */
+.sheaf-leaf {
+  transform-origin: 0 0;
+  transform: rotate(calc(var(--a) * var(--open, 1) + var(--lean, 0deg) * var(--k, 1)));
+  animation: sheaf-open 1.4s cubic-bezier(0.2, 0.9, 0.25, 1) var(--wait, 0ms) backwards;
+}
+@keyframes sheaf-open {
+  from {
+    transform: rotate(0deg) scale(0.6);
   }
 }
+/* The landing word comes up letter by letter. */
+.letter-rise {
+  display: inline-block;
+  animation: letter-rise 900ms cubic-bezier(0.2, 0.9, 0.25, 1) backwards;
+}
+@keyframes letter-rise {
+  from {
+    transform: translate3d(0, 0.5em, 0) scaleY(0.35);
+  }
+}
+/* A leaf pops from its stem when it appears or its answer changes. */
+.leaf-pop {
+  transform-origin: 0 0;
+  animation: leaf-pop 520ms cubic-bezier(0.3, 1.5, 0.5, 1) backwards;
+}
+@keyframes leaf-pop {
+  from {
+    transform: rotate(-50deg) scale(0);
+  }
+}
+
+/* An invitation is a piece of card lying on the page: a cut edge you can see, light from the top left,
+   and a shadow in three parts (touching, near, far). --lift is how high it floats; set it lower on small
+   cards. Inside a `group` that is hovered, the card is picked up. */
+@property --lift {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 1;
+}
+.paper {
+  --paper-shade: 24 38 28;
+  position: relative;
+  box-shadow:
+    calc(var(--lift) * 1px) calc(var(--lift) * 1px) 0 oklch(0.87 0.02 90),
+    calc(var(--lift) * 2px) calc(var(--lift) * 2.5px) 0 oklch(0.76 0.025 90),
+    calc(var(--lift) * 3px) calc(var(--lift) * 4px) calc(var(--lift) * 3px) rgb(var(--paper-shade) / 0.3),
+    calc(var(--lift) * 7px) calc(var(--lift) * 11px) calc(var(--lift) * 16px) rgb(var(--paper-shade) / 0.2),
+    calc(var(--lift) * 18px) calc(var(--lift) * 30px) calc(var(--lift) * 44px) calc(var(--lift) * -8px) rgb(var(--paper-shade) / 0.28);
+  transition: --lift var(--duration-slow) var(--ease-out);
+}
+.dark .paper {
+  --paper-shade: 0 0 0;
+}
+/* The lit edge and the shaded one, over whatever the card shows. */
+.paper::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(118deg, rgb(255 255 255 / 0.16), transparent 32%, transparent 68%, rgb(0 0 0 / 0.07));
+  box-shadow:
+    inset 1px 1px 0 rgb(255 255 255 / 0.6),
+    inset -1px -1px 0 rgb(0 0 0 / 0.1);
+}
+.paper-sm {
+  --lift: 0.55;
+}
+.paper-md {
+  --lift: 0.75;
+}
+@media (hover: hover) {
+  .group:hover .paper {
+    --lift: 1.35;
+  }
+  .group:hover .paper-sm {
+    --lift: 0.95;
+  }
+}
+@media print {
+  .paper {
+    box-shadow: none;
+  }
+  .paper::after {
+    display: none;
+  }
+}
+
+/* While replies load, the sheaf waits: dotted leaves breathing one after another. */
+.sheaf-loading {
+  color: var(--border-strong);
+}
+.sheaf-loading .leaf-pop {
+  animation: leaf-wait 1.1s ease-in-out infinite alternate both;
+}
+@keyframes leaf-wait {
+  from {
+    opacity: 0.2;
+  }
+  to {
+    opacity: 0.8;
+  }
+}
+
+/* Page changes: a quick cross-fade while the poster and the active tab glide to their new place. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 180ms;
+}
+::view-transition-group(*) {
+  animation-duration: 340ms;
+  animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
+
 /* The one delight: moonstone rings trace in once when a link is sent or an RSVP arrives. */
 .moonstone-draw {
   stroke-dasharray: 1;

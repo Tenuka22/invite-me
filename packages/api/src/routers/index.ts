@@ -1,6 +1,7 @@
 import type { RouterClient } from "@orpc/server";
 
 import { publicProcedure } from "../base";
+import { popularDesigns } from "../invites/popular";
 import { guestRouter } from "./guest";
 import { invitationsRouter } from "./invitations";
 import { meterRouter } from "./meter";
@@ -13,6 +14,8 @@ export const appRouter = {
   meter: meterRouter,
   invite: guestRouter,
   parties: partiesRouter,
+  /** The designs by popularity, for the public gallery. */
+  popularDesigns: publicProcedure.handler(({ context }) => popularDesigns(context.db)),
   healthCheck: publicProcedure.handler(() => "OK"),
 };
 export type AppRouter = typeof appRouter;

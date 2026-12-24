@@ -16,7 +16,7 @@ export function Table({
   ...props
 }: ComponentProps<"table"> & { density?: "default" | "compact" }) {
   return (
-    <div className="overflow-x-auto rounded-lg border border-border bg-surface">
+    <div className="overflow-x-auto border-t-[3px] border-text">
       <table {...props} data-density={density} className={cn("w-full min-w-max border-collapse text-left text-body", className)}>
         {children}
       </table>
@@ -25,7 +25,7 @@ export function Table({
 }
 
 export function TableHeader(props: ComponentProps<"thead">) {
-  return <thead {...props} className={cn("bg-sunken text-label text-text-muted", props.className)} />;
+  return <thead {...props} className={cn("text-label text-text-muted", props.className)} />;
 }
 
 export function TableBody(props: ComponentProps<"tbody">) {
@@ -64,7 +64,7 @@ export function TableHead({
       {...props}
       aria-sort={sortable ? sort : undefined}
       className={cn(
-        "sticky top-0 z-(--z-sticky) bg-sunken px-4 py-2.5 font-medium whitespace-nowrap",
+        "sticky top-0 z-(--z-sticky) bg-background px-4 py-2.5 font-medium whitespace-nowrap",
         numeric && "text-right",
         className,
       )}

@@ -1,0 +1,79 @@
+/* Paper, hair and stones. --hair: the field at the top; --cast: what gold throws its shadow in. */
+.kb-ivory {
+  --hair: #4a1420;
+  --paper: #fbf6e9;
+  --cast: #5a3410;
+}
+.kb-rose {
+  --hair: #6b2433;
+  --paper: #fdf1ef;
+  --cast: #6b2f1e;
+}
+.kb-midnight {
+  --hair: #080c1c;
+  --paper: #141b33;
+  --cast: #02040c;
+}
+.kb-emerald {
+  --hair: #061a14;
+  --paper: #0f2b23;
+  --cast: #020c08;
+}
+.kb-ruby {
+  --gem: #a3132c;
+}
+.kb-sapphire {
+  --gem: #1d4b9a;
+}
+.kb-pearl-stones {
+  --gem: #fdf8ec;
+}
+
+.kb {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+.kb-hair {
+  fill: var(--hair);
+}
+.kb-shadow {
+  fill: var(--cast);
+  opacity: 0.34;
+}
+.kb-soft {
+  opacity: 0.13;
+}
+.kb-rim {
+  fill: #7c4d14;
+}
+.kb-gold {
+  fill: url(#kb-metal);
+}
+.kb-light {
+  fill: #fff6d6;
+  opacity: 0.85;
+}
+.kb-gem {
+  fill: var(--gem);
+  stroke: #6b3f10;
+  stroke-width: 0.5;
+}
+.kb-pearl {
+  fill: #fffaf0;
+  stroke: #a87326;
+  stroke-width: 0.6;
+}
+.kb-face {
+  fill: #fff4d2;
+}
+.kb-arc {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  opacity: 0.8;
+}
+.kb-strand {
+  transform-origin: 195px -110px;
+}

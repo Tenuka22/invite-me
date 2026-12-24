@@ -6,7 +6,7 @@ import { useRef, useState } from "react";
 import { AddGuestDialog } from "@/components/add-guest-dialog";
 import { BackLink } from "@/components/back-link";
 import { GuestList } from "@/components/guest-manager";
-import { HostMeter } from "@/components/host-meter";
+import { ReplyCount } from "@/components/family-list";
 import { invitationTitle } from "@/components/invitation-card";
 import { Button, PageHeader } from "@invite-me/ui/components";
 import { orpc } from "@/utils/orpc";
@@ -34,8 +34,8 @@ function GuestsPage() {
         }
       />
 
-      <div className="grid gap-6">
-        <HostMeter eventId={id} legend={false} />
+      <div className="grid gap-10">
+        <ReplyCount eventId={id} beside empty={null} />
         <GuestList eventId={id} onAddFirst={() => setAdding(true)} />
       </div>
 

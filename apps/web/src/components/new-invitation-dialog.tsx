@@ -1,11 +1,12 @@
 import type { PresetId } from "@invite-me/api/invites/card";
 import { cn } from "@invite-me/ui/lib/utils";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { useNavigate } from "@tanstack/react-router";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { Link, useNavigate } from "@tanstack/react-router";
 import { Check, Search } from "lucide-react";
 import { type KeyboardEvent, useMemo, useRef, useState } from "react";
 
 import { InvitationThumb } from "@/components/invitation-thumb";
+import { CATALOGUE, popularDesignsQuery } from "@/lib/popular-designs";
 import { PRESETS } from "@/presets";
 import { SWATCHES } from "@/presets/thumbs";
 import { sampleCard } from "@/presets/sample";
@@ -27,7 +28,7 @@ const INDEX = Object.fromEntries(
 ) as Record<PresetId, string>;
 
 /**
- * Every design, drawn with sample content, in a searchable grid. Arrow keys move the selection
+ * Every design, most chosen first, drawn with sample content in a searchable grid. Arrow keys move the selection
  * (radio group); Enter or a double click uses the design when `onUse` is given.
  */
 export function TemplatePicker({
@@ -42,9 +43,10 @@ export function TemplatePicker({
   className?: string;
 }) {
   const [query, setQuery] = useState("");
-  const cards = useMemo(() => IDS.map((id) => ({ id, card: sampleCard(id) })), []);
+  const { order } = useQuery(popularDesignsQuery).data ?? CATALOGUE;
+  const cards = useMemo(() => order.map((id) => ({ id, card: sampleCard(id) })), [order]);
   const terms = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
-  const visible = IDS.filter((id) => terms.every((term) => INDEX[id].includes(term)));
+  const visible = order.filter((id) => terms.every((term) => INDEX[id].includes(term)));
   const buttons = useRef(new Map<PresetId, HTMLButtonElement>());
   // The selected design takes the tab stop; with none visible, the first one does.
   const tabStop = value && visible.includes(value) ? value : visible[0];
@@ -100,8 +102,8 @@ export function TemplatePicker({
               const chosen = value === id;
               const preset = PRESETS[id];
               return (
+                <div key={id} className="grid content-start justify-items-start gap-1">
                 <button
-                  key={id}
                   ref={(el) => {
                     if (el) buttons.current.set(id, el);
                     else buttons.current.delete(id);
@@ -114,12 +116,12 @@ export function TemplatePicker({
                   onClick={() => onChange(id)}
                   onDoubleClick={() => onUse?.(id)}
                   onKeyDown={(event) => onKeyDown(event, id, index)}
-                  className="group grid content-start gap-3 rounded-lg text-left outline-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-focus-ring"
+                  className="group grid w-full content-start gap-3 rounded-lg text-left outline-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-focus-ring"
                 >
                   <span
                     className={cn(
-                      "relative mx-auto block w-full max-w-[max(9rem,min(100%,calc((100dvh-24rem)*0.5625)))] rounded-lg transition-shadow duration-(--duration-fast)",
-                      chosen && "ring-2 ring-primary ring-offset-2 ring-offset-surface-raised",
+                      "relative mx-auto block w-full max-w-[max(9rem,min(100%,calc((100dvh-24rem)*0.5625)))] transition-shadow duration-(--duration-fast)",
+                      chosen && "ring-[3px] ring-primary ring-offset-4 ring-offset-background",
                     )}
                   >
                     <InvitationThumb card={card} size="lg" className="relative w-full group-hover:ring-border-strong" />
@@ -149,6 +151,10 @@ export function TemplatePicker({
                     </span>
                   </span>
                 </button>
+                <Link to="/designs/$preset" params={{ preset: id }} aria-label={`Preview ${preset.name}`} className="inline-flex min-h-11 items-center text-label font-bold underline">
+                  Preview
+                </Link>
+                </div>
               );
             })}
         </div>

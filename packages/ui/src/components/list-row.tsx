@@ -45,7 +45,7 @@ export function ListRow({
         <>
           {leading ? <span className="flex size-12 shrink-0 items-center justify-center">{leading}</span> : null}
           <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-            <span className="line-clamp-2 text-body font-medium break-words">{title}</span>
+            <span className="line-clamp-2 font-ceremony text-title leading-tight break-words">{title}</span>
             {meta ? <span className="text-label text-text-muted">{meta}</span> : null}
             {status ? <span className="mt-1 flex">{status}</span> : null}
           </span>

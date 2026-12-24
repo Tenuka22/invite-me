@@ -114,9 +114,9 @@ function DesignSystem() {
         <main className="grid min-w-0 gap-20">
           <header className="grid gap-4">
             <Moonstone size={96} />
-            <h1 className="font-ceremony text-display font-semibold">Lime-washed verandah design system</h1>
+            <h1 className="font-ceremony text-display font-semibold">The sheaf design system</h1>
             <p className="max-w-[62ch] text-lead text-text-muted">
-              Warm lime-wash paper, laterite-brown ink, Bawa green for action and old gold for anything ceremonial. The moonstone is the one recurring motif. Source of truth: <code className="text-label">packages/ui/src/styles/globals.css</code>.
+              Betel ink on pale chunam, one areca-red action per screen, and a betel leaf for every seat. Source of truth: <code className="text-label">packages/ui/src/styles/globals.css</code>.
             </p>
           </header>
           <ColourSection />
@@ -164,7 +164,7 @@ function Specimen({ label, note, className, children }: { label: string; note?: 
 /* ------------------------------------------------------------------ colour */
 
 const ROLES: { name: string; role: string }[] = [
-  { name: "background", role: "Lime-wash paper" },
+  { name: "background", role: "Chunam paper" },
   { name: "surface", role: "Cards and panels" },
   { name: "surface-raised", role: "Popups" },
   { name: "sunken", role: "Table head, tracks" },
@@ -172,7 +172,7 @@ const ROLES: { name: string; role: string }[] = [
   { name: "border-strong", role: "Control outlines (3:1)" },
   { name: "text", role: "Ink" },
   { name: "text-muted", role: "Secondary text" },
-  { name: "primary", role: "Bawa green: actions, current, focus" },
+  { name: "primary", role: "Betel ink: selected and current" },
   { name: "primary-soft", role: "Selected fill" },
   { name: "ceremony", role: "Old-gold hairline (decorative)" },
   { name: "ceremony-text", role: "Old-gold text" },
@@ -277,7 +277,7 @@ function TypeSection() {
     <Section
       id="type"
       title="Type"
-      intro="Yaldevi carries all UI in English and Sinhala on one baseline. Abhaya Libre is the ceremonial voice for couple names only. Sinhala lines get more leading automatically through :lang(si). Sinhala samples need a native speaker's review."
+      intro="Manrope carries all UI. Anek Latin, condensed and heavy, is the headline voice. Sinhala lines get more leading automatically through :lang(si). Sinhala samples need a native speaker's review."
     >
       <div className="grid divide-y divide-border rounded-lg border border-border bg-surface">
         {SCALE.map(([token, metrics, cls, en, si]) => (

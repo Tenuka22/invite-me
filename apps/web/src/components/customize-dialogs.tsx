@@ -5,11 +5,12 @@ import { type ReactNode, useMemo } from "react";
 
 import { HostFields, ListEditor, TextField, WordingFields } from "@/components/card-fields";
 import { InvitationCard } from "@/components/invitation-card";
+import { InvitationThumb } from "@/components/invitation-thumb";
 import { Button, Dialog, DialogClose, DialogContent, DialogTrigger } from "@invite-me/ui/components";
 import { PRESETS, presetFor } from "@/presets";
 import { resolveLook } from "@/presets/look";
-import { SAMPLE_PARTY } from "@/presets/sample";
 import { LookPicker } from "@/presets/look-picker";
+import { SWATCHES } from "@/presets/thumbs";
 
 type Set = <K extends keyof Card>(key: K, value: Card[K]) => void;
 
@@ -40,18 +41,16 @@ function CustomizeRow({
           render={
             <button
               type="button"
-              className="flex min-h-16 w-full items-center gap-4 rounded-lg border border-border bg-surface-raised px-4 py-3 text-left transition-colors duration-(--duration-fast) hover:bg-sunken"
+              className="group flex min-h-18 w-full items-center gap-4 py-4 text-left"
             />
           }
         >
-          <span className="grid size-10 shrink-0 place-items-center rounded-full bg-mist text-text">
-            <Icon className="size-5" aria-hidden />
-          </span>
+          <Icon className="size-6 shrink-0" strokeWidth={1.75} aria-hidden />
           <span className="grid min-w-0 flex-1">
             <span className="font-ceremony text-title leading-[0.98] text-text">{title}</span>
             <span className="text-label text-text-muted [overflow-wrap:anywhere]">{summary}</span>
           </span>
-          <ChevronRight className="size-5 shrink-0 text-text-muted" aria-hidden />
+          <ChevronRight className="size-5 shrink-0 text-text-muted transition-transform duration-(--duration-base) group-hover:translate-x-1" aria-hidden />
         </DialogTrigger>
         <DialogContent
           title={dialogTitle ?? title}
@@ -81,7 +80,7 @@ export function CustomizeList({ draft, set, patch }: { draft: Card; set: Set; pa
   const contacts = draft.rsvpContacts.filter((c) => c.name.trim() || c.phone.trim());
 
   return (
-    <ul aria-label="Customize" className="grid gap-3">
+    <ul aria-label="Customize" className="-mt-3 divide-y divide-border border-b border-border">
       <CustomizeRow
         id="hosts"
         icon={HeartHandshake}
@@ -149,7 +148,7 @@ export function CustomizeList({ draft, set, patch }: { draft: Card; set: Set; pa
         id="design"
         icon={Palette}
         title="Design & look"
-        summary={[preset.name, lookSummary].filter(Boolean).join(" · ")}
+        summary={[preset.name, lookSummary].filter(Boolean).join(", ")}
         size="xl"
         description="Change the design any time. Your words stay the same."
       >
@@ -162,7 +161,7 @@ export function CustomizeList({ draft, set, patch }: { draft: Card; set: Set; pa
             </div>
             <div className="grid gap-6 md:grid-cols-[minmax(0,15rem)_minmax(0,1fr)] md:items-start md:gap-8">
               <InvitationCard card={draft} className="mx-auto w-56 md:w-full" />
-              <LookPicker options={preset.lookOptions} look={draft.look} onChange={(look) => set("look", look)} />
+              <LookPicker options={preset.lookOptions} look={draft.look} onChange={(look) => set("look", look)} swatches={SWATCHES[draft.preset]} />
             </div>
           </section>
         ) : null}
@@ -174,7 +173,7 @@ export function CustomizeList({ draft, set, patch }: { draft: Card; set: Set; pa
 /** Thumbnails of every design, drawn with the couple's own words. */
 function DesignPicker({ draft, onPick }: { draft: Card; onPick: (id: PresetId) => void }) {
   return (
-    <ul role="radiogroup" aria-label="Design" className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+    <ul role="radiogroup" aria-label="Design" className="grid grid-cols-2 gap-x-4 gap-y-6 lg:grid-cols-4">
       {PRESET_IDS.map((id) => {
         const chosen = draft.preset === id;
         return (
@@ -186,23 +185,24 @@ function DesignPicker({ draft, onPick }: { draft: Card; onPick: (id: PresetId) =
               onClick={() => {
                 if (!chosen) onPick(id);
               }}
-              className={cn(
-                "flex h-full w-full flex-col items-stretch gap-3 rounded-lg border-2 p-2 text-left transition-colors duration-(--duration-fast)",
-                chosen ? "border-primary bg-primary-soft" : "border-border bg-surface-raised hover:border-border-strong",
-              )}
+              className="group flex w-full flex-col items-stretch gap-3 text-left"
             >
-              {/* Bordered so pale artwork (Golden Caller ivory) still has an edge on the dialog. */}
-              <span aria-hidden className="relative block overflow-hidden rounded-md border border-border bg-sunken">
-                <InvitationCard card={{ ...draft, preset: id, look: chosen ? draft.look : {} }} party={SAMPLE_PARTY} />
+              <span
+                aria-hidden
+                className={cn(
+                  "relative block outline-3 outline-offset-3 transition-[outline-color] duration-(--duration-fast)",
+                  chosen ? "outline-text" : "outline-transparent group-hover:outline-border-strong",
+                )}
+              >
+                <InvitationThumb card={{ ...draft, preset: id, look: chosen ? draft.look : {} }} className="w-full" />
                 {chosen ? (
                   <span className="absolute right-2 top-2 grid size-6 place-items-center rounded-full bg-primary text-primary-foreground ring-2 ring-surface-raised">
                     <Check className="size-3.5" />
                   </span>
                 ) : null}
               </span>
-              <span className="flex flex-1 flex-col gap-0.5 px-1 pb-1">
-                {/* Two lines reserved, so every blurb starts on the same line. */}
-                <span className="min-h-[2lh] font-ceremony text-title leading-[0.98] text-pretty">{PRESETS[id].name}</span>
+              <span className="flex flex-1 flex-col gap-1">
+                <span className="font-ceremony text-title leading-[0.98] text-pretty">{PRESETS[id].name}</span>
                 <span className="text-label text-text-muted">{PRESETS[id].blurb}</span>
               </span>
             </button>

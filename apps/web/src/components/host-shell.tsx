@@ -1,19 +1,22 @@
 import { BottomNav, BottomNavAction, BottomNavItem, NavAction, NavBar, NavLink, TooltipProvider } from "@invite-me/ui/components";
 import { Link, useRouterState } from "@tanstack/react-router";
-import { Home, LogIn, Mail, Plus, Search, User, Users } from "lucide-react";
+import { Home, LogIn, Mail, Palette, Plus, Search, User } from "lucide-react";
 import { MotionConfig } from "motion/react";
 import { type ReactNode, createContext, useContext, useEffect, useLayoutEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 
-import { BrandMark } from "@/components/brand";
+import { BrandMark } from "@/components/betel";
 import { applyTheme, getTheme } from "@/lib/theme";
+import { PersonAvatar } from "@/components/person-avatar";
+import { type SessionResponse, getSession } from "@/lib/auth-client";
 import { HostPalette } from "@/components/host-palette";
 import { NewInvitationDialog } from "@/components/new-invitation-dialog";
 
-type Tab = "home" | "invitations" | "profile";
+type Tab = "home" | "designs" | "invitations" | "profile";
 
 function activeTab(pathname: string): Tab | null {
   if (pathname === "/") return "home";
+  if (pathname.startsWith("/designs")) return "designs";
   if (pathname.startsWith("/invitations")) return "invitations";
   if (pathname.startsWith("/profile")) return "profile";
   return null;
@@ -37,6 +40,22 @@ export function FlowBar({ children }: { children: ReactNode }) {
     return () => setFlowOn(false);
   }, [setFlowOn]);
   return slot ? createPortal(children, slot) : null;
+}
+
+/** The signed-in host's own face for the Profile tab; the plain icon stands in until the session is known. */
+function useHostFace(signedIn: boolean, size: number) {
+  const [host, setHost] = useState<{ name: string; image?: string | null } | null>(null);
+  useEffect(() => {
+    if (!signedIn) return;
+    let live = true;
+    void getSession()
+      .then((r: SessionResponse) => live && r.data && setHost({ name: r.data.user.email || r.data.user.name, image: r.data.user.image }))
+      .catch(() => undefined);
+    return () => {
+      live = false;
+    };
+  }, [signedIn]);
+  return host ? <PersonAvatar name={host.name} src={host.image} size={size} className="shrink-0" /> : undefined;
 }
 
 const ACTION_BAR = "calc(4.5rem + env(safe-area-inset-bottom))";
@@ -73,6 +92,7 @@ export function HostShell({ children, signedIn = true, bleed = false }: { childr
   const [flowOn, setFlowOn] = useState(false);
   const [slot, setSlot] = useState<HTMLElement | null>(null);
   const shell = useMemo(() => ({ openNew: () => setNewOpen(true), setFlowOn, slot }), [slot]);
+  const face = useHostFace(signedIn, 26);
   useEffect(() => applyTheme(getTheme()), []);
 
   useLayoutEffect(() => {
@@ -109,11 +129,7 @@ export function HostShell({ children, signedIn = true, bleed = false }: { childr
             {SKIP}
             <NavBar>
               <NavBrand />
-              {bleed ? (
-                <>
-                  <NavLink label="Guests" icon={Users} href="#guests" />
-                </>
-              ) : null}
+              <NavLink label="Designs" icon={Palette} active={active === "designs"} render={<Link to="/designs" />} />
               <NavLink label="Sign in" icon={LogIn} tone="primary" render={<Link to="/login" />} />
             </NavBar>
             {main}
@@ -133,7 +149,8 @@ export function HostShell({ children, signedIn = true, bleed = false }: { childr
               <NavBrand />
               <NavLink label="Home" icon={Home} active={active === "home"} render={<Link to="/" />} />
               <NavLink label="Invitations" icon={Mail} active={active === "invitations"} render={<Link to="/invitations" />} />
-              <NavLink label="Profile" icon={User} active={active === "profile"} render={<Link to="/profile" />} />
+              <NavLink label="Designs" icon={Palette} active={active === "designs"} render={<Link to="/designs" />} />
+              <NavLink label="Profile" icon={User} leading={face} active={active === "profile"} render={<Link to="/profile" />} />
               <NavLink label="Search" icon={Search} aria-keyshortcuts="Control+K Meta+K" title="Search (Ctrl K)" render={<button type="button" onClick={() => setPaletteOpen(true)} />} />
               <NavAction label="New" icon={Plus} onClick={() => setNewOpen(true)} />
             </NavBar>
@@ -145,7 +162,7 @@ export function HostShell({ children, signedIn = true, bleed = false }: { childr
               <BottomNavItem label="Home" icon={Home} active={active === "home"} render={<Link to="/" />} />
               <BottomNavItem label="Invites" icon={Mail} active={active === "invitations"} render={<Link to="/invitations" />} />
               <BottomNavAction label="New invitation" icon={Plus} onClick={() => setNewOpen(true)} />
-              <BottomNavItem label="Profile" icon={User} active={active === "profile"} render={<Link to="/profile" />} />
+              <BottomNavItem label="Profile" icon={User} leading={face} active={active === "profile"} render={<Link to="/profile" />} />
             </BottomNav>
           )}
           {flowOn ? (

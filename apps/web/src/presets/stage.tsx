@@ -2,6 +2,7 @@ import { type Card, cardDateParts, formatTime, tidyText, timeRange } from "@invi
 import { Badge } from "@invite-me/ui/components/badge";
 import { AnimatedNumber } from "@invite-me/ui/components/animated-number";
 import { Sheet } from "@invite-me/ui/components/sheet";
+import { ArtCredit } from "./art-credit";
 import { Tab, Tabs, TabsList, TabsPanel } from "@invite-me/ui/components/tabs";
 import { CalendarPlus, Check, CircleHelp, Compass, Info, MapPin, Minus, Phone, Plus, Share2, X } from "lucide-react";
 import { type ReactNode, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
@@ -340,6 +341,7 @@ export function GuestStage({
                     </button>
                   </div>
                 )}
+                <ArtCredit preset={card.preset} className="mt-6 text-pretty text-label" />
               </div>
             </TabsPanel>
           </Tabs>

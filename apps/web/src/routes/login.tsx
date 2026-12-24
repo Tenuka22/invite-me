@@ -8,7 +8,8 @@ import { LoginSkeleton } from "@/components/skeletons";
 import { toast } from "@invite-me/ui/components/toast";
 import { Button, Skeleton } from "@invite-me/ui/components";
 
-import { LoopVideo } from "@/components/landing-sections";
+import { HeroSheaf } from "@/components/betel";
+import { PeopleGroup } from "@/components/person-avatar";
 import { ENV } from "@/env.public";
 import { getUser } from "@/functions/get-user";
 import { authClient } from "@/lib/auth-client";
@@ -92,7 +93,7 @@ function LoginPage() {
       <div className="grid content-center justify-items-start gap-8 px-6 py-12 md:px-14 lg:px-24">
         <Brand withName />
         <div className="grid max-w-md gap-4">
-          <h1 className="text-balance font-ceremony text-[3rem] leading-[0.98] tracking-[-0.03em] text-text md:text-[4.25rem]">Sign in to send your invitations.</h1>
+          <h1 className="text-balance font-ceremony text-[clamp(3rem,6.5vw,5.5rem)] leading-[0.88] tracking-[-0.025em]">Sign in to send your invitations.</h1>
           <p className="text-pretty text-lead text-text-muted">
             {design ? `${PRESETS[design].name} is ready for your names. ` : ""}Use your Google or GitHub account. We never see your password.
           </p>
@@ -101,7 +102,7 @@ function LoginPage() {
         <div className="grid w-full max-w-sm gap-3">
           {methods === null ? (
             <div role="status" aria-busy="true" aria-label="Checking sign-in options">
-              <Skeleton className="h-12 w-full rounded-full" />
+              <Skeleton className="h-12 w-full" />
             </div>
           ) : null}
           {available.map((provider) => (
@@ -121,12 +122,10 @@ function LoginPage() {
         </div>
 
         {methods && available.length === 0 ? (
-          <div className="grid w-full max-w-sm justify-items-start gap-4 rounded-xl border border-border bg-sunken p-6">
-            <span className="grid size-10 place-items-center rounded-full bg-mist text-text">
-              <TriangleAlert className="size-5" strokeWidth={2} aria-hidden />
-            </span>
+          <div className="grid w-full max-w-sm justify-items-start gap-4 border-t-[3px] border-text pt-5">
+            <TriangleAlert className="size-6" strokeWidth={2} aria-hidden />
             <div className="grid gap-1">
-              <h2 className="text-title font-semibold text-text">Sign-in isn't available</h2>
+              <h2 className="font-ceremony text-heading leading-tight">Sign-in isn't available</h2>
               <p className="text-pretty text-label text-text-muted">We could not find a sign-in method on this server. Please try again in a moment.</p>
             </div>
             <Button variant="secondary" onClick={retryMethods}>
@@ -136,14 +135,12 @@ function LoginPage() {
         ) : null}
       </div>
 
-      {/* A looping meadow wallpaper. Decorative. */}
-      <div aria-hidden className="hidden p-4 md:block">
-        <div className="relative isolate h-full overflow-hidden rounded-[2.5rem]">
-          <div className="absolute inset-0 -z-10">
-            <LoopVideo name="bloom-loop" priority />
-            <div className="absolute inset-0 bg-[#071b09]/20" />
-          </div>
+      {/* The sheaf, and some of the people you might ask. Decorative. */}
+      <div aria-hidden className="relative hidden overflow-hidden bg-young md:block">
+        <div className="absolute left-[8%] top-[10%]">
+          <PeopleGroup names={["Silva family", "Aunty Nirmala", "Uncle Ranjith", "Kasun & Dilini", "Perera family"]} size={84} max={5} />
         </div>
+        <HeroSheaf className="absolute bottom-[-4vw] left-1/2 w-[max(62vw,90svh)] -translate-x-1/2" />
       </div>
     </main>
   );

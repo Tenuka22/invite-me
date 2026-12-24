@@ -25,8 +25,8 @@ export const invitationsRouter = {
   get: protectedProcedure.input(invitationId).handler(({ context, input }) =>
     guard(async () => getInvitation(context.db, await ensureClient(context.db, context.userId), input.id)),
   ),
-  create: protectedProcedure.input(z.object({ preset: z.enum(PRESETS) })).handler(({ context, input }) =>
-    guard(async () => createInvitation(context.db, await ensureClient(context.db, context.userId), input.preset)),
+  create: protectedProcedure.input(cardSchema.pick({ preset: true, look: true })).handler(({ context, input }) =>
+    guard(async () => createInvitation(context.db, await ensureClient(context.db, context.userId), input.preset, input.look)),
   ),
   save: protectedProcedure.input(z.object({ id: z.string().min(1), card: cardSchema })).handler(({ context, input }) =>
     guard(async () =>

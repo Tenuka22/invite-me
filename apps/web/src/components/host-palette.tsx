@@ -1,7 +1,7 @@
 import { CommandPalette, useCommandShortcut, type CommandGroup } from "@invite-me/ui/components";
 import { useQuery } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
-import { Home, Mail, Moon, Plus, Sun, User, Users } from "lucide-react";
+import { Home, Mail, Moon, Palette, Plus, Sun, User, Users } from "lucide-react";
 import { useMemo } from "react";
 
 import { invitationTitle } from "@/components/invitation-card";
@@ -35,6 +35,7 @@ export function HostPalette({ open, onOpenChange, onNew }: { open: boolean; onOp
         items: [
           { id: "home", label: "Home", icon: Home, keywords: ["dashboard", "next up"], onSelect: () => void navigate({ to: "/" }) },
           { id: "invitations", label: "Invitations", icon: Mail, keywords: ["weddings", "cards"], onSelect: () => void navigate({ to: "/invitations" }) },
+          { id: "designs", label: "Designs", icon: Palette, keywords: ["templates", "cards", "preview"], onSelect: () => void navigate({ to: "/designs" }) },
           { id: "profile", label: "Profile", icon: User, keywords: ["account", "settings", "language"], onSelect: () => void navigate({ to: "/profile" }) },
         ],
       },

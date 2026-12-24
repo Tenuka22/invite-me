@@ -10,7 +10,7 @@ import { TemplatePicker } from "@/components/new-invitation-dialog";
 import { Button, PageHeader } from "@invite-me/ui/components";
 
 export const Route = createFileRoute("/_auth/invitations/new")({
-  validateSearch: z.object({ preset: z.enum(PRESET_IDS).optional() }),
+  validateSearch: z.object({ preset: z.enum(PRESET_IDS).optional(), look: z.record(z.string(), z.string()).optional() }),
   component: NewInvitation,
 });
 
@@ -18,6 +18,8 @@ function NewInvitation() {
   const search = Route.useSearch();
   const [picked, setPicked] = useState<PresetId>(search.preset ?? PRESET_IDS[0]);
   const create = useCreateInvitation();
+  // A look picked in the gallery belongs to that design only.
+  const use = (id: PresetId) => create.mutate({ preset: id, look: id === search.preset ? search.look : undefined });
   return (
     <>
       <PageHeader
@@ -25,9 +27,9 @@ function NewInvitation() {
         title="New invitation"
         description="Pick a design. You can change every word on it afterwards."
       />
-      <TemplatePicker value={picked} onChange={setPicked} onUse={(id) => create.mutate({ preset: id })} />
+      <TemplatePicker value={picked} onChange={setPicked} onUse={use} />
       <FlowBar>
-        <Button size="lg" loading={create.isPending} onClick={() => create.mutate({ preset: picked })}>
+        <Button size="lg" loading={create.isPending} onClick={() => use(picked)}>
           Use this design
         </Button>
       </FlowBar>

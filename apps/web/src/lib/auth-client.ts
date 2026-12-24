@@ -7,6 +7,17 @@ export const authClient = createAuthClient({
 });
 
 type SessionResult = ReturnType<typeof authClient.getSession>;
+/** What `getSession` answers with: the session, or an error. */
+export type SessionResponse = Awaited<SessionResult>;
+
+/** Marks this browser as a host's, on the web app's own origin: the server render cannot see the API's session cookie. */
+export const HOST_COOKIE = "invite-me-host";
+
+function rememberHost(signedIn: boolean) {
+  if (typeof document === "undefined") return;
+  document.cookie = `${HOST_COOKIE}=1; path=/; samesite=lax; max-age=${signedIn ? 60 * 60 * 24 * 30 : 0}`;
+}
+
 let cached: { at: number; result: SessionResult } | null = null;
 
 /**
@@ -19,6 +30,7 @@ export function getSession(): SessionResult {
     cached = { at: Date.now(), result };
     // A failed lookup must not stick around for a minute.
     void result.then((r) => {
+      if (!r.error) rememberHost(Boolean(r.data));
       if (!r.data && cached?.result === result) cached = null;
     });
   }
@@ -27,4 +39,5 @@ export function getSession(): SessionResult {
 
 export function clearSession() {
   cached = null;
+  rememberHost(false);
 }

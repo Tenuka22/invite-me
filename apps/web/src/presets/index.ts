@@ -6,34 +6,50 @@ import { CeylonGuestPage } from "./ceylon-block-print/art";
 import { LOOK_OPTIONS as CEYLON_LOOK, PRESET_NAME as CEYLON_NAME } from "./ceylon-block-print/config";
 import { LOOK_OPTIONS as SANNI_LOOK, PRESET_NAME as SANNI_NAME } from "./sanni-tiles/config";
 import { SanniGuestPage } from "./sanni-tiles/art";
+import { PoppyGuestPage } from "./poppy-press/art";
+import { LOOK_OPTIONS as POPPY_LOOK, PRESET_NAME as POPPY_NAME } from "./poppy-press/config";
 import { GoldenGuestPage } from "./traditional-golden-caller/art";
 import { LOOK_OPTIONS as GOLDEN_LOOK, PRESET_NAME as GOLDEN_NAME } from "./traditional-golden-caller/config";
+import { PalaceGuestPage } from "./palace-doors/art";
+import { LOOK_OPTIONS as PALACE_LOOK, PRESET_NAME as PALACE_NAME } from "./palace-doors/config";
 import type { Preset } from "./types";
 
 export const PRESETS: Record<PresetId, Preset> = {
   "traditional-golden-caller": {
     name: GOLDEN_NAME,
-    blurb: "Ivory paper and a gold mandala, on one screen.",
+    blurb: "A Kandyan bride's jewellery: the sun and moon, and seven necklaces that swing.",
     lookOptions: GOLDEN_LOOK,
     GuestPage: GoldenGuestPage,
   },
   "beira-dusk": {
     name: BEIRA_NAME,
-    blurb: "A sunset over Beira Lake, on one screen.",
+    blurb: "Beira Lake in cut paper, with Seema Malaka lit at sunset. Tap the water to float a lamp.",
     lookOptions: BEIRA_LOOK,
     GuestPage: BeiraGuestPage,
   },
   "ceylon-block-print": {
     name: CEYLON_NAME,
-    blurb: "Hand-drawn island motifs in red ink or coral and sage, left aligned.",
+    blurb: "A pair of hansa stamped on handloom from a carved teak block, left aligned.",
     lookOptions: CEYLON_LOOK,
     GuestPage: CeylonGuestPage,
   },
   "sanni-tiles": {
     name: SANNI_NAME,
-    blurb: "Heavy capitals over a grid of flat-colour tiles, left aligned.",
+    blurb: "Raised names on a glazed tile wall. Tap a tile to find the carved face behind it.",
     lookOptions: SANNI_LOOK,
     GuestPage: SanniGuestPage,
+  },
+  "poppy-press": {
+    name: POPPY_NAME,
+    blurb: "Die-cut cotton paper and three engraved poppies, pressed in one ink.",
+    lookOptions: POPPY_LOOK,
+    GuestPage: PoppyGuestPage,
+  },
+  "palace-doors": {
+    name: PALACE_NAME,
+    blurb: "Painted doors with your guest's name that open on a scalloped arch.",
+    lookOptions: PALACE_LOOK,
+    GuestPage: PalaceGuestPage,
   },
 };
 

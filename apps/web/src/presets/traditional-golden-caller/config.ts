@@ -9,13 +9,31 @@ export const LOOK_OPTIONS = [
   {
     key: "backdrop",
     label: "Card colour",
-    hint: "The paper the card is printed on, on every guest's screen.",
     default: "ivory",
     choices: [
       { value: "ivory", label: "Ivory" },
       { value: "rose", label: "Rose" },
       { value: "midnight", label: "Midnight" },
       { value: "emerald", label: "Emerald" },
+    ],
+  },
+  {
+    key: "gem",
+    label: "Stones",
+    default: "ruby",
+    choices: [
+      { value: "ruby", label: "Ruby" },
+      { value: "sapphire", label: "Sapphire" },
+      { value: "pearl", label: "Pearl" },
+    ],
+  },
+  {
+    key: "strands",
+    label: "Necklaces",
+    default: "seven",
+    choices: [
+      { value: "seven", label: "All seven" },
+      { value: "three", label: "Light three" },
     ],
   },
 ] as const satisfies readonly LookOption[];

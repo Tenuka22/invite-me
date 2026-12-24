@@ -154,13 +154,14 @@ export async function getInvitation(db: Database, clientId: string, eventId: str
   return toInvitation(await loadEvent(db, clientId, eventId));
 }
 
-/** Starts a new invitation from a template's sample content. */
+/** Starts a new invitation from a template's sample content, in the look the host picked while browsing. */
 export async function createInvitation(
   db: Database,
   clientId: string,
   preset: Card["preset"],
+  look: Card["look"],
 ): Promise<InvitationView> {
-  const card: Card = { ...DEFAULT_CARD, preset };
+  const card: Card = { ...DEFAULT_CARD, preset, look };
   const id = randomToken();
   const [row] = await db
     .insert(event)

@@ -1,7 +1,8 @@
 import type { PartyView } from "@invite-me/api/invites/store";
-import { CheckCircle2, Eye, HelpCircle, Info, Link2Off, Mail, Send, XCircle, type LucideIcon } from "lucide-react";
+import { Info, Link2Off } from "lucide-react";
 
-import { Badge, type BadgeTone, Popover, PopoverContent, PopoverTrigger } from "@invite-me/ui/components";
+import { Leaf, type LeafState } from "@/components/betel";
+import { Popover, PopoverContent, PopoverTrigger } from "@invite-me/ui/components";
 
 /**
  * One status per guest party, mutually exclusive, derived from what the API tracks:
@@ -12,14 +13,15 @@ export type GuestStatus = "confirmed" | "maybe" | "declined" | "awaiting" | "not
 
 export const STATUS_ORDER: readonly GuestStatus[] = ["confirmed", "maybe", "declined", "awaiting", "not-opened", "not-shared"];
 
-export const STATUS: Record<GuestStatus, { label: string; tone: BadgeTone; icon: LucideIcon; meaning: string }> = {
-  confirmed: { label: "Coming", tone: "success", icon: CheckCircle2, meaning: "They replied yes and told you how many are coming." },
-  maybe: { label: "Maybe", tone: "warning", icon: HelpCircle, meaning: "They replied that they might come." },
-  declined: { label: "Can't come", tone: "neutral", icon: XCircle, meaning: "They replied that they can't come." },
-  awaiting: { label: "Opened, no reply", tone: "neutral", icon: Eye, meaning: "They opened the invitation but have not answered yet." },
-  "not-opened": { label: "Not opened", tone: "neutral", icon: Mail, meaning: "You shared the link, but they have not opened it yet." },
-  "not-shared": { label: "Not sent", tone: "neutral", icon: Send, meaning: "You have not copied or shared their link yet, and it has not been opened." },
-  revoked: { label: "Link turned off", tone: "danger", icon: Link2Off, meaning: "Their link no longer works." },
+/** `leaf` is how the status is drawn; a link that is off has no leaf. */
+export const STATUS: Record<GuestStatus, { label: string; leaf: LeafState | null; meaning: string }> = {
+  confirmed: { label: "Coming", leaf: "coming", meaning: "They replied yes and told you how many are coming." },
+  maybe: { label: "Maybe", leaf: "maybe", meaning: "They replied that they might come." },
+  declined: { label: "Can't come", leaf: "declined", meaning: "They replied that they can't come." },
+  awaiting: { label: "Opened, no reply", leaf: "waiting", meaning: "They opened the invitation but have not answered yet." },
+  "not-opened": { label: "Not opened", leaf: "waiting", meaning: "You shared the link, but they have not opened it yet." },
+  "not-shared": { label: "Not sent", leaf: "waiting", meaning: "You have not copied or shared their link yet, and it has not been opened." },
+  revoked: { label: "Link turned off", leaf: null, meaning: "Their link no longer works." },
 };
 
 export function guestStatus(party: PartyView): GuestStatus {
@@ -34,9 +36,10 @@ export function guestStatus(party: PartyView): GuestStatus {
 export function StatusBadge({ status }: { status: GuestStatus }) {
   const s = STATUS[status];
   return (
-    <Badge tone={s.tone} icon={s.icon} className="whitespace-nowrap">
+    <span className="inline-flex items-center gap-1.5 whitespace-nowrap align-middle text-label font-bold text-text">
+      {s.leaf ? <Leaf state={s.leaf} className="h-6 w-5 shrink-0" /> : <Link2Off className="size-4 shrink-0 text-danger" strokeWidth={2} aria-hidden />}
       {s.label}
-    </Badge>
+    </span>
   );
 }
 
