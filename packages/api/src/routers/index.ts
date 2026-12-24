@@ -2,6 +2,7 @@ import type { RouterClient } from "@orpc/server";
 
 import { publicProcedure, throttle } from "../base";
 import { type PopularDesigns, popularDesigns } from "../invites/popular";
+import { accountRouter } from "./account";
 import { guestRouter } from "./guest";
 import { invitationsRouter } from "./invitations";
 import { meterRouter } from "./meter";
@@ -15,6 +16,7 @@ const POPULAR_MS = 10 * 60_000;
 let popular: { at: number; value: PopularDesigns } | undefined;
 
 export const appRouter = {
+  account: accountRouter,
   invitations: invitationsRouter,
   meter: meterRouter,
   invite: guestRouter,

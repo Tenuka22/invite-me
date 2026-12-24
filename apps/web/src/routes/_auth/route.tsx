@@ -1,7 +1,9 @@
-import { Outlet, createFileRoute, redirect } from "@tanstack/react-router";
+import { Outlet, createFileRoute, redirect, useRouterState } from "@tanstack/react-router";
 
+import { ChooseAccount } from "@/components/account-choice";
 import { HostShell } from "@/components/host-shell";
 import { PageSkeleton } from "@/components/skeletons";
+import { useAccount } from "@/lib/account";
 import { getSession } from "@/lib/auth-client";
 
 export const Route = createFileRoute("/_auth")({
@@ -26,9 +28,12 @@ export const Route = createFileRoute("/_auth")({
 });
 
 function AuthLayout() {
+  const account = useAccount();
+  // An invite link says who you are by itself, so it opens before the question.
+  const joining = useRouterState({ select: (s) => s.location.pathname.startsWith("/join/") });
   return (
     <HostShell>
-      <Outlet />
+      {joining || account.isError || account.data?.type ? <Outlet /> : account.data ? <ChooseAccount /> : <PageSkeleton />}
     </HostShell>
   );
 }

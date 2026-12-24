@@ -17,6 +17,8 @@ export async function createContext({ context }: CreateContextOptions): Promise<
   return {
     db,
     limit,
+    // A verified address only: anyone can type any address into a form.
+    isAdmin: Boolean(session?.user.emailVerified && ENV.ADMIN_EMAIL && session.user.email.toLowerCase() === ENV.ADMIN_EMAIL.trim().toLowerCase()),
     userId: session?.user.id ?? null,
     inviteLinkKey: ENV.INVITE_LINK_KEY,
     clientIp: context.req.header("cf-connecting-ip") ?? "local",

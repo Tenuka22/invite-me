@@ -7,6 +7,7 @@ import { createPortal } from "react-dom";
 
 import { BrandMark } from "@/components/betel";
 import { applyTheme, getTheme } from "@/lib/theme";
+import { useAccount } from "@/lib/account";
 import { PersonAvatar } from "@/components/person-avatar";
 import { type SessionResponse, getSession } from "@/lib/auth-client";
 import { HostPalette } from "@/components/host-palette";
@@ -93,6 +94,7 @@ export function HostShell({ children, signedIn = true, bleed = false }: { childr
   const [slot, setSlot] = useState<HTMLElement | null>(null);
   const shell = useMemo(() => ({ openNew: () => setNewOpen(true), setFlowOn, slot }), [slot]);
   const face = useHostFace(signedIn, 26);
+  const canCreate = useAccount({ enabled: signedIn }).data?.canCreate === true;
   useEffect(() => applyTheme(getTheme()), []);
 
   useLayoutEffect(() => {
@@ -152,7 +154,7 @@ export function HostShell({ children, signedIn = true, bleed = false }: { childr
               <NavLink label="Designs" icon={Palette} active={active === "designs"} render={<Link to="/designs" />} />
               <NavLink label="Profile" icon={User} leading={face} active={active === "profile"} render={<Link to="/profile" />} />
               <NavLink label="Search" icon={Search} aria-keyshortcuts="Control+K Meta+K" title="Search (Ctrl K)" render={<button type="button" onClick={() => setPaletteOpen(true)} />} />
-              <NavAction label="New" icon={Plus} onClick={() => setNewOpen(true)} />
+              {canCreate ? <NavAction label="New" icon={Plus} onClick={() => setNewOpen(true)} /> : null}
             </NavBar>
             {main}
           </div>
@@ -161,7 +163,7 @@ export function HostShell({ children, signedIn = true, bleed = false }: { childr
             <BottomNav>
               <BottomNavItem label="Home" icon={Home} active={active === "home"} render={<Link to="/" />} />
               <BottomNavItem label="Invites" icon={Mail} active={active === "invitations"} render={<Link to="/invitations" />} />
-              <BottomNavAction label="New invitation" icon={Plus} onClick={() => setNewOpen(true)} />
+              {canCreate ? <BottomNavAction label="New invitation" icon={Plus} onClick={() => setNewOpen(true)} /> : null}
               <BottomNavItem label="Profile" icon={User} leading={face} active={active === "profile"} render={<Link to="/profile" />} />
             </BottomNav>
           )}
@@ -171,7 +173,7 @@ export function HostShell({ children, signedIn = true, bleed = false }: { childr
             </div>
           ) : null}
           <NewInvitationDialog open={newOpen} onOpenChange={setNewOpen} signedIn={signedIn} />
-          <HostPalette open={paletteOpen} onOpenChange={setPaletteOpen} onNew={() => setNewOpen(true)} />
+          <HostPalette open={paletteOpen} onOpenChange={setPaletteOpen} onNew={canCreate ? () => setNewOpen(true) : undefined} />
         </TooltipProvider>
       </MotionConfig>
     </ShellContext.Provider>

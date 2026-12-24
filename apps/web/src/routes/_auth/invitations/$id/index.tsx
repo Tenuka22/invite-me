@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
-import { Copy, Eye, HeartHandshake, MoreHorizontal, Pencil, Printer, RotateCw, Trash2, UserPlus, Users } from "lucide-react";
+import { Copy, Eye, MoreHorizontal, Pencil, Printer, RotateCw, Trash2, UserPlus, Users } from "lucide-react";
 import { useRef, useState } from "react";
 
 import { AddGuestDialog } from "@/components/add-guest-dialog";
@@ -14,6 +14,8 @@ import { InvitationSkeleton } from "@/components/skeletons";
 import { invitationTitle } from "@/components/invitation-card";
 import { PartnerDialog } from "@/components/partner-dialog";
 import { PrintDialog } from "@/components/print-dialog";
+import { TogetherPanel } from "@/components/together-panel";
+import { useAccount } from "@/lib/account";
 import { toast } from "@invite-me/ui/components/toast";
 import {
   AlertDialog,
@@ -31,7 +33,7 @@ import { orpc } from "@/utils/orpc";
 import { prefetchInvitation } from "@/lib/prefetch";
 
 export const Route = createFileRoute("/_auth/invitations/$id/")({
-  loader: ({ context, params }) => prefetchInvitation(context.queryClient, params.id, { parties: true }),
+  loader: ({ context, params }) => prefetchInvitation(context.queryClient, params.id, { parties: true, partners: true }),
   component: InvitationPage,
 });
 
@@ -42,6 +44,7 @@ function InvitationPage() {
   const invitation = useQuery(orpc.invitations.get.queryOptions({ input: { id } }));
   const parties = useParties(id);
   const share = useGuestShare(id);
+  const canCreate = useAccount().data?.canCreate === true;
   const [adding, setAdding] = useState(false);
   const addGuestButton = useRef<HTMLButtonElement>(null);
   const [printing, setPrinting] = useState(false);
@@ -154,12 +157,11 @@ function InvitationPage() {
                 <MenuItem className="md:hidden" onClick={() => setPrinting(true)}>
                   <Printer className="size-5" aria-hidden /> Print or PDF
                 </MenuItem>
-                <MenuItem disabled={duplicating} onClick={() => void duplicate()}>
-                  <Copy className="size-5" aria-hidden /> Duplicate
-                </MenuItem>
-                <MenuItem onClick={() => setSharing(true)}>
-                  <HeartHandshake className="size-5" aria-hidden /> Manage together
-                </MenuItem>
+                {canCreate ? (
+                  <MenuItem disabled={duplicating} onClick={() => void duplicate()}>
+                    <Copy className="size-5" aria-hidden /> Duplicate
+                  </MenuItem>
+                ) : null}
                 {role === "owner" ? (
                   <>
                     <MenuSeparator />
@@ -173,6 +175,8 @@ function InvitationPage() {
           </>
         }
       />
+
+      <TogetherPanel eventId={id} onInvite={() => setSharing(true)} />
 
       <div className="mt-2">
         <ReplyBoard eventId={id} onSend={sendLink} primary />

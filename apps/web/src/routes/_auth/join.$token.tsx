@@ -33,6 +33,7 @@ function Join({ eventId, secret }: { eventId: string; secret: string }) {
     orpc.partners.join.mutationOptions({
       onSuccess: async () => {
         toast.success("You're in", { description: "You can edit the card and the guest list now." });
+        await queryClient.invalidateQueries({ queryKey: orpc.account.key() });
         await queryClient.invalidateQueries({ queryKey: orpc.invitations.key() });
         await navigate({ to: "/invitations/$id", params: { id: eventId }, replace: true });
       },
@@ -71,7 +72,7 @@ function Join({ eventId, secret }: { eventId: string; secret: string }) {
           Help manage {titleCase(first)} & {titleCase(second)}
         </h1>
         <p className="max-w-[46ch] text-pretty text-lead text-text-muted">
-          {offer.data.from} is asking you to look after this wedding invitation with them. You can edit the card, add guests and see every reply.
+          {offer.data.from} is asking you to look after this wedding invitation{offer.data.side ? ` as the ${offer.data.side === 1 ? "bride" : "groom"}` : " with them"}. You can edit the card, add guests and see every reply.
         </p>
         <div className="flex flex-wrap gap-2">
           <Button size="lg" loading={join.isPending} onClick={() => join.mutate({ eventId, secret })}>

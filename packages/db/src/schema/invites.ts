@@ -35,6 +35,9 @@ export const event = sqliteTable(
     /** SHA-256 of the open partner link's secret; null when there is none. A link works once. */
     partnerInvite: text("partner_invite"),
     partnerInviteExpiresAt: integer("partner_invite_expires_at", { mode: "timestamp_ms" }),
+    /** A second open link, for the groom, so a planner can ask both at once. */
+    groomInvite: text("groom_invite"),
+    groomInviteExpiresAt: integer("groom_invite_expires_at", { mode: "timestamp_ms" }),
     /** Which of the couple the owner is: 1 for the card's first name, 2 for the second. Null until they say. */
     ownerSide: integer("owner_side"),
     createdAt: integer("created_at", { mode: "timestamp_ms" }).default(now).notNull(),

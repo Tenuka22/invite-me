@@ -33,7 +33,7 @@ describe("a partner link", () => {
   test("shows what it is for, then lets one person in, once", async () => {
     const { path } = await createPartnerLink(db, owner, eventId);
     const secret = secretOf(path);
-    expect(await readPartnerLink(db, partner, eventId, secret)).toEqual({ state: "open", names: [DEFAULT_CARD.name1, DEFAULT_CARD.name2], from: "Binuri" });
+    expect(await readPartnerLink(db, partner, eventId, secret)).toEqual({ state: "open", names: [DEFAULT_CARD.name1, DEFAULT_CARD.name2], from: "Binuri", side: null });
     await acceptPartnerLink(db, partner, eventId, secret);
     expect(await readPartnerLink(db, partner, eventId, secret)).toEqual({ state: "member" });
     await expect(acceptPartnerLink(db, stranger, eventId, secret)).rejects.toThrow("already used");

@@ -7,6 +7,7 @@ import { Copy, Link2, Share2 } from "lucide-react";
 import { useState } from "react";
 
 import { PersonAvatar } from "@/components/person-avatar";
+import { useAccount } from "@/lib/account";
 import { orpc } from "@/utils/orpc";
 
 /** Who manages this invitation. The owner lets a partner in with a link; a partner can leave. */
@@ -24,6 +25,7 @@ function People({ eventId, title }: { eventId: string; title: string }) {
   const queryClient = useQueryClient();
   const navigate = useNavigate();
   const people = useQuery(orpc.partners.list.queryOptions({ input: { eventId } }));
+  const planner = useAccount().data?.type === "planner";
   const [removing, setRemoving] = useState<Person | null>(null);
   const link = useMutation(orpc.partners.createLink.mutationOptions({ onError: (error) => toast.error("Couldn't make the link", { description: error.message }) }));
   const remove = useMutation(
@@ -60,7 +62,9 @@ function People({ eventId, title }: { eventId: string; title: string }) {
   }
   const owner = people.data.some((p) => p.you && p.role === "owner");
   const url = link.data ? `${window.location.origin}${link.data.path}` : null;
-  const message = `Help me manage our wedding invitation, ${title}: ${url}`;
+  const asked = link.variables?.side === 1 ? "bride" : link.variables?.side === 2 ? "groom" : null;
+  const message = asked ? `You're the ${asked}. Here is your way into the wedding invitation for ${title}: ${url}` : `Help me manage our wedding invitation, ${title}: ${url}`;
+  const taken = new Set(people.data.map((p) => p.side));
 
   async function copy() {
     try {
@@ -82,7 +86,7 @@ function People({ eventId, title }: { eventId: string; title: string }) {
                 {p.name || p.email}
                 {p.you ? " (you)" : ""}
               </span>
-              <span className="truncate text-label text-text-muted">{p.role === "owner" ? "Owner" : "Partner"}{p.name ? `, ${p.email}` : ""}</span>
+              <span className="truncate text-label text-text-muted">{p.side === 1 ? "Bride" : p.side === 2 ? "Groom" : p.role === "owner" ? "Owner" : "Partner"}{p.name ? `, ${p.email}` : ""}</span>
             </span>
             {p.role === "partner" && (owner || p.you) ? (
               <Button variant="secondary" size="compact" onClick={() => setRemoving(p)}>
@@ -94,11 +98,11 @@ function People({ eventId, title }: { eventId: string; title: string }) {
       </ul>
 
       {owner ? (
-        <section aria-label="Let your partner in" className="grid justify-items-start gap-3">
+        <section aria-label={planner ? "Invite the bride and groom" : "Let your partner in"} className="grid justify-items-start gap-3">
           {url ? (
             <>
               <p className="w-full break-all rounded-md bg-sunken px-4 py-3 text-label">{url}</p>
-              <p className="text-label text-text-muted">Send this only to your partner. It lets in the first person who uses it, and stops working after 7 days.</p>
+              <p className="text-label text-text-muted">Send this only to {asked ? `the ${asked}` : "your partner"}. It lets in the first person who uses it, and stops working after 7 days.</p>
               <div className="flex flex-wrap gap-2">
                 <a href={`https://wa.me/?text=${encodeURIComponent(message)}`} target="_blank" rel="noopener" className={buttonStyles({})}>
                   <Share2 className="size-5" aria-hidden /> Send on WhatsApp
@@ -108,7 +112,16 @@ function People({ eventId, title }: { eventId: string; title: string }) {
                 </Button>
               </div>
             </>
-          ) : (
+          ) : null}
+          {planner ? (
+            <div className="flex flex-wrap gap-2">
+              {([1, 2] as const).filter((side) => !taken.has(side) && !(url && link.variables?.side === side)).map((side) => (
+                <Button key={side} variant="secondary" icon={<Link2 className="size-5" aria-hidden />} loading={link.isPending && link.variables.side === side} onClick={() => link.mutate({ eventId, side })}>
+                  {side === 1 ? "Make the bride's link" : "Make the groom's link"}
+                </Button>
+              ))}
+            </div>
+          ) : url ? null : (
             <Button icon={<Link2 className="size-5" aria-hidden />} loading={link.isPending} onClick={() => link.mutate({ eventId })}>
               Make a link for your partner
             </Button>

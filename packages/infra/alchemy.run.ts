@@ -37,6 +37,8 @@ export const server = Cloudflare.Worker("server", {
     ),
     RESEND_API_KEY: Config.Redacted("RESEND_API_KEY").pipe(Config.withDefault(Redacted.make(""))),
     EMAIL_FROM: Config.String("EMAIL_FROM").pipe(Config.withDefault("")),
+    // Who may open the admin pages. Kept in Infisical; empty means nobody.
+    ADMIN_EMAIL: Config.String("ADMIN_EMAIL").pipe(Config.withDefault("")),
     BETTER_AUTH_URL: Cloudflare.Worker.URL,
   },
   dev: {

@@ -1,21 +1,26 @@
-import { tagScore } from "@invite-me/api/invites/tag-game";
+import { plannerWin, tagScore } from "@invite-me/api/invites/tag-game";
 import { buttonStyles } from "@invite-me/ui/components";
 import { cn } from "@invite-me/ui/lib/utils";
+import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { Play } from "lucide-react";
 
 import { faceImage } from "@/components/person-avatar";
 import { useCouple } from "@/lib/guest-labels";
 import { useParties } from "@/lib/use-parties";
+import { orpc } from "@/utils/orpc";
 
 /** The way into the game from an invitation: where the two sides stand, and a button to play. */
 export function TagEntry({ eventId, className }: { eventId: string; className?: string }) {
   const couple = useCouple(eventId);
   const parties = useParties(eventId);
+  const people = useQuery(orpc.partners.list.queryOptions({ input: { eventId } }));
   if (!couple || !parties.data?.some((p) => !p.revoked)) return null;
   const { one, two, winner, lead } = tagScore(parties.data);
-  const line =
-    winner === null
+  const champion = plannerWin(people.data ?? [], parties.data);
+  const line = champion
+    ? `${champion} wins: the two of them haven't added a guest yet.`
+    : winner === null
       ? "Watch your two sides play tag as the replies come in."
       : winner === "draw"
         ? `Level, ${one} coming on each side.`
