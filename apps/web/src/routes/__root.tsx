@@ -5,6 +5,7 @@ import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
 import { HeadContent, Outlet, Scripts, createRootRouteWithContext, useRouterState } from "@tanstack/react-router";
 import { TanStackRouterDevtools } from "@tanstack/react-router-devtools";
 
+import { Analytics } from "@/components/analytics";
 import { ENV } from "@/env.public";
 import { HOME_DESCRIPTION, HOME_TITLE, SITE_NAME, ogImage } from "@/lib/seo";
 import type { orpc } from "@/utils/orpc";
@@ -80,6 +81,7 @@ function RootDocument() {
         />
       </head>
       <body>
+        <Analytics />
         <NavigationPending />
         <Outlet />
         <Toaster />

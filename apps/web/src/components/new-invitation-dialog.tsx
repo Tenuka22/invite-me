@@ -10,6 +10,7 @@ import { CATALOGUE, popularDesignsQuery } from "@/lib/popular-designs";
 import { PRESETS } from "@/presets";
 import { SWATCHES } from "@/presets/thumbs";
 import { sampleCard } from "@/presets/sample";
+import { track } from "@/lib/analytics";
 import { orpc } from "@/utils/orpc";
 import { Button, Dialog, DialogContent, EmptyState, SearchField } from "@invite-me/ui/components";
 import { toast } from "@invite-me/ui/components/toast";
@@ -176,6 +177,7 @@ export function NewInvitationDialog({ open, onOpenChange, signedIn }: { open: bo
       onSuccess: async (inv) => {
         await queryClient.invalidateQueries({ queryKey: orpc.invitations.key() });
         onOpenChange(false);
+        track("invitation_created", { preset: picked });
         toast.success("Invitation created");
         await navigate({ to: "/invitations/$id/edit", params: { id: inv.id } });
       },
