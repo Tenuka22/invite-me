@@ -1,12 +1,18 @@
 /* The painted wall for each paper colour. --wall: ground; --band: behind the rosettes; --vine: scrolls;
-   --gilt: edges and rosettes; --lit: rosettes once the guest has said yes; --paper: inside the arch. */
+   --gilt: edges and rosettes; --lit: rosettes once the guest has said yes; --reveal: the thickness
+   of the wall. --ink, --name, --amp: words on the plaster. --plaster: the hall's wall. --field: the plain colour behind the words on wide cards. */
 .pw-ivory {
   --wall: #7a2331;
   --band: #5e1723;
   --vine: #c9974a;
   --gilt: #dcb263;
   --lit: #ffe9ae;
-  --paper: #fbf6e9;
+  --reveal: #b98a5a;
+  --ink: #3f0c18;
+  --name: #6d0f22;
+  --amp: #8a4f10;
+  --field: #4a0d1a;
+  --plaster: #cda780;
 }
 .pw-rose {
   --wall: #a14a58;
@@ -14,7 +20,12 @@
   --vine: #e6b98f;
   --gilt: #f0cda0;
   --lit: #fff3d6;
-  --paper: #fdf1ef;
+  --reveal: #a8605a;
+  --ink: #1f0206;
+  --name: #4a0615;
+  --amp: #64200a;
+  --field: #5b1a2a;
+  --plaster: #cf8f76;
 }
 .pw-midnight {
   --wall: #1f2a52;
@@ -22,7 +33,12 @@
   --vine: #a98b4c;
   --gilt: #d6b05a;
   --lit: #fff0c2;
-  --paper: #141b33;
+  --reveal: #2a3a70;
+  --ink: #fff3d8;
+  --name: #f7dc9a;
+  --amp: #dcb263;
+  --field: #0e1530;
+  --plaster: #2b3459;
 }
 .pw-emerald {
   --wall: #18463a;
@@ -30,7 +46,12 @@
   --vine: #a98f4e;
   --gilt: #d6b05a;
   --lit: #fff0c2;
-  --paper: #0f2b23;
+  --reveal: #22614d;
+  --ink: #fff3d8;
+  --name: #f7dc9a;
+  --amp: #dcb263;
+  --field: #08271e;
+  --plaster: #1f5638;
 }
 
 .pw {
@@ -66,9 +87,16 @@
   fill: none;
   stroke: var(--band);
 }
-.pw-paper {
+.pw-reveal {
   fill: none;
-  stroke: var(--paper);
+  stroke: var(--reveal);
+}
+/* A row of gold beads: a dotted line with round ends. */
+.pw-beads {
+  fill: none;
+  stroke: var(--vine);
+  stroke-linecap: butt;
+  stroke-dasharray: 1.6 2;
 }
 .pw-rosette {
   fill: var(--gilt);

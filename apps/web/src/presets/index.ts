@@ -47,7 +47,7 @@ export const PRESETS: Record<PresetId, Preset> = {
   },
   "palace-doors": {
     name: PALACE_NAME,
-    blurb: "Painted doors with your guest's name that open on a scalloped arch.",
+    blurb: "Doors with your guest's name open on a lamplit palace hall.",
     lookOptions: PALACE_LOOK,
     GuestPage: PalaceGuestPage,
   },

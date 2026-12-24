@@ -15,6 +15,7 @@ import { TimeRange } from "../time-range";
 import type { GuestPageProps } from "../types";
 import { resolveLook } from "./config";
 import { type ArchShape, DoorLeaf, Doorway } from "./doorway";
+import { HallLights, HallPicture } from "./hall";
 import "./art.css";
 
 const CARD_EVENTS = 2;
@@ -29,7 +30,7 @@ function limits(el: HTMLElement) {
   const door = el.querySelector(".pd-door")!.getBoundingClientRect();
   // Same switch as the @container stage (min-aspect-ratio: 5/4) layout in art.css.
   if (r.width / r.height >= 5 / 4) return { top: r.top + 10, bottom, left: r.left + r.width * 0.46 + 10, right: r.right - 10 };
-  return { top: r.top + door.width * 0.25, bottom, left: door.left + door.width * 0.065, right: door.right - door.width * 0.065 };
+  return { top: r.top + door.width * 0.22, bottom, left: door.left + door.width * 0.09, right: door.right - door.width * 0.09 };
 }
 
 /** The date; a tap turns it over to the days left. */
@@ -50,7 +51,8 @@ function DateFlip({ iso }: { iso: string }) {
       }}
     >
       <span className="pd-face pd-face-front" aria-hidden={turned}>
-        <span>{calm(date.weekday, "names")}</span> <b>{date.day}</b> <span>{calm(date.month, "names")}</span>
+        <span>{calm(date.weekday, "names")}</span> <b>{date.day}</b>{" "}
+        <span>{calm(date.month, "names")}</span>
       </span>
       <span className="pd-face pd-face-back" aria-hidden={!turned}>
         <span>{left > 0 ? "Only" : left < 0 ? "It was" : "It is"}</span> <b>{left === 0 ? "" : Math.abs(left)}</b>{" "}
@@ -61,8 +63,9 @@ function DateFlip({ iso }: { iso: string }) {
 }
 
 /**
- * The invitation is a palace doorway. Two carved leaves carry the guest's name and open on the couple,
- * who stand under the arch. When the guest says yes the rosettes light and petals fall.
+ * The invitation is a palace doorway. Two carved leaves carry the guest's name and open on a hall in the
+ * evening, where the lamps are lit one by one. The couple's names are on the wall over the inner arch and the
+ * details lie on the carpet that runs out to the guest. When the guest says yes the lamps flare and petals fall.
  */
 export function PalaceGuestPage(props: GuestPageProps) {
   const { card, party, lite = false, print = false } = props;
@@ -83,7 +86,7 @@ export function PalaceGuestPage(props: GuestPageProps) {
     <GuestStage {...props} toneClass={`tone-golden-${look.backdrop} tone-palace`}>
       <article
         ref={root}
-        className={`pd pw-${look.backdrop} ${open ? "is-open" : ""}`}
+        className={`pd pw-${look.backdrop} ${open || look.opening === "none" ? "is-open" : ""} ${saidYes ? "is-yes" : ""}`}
         data-age={party.ageGroup ?? "adult"}
         aria-label={party.displayName ? `Invitation for ${party.displayName}` : "Invitation"}
       >
@@ -94,17 +97,21 @@ export function PalaceGuestPage(props: GuestPageProps) {
           <p className="pd-request">{host.hosts.length ? request : request.charAt(0).toUpperCase() + request.slice(1)}</p>
         </header>
 
-        <div className="pd-couple">
-          <h1 className="pd-names" style={{ "--len": Math.max(longest, 6) } as CSSProperties}>
-            <span>{names[0]}</span>
-            <span>
-              <i>&amp;</i> {names[1]}
-            </span>
-          </h1>
-          <DateFlip key={card.date} iso={card.date} />
+        <h1 className="pd-names" style={{ "--len": Math.max(longest, 6) } as CSSProperties}>
+          <span>{names[0]}</span>
+          <span>
+            <i>&amp;</i> {names[1]}
+          </span>
+        </h1>
+
+        <div className="pd-view">
+          <HallPicture backdrop={look.backdrop!} />
+          {/* A tap on the doors starts the lamps again from dark. */}
+          <HallLights key={String(open)} />
         </div>
 
         <section className="pd-when">
+          <DateFlip key={card.date} iso={card.date} />
           <p className="pd-time">
             <TimeRange card={card} lead={cardDateParts(card.date).year} />
           </p>

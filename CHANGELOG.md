@@ -10,7 +10,7 @@ entries are grouped by the period they describe. The format follows
 ### Added
 
 - A public Designs page: anyone can open a design, try it live and change its colours before signing in. Designs are listed with the most chosen first, and the look you pick is kept when you start the invitation.
-- Two new guest designs: Poppy Press, a die-cut card with letterpressed poppies, and Palace Doors, painted doors that open on a scalloped arch.
+- Two new guest designs: Poppy Press, a die-cut card with letterpressed poppies, and Palace Doors, painted doors that open on a lamplit palace hall.
 - Beira Dusk has a third colour, Full moon.
 - Every page has a loading screen in its own shape.
 - A note from the maker, on the landing page and in Profile.

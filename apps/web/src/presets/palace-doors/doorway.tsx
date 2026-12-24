@@ -13,26 +13,26 @@ type Point = readonly [number, number];
 type Curve = readonly [Point, Point, Point];
 
 const W = 390;
-const JAMB = 17;
+const JAMB = 26;
 const FAR = 4000;
 /** Rosettes sit this far outside the opening, this far apart. */
-const BAND = 7.5;
-const PITCH = 11.5;
+const BAND = 11;
+const PITCH = 15;
 
 /** The left half of each opening, from the springing point up to the tip. */
 const ARCHES: Record<ArchShape, { start: Point; curves: readonly Curve[] }> = {
   palace: {
     start: [JAMB, 196],
     curves: [
-      [[JAMB, 146], [36, 104], [74, 102]],
-      [[56, 66], [92, 38], [136, 52]],
+      [[JAMB, 146], [44, 106], [80, 104]],
+      [[62, 68], [96, 40], [138, 54]],
       [[140, 34], [176, 40], [W / 2, 18]],
     ],
   },
   bo: {
     start: [JAMB, 196],
     curves: [
-      [[JAMB, 104], [92, 92], [142, 66]],
+      [[JAMB, 106], [96, 94], [144, 68]],
       [[168, 52], [184, 38], [W / 2, 18]],
     ],
   },
@@ -90,7 +90,7 @@ const ring = (count: number, r: number, size: number, x = 0, y = 0) =>
     const a = (i / count) * Math.PI * 2;
     return circle(x + Math.cos(a) * r, y + Math.sin(a) * r, size);
   }).join("");
-const ROSETTE = `${ring(6, 2.7, 1.45)}${circle(0, 0, 1)}`;
+const ROSETTE = `${ring(8, 3.9, 1.75)}${circle(0, 0, 1.7)}`;
 
 /** One curl of the vine: over the top of its hump and in to a flower, leaves thrown outward. */
 function curl(cx: number, cy: number, flip: 1 | -1) {
@@ -160,15 +160,17 @@ export function Doorway({ shape, lit = false }: { shape: ArchShape; lit?: boolea
       <g mask={`url(#${id}m)`}>
         <rect x={-FAR} y={-FAR} width={FAR * 2 + W} height={FAR * 2} className="pw-ground" />
         <rect x={-FAR} y={-FAR} width={FAR * 2 + W} height={FAR * 2} fill={`url(#${id}v)`} />
-        <path d={path} className="pw-edge" strokeWidth={34} />
-        <path d={path} className="pw-band" strokeWidth={31.4} />
-        <path d={path} className="pw-edge" strokeWidth={3.2} />
+        <path d={path} className="pw-edge" strokeWidth={52} />
+        <path d={path} className="pw-band" strokeWidth={49} />
+        <path d={path} className="pw-beads" strokeWidth={44} />
+        <path d={path} className="pw-band" strokeWidth={39.5} />
+        <path d={path} className="pw-edge" strokeWidth={5} />
         <rect x={0} y={196} width={W} height={FAR} fill={`url(#${id}j)`} />
         {/* The rosettes stand proud of the band, so each throws a small shadow. */}
         {rosettes.map(([x, y], i) => (
-          <path key={`s${i}`} d={`${circle(x + 0.7, y + 1.5, 4.2)}${circle(W - x + 0.7, y + 1.5, 4.2)}`} className="pw-cast" />
+          <path key={`s${i}`} d={`${circle(x + 0.7, y + 1.8, 5.6)}${circle(W - x + 0.7, y + 1.8, 5.6)}`} className="pw-cast" />
         ))}
-        <path d={path} className="pw-glint" strokeWidth={0.7} transform="translate(-0.6 -16.4)" />
+        <path d={path} className="pw-glint" strokeWidth={0.7} transform="translate(-0.6 -25.2)" />
         {rosettes.map(([x, y], i) => (
           <g key={i} className="pw-rosette" style={{ "--d": i / total } as CSSProperties}>
             <path d={ROSETTE} transform={`translate(${n(x)} ${n(y)})`} />
@@ -177,8 +179,9 @@ export function Doorway({ shape, lit = false }: { shape: ArchShape; lit?: boolea
         ))}
       </g>
       <g clipPath={`url(#${id}c)`}>
-        <path d={path} className="pw-edge" strokeWidth={11} />
-        <path d={path} className="pw-paper" strokeWidth={9.4} />
+        {/* The thickness of the wall, seen from inside the arch, with a gilt lip. */}
+        <path d={path} className="pw-edge" strokeWidth={17} />
+        <path d={path} className="pw-reveal" strokeWidth={14} />
         {/* The wall is thick: its shadow falls down and inward on whatever stands behind the arch. */}
         {[4, 7, 10, 13, 16, 19, 22, 25, 28, 32, 36, 40].map((width) => (
           <path key={width} d={path} className="pw-shade" strokeWidth={width} opacity={0.034} transform="translate(1 6)" />
