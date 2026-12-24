@@ -12,6 +12,7 @@ import { InvitationThumb } from "@/components/invitation-thumb";
 import { popularDesignsQuery } from "@/lib/popular-designs";
 import { PublicPageSkeleton } from "@/components/skeletons";
 import { Tilt } from "@/components/tilt";
+import { pageHead } from "@/lib/seo";
 import { loadVisitor, useVisitor } from "@/lib/visitor";
 import { PRESETS } from "@/presets";
 import type { Look } from "@/presets/look";
@@ -20,7 +21,13 @@ import { fieldFor } from "@/presets/thumbs";
 
 /** Every design, open to everyone, the most chosen first. */
 export const Route = createFileRoute("/designs/")({
-  head: () => ({ meta: [{ title: "Designs · Invite Me" }, { name: "description", content: "Preview every wedding invitation design before you sign in." }] }),
+  head: () =>
+    pageHead({
+      title: "Wedding invitation designs for Sri Lanka · Invite Me",
+      description: "Try nine wedding invitation designs, from Kandyan jewellery to a lotus lake, exactly as your guests will see them. Free, with WhatsApp RSVP.",
+      path: "/designs",
+      image: "designs",
+    }),
   beforeLoad: loadVisitor,
   loader: ({ context }) => context.queryClient.ensureQueryData(popularDesignsQuery),
   component: DesignsPage,
@@ -69,6 +76,7 @@ function FirstDesign({ id, chosen, total }: { id: PresetId; chosen: boolean; tot
             {chosen ? <p className="font-bold">Most chosen</p> : null}
             <h2 className="font-ceremony text-display-lg leading-none">{PRESETS[id].name}</h2>
             <p className="max-w-[42ch] text-pretty text-lead">{PRESETS[id].blurb}</p>
+            <p className="text-body font-semibold">Designed by {PRESETS[id].maker.name}</p>
             <DesignSwatches id={id} look={look} onChange={setLook} className="[--background:var(--young)]" />
             <Link to="/designs/$preset" params={{ preset: id }} search={{ look }} className={buttonStyles({ size: "lg" })}>
               Try this design
@@ -128,6 +136,7 @@ function DesignTile({ id, column }: { id: PresetId; column: number }) {
           </Link>
         </h2>
         <p className="text-pretty text-label text-text-muted md:text-body">{PRESETS[id].blurb}</p>
+        <p className="text-label font-semibold">By {PRESETS[id].maker.name}</p>
         <DesignSwatches id={id} look={look} onChange={setLook} />
       </div>
     </motion.li>

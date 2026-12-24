@@ -9,6 +9,12 @@ entries are grouped by the period they describe. The format follows
 
 ### Added
 
+- Each design says who built it. Ran Poruwa, Nelum and Mayura Raathri are by Avishka Madushan.
+
+- Share images, page titles and descriptions, a sitemap, `llms.txt`, structured data, a favicon and a questions section, so the site can be found and links look right when shared.
+
+- A soft limit of 150 seats a side, 300 in all. Going past it asks whether you are feeding a whole village, and a yes adds 50 more seats.
+
 - The invite approval page fills the screen with the couple's card, the date and venue, and what joining lets you do.
 
 - Each wedding has two places for the bride’s side and two for the groom’s, filled by invite link. A link first shows who is asking and as what, then signs you in.

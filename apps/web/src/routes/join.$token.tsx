@@ -11,6 +11,7 @@ import { InvitationThumb } from "@/components/invitation-thumb";
 import { venueLine } from "@/components/invitation-tile";
 import { HostShell } from "@/components/host-shell";
 import { NotFound } from "@/components/not-found";
+import { privateLinkHead } from "@/lib/seo";
 import { loadVisitor } from "@/lib/visitor";
 import { getSession } from "@/lib/auth-client";
 import { fieldFor } from "@/presets/thumbs";
@@ -22,7 +23,10 @@ import { orpc } from "@/utils/orpc";
  */
 export const Route = createFileRoute("/join/$token")({
   ssr: false,
-  head: () => ({ meta: [{ title: "Join a wedding · Invite Me" }, { name: "robots", content: "noindex, nofollow" }, { name: "referrer", content: "no-referrer" }] }),
+  head: () => {
+    const head = privateLinkHead("Join a wedding · Invite Me", "You've been asked to look after a wedding invitation.");
+    return { meta: [...head.meta, { name: "referrer", content: "no-referrer" }] };
+  },
   headers: () => ({ "Cache-Control": "private, no-store" }),
   beforeLoad: loadVisitor,
   component: JoinPage,

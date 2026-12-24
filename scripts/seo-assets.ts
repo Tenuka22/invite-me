@@ -1,0 +1,145 @@
+/**
+ * Writes what search engines and link previews read, from the app's own code, into `apps/web/public`:
+ * the share images under `og/`, the touch icon, `sitemap.xml` and `llms.txt`.
+ *
+ * Needs a built web app (`apps/web/dist`) and Chrome or Edge. `bun run seo-assets` does both steps; the
+ * deploy runs it before publishing. Set `CHROME_PATH` if the browser isn't found.
+ */
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join, resolve } from "node:path";
+import { pathToFileURL } from "node:url";
+
+import { PRESETS as DESIGNS } from "../packages/api/src/invites/card";
+import { HOME_DESCRIPTION, QUESTIONS, SITE_URL } from "../apps/web/src/lib/seo";
+
+const WEB = resolve(import.meta.dir, "../apps/web");
+const DIST = join(WEB, "dist");
+const PUBLIC = join(WEB, "public");
+
+const chrome = [
+  process.env.CHROME_PATH,
+  "/usr/bin/google-chrome",
+  "/usr/bin/chromium",
+  "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+  "C:/Program Files/Google/Chrome/Application/chrome.exe",
+  "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe",
+].find((path) => path && existsSync(path));
+if (!chrome) throw new Error("No Chrome or Edge found. Set CHROME_PATH.");
+
+// The built server only exists after the web build, so it can only be loaded at run time.
+const app = (await import(pathToFileURL(join(DIST, "server/server.js")).href)).default;
+const pages = new Map<string, string>();
+const server = Bun.serve({
+  port: 0,
+  idleTimeout: 120,
+  async fetch(request) {
+    const path = decodeURIComponent(new URL(request.url).pathname);
+    const own = pages.get(path);
+    if (own) return new Response(own, { headers: { "content-type": "text/html; charset=utf-8" } });
+    if (path !== "/" && !path.includes("..")) {
+      const file = Bun.file(join(DIST, "client", path));
+      if (await file.exists()) return new Response(file);
+    }
+    return app.fetch(request);
+  },
+});
+const origin = `http://127.0.0.1:${server.port}`;
+
+/** Each design's name and one line about it, as its own page states them. */
+const designs = await Promise.all(
+  DESIGNS.map(async (id) => {
+    const html = await (await fetch(`${origin}/designs/${id}`)).text();
+    const name = html.match(/<title>(.*?) wedding invitation design/)?.[1];
+    const blurb = html.match(/name="description" content="(.*?) Try it free/)?.[1];
+    const maker = html.match(/name="author" content="(.*?)"/)?.[1];
+    if (!name || !blurb || !maker) throw new Error(`Could not read the name of ${id} from its page`);
+    return { id, name, blurb, maker };
+  }),
+);
+
+const stylesheet = readdirSync(join(DIST, "client/assets")).find((file) => /^index-.*\.css$/.test(file));
+if (!stylesheet) throw new Error("No built stylesheet. Run the web build first.");
+
+const LEAF = "M12 7.5c-1.75-2.75-7.75-3-7.75 2.5c0 3.75 2.75 5.75 5.25 7.75c1.25 1 2 2 2.5 3.5c.5-1.5 1.25-2.5 2.5-3.5c2.5-2 5.25-4 5.25-7.75c0-5.5-6-5.25-7.75-2.5";
+const STEM = "M12 7.5c0-1.75.5-3.25 1.75-4.5M12 10.25V17";
+const mark = `<svg viewBox="3 2 18 20.5" width="44" height="50" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="${LEAF}"/><path d="${STEM}"/></svg>`;
+const fan = Array.from({ length: 15 }, (_, i) => `<g transform="rotate(${-84 + i * 12}) translate(0 -260) rotate(180) scale(6.4) translate(-12 -7.5)"><path d="${LEAF}" fill="#2e7d3a" stroke="#cfe08a" stroke-width=".5"/></g>`).join("");
+
+/** A design drawn by the app itself at `width`x`height`, then shrunk into place. */
+function screen(id: string, width: number, height: number, left: number, top: number, scale: number, tilt = 0) {
+  return `<div style="position:absolute;left:${left}px;top:${top}px;width:${width * scale}px;height:${height * scale}px;overflow:hidden;transform:rotate(${tilt}deg);box-shadow:0 18px 40px rgb(0 0 0/.3)"><iframe src="/preview/${id}?lite=1" style="border:0;width:${width}px;height:${height}px;transform:scale(${scale});transform-origin:0 0"></iframe></div>`;
+}
+const phone = (id: string, left: number, top: number, scale: number, tilt = 0) => screen(id, 390, 844, left, top, scale, tilt);
+
+function share(title: string, line: string, art: string, background: string, size: number) {
+  return `<!doctype html><link rel="stylesheet" href="/assets/${stylesheet}"><body style="margin:0;width:1200px;height:630px;overflow:hidden;background:${background};color:#12392a;position:relative">
+<div style="position:absolute;left:64px;top:56px;display:flex;align-items:center;gap:12px;font:800 34px 'Anek Latin Variable'">${mark} Invite Me</div>
+<div style="position:absolute;left:64px;top:150px;bottom:56px;width:540px;display:flex;flex-direction:column;justify-content:center;gap:26px">
+<div style="font:800 ${size}px/0.95 'Anek Latin Variable';letter-spacing:-.02em;font-stretch:80%">${title}</div>
+<div style="font:600 29px/1.35 'Manrope Variable',sans-serif">${line}</div></div>${art}</body>`;
+}
+
+const shares: Record<string, string> = {
+  home: share("Wedding invitations, one link per family.", "Send on WhatsApp. See who is coming.", phone("traditional-golden-caller", 630, 90, 0.56, -7) + phone("nelum", 950, 90, 0.56, 7) + phone("palace-doors", 780, 56, 0.62), "#cfe08a", 82),
+  designs: share(`${designs.length} designs. Try every one.`, "See each card exactly as your guests will.", phone("sanni-tiles", 610, 110, 0.48, -12) + phone("mayura-raathri", 1010, 110, 0.48, 12) + phone("poppy-press", 710, 80, 0.53, -5) + phone("ran-poruwa", 900, 80, 0.53, 5) + phone("beira-dusk", 800, 60, 0.6), "#cfe08a", 82),
+  // Shown for private links, so it names nobody.
+  invited: share("You're invited.", "Open your invitation and tell them if you're coming.", `<svg viewBox="-340 -340 680 400" style="position:absolute;left:660px;top:170px;width:500px">${fan}</svg>`, "#f4f8e9", 110),
+};
+for (const { id, name, blurb } of designs) {
+  // The computer layout with the phone one over its corner.
+  shares[id] = share(name, blurb, screen(id, 1440, 900, 606, 148, 0.318) + phone(id, 1022, 128, 0.44, 4), "#f4f8e9", name.length > 14 ? 80 : 104);
+}
+
+const profile = mkdtempSync(join(tmpdir(), "seo-assets-"));
+async function capture(path: string, html: string, width: number, height: number) {
+  pages.set(path, html);
+  const file = join(profile, "shot.png");
+  rmSync(file, { force: true });
+  const run = Bun.spawn(
+    [chrome!, "--headless=new", "--no-sandbox", "--hide-scrollbars", "--force-device-scale-factor=1", `--user-data-dir=${profile}`, `--window-size=${width},${height}`, "--virtual-time-budget=12000", `--screenshot=${file}`, origin + path],
+    { stdout: "ignore", stderr: "ignore", timeout: 90_000 },
+  );
+  await run.exited;
+  if (!existsSync(file)) throw new Error(`The browser drew nothing for ${path}`);
+  return new Bun.Image(await Bun.file(file).bytes()).resize(width, height);
+}
+
+mkdirSync(join(PUBLIC, "og"), { recursive: true });
+for (const [name, html] of Object.entries(shares)) {
+  const image = await capture(`/_og/${name}`, html, 1200, 630);
+  await Bun.write(join(PUBLIC, "og", `${name}.jpg`), await image.jpeg({ quality: 82 }).bytes());
+  console.log(`og/${name}.jpg`);
+}
+// Drawn large and shrunk: a headless window can't be as small as the icon.
+const icon = await capture("/_icon", `<body style="margin:0;background:#12392a"><img src="/favicon.svg" style="display:block;width:600px;height:600px">`, 600, 600);
+await Bun.write(join(PUBLIC, "apple-touch-icon.png"), await icon.resize(180, 180).png().bytes());
+
+const paths = ["/", "/designs", ...designs.map((design) => `/designs/${design.id}`)];
+await Bun.write(
+  join(PUBLIC, "sitemap.xml"),
+  `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${paths.map((path) => `  <url><loc>${SITE_URL}${path}</loc></url>`).join("\n")}\n</urlset>\n`,
+);
+await Bun.write(
+  join(PUBLIC, "llms.txt"),
+  `# Invite Me
+
+> ${HOME_DESCRIPTION}
+
+Made by Tenuka Omaljith (https://tenu22.dev). Source code: https://github.com/Tenuka22/invite-me (AGPL-3.0-or-later).
+
+## Pages
+
+- [Home](${SITE_URL}/): what it does and how replies are counted
+- [Designs](${SITE_URL}/designs): all ${designs.length} designs, each with a live preview
+${designs.map((d) => `- [${d.name}](${SITE_URL}/designs/${d.id}): ${d.blurb.replaceAll("&#x27;", "'")} Designed by ${d.maker}.`).join("\n")}
+
+## Questions
+
+${QUESTIONS.map(({ q, a }) => `### ${q}\n\n${a}`).join("\n\n")}
+`,
+);
+
+server.stop(true);
+rmSync(profile, { recursive: true, force: true });
+process.exit(0);

@@ -19,60 +19,70 @@ import { LOOK_OPTIONS as NELUM_LOOK, PRESET_NAME as NELUM_NAME } from "./nelum/c
 import { MayuraGuestPage } from "./mayura-raathri/art";
 import { LOOK_OPTIONS as MAYURA_LOOK, PRESET_NAME as MAYURA_NAME } from "./mayura-raathri/config";
 import { withLocale } from "./copy";
+import { AVISHKA, TENUKA } from "./makers";
 import "./sinhala.css";
 import type { Preset } from "./types";
 
 export const PRESETS: Record<PresetId, Preset> = {
   "traditional-golden-caller": {
     name: GOLDEN_NAME,
+    maker: TENUKA,
     blurb: "A Kandyan bride's jewellery: the sun and moon, and seven necklaces that swing.",
     lookOptions: GOLDEN_LOOK,
     GuestPage: withLocale(GoldenGuestPage),
   },
   "beira-dusk": {
     name: BEIRA_NAME,
+    maker: TENUKA,
     blurb: "Beira Lake in cut paper, with Seema Malaka lit at sunset. Tap the water to float a lamp.",
     lookOptions: BEIRA_LOOK,
     GuestPage: withLocale(BeiraGuestPage),
   },
   "ceylon-block-print": {
     name: CEYLON_NAME,
+    maker: TENUKA,
     blurb: "A pair of hansa stamped on handloom from a carved teak block, left aligned.",
     lookOptions: CEYLON_LOOK,
     GuestPage: withLocale(CeylonGuestPage),
   },
   "sanni-tiles": {
     name: SANNI_NAME,
+    maker: TENUKA,
     blurb: "Raised names on a glazed tile wall. Tap a tile to find the carved face behind it.",
     lookOptions: SANNI_LOOK,
     GuestPage: withLocale(SanniGuestPage),
   },
   "poppy-press": {
     name: POPPY_NAME,
+    maker: TENUKA,
     blurb: "Die-cut cotton paper and three engraved poppies, pressed in one ink.",
     lookOptions: POPPY_LOOK,
     GuestPage: withLocale(PoppyGuestPage),
   },
   "palace-doors": {
     name: PALACE_NAME,
+    maker: TENUKA,
     blurb: "Doors with your guest's name open on a lamplit palace hall.",
     lookOptions: PALACE_LOOK,
     GuestPage: withLocale(PalaceGuestPage),
   },
   "ran-poruwa": {
     name: RAN_NAME,
+    maker: AVISHKA,
     blurb: "A pair of gold hansa bow to each other between lit oil lamps, under a makara arch.",
     lookOptions: RAN_LOOK,
     GuestPage: withLocale(RanGuestPage),
   },
   nelum: {
     name: NELUM_NAME,
+    maker: AVISHKA,
     blurb: "A lotus opens on a lake at dawn, and two butterflies come to it.",
     lookOptions: NELUM_LOOK,
     GuestPage: withLocale(NelumGuestPage),
   },
   "mayura-raathri": {
     name: MAYURA_NAME,
+    maker: AVISHKA,
     blurb: "A peacock opens his tail on a sapphire night, among araliya and fireflies.",
     lookOptions: MAYURA_LOOK,
     GuestPage: withLocale(MayuraGuestPage),

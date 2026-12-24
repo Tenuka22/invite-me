@@ -38,6 +38,9 @@ export const event = sqliteTable(
     /** A second open link, for the groom, so a planner can ask both at once. */
     groomInvite: text("groom_invite"),
     groomInviteExpiresAt: integer("groom_invite_expires_at", { mode: "timestamp_ms" }),
+    /** Seats each side may invite before the host is asked about it. See `invites/village`. */
+    brideLimit: integer("bride_limit").default(150).notNull(),
+    groomLimit: integer("groom_limit").default(150).notNull(),
     /** Which of the couple the owner is: 1 for the card's first name, 2 for the second. Null until they say. */
     ownerSide: integer("owner_side"),
     createdAt: integer("created_at", { mode: "timestamp_ms" }).default(now).notNull(),

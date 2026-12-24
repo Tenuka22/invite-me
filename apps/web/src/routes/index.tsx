@@ -2,11 +2,13 @@ import { createFileRoute } from "@tanstack/react-router";
 
 import { HostShell } from "@/components/host-shell";
 import { HostHome } from "@/components/home-sections";
-import { Betel, Designs, GuestExperience, HomeHero, PrintSection, ReplyDemo, SiteFooter, StartBand } from "@/components/landing-sections";
+import { Betel, Designs, GuestExperience, Questions, HomeHero, PrintSection, ReplyDemo, SiteFooter, StartBand } from "@/components/landing-sections";
 import { PageSkeleton } from "@/components/skeletons";
+import { HOME_DESCRIPTION, HOME_JSON_LD, HOME_TITLE, pageHead } from "@/lib/seo";
 import { loadVisitor, useVisitor } from "@/lib/visitor";
 
 export const Route = createFileRoute("/")({
+  head: () => pageHead({ title: HOME_TITLE, description: HOME_DESCRIPTION, path: "/", jsonLd: HOME_JSON_LD }),
   component: HomePage,
   // What this page draws depends on who is asking.
   headers: () => ({ "Cache-Control": "private, no-store" }),
@@ -37,6 +39,7 @@ function HomePage() {
           <ReplyDemo />
           <GuestExperience />
           <PrintSection />
+          <Questions />
           <StartBand />
           <SiteFooter />
         </>

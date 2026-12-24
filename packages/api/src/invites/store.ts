@@ -320,6 +320,11 @@ function toRow(clientId: string, domain: Party): typeof partyTable.$inferInsert 
   };
 }
 
+/** One guest of this host, by id. */
+export async function getParty(db: Database, clientId: string, partyId: string): Promise<Party> {
+  return toDomain(await loadParty(db, clientId, partyId));
+}
+
 export async function listParties(
   db: Database,
   key: string,

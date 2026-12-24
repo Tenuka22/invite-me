@@ -20,13 +20,16 @@ export const Route = createRootRouteWithContext<RouterAppContext>()({
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "InviteMe" },
-      { name: "description", content: "Digital invitations with a link for every guest." },
+      { title: "Invite Me" },
+      { name: "description", content: "Wedding invitations with a private link for every guest." },
+      { name: "theme-color", content: "#12392a" },
     ],
     links: [
       // Open the API connection (TLS included) while the stylesheet and script download.
       { rel: "preconnect", href: ENV.VITE_SERVER_URL, crossOrigin: "use-credentials" },
       { rel: "stylesheet", href: appCss },
+      { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
+      { rel: "apple-touch-icon", href: "/apple-touch-icon.png" },
     ],
   }),
 

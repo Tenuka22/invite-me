@@ -19,7 +19,7 @@ import { PRESETS } from "@/presets";
 import { API_URL, apiFetch } from "@/utils/orpc";
 
 export const Route = createFileRoute("/login")({
-  head: () => ({ meta: [{ title: "Sign in · Invite Me" }] }),
+  head: () => ({ meta: [{ title: "Sign in · Invite Me" }, { name: "robots", content: "noindex, follow" }] }),
   validateSearch: (search: Record<string, unknown>): { next?: string } => ({
     next:
       typeof search.next === "string" && search.next.startsWith("/") && !search.next.startsWith("//")

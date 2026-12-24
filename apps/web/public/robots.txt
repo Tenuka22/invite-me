@@ -1,3 +1,10 @@
-# https://www.robotstxt.org/robotstxt.html
 User-agent: *
-Disallow:
+Allow: /
+Disallow: /invitations
+Disallow: /profile
+Disallow: /admin
+Disallow: /print-sheet
+Disallow: /prototype/
+Disallow: /design-system
+
+Sitemap: https://invite-me.tenu22.dev/sitemap.xml
