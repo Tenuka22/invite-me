@@ -42,6 +42,7 @@
     "react-dom": "catalog:",
     "react-leaflet": "^5.0.0",
     "tailwindcss": "catalog:",
+    "uqr": "^0.1.3",
     "varlock": "catalog:",
     "zod": "catalog:"
   },

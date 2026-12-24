@@ -1,9 +1,10 @@
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
-import { UserPlus } from "lucide-react";
+import { UserPlus, Users } from "lucide-react";
 import { useRef, useState } from "react";
 
 import { AddGuestDialog } from "@/components/add-guest-dialog";
+import { AddManyDialog } from "@/components/add-many-dialog";
 import { BackLink } from "@/components/back-link";
 import { GuestList } from "@/components/guest-manager";
 import { ReplyCount } from "@/components/family-list";
@@ -19,6 +20,7 @@ function GuestsPage() {
   const { id } = Route.useParams();
   const invitation = useQuery(orpc.invitations.get.queryOptions({ input: { id } }));
   const [adding, setAdding] = useState(false);
+  const [addingMany, setAddingMany] = useState(false);
   const addGuestButton = useRef<HTMLButtonElement>(null);
 
   return (
@@ -28,9 +30,14 @@ function GuestsPage() {
         title="Guests"
         description={invitation.data ? invitationTitle(invitation.data.card) : undefined}
         actions={
-          <Button ref={addGuestButton} variant="primary" icon={<UserPlus className="size-5" strokeWidth={1.75} aria-hidden />} onClick={() => setAdding(true)}>
-            Add guest
-          </Button>
+          <>
+            <Button variant="secondary" icon={<Users className="size-5" strokeWidth={1.75} aria-hidden />} onClick={() => setAddingMany(true)}>
+              Add many
+            </Button>
+            <Button ref={addGuestButton} variant="primary" icon={<UserPlus className="size-5" strokeWidth={1.75} aria-hidden />} onClick={() => setAdding(true)}>
+              Add guest
+            </Button>
+          </>
         }
       />
 
@@ -39,7 +46,7 @@ function GuestsPage() {
         <GuestList eventId={id} onAddFirst={() => setAdding(true)} />
       </div>
 
-
+      <AddManyDialog eventId={id} open={addingMany} onOpenChange={setAddingMany} />
       <AddGuestDialog eventId={id} open={adding} onOpenChange={setAdding} returnFocus={addGuestButton} />
     </div>
   );

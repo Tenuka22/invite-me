@@ -1,6 +1,6 @@
 import type { PartyView } from "@invite-me/api/invites/store";
 import { Button, ListRow, Menu, MenuContent, MenuItem, MenuSeparator, MenuTrigger, TableCell, TableRow, buttonStyles } from "@invite-me/ui/components";
-import { Copy, Link2, MoreHorizontal, Printer, Send, Share2, UserX } from "lucide-react";
+import { Copy, Link2, MoreHorizontal, Pencil, Printer, QrCode, Send, Share2, Trash2, Unlink } from "lucide-react";
 import type { ReactNode } from "react";
 
 import { AgeAvatar } from "@/components/age-figure";
@@ -13,7 +13,10 @@ export type GuestActions = {
   whatsapp: (party: PartyView) => void;
   showLink: (party: PartyView) => void;
   print: (party: PartyView) => void;
+  edit: (party: PartyView) => void;
   revoke: (party: PartyView) => void;
+  restore: (party: PartyView) => void;
+  remove: (party: PartyView) => void;
 };
 
 /** "just now", "5 min ago", "3 h ago", "yesterday", "4 days ago", then a short date. */
@@ -39,10 +42,33 @@ function Avatar({ party, className }: { party: PartyView; className: string }) {
   return <AgeAvatar group={party.ageGroup ?? "adult"} name={party.displayName} gender={party.gender} couple={party.invitedAs === "couple"} className={className} />;
 }
 
-/** Everything but the one primary action: share alternatives, the link itself, print, and turning the link off. */
+/** Everything but the one primary action. A guest whose link is off can't be sent anything, so sharing is left out. */
 function MoreItems({ party, actions }: { party: PartyView; actions: GuestActions }) {
+  const remove = (
+    <MenuItem danger onClick={() => actions.remove(party)}>
+      <Trash2 className="size-5" strokeWidth={1.75} aria-hidden /> Remove guest
+    </MenuItem>
+  );
+  const edit = (
+    <MenuItem onClick={() => actions.edit(party)}>
+      <Pencil className="size-5" strokeWidth={1.75} aria-hidden /> Edit guest
+    </MenuItem>
+  );
+  if (party.revoked) {
+    return (
+      <>
+        <MenuItem onClick={() => actions.restore(party)}>
+          <Link2 className="size-5" strokeWidth={1.75} aria-hidden /> Turn link back on
+        </MenuItem>
+        {edit}
+        <MenuSeparator />
+        {remove}
+      </>
+    );
+  }
   return (
     <>
+      {edit}
       <MenuItem onClick={() => actions.whatsapp(party)}>
         <Share2 className="size-5" strokeWidth={1.75} aria-hidden /> Share on WhatsApp
       </MenuItem>
@@ -50,15 +76,16 @@ function MoreItems({ party, actions }: { party: PartyView; actions: GuestActions
         <Copy className="size-5" strokeWidth={1.75} aria-hidden /> Copy link
       </MenuItem>
       <MenuItem onClick={() => actions.showLink(party)}>
-        <Link2 className="size-5" strokeWidth={1.75} aria-hidden /> Show link
+        <QrCode className="size-5" strokeWidth={1.75} aria-hidden /> Link and QR code
       </MenuItem>
       <MenuItem onClick={() => actions.print(party)}>
         <Printer className="size-5" strokeWidth={1.75} aria-hidden /> Print their card
       </MenuItem>
       <MenuSeparator />
-      <MenuItem danger onClick={() => actions.revoke(party)}>
-        <UserX className="size-5" strokeWidth={1.75} aria-hidden /> Turn off link
+      <MenuItem onClick={() => actions.revoke(party)}>
+        <Unlink className="size-5" strokeWidth={1.75} aria-hidden /> Turn off link
       </MenuItem>
+      {remove}
     </>
   );
 }
@@ -88,7 +115,7 @@ export function GuestRow({ party, actions }: { party: PartyView; actions: GuestA
             </Button>
           )
         }
-        menuItems={party.revoked ? undefined : <MoreItems party={party} actions={actions} />}
+        menuItems={<MoreItems party={party} actions={actions} />}
       />
     </li>
   );
@@ -118,21 +145,21 @@ export function GuestTableRow({ party, actions }: { party: PartyView; actions: G
       <TableCell numeric>{party.rsvp === "yes" ? party.confirmedSeats : "—"}</TableCell>
       <TableCell className="text-label text-text-muted">{activityLine(party)}</TableCell>
       <TableCell className="text-right">
-        {party.revoked ? null : (
-          <span className="inline-flex items-center gap-1">
+        <span className="inline-flex items-center gap-1">
+          {party.revoked ? null : (
             <Button variant="secondary" size="compact" icon={<Copy className="size-4" strokeWidth={1.75} aria-hidden />} onClick={() => actions.copy(party)}>
               Copy link
             </Button>
-            <Menu>
-              <MenuTrigger className={buttonStyles({ variant: "ghost", size: "icon" })} aria-label={`More actions for ${party.displayName}`}>
-                <MoreHorizontal className="size-5" strokeWidth={1.75} aria-hidden />
-              </MenuTrigger>
-              <MenuContent>
-                <MoreItems party={party} actions={actions} />
-              </MenuContent>
-            </Menu>
-          </span>
-        )}
+          )}
+          <Menu>
+            <MenuTrigger className={buttonStyles({ variant: "ghost", size: "icon" })} aria-label={`More actions for ${party.displayName}`}>
+              <MoreHorizontal className="size-5" strokeWidth={1.75} aria-hidden />
+            </MenuTrigger>
+            <MenuContent>
+              <MoreItems party={party} actions={actions} />
+            </MenuContent>
+          </Menu>
+        </span>
       </TableCell>
     </TableRow>
   );

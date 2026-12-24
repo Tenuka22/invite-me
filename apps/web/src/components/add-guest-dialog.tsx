@@ -67,47 +67,49 @@ export function AddGuestDialog({
   );
 }
 
+/** Change a guest. Their private link and reply stay as they are. */
+export function EditGuestDialog({ eventId, party, onClose }: { eventId: string; party: PartyView | null; onClose: () => void }) {
+  return (
+    <Dialog open={party !== null} onOpenChange={(open) => !open && onClose()}>
+      {party ? <GuestForm key={party.id} eventId={eventId} party={party} onSaved={onClose} /> : null}
+    </Dialog>
+  );
+}
+
 function AddGuestContent({ eventId, returnFocus }: { eventId: string; returnFocus: RefObject<HTMLElement | null> }) {
-  const queryClient = useQueryClient();
-  const [displayName, setDisplayName] = useState("");
-  const [invitedAs, setInvitedAs] = useState<InvitedAs>("single");
-  const [ageGroup, setAgeGroup] = useState<AgeGroup>("adult");
-  /** Null follows the name's suggestion; a pick from the host wins over it. */
-  const [gender, setGender] = useState<Gender | null>(null);
-  const [groupSize, setGroupSize] = useState(3);
-  const [seatLabel, setSeatLabel] = useState("");
-  const [rules, setRules] = useState("");
-  const [errors, setErrors] = useState<FieldErrors>({});
   const [created, setCreated] = useState<PartyView | null>(null);
+  if (created) return <Added eventId={eventId} party={created} onAddAnother={() => setCreated(null)} returnFocus={returnFocus} />;
+  return <GuestForm eventId={eventId} onSaved={setCreated} returnFocus={returnFocus} />;
+}
+
+/** The guest's details: empty for a new guest, filled in when `party` is being edited. */
+function GuestForm({ eventId, party, onSaved, returnFocus }: { eventId: string; party?: PartyView; onSaved: (party: PartyView) => void; returnFocus?: RefObject<HTMLElement | null> }) {
+  const queryClient = useQueryClient();
+  const [displayName, setDisplayName] = useState(party?.displayName ?? "");
+  const [invitedAs, setInvitedAs] = useState<InvitedAs>(party?.invitedAs ?? "single");
+  const [ageGroup, setAgeGroup] = useState<AgeGroup>(party?.ageGroup ?? "adult");
+  /** Null follows the name's suggestion; a pick from the host wins over it. */
+  const [gender, setGender] = useState<Gender | null>(party?.gender ?? null);
+  const [groupSize, setGroupSize] = useState(party?.invitedAs === "group" ? party.seats : 3);
+  const [seatLabel, setSeatLabel] = useState(party?.seatLabel ?? "");
+  const [rules, setRules] = useState(party?.rules ?? "");
+  const [errors, setErrors] = useState<FieldErrors>({});
   const suggestedGender = guessGender(displayName);
   const figure = gender ?? suggestedGender;
 
-  const create = useMutation(
-    orpc.parties.create.mutationOptions({
-      onSuccess: async (party) => {
-        toast.success("Guest added");
-        setCreated(party);
-        await queryClient.invalidateQueries({ queryKey: orpc.parties.list.queryKey({ input: { eventId } }) });
-      },
-      onError: (error) => {
-        setErrors(fieldErrors(error.message));
-        toast.error("Could not add guest", { description: error.message });
-      },
-    }),
-  );
+  const seats = invitedAs === "single" ? 1 : invitedAs === "couple" ? 2 : groupSize;
 
-  function reset() {
-    setDisplayName("");
-    setInvitedAs("single");
-    setAgeGroup("adult");
-    setGender(null);
-    setGroupSize(3);
-    setSeatLabel("");
-    setRules("");
-    setErrors({});
-    setCreated(null);
-    create.reset();
+  async function saved(next: PartyView) {
+    toast.success(party ? "Guest saved" : "Guest added");
+    onSaved(next);
+    await queryClient.invalidateQueries({ queryKey: orpc.parties.list.queryKey({ input: { eventId } }) });
   }
+  function failed(error: Error) {
+    setErrors(fieldErrors(error.message));
+    toast.error(party ? "Couldn't save the guest" : "Couldn't add the guest", { description: error.message });
+  }
+  const create = useMutation(orpc.parties.create.mutationOptions({ onSuccess: saved, onError: failed }));
+  const update = useMutation(orpc.parties.update.mutationOptions({ onSuccess: saved, onError: failed }));
 
   function onSubmit(e: FormEvent) {
     e.preventDefault();
@@ -116,37 +118,35 @@ function AddGuestContent({ eventId, returnFocus }: { eventId: string; returnFocu
       return;
     }
     setErrors({});
-    create.mutate({
+    const details = {
       displayName: displayName.trim(),
-      eventId,
       invitedAs,
       ageGroup,
       gender: ageGroup === "family" ? null : figure,
       groupSize: invitedAs === "group" ? groupSize : undefined,
       seatLabel: seatLabel.trim() || null,
       rules: rules.trim() || null,
-      locale: "en",
-    });
+    };
+    if (party) update.mutate({ ...details, id: party.id });
+    else create.mutate({ ...details, eventId, locale: "en" });
   }
-
-  if (created) return <Added eventId={eventId} party={created} onAddAnother={reset} returnFocus={returnFocus} />;
 
   return (
     <DialogContent
       finalFocus={returnFocus}
       size="md"
-      title="Add a guest"
-      description="Each family or person gets their own private link."
+      title={party ? "Edit guest" : "Add a guest"}
+      description={party ? "Their private link and reply stay the same." : "Each family or person gets their own private link."}
       footer={
         <>
           <DialogClose render={<Button variant="secondary" />}>Cancel</DialogClose>
-          <Button type="submit" form="add-guest-form" loading={create.isPending}>
-            Add guest
+          <Button type="submit" form="guest-form" loading={create.isPending || update.isPending}>
+            {party ? "Save" : "Add guest"}
           </Button>
         </>
       }
     >
-      <form id="add-guest-form" onSubmit={onSubmit} noValidate className="grid gap-5">
+      <form id="guest-form" onSubmit={onSubmit} noValidate className="grid gap-5">
         <div className="flex items-end gap-3">
           <AgeFigure group={ageGroup} name={displayName} gender={figure} className="size-12 shrink-0 rounded-full bg-primary-soft" />
           <Field label="Name" error={errors.name} className="min-w-0 flex-1">
@@ -178,6 +178,11 @@ function AddGuestContent({ eventId, returnFocus }: { eventId: string; returnFocu
           ) : (
             <p className="text-label text-text-muted">{invitedAs === "single" ? "1 seat" : "2 seats"}</p>
           )}
+          {party && party.confirmedSeats > seats ? (
+            <p className="text-label font-medium">
+              They said {party.confirmedSeats} are coming. Saving lowers that to {seats}, so tell them.
+            </p>
+          ) : null}
         </div>
 
         <div className="grid gap-2">
@@ -216,7 +221,7 @@ function AddGuestContent({ eventId, returnFocus }: { eventId: string; returnFocu
           </Field>
         )}
 
-        <Collapsible label="More options">
+        <Collapsible label="More options" defaultOpen={Boolean(party?.seatLabel || party?.rules)}>
           <Field label="Seat label" optional error={errors.label}>
             <Input placeholder="e.g. Table 4" maxLength={60} value={seatLabel} onChange={(e) => setSeatLabel(e.target.value)} />
           </Field>

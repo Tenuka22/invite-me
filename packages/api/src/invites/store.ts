@@ -1,4 +1,4 @@
-import { and, desc, eq } from "drizzle-orm";
+import { and, desc, eq, sql } from "drizzle-orm";
 
 import type { Database } from "@invite-me/db";
 import { client, event, party as partyTable } from "@invite-me/db/schema/invites";
@@ -13,12 +13,13 @@ import {
   InviteError,
   type InvitedAs,
   type Party,
+  type PartyDetails,
   type PartyStatus,
   type RsvpStatus,
   createParty,
   markShared,
+  partyDetails,
   recordOpen,
-  revoke,
   setRsvp,
   statusOf,
 } from "./party";
@@ -204,15 +205,42 @@ async function cardForParty(db: Database, clientId: string, party: Party, joined
   return first[0] ? cardOf(first[0]) : DEFAULT_CARD;
 }
 
+/** D1 takes at most 100 bound values per statement, and one guest uses up to 16. */
+const ROWS_PER_INSERT = 6;
+
+/** Adds guests to one invitation: all of them, or none when any is invalid. */
+export async function createPartiesFor(
+  db: Database,
+  key: string,
+  clientId: string,
+  eventId: string,
+  inputs: readonly Omit<CreatePartyInput, "id" | "eventId">[],
+): Promise<PartyView[]> {
+  await loadEvent(db, clientId, eventId);
+  const rows = inputs.map((input) => toRow(clientId, createParty({ ...input, eventId, id: randomToken() })));
+  const inserts = [];
+  for (let i = 0; i < rows.length; i += ROWS_PER_INSERT) {
+    inserts.push(db.insert(partyTable).values(rows.slice(i, i + ROWS_PER_INSERT)).returning());
+  }
+  const [first, ...rest] = inserts;
+  if (!first) return [];
+  const saved = (await db.batch([first, ...rest])).flat();
+  return Promise.all(saved.map((row) => toView(key, clientId, row)));
+}
+
 export async function createPartyFor(
   db: Database,
   key: string,
   clientId: string,
-  input: Omit<CreatePartyInput, "id">,
+  { eventId, ...input }: Omit<CreatePartyInput, "id">,
 ): Promise<PartyView> {
-  await loadEvent(db, clientId, input.eventId);
-  const domain = createParty({ ...input, id: randomToken() });
-  const row: typeof partyTable.$inferInsert = {
+  const [saved] = await createPartiesFor(db, key, clientId, eventId, [input]);
+  if (!saved) throw new InviteError("NOT_FOUND", "Party not found");
+  return saved;
+}
+
+function toRow(clientId: string, domain: Party): typeof partyTable.$inferInsert {
+  return {
     id: domain.id,
     eventId: domain.eventId,
     clientId,
@@ -225,9 +253,6 @@ export async function createPartyFor(
     rules: domain.rules,
     locale: domain.locale,
   };
-  const [saved] = await db.insert(partyTable).values(row).returning();
-  if (!saved) throw new InviteError("NOT_FOUND", "Party not found");
-  return toView(key, clientId, saved);
 }
 
 export async function listParties(
@@ -244,6 +269,41 @@ export async function listParties(
   return Promise.all(rows.map((row) => toView(key, clientId, row)));
 }
 
+/** Writes only the given columns, so a reply that arrives at the same moment is never overwritten. */
+async function updateParty(
+  db: Database,
+  key: string,
+  clientId: string,
+  partyId: string,
+  set: Parameters<ReturnType<typeof db.update<typeof partyTable>>["set"]>[0],
+): Promise<PartyView> {
+  const [saved] = await db
+    .update(partyTable)
+    .set(set)
+    .where(and(eq(partyTable.id, partyId), eq(partyTable.clientId, clientId)))
+    .returning();
+  if (!saved) throw new InviteError("NOT_FOUND", "Party not found");
+  return toView(key, clientId, saved);
+}
+
+/** Changes who is invited. Their link and reply stay; a reply for more people than the new seats is lowered to fit. */
+export function editParty(db: Database, key: string, clientId: string, partyId: string, input: PartyDetails): Promise<PartyView> {
+  const details = partyDetails(input);
+  return updateParty(db, key, clientId, partyId, {
+    ...details,
+    confirmedSeats: sql`min(${partyTable.confirmedSeats}, ${details.seats})`,
+  });
+}
+
+/** Removes a guest and their reply. Their link stops working. */
+export async function deleteParty(db: Database, clientId: string, partyId: string): Promise<void> {
+  const removed = await db
+    .delete(partyTable)
+    .where(and(eq(partyTable.id, partyId), eq(partyTable.clientId, clientId)))
+    .returning({ id: partyTable.id });
+  if (removed.length === 0) throw new InviteError("NOT_FOUND", "Party not found");
+}
+
 export async function markPartyShared(
   db: Database,
   key: string,
@@ -251,29 +311,12 @@ export async function markPartyShared(
   partyId: string,
 ): Promise<PartyView> {
   const next = markShared(toDomain(await loadParty(db, clientId, partyId)));
-  const [saved] = await db
-    .update(partyTable)
-    .set({ shared: next.shared })
-    .where(and(eq(partyTable.id, partyId), eq(partyTable.clientId, clientId)))
-    .returning();
-  if (!saved) throw new InviteError("NOT_FOUND", "Party not found");
-  return toView(key, clientId, saved);
+  return updateParty(db, key, clientId, partyId, { shared: next.shared });
 }
 
-export async function revokeParty(
-  db: Database,
-  key: string,
-  clientId: string,
-  partyId: string,
-): Promise<PartyView> {
-  const next = revoke(toDomain(await loadParty(db, clientId, partyId)));
-  const [saved] = await db
-    .update(partyTable)
-    .set({ revoked: next.revoked })
-    .where(and(eq(partyTable.id, partyId), eq(partyTable.clientId, clientId)))
-    .returning();
-  if (!saved) throw new InviteError("NOT_FOUND", "Party not found");
-  return toView(key, clientId, saved);
+/** Turns a guest's link off, or the same link back on. */
+export function setPartyRevoked(db: Database, key: string, clientId: string, partyId: string, revoked: boolean): Promise<PartyView> {
+  return updateParty(db, key, clientId, partyId, { revoked });
 }
 
 /**

@@ -9,6 +9,9 @@ entries are grouped by the period they describe. The format follows
 
 ### Added
 
+- Guest list: edit a guest, remove one, or turn a link back on after turning it off. A guest's link and reply survive an edit.
+- "Add many" on the guest list: paste a list of names and seats and everyone gets their own link.
+- A QR code for each guest's link, to show on screen or save as a picture.
 - A public Designs page: anyone can open a design, try it live and change its colours before signing in. Designs are listed with the most chosen first, and the look you pick is kept when you start the invitation.
 - Two new guest designs: Poppy Press, a die-cut card with letterpressed poppies, and Palace Doors, painted doors that open on a lamplit palace hall.
 - Beira Dusk has a third colour, Full moon.

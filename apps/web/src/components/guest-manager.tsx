@@ -1,8 +1,10 @@
 import type { PartyView } from "@invite-me/api/invites/store";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { Copy, Download, RotateCw, UserPlus } from "lucide-react";
+import { Download, RotateCw, UserPlus } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 
+import { EditGuestDialog } from "@/components/add-guest-dialog";
+import { GuestLinkDialog } from "@/components/guest-link-dialog";
 import { guestLink, useGuestShare } from "@/components/guest-share";
 import { GuestRow, GuestTableRow } from "@/components/guest-row";
 import { guestStatus, STATUS, STATUS_ORDER, type GuestStatus } from "@/components/guest-status";
@@ -14,9 +16,6 @@ import {
   AlertDialog,
   AlertDialogContent,
   Button,
-  Dialog,
-  DialogClose,
-  DialogContent,
   EmptyState,
   FilterChips,
   SearchField,
@@ -56,19 +55,41 @@ export function GuestList({ eventId, onAddFirst }: { eventId: string; onAddFirst
   const queryClient = useQueryClient();
   const parties = useParties(eventId);
   const share = useGuestShare(eventId);
+  const refresh = () => queryClient.invalidateQueries({ queryKey: orpc.parties.list.queryKey({ input: { eventId } }) });
   const revoke = useMutation(
     orpc.parties.revoke.mutationOptions({
       onSuccess: async () => {
         toast.success("Link turned off", { description: "That family can no longer open the invitation." });
         setRevoking(null);
-        await queryClient.invalidateQueries({ queryKey: orpc.parties.list.queryKey({ input: { eventId } }) });
+        await refresh();
       },
       onError: (error) => toast.error("Couldn't turn off the link", { description: error.message }),
+    }),
+  );
+  const restore = useMutation(
+    orpc.parties.restore.mutationOptions({
+      onSuccess: async (party) => {
+        toast.success("Link turned back on", { description: `${party.displayName} can use the same link as before.` });
+        await refresh();
+      },
+      onError: (error) => toast.error("Couldn't turn the link back on", { description: error.message }),
+    }),
+  );
+  const remove = useMutation(
+    orpc.parties.remove.mutationOptions({
+      onSuccess: async () => {
+        toast.success("Guest removed");
+        setRemoving(null);
+        await refresh();
+      },
+      onError: (error) => toast.error("Couldn't remove the guest", { description: error.message }),
     }),
   );
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<Filter>("all");
   const [revoking, setRevoking] = useState<PartyView | null>(null);
+  const [removing, setRemoving] = useState<PartyView | null>(null);
+  const [editing, setEditing] = useState<PartyView | null>(null);
   const [linkOf, setLinkOf] = useState<PartyView | null>(null);
   const [printing, setPrinting] = useState<PartyView | null>(null);
   const root = useRef<HTMLDivElement>(null);
@@ -128,7 +149,7 @@ export function GuestList({ eventId, onAddFirst }: { eventId: string; onAddFirst
     );
   }
 
-  const actions = { copy: share.copy, share: share.share, whatsapp: share.openWhatsapp, showLink: setLinkOf, print: setPrinting, revoke: setRevoking };
+  const actions = { copy: share.copy, share: share.share, whatsapp: share.openWhatsapp, showLink: setLinkOf, print: setPrinting, edit: setEditing, revoke: setRevoking, restore: (party: PartyView) => restore.mutate({ id: party.id }), remove: setRemoving };
   const needle = query.trim().toLowerCase();
   const visible = [...parties.data]
     .sort((a, b) => b.createdAt - a.createdAt)
@@ -199,30 +220,25 @@ export function GuestList({ eventId, onAddFirst }: { eventId: string; onAddFirst
       <AlertDialog open={revoking !== null} onOpenChange={(open) => !open && setRevoking(null)}>
         <AlertDialogContent
           title={`Turn off ${revoking?.displayName ?? "this guest"}'s link?`}
-          description="They won't be able to open the invitation any more. This can't be undone."
+          description="They won't be able to open the invitation. You can turn it back on later."
           confirmLabel="Turn off link"
           loading={revoke.isPending}
           onConfirm={() => revoking && revoke.mutate({ id: revoking.id })}
         />
       </AlertDialog>
 
-      <Dialog open={linkOf !== null} onOpenChange={(open) => !open && setLinkOf(null)}>
-        <DialogContent
-          title="Guest link"
-          description={linkOf ? `Private link for ${linkOf.displayName}.` : undefined}
-          size="sm"
-          footer={
-            <>
-              <DialogClose render={<Button variant="secondary" />}>Close</DialogClose>
-              <Button icon={<Copy className="size-5" aria-hidden />} onClick={() => linkOf && share.copy(linkOf)}>
-                Copy link
-              </Button>
-            </>
-          }
-        >
-          <p className="break-all rounded-md bg-sunken px-4 py-3 text-label text-text-muted">{linkOf ? guestLink(linkOf) : ""}</p>
-        </DialogContent>
-      </Dialog>
+      <AlertDialog open={removing !== null} onOpenChange={(open) => !open && setRemoving(null)}>
+        <AlertDialogContent
+          title={`Remove ${removing?.displayName ?? "this guest"}?`}
+          description="Their link stops working and their reply is deleted. This can't be undone."
+          confirmLabel="Remove guest"
+          loading={remove.isPending}
+          onConfirm={() => removing && remove.mutate({ id: removing.id })}
+        />
+      </AlertDialog>
+
+      <EditGuestDialog eventId={eventId} party={editing} onClose={() => setEditing(null)} />
+      <GuestLinkDialog party={linkOf} onClose={() => setLinkOf(null)} onCopy={share.copy} />
 
       <PrintDialog
         invitationId={eventId}

@@ -6,7 +6,6 @@ import {
   InviteError,
   markShared,
   recordOpen,
-  revoke,
   seatsFor,
   setRsvp,
   statusOf,
@@ -64,7 +63,7 @@ describe("party lifecycle", () => {
   });
 
   test("revoked parties reject every change", () => {
-    const p = revoke(createParty({ ...base, invitedAs: "single" }));
+    const p = { ...createParty({ ...base, invitedAs: "single" }), revoked: true };
     expect(statusOf(p)).toBe("revoked");
     expect(() => recordOpen(p, 1)).toThrow(InviteError);
     expect(() => setRsvp(p, "yes", 1)).toThrow(InviteError);
@@ -87,7 +86,7 @@ describe("meter", () => {
     const a = setRsvp(recordOpen(markShared(createParty({ ...base, id: "a", invitedAs: "couple" })), 1), "yes", 2);
     const b = recordOpen(createParty({ ...base, id: "b", invitedAs: "single" }), 2);
     const c = setRsvp(createParty({ ...base, id: "c", invitedAs: "group", groupSize: 3 }), "maybe");
-    const gone = revoke(createParty({ ...base, id: "d", invitedAs: "group", groupSize: 9 }));
+    const gone = { ...createParty({ ...base, id: "d", invitedAs: "group", groupSize: 9 }), revoked: true };
 
     expect(computeMeter([a, b, c, gone])).toEqual({
       allottedSeats: 6,

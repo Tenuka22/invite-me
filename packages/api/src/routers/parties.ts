@@ -1,12 +1,11 @@
 import { z } from "zod";
 
-import { AGE_GROUPS, GENDERS } from "../invites/party";
-import { createPartyFor, ensureClient, listParties, markPartyShared, revokeParty } from "../invites/store";
+import { AGE_GROUPS, GENDERS, MAX_BULK } from "../invites/party";
+import { createPartiesFor, createPartyFor, deleteParty, editParty, ensureClient, listParties, markPartyShared, setPartyRevoked } from "../invites/store";
 import { protectedProcedure } from "../base";
 import { guard } from "./errors";
 
-const partyInput = z.object({
-  eventId: z.string().min(1),
+const details = z.object({
   displayName: z.string().min(1),
   invitedAs: z.enum(["single", "couple", "group"]),
   ageGroup: z.enum(AGE_GROUPS).nullable().optional(),
@@ -14,22 +13,41 @@ const partyInput = z.object({
   groupSize: z.number().int().optional(),
   seatLabel: z.string().nullable().optional(),
   rules: z.string().nullable().optional(),
-  locale: z.enum(["en", "si"]),
 });
+const newParty = details.extend({ locale: z.enum(["en", "si"]) });
+const inEvent = z.object({ eventId: z.string().min(1) });
 
 const partyId = z.object({ id: z.string().min(1) });
 
 export const partiesRouter = {
-  list: protectedProcedure.input(z.object({ eventId: z.string().min(1) })).handler(({ context, input }) =>
+  list: protectedProcedure.input(inEvent).handler(({ context, input }) =>
     guard(async () => {
       const clientId = await ensureClient(context.db, context.userId);
       return listParties(context.db, context.inviteLinkKey, clientId, input.eventId);
     }),
   ),
-  create: protectedProcedure.input(partyInput).handler(({ context, input }) =>
+  create: protectedProcedure.input(newParty.extend(inEvent.shape)).handler(({ context, input }) =>
     guard(async () => {
       const clientId = await ensureClient(context.db, context.userId);
       return createPartyFor(context.db, context.inviteLinkKey, clientId, input);
+    }),
+  ),
+  createMany: protectedProcedure.input(inEvent.extend({ parties: z.array(newParty).min(1).max(MAX_BULK) })).handler(({ context, input }) =>
+    guard(async () => {
+      const clientId = await ensureClient(context.db, context.userId);
+      return createPartiesFor(context.db, context.inviteLinkKey, clientId, input.eventId, input.parties);
+    }),
+  ),
+  update: protectedProcedure.input(details.extend(partyId.shape)).handler(({ context, input: { id, ...input } }) =>
+    guard(async () => {
+      const clientId = await ensureClient(context.db, context.userId);
+      return editParty(context.db, context.inviteLinkKey, clientId, id, input);
+    }),
+  ),
+  remove: protectedProcedure.input(partyId).handler(({ context, input }) =>
+    guard(async () => {
+      const clientId = await ensureClient(context.db, context.userId);
+      await deleteParty(context.db, clientId, input.id);
     }),
   ),
   markShared: protectedProcedure.input(partyId).handler(({ context, input }) =>
@@ -41,7 +59,13 @@ export const partiesRouter = {
   revoke: protectedProcedure.input(partyId).handler(({ context, input }) =>
     guard(async () => {
       const clientId = await ensureClient(context.db, context.userId);
-      return revokeParty(context.db, context.inviteLinkKey, clientId, input.id);
+      return setPartyRevoked(context.db, context.inviteLinkKey, clientId, input.id, true);
+    }),
+  ),
+  restore: protectedProcedure.input(partyId).handler(({ context, input }) =>
+    guard(async () => {
+      const clientId = await ensureClient(context.db, context.userId);
+      return setPartyRevoked(context.db, context.inviteLinkKey, clientId, input.id, false);
     }),
   ),
 };
