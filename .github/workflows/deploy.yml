@@ -53,17 +53,27 @@ jobs:
             done
           done
 
-      # 2. Infisical (environment prod) wins over GitHub: anything it holds replaces the value above.
+      # 2. Infisical (environment prod) wins over GitHub; use the REST API so no third-party Action needs approval.
       - name: Load secrets from Infisical
-        uses: Infisical/secrets-action@v1.0.9
-        with:
-          method: universal
-          client-id: ${{ vars.INFISICAL_CLIENT_ID }}
-          client-secret: ${{ secrets.INFISICAL_CLIENT_SECRET }}
-          project-slug: ${{ vars.INFISICAL_PROJECT_SLUG }}
-          env-slug: prod
-          secret-path: /
-          recursive: true
+        env:
+          INFISICAL_CLIENT_ID: ${{ vars.INFISICAL_CLIENT_ID }}
+          INFISICAL_CLIENT_SECRET: ${{ secrets.INFISICAL_CLIENT_SECRET }}
+          INFISICAL_PROJECT_SLUG: ${{ vars.INFISICAL_PROJECT_SLUG }}
+        run: |
+          token=$(curl -fsS -X POST https://app.infisical.com/api/v1/auth/universal-auth/login \
+            -H 'Content-Type: application/json' \
+            -d "{\"clientId\":\"$INFISICAL_CLIENT_ID\",\"clientSecret\":\"$INFISICAL_CLIENT_SECRET\"}" | jq -r '.accessToken')
+          if [ -z "$token" ] || [ "$token" = "null" ]; then echo "Infisical login failed"; exit 1; fi
+          project_id=$(curl -fsS -H "Authorization: Bearer $token" https://app.infisical.com/api/v1/workspace \
+            | jq -r --arg slug "$INFISICAL_PROJECT_SLUG" '.workspaces[] | select(.slug == $slug) | .id' | head -n 1)
+          if [ -z "$project_id" ]; then echo "Infisical project $INFISICAL_PROJECT_SLUG not found"; exit 1; fi
+          curl -fsS "https://app.infisical.com/api/v4/secrets?projectId=$project_id&environment=prod&secretPath=/&recursive=true" \
+            -H "Authorization: Bearer $token" |
+          jq -r '.secrets[] | select(.secretKey | test("^[A-Z][A-Z0-9_]*$")) | select(.secretValue != "") | "\(.secretKey)\t\(.secretValue | @base64)"' |
+          while IFS=$'\t' read -r key encoded; do
+            delimiter="EOF_$(od -An -N8 -tx1 /dev/urandom | tr -d ' \n')"
+            { echo "$key<<$delimiter"; echo "$encoded" | base64 -d; echo; echo "$delimiter"; } >> "$GITHUB_ENV"
+          done
 
       - name: Check Cloudflare credentials
         working-directory: packages/infra
