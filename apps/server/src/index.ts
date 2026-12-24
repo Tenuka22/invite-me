@@ -18,6 +18,15 @@ import { signInMethods } from "@invite-me/auth";
 const app = new Hono();
 
 app.use(logger());
+/** Baseline security headers on every API response. */
+app.use("*", async (c, next) => {
+  await next();
+  c.header("Strict-Transport-Security", "max-age=31536000; includeSubDomains; preload");
+  c.header("X-Content-Type-Options", "nosniff");
+  c.header("Referrer-Policy", "strict-origin-when-cross-origin");
+  c.header("X-Frame-Options", "DENY");
+  c.header("Permissions-Policy", "camera=(), microphone=(), geolocation=()");
+});
 app.use(
   "/*",
   cors({

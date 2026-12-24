@@ -6,5 +6,6 @@ Disallow: /admin
 Disallow: /print-sheet
 Disallow: /prototype/
 Disallow: /design-system
+Disallow: /design-system-frame/
 
 Sitemap: https://invite-me.tenu22.dev/sitemap.xml

@@ -1,8 +1,10 @@
+import { OG_VERSION } from "./og-version";
+
 export const SITE_URL = "https://invite-me.tenu22.dev";
 export const SITE_NAME = "Invite Me";
-/** Bump when share images change so Discord, WhatsApp and Slack drop cached previews. */
-export const OG_VERSION = 2;
-const ogImage = (image: string) => `${SITE_URL}/og/${image}.jpg?v=${OG_VERSION}`;
+/** Changes whenever scripts/seo-assets.ts regenerates the share images, busting social-preview caches. */
+export { OG_VERSION };
+export const ogImage = (image: string) => `${SITE_URL}/og/${image}.jpg?v=${OG_VERSION}`;
 /** The maker's own site, linked from every structured-data block so search engines connect the two. */
 export const AUTHOR = { "@type": "Person", name: "Tenuka Omaljith", url: "https://tenu22.dev", sameAs: ["https://github.com/Tenuka22"] } as const;
 
@@ -68,6 +70,17 @@ export function privateLinkHead(title: string, description: string) {
     ],
   };
 }
+
+/** A breadcrumb trail in schema.org JSON-LD, from Home to the current page. */
+export const breadcrumbs = (trail: readonly { name: string; path: string }[]) => ({
+  "@type": "BreadcrumbList",
+  itemListElement: trail.map((item, i) => ({
+    "@type": "ListItem",
+    position: i + 1,
+    name: item.name,
+    item: SITE_URL + item.path,
+  })),
+});
 
 /** Shown on the landing page and repeated as structured data, so the two can't drift apart. */
 export const QUESTIONS = [

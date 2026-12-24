@@ -6,6 +6,7 @@ import { HeadContent, Outlet, Scripts, createRootRouteWithContext, useRouterStat
 import { TanStackRouterDevtools } from "@tanstack/react-router-devtools";
 
 import { ENV } from "@/env.public";
+import { HOME_DESCRIPTION, HOME_TITLE, SITE_NAME, ogImage } from "@/lib/seo";
 import type { orpc } from "@/utils/orpc";
 
 import appCss from "../index.css?url";
@@ -16,23 +17,50 @@ export interface RouterAppContext {
 }
 
 export const Route = createRootRouteWithContext<RouterAppContext>()({
-  head: () => ({
-    meta: [
-      { charSet: "utf-8" },
-      { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Invite Me" },
-      { name: "description", content: "Wedding invitations with a private link for every guest." },
-      { name: "theme-color", content: "#12392a" },
-    ],
-    links: [
-      // Open the API connection (TLS included) while the stylesheet and script download.
-      { rel: "preconnect", href: ENV.VITE_SERVER_URL, crossOrigin: "use-credentials" },
-      { rel: "stylesheet", href: appCss },
-      { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
-      { rel: "apple-touch-icon", href: "/apple-touch-icon.png" },
-    ],
-  }),
+  // Fallback share card for routes that set no head of their own; pageHead and privateLinkHead override these.
+  head: () => {
+    const picture = ogImage("home");
+    return {
+      meta: [
+        { charSet: "utf-8" },
+        { name: "viewport", content: "width=device-width, initial-scale=1" },
+        { title: SITE_NAME },
+        { name: "description", content: HOME_DESCRIPTION },
+        { name: "theme-color", content: "#12392a" },
+        { property: "og:type", content: "website" },
+        { property: "og:site_name", content: SITE_NAME },
+        { property: "og:locale", content: "en_LK" },
+        { property: "og:title", content: HOME_TITLE },
+        { property: "og:description", content: HOME_DESCRIPTION },
+        { property: "og:image", content: picture },
+        { property: "og:image:secure_url", content: picture },
+        { property: "og:image:type", content: "image/jpeg" },
+        { property: "og:image:width", content: "1200" },
+        { property: "og:image:height", content: "630" },
+        { property: "og:image:alt", content: SITE_NAME },
+        { name: "twitter:card", content: "summary_large_image" },
+        { name: "twitter:image", content: picture },
+        { name: "twitter:image:alt", content: SITE_NAME },
+      ],
+      links: [
+        // Open the API connection (TLS included) while the stylesheet and script download.
+        { rel: "preconnect", href: ENV.VITE_SERVER_URL, crossOrigin: "use-credentials" },
+        { rel: "stylesheet", href: appCss },
+        { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
+        { rel: "apple-touch-icon", href: "/apple-touch-icon.png" },
+        { rel: "manifest", href: "/manifest.webmanifest" },
+      ],
+    };
+  },
 
+  // Dynamic SSR responses bypass _headers, so set the same baseline here.
+  headers: () => ({
+    "Strict-Transport-Security": "max-age=31536000; includeSubDomains; preload",
+    "X-Content-Type-Options": "nosniff",
+    "Referrer-Policy": "strict-origin-when-cross-origin",
+    "X-Frame-Options": "SAMEORIGIN",
+    "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
+  }),
   component: RootDocument,
 });
 

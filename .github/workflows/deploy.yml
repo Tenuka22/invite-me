@@ -21,6 +21,8 @@ jobs:
         run: bun run check-types
       - name: Test API
         run: bun test packages/api
+      - name: Check SEO and share cards
+        run: bun run seo-check
 
   deploy:
     needs: check

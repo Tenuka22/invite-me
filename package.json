@@ -43,6 +43,7 @@
     "env:generate": "varlock codegen --path ./apps/web/ && varlock codegen --path ./apps/server/ && varlock codegen --path ./packages/db/",
     "postinstall": "varlock codegen --path ./apps/web/ && varlock codegen --path ./apps/server/ && varlock codegen --path ./packages/db/",
     "check": "oxlint && oxfmt --write",
+    "seo-check": "bun scripts/seo-check.ts",
     "seo-assets": "cd apps/web && bun x vite build && bun ../../scripts/seo-assets.ts"
   },
   "dependencies": {

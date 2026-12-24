@@ -9,7 +9,7 @@ import { z } from "zod";
 import { HostShell } from "@/components/host-shell";
 import { useCreateInvitation } from "@/components/invitation-tile";
 import { InvitationThumb } from "@/components/invitation-thumb";
-import { pageHead, SITE_URL } from "@/lib/seo";
+import { breadcrumbs, ogImage, pageHead } from "@/lib/seo";
 import { LiveDesign, type Screen } from "@/components/live-design";
 import { PublicPageSkeleton } from "@/components/skeletons";
 import { loadVisitor, useVisitor } from "@/lib/visitor";
@@ -37,7 +37,13 @@ export const Route = createFileRoute("/designs/$preset")({
       description: `${preset.blurb} Try it free, then send it to every family on WhatsApp.`,
       path: `/designs/${params.preset}`,
       image: params.preset,
-      jsonLd: { "@context": "https://schema.org", "@type": "CreativeWork", name: preset.name, description: preset.blurb, image: `${SITE_URL}/og/${params.preset}.jpg`, creator: { "@type": "Person", ...preset.maker } },
+      jsonLd: {
+        "@context": "https://schema.org",
+        "@graph": [
+          { "@type": "CreativeWork", name: preset.name, description: preset.blurb, image: ogImage(params.preset), creator: { "@type": "Person", ...preset.maker } },
+          breadcrumbs([{ name: "Home", path: "/" }, { name: "Designs", path: "/designs" }, { name: preset.name, path: `/designs/${params.preset}` }]),
+        ],
+      },
     });
     return { ...head, meta: [...head.meta, { name: "author", content: preset.maker.name }] };
   },

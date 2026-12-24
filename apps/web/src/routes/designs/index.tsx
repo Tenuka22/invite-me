@@ -12,7 +12,7 @@ import { InvitationThumb } from "@/components/invitation-thumb";
 import { popularDesignsQuery } from "@/lib/popular-designs";
 import { PublicPageSkeleton } from "@/components/skeletons";
 import { Tilt } from "@/components/tilt";
-import { pageHead } from "@/lib/seo";
+import { breadcrumbs, pageHead } from "@/lib/seo";
 import { loadVisitor, useVisitor } from "@/lib/visitor";
 import { PRESETS } from "@/presets";
 import type { Look } from "@/presets/look";
@@ -27,6 +27,7 @@ export const Route = createFileRoute("/designs/")({
       description: "Try nine wedding invitation designs, from Kandyan jewellery to a lotus lake, exactly as your guests will see them. Free, with WhatsApp RSVP.",
       path: "/designs",
       image: "designs",
+      jsonLd: { "@context": "https://schema.org", "@graph": [breadcrumbs([{ name: "Home", path: "/" }, { name: "Designs", path: "/designs" }])] },
     }),
   beforeLoad: loadVisitor,
   loader: ({ context }) => context.queryClient.ensureQueryData(popularDesignsQuery),
