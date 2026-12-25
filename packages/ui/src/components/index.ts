@@ -17,6 +17,7 @@ export * from "./moonstone";
 export * from "./number-field";
 export * from "./otp-field";
 export * from "./page-header";
+export * from "./pagination";
 export * from "./popover";
 export * from "./progress";
 export * from "./radio-group";

@@ -1,7 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 
-import { type PrintPayload, PrintStyle, Sheet, decodePrintJob, layoutFor } from "@/components/print-sheet";
+import { PrintStyle, Sheet, decodePrintJob } from "@/components/print-sheet";
+import { type PrintPayload, layoutFor, paginate, placements } from "@/lib/print-layout";
 
 /**
  * The sheets exactly as they print, with the job in the URL fragment (`#<base64url json>`). It is
@@ -39,18 +40,17 @@ function PrintSheet() {
 
   if (!job) return null;
   const layout = layoutFor(job);
+  const pages = paginate(count, job.perPage);
   return (
     <div>
       <PrintStyle pageW={layout.pageW} pageH={layout.pageH} />
-      {job.parties.map((party, i) => (
+      {pages.map((page, i) => (
         <Sheet
-          key={party?.displayName ?? "blank"}
+          key={i}
           card={job.card}
-          party={party}
-          last={i === count - 1}
-          {...layout}
-          marks={job.marks}
-          fit={1}
+          layout={layout}
+          cards={placements(layout, page).map(({ index, x, y }) => ({ party: job.parties[index], x, y }))}
+          last={i === pages.length - 1}
         />
       ))}
     </div>

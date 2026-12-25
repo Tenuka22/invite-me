@@ -9,9 +9,23 @@ entries are grouped by the period they describe. The format follows
 
 ### Added
 
-- Guests get a sealed envelope with their name on it, and one tap opens the invitation. Someone who has already answered goes straight in.
+- Make your tables in Arrangements, all at once, then seat families by dragging them, by pressing, or all in one go. Guests you add are given a table with room.
+- Print many cards at once: any guests you tick and up to 100 blank ones, two or four to a page if you like.
+- Every design has its own closed cover. Choose how it opens: doors, book, lift, envelope, or no cover.
+- Music for every design. Guests switch it on themselves.
+- More about the venue: hall, address, parking, directions, dress code, phone, and a second venue.
+- Each invitation has its own desk: the card and its tabs stay beside you while you move between overview, guests, arrangements, print and family tag.
+- Long lists come in pages: guests, invitations, and people and weddings in admin.
+- Profile shows where you're signed in, and can sign out any of them. Change your name by pressing it.
+- "Surprise me" on the designs page.
+- Your invitations stand on one stage: swipe, drag or use the arrow keys, and the page takes the colour of the card in front.
+- Admin has a growth chart, the most chosen designs, weddings in the next 30 days, search, sorting, filters and CSV files. Open a person to change how they use the app or sign them out everywhere.
+- Point at a family and its betel leaves lift out of the hand. Press either one to record an answer.
+- Send a family their link from round buttons: WhatsApp, copy, QR code, or your phone's own share sheet.
+
+- Guests get a closed invitation with their name on it, and one tap opens it. Someone who has already answered goes straight in.
 - Undo and redo while editing a card, on the buttons or with Ctrl Z, and Undo after recording a guest's answer or turning off a link.
-- Preview as a guest: open any family's envelope and try their page. Nothing is saved.
+- Preview as a guest: open any family's invitation and try their page. Nothing is saved.
 - Add a family from the guest list itself: type the name, tap a leaf for the seats, and send. "Send them one by one" works through everyone still waiting.
 
 - Each design says who built it. Ran Poruwa, Nelum and Mayura Raathri are by Avishka Madushan.
@@ -22,7 +36,7 @@ entries are grouped by the period they describe. The format follows
 
 - The invite approval page fills the screen with the couple's card, the date and venue, and what joining lets you do.
 
-- Each wedding has two places for the bride’s side and two for the groom’s, filled by invite link. A link first shows who is asking and as what, then signs you in.
+- Each wedding has places filled by invite link. A link first shows who is asking and as what, then signs you in.
 - The guest list shows its counts as a strip, and an empty or short list says what to do next.
 - Admin is in the top bar, and new accounts are asked whether they are the bride or the groom.
 
@@ -69,6 +83,20 @@ entries are grouped by the period they describe. The format follows
 - Four guest designs: Traditional Golden Caller, Beira Dusk, Ceylon Block Print and Sanni Tiles.
 
 ### Changed
+
+- Preview shows the phone and the computer side by side.
+- A new invitation starts with three questions, with your card beside them.
+- In the editor, press part of the card to change it. Colours come first when choosing a design.
+- The home page for visitors deals one design after another in its own colour.
+- Home shows your next wedding and nothing else.
+- The designs page puts one design on stage, with every design below as a block of its own colour.
+- Betel leaves are drawn after the real leaf and stand in a bulath heppuwa.
+- An invitation opens on its guest list, which is simpler: four answers you can press, and one button to add guests.
+- Adding guests is one window for one name or a whole pasted list.
+- A wedding has a place for the bride, the groom and three others who help.
+- Family tag has a livelier board, a countdown, and a warm-up round before anyone has replied.
+- An invitation's own colour fills the top of its page, with every action in one row.
+- Recording an answer is one tap: everyone, maybe, or can't come.
 
 - Adding or editing a guest asks for the name, who it is and the seats. Age, how you know them, the card and the table fold away until you want them. "Silva family" or "Kasun & Dilini" sets the kind of guest for you.
 - Dialogs, menus, lists, switches and the seat stepper are new. Hold the stepper to count quickly.

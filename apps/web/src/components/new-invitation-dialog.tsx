@@ -1,23 +1,30 @@
 import type { PresetId } from "@invite-me/api/invites/card";
 import { cn } from "@invite-me/ui/lib/utils";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { Check, Search } from "lucide-react";
 import { type KeyboardEvent, useMemo, useRef, useState } from "react";
 
+import { GuidedStart } from "@/components/guided-start";
 import { InvitationThumb } from "@/components/invitation-thumb";
 import { CATALOGUE, popularDesignsQuery } from "@/lib/popular-designs";
 import { PRESETS } from "@/presets";
-import { SWATCHES } from "@/presets/thumbs";
+import type { Look } from "@/presets/look";
+import { LookPicker } from "@/presets/look-picker";
 import { sampleCard } from "@/presets/sample";
-import { track } from "@/lib/analytics";
-import { orpc } from "@/utils/orpc";
+import { SWATCHES } from "@/presets/thumbs";
 import { Button, Dialog, DialogContent, EmptyState, SearchField } from "@invite-me/ui/components";
-import { toast } from "@invite-me/ui/components/toast";
 
-/** The designs are bundled with the app, so listing them needs no request. */
-const IDS = Object.keys(PRESETS) as PresetId[];
+/** The designs are bundled with the app, so listing them needs no request. There is always at least one. */
+const IDS = Object.keys(PRESETS) as [PresetId, ...PresetId[]];
 
+/** A design and the colours picked for it. Choosing another design starts from that design's default colours. */
+export type DesignPick = { preset: PresetId; look: Look };
+
+/** Where "Use this design" leads: the new-invitation page with the design and colours in the search. */
+export function startPath(choice: DesignPick) {
+  return `/invitations/new?${new URLSearchParams({ preset: choice.preset, look: JSON.stringify(choice.look) })}`;
+}
 
 /** Lower-case text a search matches against: the name, the blurb and every look choice. */
 const INDEX = Object.fromEntries(
@@ -30,7 +37,8 @@ const INDEX = Object.fromEntries(
 
 /**
  * Every design, most chosen first, drawn with sample content in a searchable grid. Arrow keys move the selection
- * (radio group); Enter or a double click uses the design when `onUse` is given.
+ * (radio group); Enter or a double click uses the design when `onUse` is given. The colours of the selected design
+ * sit under the grid, so they are picked before going on.
  */
 export function TemplatePicker({
   value,
@@ -38,24 +46,34 @@ export function TemplatePicker({
   onUse,
   className,
 }: {
-  value: PresetId | null;
-  onChange: (id: PresetId) => void;
-  onUse?: (id: PresetId) => void;
+  value: DesignPick;
+  onChange: (next: DesignPick) => void;
+  onUse?: (choice: DesignPick) => void;
   className?: string;
 }) {
   const [query, setQuery] = useState("");
   const { order } = useQuery(popularDesignsQuery).data ?? CATALOGUE;
-  const cards = useMemo(() => order.map((id) => ({ id, card: sampleCard(id) })), [order]);
+  const cards = useMemo(() => order.map((id) => ({ id, card: sampleCard(id, id === value.preset ? value.look : {}) })), [order, value]);
   const terms = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
   const visible = order.filter((id) => terms.every((term) => INDEX[id].includes(term)));
   const buttons = useRef(new Map<PresetId, HTMLButtonElement>());
   // The selected design takes the tab stop; with none visible, the first one does.
-  const tabStop = value && visible.includes(value) ? value : visible[0];
+  const tabStop = visible.includes(value.preset) ? value.preset : visible[0];
+  const selected = PRESETS[value.preset];
+
+  function pick(id: PresetId) {
+    if (id !== value.preset) onChange({ preset: id, look: {} });
+  }
+
+  // Enter and a double click use the design as it is drawn, so the colours come from the current pick.
+  function use(id: PresetId) {
+    onUse?.({ preset: id, look: id === value.preset ? value.look : {} });
+  }
 
   function step(from: number, delta: number) {
     const next = visible[(from + delta + visible.length) % visible.length];
     if (!next) return;
-    onChange(next);
+    pick(next);
     buttons.current.get(next)?.focus();
   }
 
@@ -68,8 +86,8 @@ export function TemplatePicker({
       step(index, -1);
     } else if (event.key === "Enter" && onUse) {
       event.preventDefault();
-      onChange(id);
-      onUse(id);
+      pick(id);
+      use(id);
     }
   }
 
@@ -96,70 +114,64 @@ export function TemplatePicker({
           }
         />
       ) : (
-        <div role="radiogroup" aria-label="Design" className="grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-4 md:gap-x-5">
+        <div role="radiogroup" aria-label="Design" className="grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-3 md:gap-x-5 xl:grid-cols-4">
           {cards
             .filter(({ id }) => visible.includes(id))
             .map(({ id, card }, index) => {
-              const chosen = value === id;
+              const chosen = value.preset === id;
               const preset = PRESETS[id];
               return (
                 <div key={id} className="grid content-start justify-items-start gap-1">
-                <button
-                  ref={(el) => {
-                    if (el) buttons.current.set(id, el);
-                    else buttons.current.delete(id);
-                  }}
-                  type="button"
-                  role="radio"
-                  aria-checked={chosen}
-                  aria-label={preset.name}
-                  tabIndex={id === tabStop ? 0 : -1}
-                  onClick={() => onChange(id)}
-                  onDoubleClick={() => onUse?.(id)}
-                  onKeyDown={(event) => onKeyDown(event, id, index)}
-                  className="group grid w-full content-start gap-3 rounded-lg text-left outline-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-focus-ring"
-                >
-                  <span
-                    className={cn(
-                      "relative mx-auto block w-full max-w-[max(9rem,min(100%,calc((100dvh-24rem)*0.5625)))] transition-shadow duration-(--duration-fast)",
-                      chosen && "ring-[3px] ring-primary ring-offset-4 ring-offset-background",
-                    )}
+                  <button
+                    ref={(el) => {
+                      if (el) buttons.current.set(id, el);
+                      else buttons.current.delete(id);
+                    }}
+                    type="button"
+                    role="radio"
+                    aria-checked={chosen}
+                    aria-label={preset.name}
+                    tabIndex={id === tabStop ? 0 : -1}
+                    onClick={() => pick(id)}
+                    onDoubleClick={() => use(id)}
+                    onKeyDown={(event) => onKeyDown(event, id, index)}
+                    className="group grid w-full content-start gap-3 rounded-lg text-left outline-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-focus-ring"
                   >
-                    <InvitationThumb card={card} size="lg" className="relative w-full group-hover:ring-border-strong" />
-                    {chosen ? (
-                      <span aria-hidden className="absolute right-2 top-2 grid size-8 place-items-center rounded-full bg-primary text-primary-foreground shadow-overlay">
-                        <Check className="size-5" strokeWidth={2} />
-                      </span>
-                    ) : null}
-                  </span>
-                  <span className="grid gap-1">
-                    <span className="font-ceremony text-title text-text">{preset.name}</span>
-                    <span className="text-label text-text-muted">{preset.blurb}</span>
-                    <span className="mt-1 flex flex-wrap gap-3" aria-hidden>
-                      {preset.lookOptions.flatMap((option) =>
-                        option.choices.map((choice) => {
-                          const colours = SWATCHES[id][choice.value];
-                          if (!colours) return null;
-                          return (
-                            <span key={`${option.key}-${choice.value}`} title={choice.label} className="flex items-center gap-1">
-                              {colours.map((colour) => (
-                                <span key={colour} className="size-3.5 rounded-full ring-1 ring-border-strong" style={{ backgroundColor: colour }} />
-                              ))}
-                            </span>
-                          );
-                        }),
+                    <span
+                      className={cn(
+                        "relative mx-auto block w-full max-w-[min(100%,calc((100dvh-16rem)*0.5625))] transition-shadow duration-(--duration-fast)",
+                        chosen && "ring-[3px] ring-primary ring-offset-4 ring-offset-background",
                       )}
+                    >
+                      <InvitationThumb card={card} size="lg" className="relative w-full group-hover:ring-border-strong" />
+                      {chosen ? (
+                        <span aria-hidden className="absolute right-2 top-2 grid size-8 place-items-center rounded-full bg-primary text-primary-foreground shadow-overlay">
+                          <Check className="size-5" strokeWidth={2} />
+                        </span>
+                      ) : null}
                     </span>
-                  </span>
-                </button>
-                <Link to="/designs/$preset" params={{ preset: id }} aria-label={`Preview ${preset.name}`} className="inline-flex min-h-11 items-center text-label font-bold underline">
-                  Preview
-                </Link>
+                    <span className="grid gap-1">
+                      <span className="font-ceremony text-title text-text">{preset.name}</span>
+                      <span className="text-label text-text-muted">{preset.blurb}</span>
+                    </span>
+                  </button>
+                  <Link to="/designs/$preset" params={{ preset: id }} aria-label={`Preview ${preset.name}`} className="inline-flex min-h-11 items-center text-label font-bold underline">
+                    Preview
+                  </Link>
                 </div>
               );
             })}
         </div>
       )}
+
+      {selected.lookOptions.length > 0 ? (
+        <LookPicker
+          options={selected.lookOptions}
+          look={value.look}
+          onChange={(look) => onChange({ preset: value.preset, look })}
+          swatches={SWATCHES[value.preset]}
+        />
+      ) : null}
     </div>
   );
 }
@@ -170,49 +182,47 @@ export function TemplatePicker({
  */
 export function NewInvitationDialog({ open, onOpenChange, signedIn }: { open: boolean; onOpenChange: (open: boolean) => void; signedIn: boolean }) {
   const navigate = useNavigate();
-  const queryClient = useQueryClient();
-  const [picked, setPicked] = useState<PresetId | null>(IDS[0] ?? null);
-  const create = useMutation(
-    orpc.invitations.create.mutationOptions({
-      onSuccess: async (inv) => {
-        await queryClient.invalidateQueries({ queryKey: orpc.invitations.key() });
-        onOpenChange(false);
-        track("invitation_created", { preset: picked });
-        toast.success("Invitation created");
-        await navigate({ to: "/invitations/$id/edit", params: { id: inv.id } });
-      },
-      onError: (error) => toast.error("Could not create the invitation", { description: error.message }),
-    }),
-  );
+  const [picked, setPicked] = useState<DesignPick>({ preset: IDS[0], look: {} });
+  const [chosen, setChosen] = useState<DesignPick | null>(null);
 
-  function use(id: PresetId) {
-    // A second tap while the first is on its way must not make a second invitation.
-    if (create.isPending) return;
+  // Closing drops the questions, so the next open starts on the design list.
+  function close(next: boolean) {
+    if (!next) setChosen(null);
+    onOpenChange(next);
+  }
+
+  function use(choice: DesignPick) {
     if (signedIn) {
-      create.mutate({ preset: id });
+      setChosen(choice);
       return;
     }
-    void navigate({ to: "/login", search: { next: `/invitations/new?preset=${id}` } });
+    void navigate({ to: "/login", search: { next: startPath(choice) } });
   }
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog open={open} onOpenChange={close}>
       <DialogContent
         size="xl"
         title="New invitation"
-        description="Pick a design. You can change every word on it afterwards."
+        description={chosen ? "Answer a few questions. You can change every word afterwards." : "Pick a design. You can change every word on it afterwards."}
         footer={
-          <>
-            <Button variant="ghost" onClick={() => onOpenChange(false)}>
-              Cancel
-            </Button>
-            <Button variant="primary" loading={create.isPending} disabled={!picked} onClick={() => picked && use(picked)}>
-              {signedIn ? "Use this design" : "Sign in to use this design"}
-            </Button>
-          </>
+          chosen ? undefined : (
+            <>
+              <Button variant="ghost" onClick={() => close(false)}>
+                Cancel
+              </Button>
+              <Button variant="primary" onClick={() => use(picked)}>
+                {signedIn ? "Use this design" : "Sign in to use this design"}
+              </Button>
+            </>
+          )
         }
       >
-        <TemplatePicker value={picked} onChange={setPicked} onUse={use} />
+        {chosen ? (
+          <GuidedStart preset={chosen.preset} look={chosen.look} onCreated={() => close(false)} />
+        ) : (
+          <TemplatePicker value={picked} onChange={setPicked} onUse={use} />
+        )}
       </DialogContent>
     </Dialog>
   );

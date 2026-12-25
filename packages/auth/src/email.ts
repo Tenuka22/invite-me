@@ -10,7 +10,8 @@ export type EmailMessage = {
   text: string;
 };
 
-const isLocal = (env: EmailConfig) => new URL(env.BETTER_AUTH_URL).hostname === "localhost";
+/** Whether this is a developer's own machine. A deployed Worker's address is never localhost. */
+export const isLocal = (env: Pick<EmailConfig, "BETTER_AUTH_URL">) => new URL(env.BETTER_AUTH_URL).hostname === "localhost";
 
 /** Whether this deployment can send email. A local one always can: it prints the message instead. */
 export function canSendEmail(env: EmailConfig): boolean {

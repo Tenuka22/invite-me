@@ -3,8 +3,8 @@ import { useQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { RotateCw } from "lucide-react";
 
-import { BackLink } from "@/components/back-link";
 import { invitationTitle } from "@/components/invitation-card";
+import { WorkspacePage } from "@/components/invitation-workspace";
 import { TagGame, TagGameSkeleton } from "@/components/tag-game/tag-game";
 import { useCouple } from "@/lib/guest-labels";
 import { useParties } from "@/lib/use-parties";
@@ -24,8 +24,7 @@ function TagPage() {
   const failed = (invitation.isError && !invitation.data) || (parties.isError && !parties.data);
 
   return (
-    <div className="grid gap-3">
-      <BackLink to="/invitations/$id" params={{ id }} label="Back to invitation" />
+    <WorkspacePage title="Family tag" sheet={false}>
       {failed ? (
         <EmptyState
           title="Couldn't load the game"
@@ -48,6 +47,6 @@ function TagPage() {
       ) : (
         <TagGameSkeleton />
       )}
-    </div>
+    </WorkspacePage>
   );
 }

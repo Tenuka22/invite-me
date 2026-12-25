@@ -1,24 +1,9 @@
 import type { Card } from "@invite-me/api/invites/card";
 import { cn } from "@invite-me/ui/lib/utils";
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { type KeyboardEvent, useEffect, useLayoutEffect, useRef, useState } from "react";
 
+import { PX_PER_MM, type PrintLayout, type PrintPayload } from "@/lib/print-layout";
 import type { GuestPartyView } from "@/presets/types";
-
-/** Trim sizes in millimetres, portrait. Landscape swaps them. */
-export const SIZES = {
-  a6: { label: "A6 card", w: 105, h: 148 },
-  a5: { label: "A5 invitation", w: 148, h: 210 },
-  a4: { label: "A4 poster", w: 210, h: 297 },
-} as const;
-export type SizeId = keyof typeof SIZES;
-
-const BLEED = 3; // mm of artwork that goes past the cut line
-const MARK_ZONE = 8; // mm of margin that holds the crop marks
-export const PX_PER_MM = 96 / 25.4;
-
-/** Everything the print page and the PDF need to agree on. */
-export type PrintSpec = { size: SizeId; landscape: boolean; marks: boolean };
-export type PrintPayload = PrintSpec & { card: Card; parties: (GuestPartyView | null)[] };
 
 /** A print job as the `/print-sheet` URL fragment: base64url of its JSON. */
 export function encodePrintJob(job: PrintPayload): string {
@@ -38,22 +23,6 @@ export function decodePrintJob(hash: string): PrintPayload | null {
   }
 }
 
-/** Page, artwork and crop-mark geometry in millimetres. */
-export function layoutFor({ size, landscape, marks }: PrintSpec) {
-  const trimW = landscape ? SIZES[size].h : SIZES[size].w;
-  const trimH = landscape ? SIZES[size].w : SIZES[size].h;
-  const art = marks ? BLEED : 0;
-  const inset = marks ? MARK_ZONE - BLEED : 0;
-  return {
-    pageW: trimW + 2 * (art + inset),
-    pageH: trimH + 2 * (art + inset),
-    artW: trimW + 2 * art,
-    artH: trimH + 2 * art,
-    inset,
-    bleed: art,
-  };
-}
-
 /** The `@page` and print rules for a sheet size. Colours and sizes are printed exactly as drawn. */
 export function PrintStyle({ pageW, pageH }: { pageW: number; pageH: number }) {
   return (
@@ -63,128 +32,110 @@ export function PrintStyle({ pageW, pageH }: { pageW: number; pageH: number }) {
         html, body { margin: 0 !important; background: var(--color-paper) !important; }
         /* Colours print as drawn, whether or not the visitor ticks "Background graphics". */
         html, body, body * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-        .print-sheet { zoom: 1 !important; box-shadow: none !important; margin: 0 !important; }
+        .print-sheet { box-shadow: none !important; margin: 0 !important; }
       }
     `}</style>
   );
 }
 
+/** One card on a sheet: who it is for (null is a blank card) and where it sits, in millimetres. */
+export type PlacedCard = { party: GuestPartyView | null; x: number; y: number };
+
 /**
- * The real sheet, fitted inside a stage. The stage is the only surface: the paper is centred in it
- * at the largest scale that fits both its width and its height. It is the same component the browser
- * prints, so the preview cannot disagree with the paper.
+ * The paper at the largest size its stage allows, so it fills the column. Only the page on show and
+ * its two neighbours are mounted, so the arrows answer at once and the rest of the list draws nothing.
+ * Left and right (and up and down) arrow keys step through the pages while the preview has focus.
  */
 export function SheetPreview({
   card,
-  party,
-  pageW,
-  pageH,
-  artW,
-  artH,
-  inset,
-  marks,
+  layout,
+  pages,
+  page,
+  onPage,
   className = "",
 }: {
   card: Card;
-  party: GuestPartyView | null;
-  pageW: number;
-  pageH: number;
-  artW: number;
-  artH: number;
-  inset: number;
-  marks: boolean;
+  layout: PrintLayout;
+  pages: PlacedCard[][];
+  page: number;
+  onPage: (page: number) => void;
   className?: string;
 }) {
   const stage = useRef<HTMLDivElement>(null);
   const [scale, setScale] = useState(0);
-  const paperW = pageW * PX_PER_MM;
-  const paperH = pageH * PX_PER_MM;
+  const paperW = layout.pageW * PX_PER_MM;
+  const paperH = layout.pageH * PX_PER_MM;
 
   useLayoutEffect(() => {
     const el = stage.current;
     if (!el) return;
-    const measure = () => {
-      const style = getComputedStyle(el);
-      const width = el.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
-      const height = el.clientHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom);
-      setScale(Math.max(0, Math.min(width / paperW, height / paperH)));
-    };
+    const measure = () => setScale(Math.max(0, Math.min(el.clientWidth / paperW, el.clientHeight / paperH)));
     measure();
     const observer = new ResizeObserver(measure);
     observer.observe(el);
     return () => observer.disconnect();
   }, [paperW, paperH]);
 
+  const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
+    const step = e.key === "ArrowRight" || e.key === "ArrowDown" ? 1 : e.key === "ArrowLeft" || e.key === "ArrowUp" ? -1 : 0;
+    if (step === 0 || page + step < 0 || page + step >= pages.length) return;
+    e.preventDefault();
+    onPage(page + step);
+  };
+
+  const mounted = [page - 1, page, page + 1].filter((i) => i >= 0 && i < pages.length);
+
   return (
     <div
       ref={stage}
-      className={cn("relative grid min-w-0 place-items-center overflow-hidden rounded-lg bg-sunken p-4 md:p-6", className)}
+      tabIndex={0}
+      role="group"
+      aria-label="Preview of the printed sheets"
+      onKeyDown={onKeyDown}
+      className={cn("relative grid min-w-0 place-items-center outline-none focus-visible:outline-2 focus-visible:outline-offset-4", className)}
     >
       {scale > 0 ? (
         <div className="relative" style={{ width: paperW * scale, height: paperH * scale }}>
-          <div
-            className="absolute left-0 top-0 origin-top-left [&_.print-sheet]:m-0"
-            style={{ width: paperW, height: paperH, transform: `scale(${scale})` }}
-          >
-            <Sheet card={card} party={party} last pageW={pageW} pageH={pageH} artW={artW} artH={artH} inset={inset} marks={marks} fit={1} />
-          </div>
+          {mounted.map((i) => (
+            <div
+              key={i}
+              hidden={i !== page}
+              className="absolute left-0 top-0 origin-top-left"
+              style={{ width: paperW, height: paperH, transform: `scale(${scale})` }}
+            >
+              <Sheet card={card} layout={layout} cards={pages[i]} last />
+            </div>
+          ))}
         </div>
       ) : null}
     </div>
   );
 }
 
-export function Sheet({
-  card,
-  party,
-  last,
-  pageW,
-  pageH,
-  artW,
-  artH,
-  inset,
-  marks,
-  fit,
-}: {
-  card: Card;
-  party: GuestPartyView | null;
-  last: boolean;
-  pageW: number;
-  pageH: number;
-  artW: number;
-  artH: number;
-  inset: number;
-  marks: boolean;
-  fit: number;
-}) {
-  const frame = useRef<HTMLIFrameElement>(null);
-  useEffect(() => {
-    const send = () =>
-      frame.current?.contentWindow?.postMessage({ type: "invite-preview", card, party }, window.location.origin);
-    const onReady = (e: MessageEvent) => {
-      if (e.source === frame.current?.contentWindow && e.data?.type === "invite-preview-ready") send();
-    };
-    window.addEventListener("message", onReady);
-    send();
-    return () => window.removeEventListener("message", onReady);
-  }, [card, party, artW, artH]);
-  const preset = card.preset;
+/** A full page: every card on it, then the cut lines or crop marks. */
+export function Sheet({ card, layout, cards, last }: { card: Card; layout: PrintLayout; cards: PlacedCard[]; last: boolean }) {
   const mm = (n: number) => `${n}mm`;
+  const { pageW, pageH, artW, artH, inset, bleed, cuts } = layout;
   const tick = "absolute bg-crop";
   return (
     <div
       className={`print-sheet relative mx-auto mb-6 bg-paper print:mb-0 ${last ? "" : "print:break-after-page"} shadow-[0_10px_30px_-12px_rgb(0_0_0/0.35)]`}
-      style={{ width: mm(pageW), height: mm(pageH), zoom: fit }}
+      style={{ width: mm(pageW), height: mm(pageH) }}
     >
-      <iframe
-        ref={frame}
-        key={`${preset}-${artW}-${artH}`}
-        title="Card artwork"
-        src={`/preview/${preset}?print=1`}
-        className="absolute border-0"
-        style={{ left: mm(inset), top: mm(inset), width: mm(artW), height: mm(artH) }}
-      />
-      {marks ? (
+      {cards.map((c, i) => (
+        <CardArt key={i} card={card} party={c.party} x={c.x} y={c.y} w={artW} h={artH} />
+      ))}
+      {cuts.map((c) => {
+        const vertical = c.x1 === c.x2;
+        return (
+          <span
+            key={`${c.x1}-${c.y1}-${c.x2}-${c.y2}`}
+            className={cn("absolute border-crop border-dashed", vertical ? "border-l-[0.25pt]" : "border-t-[0.25pt]")}
+            style={{ left: mm(c.x1), top: mm(c.y1), width: mm(c.x2 - c.x1), height: mm(c.y2 - c.y1) }}
+          />
+        );
+      })}
+      {bleed > 0 ? (
         <>
           {/* crop marks sit in the margin, clear of the bleed */}
           {[inset + 3, pageH - inset - 3].flatMap((y) => [
@@ -198,5 +149,29 @@ export function Sheet({
         </>
       ) : null}
     </div>
+  );
+}
+
+/** One card's artwork, drawn by the preview page and sent its party. Blank cards get no party. */
+function CardArt({ card, party, x, y, w, h }: { card: Card; party: GuestPartyView | null; x: number; y: number; w: number; h: number }) {
+  const frame = useRef<HTMLIFrameElement>(null);
+  useEffect(() => {
+    const message = { type: "invite-preview", card, party };
+    const onReady = (e: MessageEvent) => {
+      if (e.source === frame.current?.contentWindow && e.data?.type === "invite-preview-ready") frame.current?.contentWindow?.postMessage(message, window.location.origin);
+    };
+    window.addEventListener("message", onReady);
+    frame.current?.contentWindow?.postMessage(message, window.location.origin);
+    return () => window.removeEventListener("message", onReady);
+  }, [card, party, w, h]);
+  return (
+    <iframe
+      ref={frame}
+      key={`${card.preset}-${w}-${h}`}
+      title="Card artwork"
+      src={`/preview/${card.preset}?print=1`}
+      className="absolute border-0"
+      style={{ left: `${x}mm`, top: `${y}mm`, width: `${w}mm`, height: `${h}mm` }}
+    />
   );
 }

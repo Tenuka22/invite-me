@@ -1,12 +1,17 @@
-export type PdfPage = {
-  /** The artwork, already drawn. */
+import type { Cut, PrintLayout } from "@/lib/print-layout";
+
+/** One card's artwork, already drawn. */
+export type PdfPicture = {
   jpeg: Uint8Array;
   pixelW: number;
   pixelH: number;
 };
 
+/** One sheet: its pictures, in the order of the layout's slots. */
+export type PdfPage = { pictures: PdfPicture[] };
+
 /** Page geometry in millimetres, from `layoutFor`. `bleed` is how far the artwork goes past the cut line. */
-export type PdfLayout = { pageW: number; pageH: number; artW: number; artH: number; inset: number; bleed: number };
+export type PdfLayout = Pick<PrintLayout, "pageW" | "pageH" | "artW" | "artH" | "inset" | "bleed" | "slots" | "cuts">;
 
 const PT_PER_MM = 72 / 25.4;
 const pt = (mm: number) => (mm * PT_PER_MM).toFixed(3);
@@ -23,7 +28,13 @@ function cutMarks({ pageW, pageH, inset, bleed }: PdfLayout): string {
   ].join("\n");
 }
 
-/** Writes a PDF with one full-page picture per page, at the real paper size. */
+/** Dashed lines between the cards of a multi-up sheet. Their ends run to the page edge. */
+function cutLines(cuts: readonly Cut[]): string {
+  if (cuts.length === 0) return "";
+  return ["0.25 w 0 G [2 2] 0 d", ...cuts.map(({ x1, y1, x2, y2 }) => `${pt(x1)} ${pt(y1)} m ${pt(x2)} ${pt(y2)} l S`), "[] 0 d"].join("\n");
+}
+
+/** Writes a PDF with one page per sheet, at the real paper size. */
 export function writePdf(pages: readonly PdfPage[], layout: PdfLayout): Blob {
   const text = new TextEncoder();
   const parts: Uint8Array<ArrayBuffer>[] = [];
@@ -45,22 +56,37 @@ export function writePdf(pages: readonly PdfPage[], layout: PdfLayout): Blob {
     push("endobj\n");
   };
 
-  const { pageW, pageH, artW, artH, inset, bleed } = layout;
+  const { pageW, pageH, artW, artH, inset, bleed, slots } = layout;
   const box = (gap: number) => `[${pt(gap)} ${pt(gap)} ${pt(pageW - gap)} ${pt(pageH - gap)}]`;
-  // Objects 1 and 2 are the catalogue and the page list; each page then takes three.
-  const first = (i: number) => 3 + i * 3;
+  // Objects 1 and 2 are the catalogue and the page list. Each page then takes its page object, its
+  // content stream and one picture object per card, numbered in that order.
+  let next = 3;
+  const bases = pages.map((page) => {
+    const id = next;
+    next += 2 + page.pictures.length;
+    return id;
+  });
   push("%PDF-1.4\n%\u00e2\u00e3\u00cf\u00d3\n");
   object(1, "<< /Type /Catalog /Pages 2 0 R >>");
-  object(2, `<< /Type /Pages /Count ${pages.length} /Kids [${pages.map((_, i) => `${first(i)} 0 R`).join(" ")}] >>`);
-  pages.forEach(({ jpeg, pixelW, pixelH }, i) => {
-    const id = first(i);
-    const content = `q ${pt(artW)} 0 0 ${pt(artH)} ${pt(inset)} ${pt(inset)} cm /Card Do Q\n${cutMarks(layout)}`;
+  object(2, `<< /Type /Pages /Count ${pages.length} /Kids [${bases.map((id) => `${id} 0 R`).join(" ")}] >>`);
+  pages.forEach(({ pictures }, i) => {
+    const id = bases[i];
+    const pictureId = (k: number) => id + 2 + k;
+    const names = pictures.map((_, k) => `/P${k} ${pictureId(k)} 0 R`).join(" ");
+    const draws = pictures.map((_, k) => {
+      const { x, y } = slots[k];
+      // PDF counts y up from the bottom of the page; slots are measured down from the top.
+      return `q ${pt(artW)} 0 0 ${pt(artH)} ${pt(x)} ${pt(pageH - y - artH)} cm /P${k} Do Q`;
+    });
+    const content = [...draws, cutMarks(layout), cutLines(layout.cuts)].filter(Boolean).join("\n");
     object(
       id,
-      `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pt(pageW)} ${pt(pageH)}] /BleedBox ${box(inset)} /TrimBox ${box(inset + bleed)} /Resources << /XObject << /Card ${id + 1} 0 R >> >> /Contents ${id + 2} 0 R >>`,
+      `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pt(pageW)} ${pt(pageH)}] /BleedBox ${box(inset)} /TrimBox ${box(inset + bleed)} /Resources << /XObject << ${names} >> >> /Contents ${id + 1} 0 R >>`,
     );
-    object(id + 1, `<< /Type /XObject /Subtype /Image /Width ${pixelW} /Height ${pixelH} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpeg.length} >>`, jpeg);
-    object(id + 2, `<< /Length ${text.encode(content).length} >>`, content);
+    object(id + 1, `<< /Length ${text.encode(content).length} >>`, content);
+    pictures.forEach(({ jpeg, pixelW, pixelH }, k) => {
+      object(pictureId(k), `<< /Type /XObject /Subtype /Image /Width ${pixelW} /Height ${pixelH} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpeg.length} >>`, jpeg);
+    });
   });
 
   const start = length;

@@ -15,6 +15,7 @@ let owner: string;
 let partner: string;
 let stranger: string;
 let eventId: string;
+let addUser: (name: string) => string;
 
 const secretOf = (path: string) => path.slice(path.indexOf(".") + 1);
 async function letIn(userId: string) {
@@ -25,6 +26,7 @@ async function letIn(userId: string) {
 beforeEach(async () => {
   const fresh = testDb();
   db = fresh.db;
+  addUser = fresh.addUser;
   [owner, partner, stranger] = [fresh.addUser("Binuri"), fresh.addUser("Sameera"), fresh.addUser("Stranger")] as [string, string, string];
   eventId = (await createInvitation(db, await ensureClient(db, owner), "beira-dusk", {})).id;
 });
@@ -33,7 +35,7 @@ describe("a partner link", () => {
   test("shows what it is for, then lets one person in, once", async () => {
     const { path } = await createPartnerLink(db, owner, eventId);
     const secret = secretOf(path);
-    expect(await readPartnerLink(db, partner, eventId, secret)).toEqual({ state: "open", card: expect.objectContaining({ name1: DEFAULT_CARD.name1, name2: DEFAULT_CARD.name2 }), from: "Binuri", side: 1 });
+    expect(await readPartnerLink(db, partner, eventId, secret)).toEqual({ state: "open", card: expect.objectContaining({ name1: DEFAULT_CARD.name1, name2: DEFAULT_CARD.name2 }), from: "Binuri", place: 1 });
     await acceptPartnerLink(db, partner, eventId, secret);
     expect(await readPartnerLink(db, partner, eventId, secret)).toEqual({ state: "member" });
     await expect(acceptPartnerLink(db, stranger, eventId, secret)).rejects.toThrow("already used");
@@ -84,6 +86,39 @@ describe("a partner", () => {
     await removePartner(db, owner, eventId, partner);
     await expect(acceptPartnerLink(db, partner, eventId, secretOf(path))).rejects.toThrow("expired");
     await expect(accessInvitation(db, partner, eventId)).rejects.toThrow("not found");
+  });
+});
+
+describe("places", () => {
+  const places = async () => (await listPeople(db, owner, eventId)).map((p) => p.place);
+  const join = async (userId: string, place: 1 | 2 | "other") => acceptPartnerLink(db, userId, eventId, secretOf((await createPartnerLink(db, owner, eventId, place)).path));
+
+  test("hold one bride, one groom and three others, and no more", async () => {
+    await join(partner, 1);
+    await expect(createPartnerLink(db, owner, eventId, 1)).rejects.toThrow("bride's place is taken");
+    await join(stranger, 2);
+    await expect(createPartnerLink(db, owner, eventId, 2)).rejects.toThrow("groom's place is taken");
+    for (const name of ["Amma", "Thaththa", "Nangi"]) await join(addUser(name), "other");
+    expect(await places()).toEqual([null, 1, 2, "other", "other", "other"]);
+    await expect(createPartnerLink(db, owner, eventId, "other")).rejects.toThrow("All three");
+  });
+
+  test("links for the bride, the groom and another are open at once, and each says what it is for", async () => {
+    const links = await Promise.all(([1, 2, "other"] as const).map(async (place) => secretOf((await createPartnerLink(db, owner, eventId, place)).path)));
+    expect(await Promise.all(links.map((secret) => readPartnerLink(db, null, eventId, secret)))).toMatchObject([{ place: 1 }, { place: 2 }, { place: "other" }]);
+  });
+
+  test("a second person who was let in on a side is one of the others", async () => {
+    await chooseSide(db, owner, eventId, 1);
+    await join(partner, 2);
+    await chooseSide(db, partner, eventId, 1);
+    expect(await places()).toEqual([1, "other"]);
+  });
+
+  test("someone who helps is not made the bride or groom when the owner picks a side", async () => {
+    await join(partner, "other");
+    await chooseSide(db, owner, eventId, 1);
+    expect(await listPeople(db, owner, eventId)).toMatchObject([{ place: 1 }, { place: "other", side: null }]);
   });
 });
 

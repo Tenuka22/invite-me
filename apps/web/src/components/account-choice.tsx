@@ -1,10 +1,15 @@
 import type { AccountType } from "@invite-me/api/invites/account";
+import type { PresetId } from "@invite-me/api/invites/card";
+import { SegmentedControl } from "@invite-me/ui/components";
 import { toast } from "@invite-me/ui/components/toast";
 import { cn } from "@invite-me/ui/lib/utils";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { Check, LoaderCircle } from "lucide-react";
+import { LoaderCircle } from "lucide-react";
+import type { CSSProperties } from "react";
 
-import { type LeafCounts, Sheaf } from "@/components/betel";
+import { InvitationThumb } from "@/components/invitation-thumb";
+import { sampleCard } from "@/presets/sample";
+import { fieldFor } from "@/presets/thumbs";
 import { orpc } from "@/utils/orpc";
 
 /** Saves the choice and refetches everything that depends on it. */
@@ -18,47 +23,54 @@ export function useChooseAccount() {
   );
 }
 
-const NONE: LeafCounts = { coming: 0, maybe: 0, declined: 0, waiting: 0 };
-
-const CHOICES: { type: AccountType; title: string; line: string; leaves: LeafCounts }[] = [
-  { type: "bride", title: "Bride", line: "One wedding, yours. Ask your groom to look after it with you.", leaves: { ...NONE, coming: 7 } },
-  { type: "groom", title: "Groom", line: "One wedding, yours. Ask your bride to look after it with you.", leaves: { ...NONE, coming: 7 } },
-  { type: "planner", title: "Event planner", line: "Many weddings. You run each one and invite its bride and groom.", leaves: { coming: 18, maybe: 5, declined: 3, waiting: 6 } },
+const CHOICES: { type: AccountType; title: string; line: string; cards: PresetId[] }[] = [
+  { type: "bride", title: "Bride", line: "Your own wedding. Ask your groom in to look after it with you.", cards: ["traditional-golden-caller"] },
+  { type: "groom", title: "Groom", line: "Your own wedding. Ask your bride in to look after it with you.", cards: ["mayura-raathri"] },
+  { type: "planner", title: "Event planner", line: "Weddings for other people. Ask each bride and groom in to theirs.", cards: ["palace-doors", "nelum", "beira-dusk"] },
 ];
 
-/** The three ways to use the app, as large tiles. The one picked turns betel green. */
-export function AccountTiles({ value = null }: { value?: AccountType | null }) {
+/** The three ways to use the app, each with the cards it would have on its table. */
+function AccountTiles() {
   const choose = useChooseAccount();
   const pending = choose.isPending ? choose.variables.type : null;
   return (
     <div className="grid gap-4 md:grid-cols-3">
-      {CHOICES.map((choice) => {
-        const on = value === choice.type;
-        return (
-          <button
-            key={choice.type}
-            type="button"
-            aria-pressed={on}
-            disabled={choose.isPending}
-            onClick={() => !on && choose.mutate({ type: choice.type })}
-            className={cn(
-              "group grid content-between gap-6 rounded-xl p-6 shadow-rest text-left outline-offset-4 transition-transform duration-(--duration-fast) enabled:hover:-translate-y-1 md:p-8",
-              on ? "bg-betel dark:outline-2 dark:outline-young" : "bg-surface",
-            )}
-          >
-            <span className="flex items-start justify-between gap-3">
-              <span className="font-ceremony text-display leading-none">{choice.title}</span>
-              <span aria-hidden className={cn("grid size-9 shrink-0 place-items-center rounded-full border-2 border-current", on && "bg-young text-[#12392a]")}>
-                {pending === choice.type ? <LoaderCircle className="size-5 animate-spin" /> : on ? <Check className="size-5" strokeWidth={3} /> : null}
+      {CHOICES.map((choice) => (
+        <button
+          key={choice.type}
+          type="button"
+          disabled={choose.isPending}
+          onClick={() => choose.mutate({ type: choice.type })}
+          style={{ "--field": fieldFor(choice.cards.at(-1)!) } as CSSProperties}
+          className="on-field group relative grid h-64 content-start overflow-hidden rounded-xl bg-(--field) p-6 text-left shadow-rest outline-offset-4 transition-[box-shadow,translate] duration-(--duration-base) enabled:hover:-translate-y-1 enabled:hover:shadow-raised md:h-96"
+        >
+          <span className="flex items-center gap-3 font-ceremony text-display leading-none">
+            {choice.title}
+            {pending === choice.type ? <LoaderCircle className="size-6 animate-spin" aria-hidden /> : null}
+          </span>
+          <span className="mt-2 max-w-[26ch] text-label font-semibold">{choice.line}</span>
+          {/* The cards wait under the edge and rise when pointed at. */}
+          <span aria-hidden className="absolute inset-x-0 top-36 flex justify-center transition-transform duration-(--duration-slow) ease-(--ease-out) group-hover:-translate-y-4 md:top-44">
+            {choice.cards.map((id, i) => (
+              <span key={id} className={cn("w-36 md:w-40", i > 0 && "-ml-24")} style={{ rotate: `${(i - (choice.cards.length - 1) / 2) * 9}deg`, translate: `0 ${Math.abs(i - (choice.cards.length - 1) / 2) * 14}px` }}>
+                <InvitationThumb card={sampleCard(id)} size="sm" className="w-full" />
               </span>
-            </span>
-            <span aria-hidden className="flex h-28 items-end justify-center md:h-36">
-              <Sheaf counts={choice.leaves} label="" className="w-full max-w-[14rem]" />
-            </span>
-            <span className="text-body font-semibold">{choice.line}</span>
-          </button>
-        );
-      })}
+            ))}
+          </span>
+        </button>
+      ))}
+    </div>
+  );
+}
+
+/** Changing it later, from the profile. */
+export function AccountSwitch({ value }: { value: AccountType }) {
+  const choose = useChooseAccount();
+  const shown = choose.isPending ? choose.variables.type : value;
+  return (
+    <div className="grid gap-3">
+      <SegmentedControl aria-label="How you use Invite Me" value={shown} onValueChange={(type) => choose.mutate({ type: type as AccountType })} options={CHOICES.map(({ type, title }) => ({ value: type, label: title }))} />
+      <p className="text-label text-text-muted">{CHOICES.find((c) => c.type === shown)!.line}</p>
     </div>
   );
 }

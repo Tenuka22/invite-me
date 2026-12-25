@@ -340,7 +340,39 @@
 }
 
 /* Loading skeleton: a slow shimmer on the compositor, over the sunken plane. */
+/* Registered so a colour can glide from one invitation's to the next. */
+@property --field {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #dbe7b4;
+}
+
 @layer components {
+  .dark .leaf-waiting {
+    opacity: 0.4;
+  }
+  /* A colour from the invitation's own design, across the whole window behind this block and up under the nav.
+     Set --field; the ink on it turns light or dark by itself. */
+  .flood,
+  .on-field {
+    color: oklch(from var(--field) calc(clamp(0, (0.6 - l) * 1000, 1) * 0.8 + 0.18) 0.02 155);
+  }
+  .flood {
+    /* Quiet words on it are the same ink, only lighter. */
+    --text-muted: color-mix(in oklab, currentColor 88%, transparent);
+    position: relative;
+    isolation: isolate;
+  }
+  .flood::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: -10rem auto 0 50%;
+    width: 100vw;
+    translate: -50%;
+    background: linear-gradient(168deg, color-mix(in oklab, var(--field) 88%, white), var(--field) 60%);
+  }
+
   /* The display face is calm by default; an explicit font-* utility still wins (utilities layer). */
   .font-ceremony,
   .font-display {
@@ -506,6 +538,27 @@
   transform-origin: 0 0;
   animation: leaf-pop 520ms cubic-bezier(0.3, 1.5, 0.5, 1) backwards;
 }
+/* The family tag board. */
+@keyframes tag-idle {
+  from { transform: rotate(-4deg); }
+  to { transform: rotate(4deg) translateY(-3px); }
+}
+@keyframes tag-cheer {
+  from { transform: translateY(0) rotate(-6deg); }
+  to { transform: translateY(-14px) rotate(6deg); }
+}
+@keyframes tag-tug {
+  from { transform: rotate(-14deg); }
+  to { transform: rotate(14deg); }
+}
+@keyframes tag-count {
+  from { opacity: 0; transform: scale(1.7); }
+  35% { opacity: 1; transform: scale(1); }
+  to { opacity: 0; transform: scale(0.8); }
+}
+@keyframes tag-fall {
+  to { transform: translateY(75rem) rotate(var(--turn)); }
+}
 @keyframes leaf-pop {
   from {
     transform: rotate(-50deg) scale(0);
@@ -570,11 +623,12 @@
 }
 
 /* While replies load, the sheaf waits: dotted leaves breathing one after another. */
+/* The hand breathes as one picture; a leaf each would be dozens of animations. */
 .sheaf-loading {
-  color: var(--border-strong);
+  animation: leaf-wait 1.1s ease-in-out infinite alternate both;
 }
 .sheaf-loading .leaf-pop {
-  animation: leaf-wait 1.1s ease-in-out infinite alternate both;
+  animation: none;
 }
 @keyframes leaf-wait {
   from {

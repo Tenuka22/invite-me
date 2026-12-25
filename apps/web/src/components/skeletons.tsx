@@ -5,10 +5,11 @@ import type { ReactNode } from "react";
 
 import { ArrangementsSkeleton } from "@/components/arrangements";
 import { HeroSheaf, Sheaf } from "@/components/betel";
+import { LAID_OVER } from "@/lib/layout";
 
 /*
  * Loading states. Each one holds the layout of the screen it stands for (same columns, rules and poster
- * sizes), so nothing jumps when the data lands. Replies load as a dotted sheaf that breathes: the same
+ * sizes), so nothing jumps when the data lands. Replies load as a hand of paper leaves that breathes: the same
  * leaves that turn green a moment later.
  */
 
@@ -21,38 +22,16 @@ function Busy({ label, children, className }: { label: string; children: ReactNo
 }
 
 const TITLE = "h-[clamp(2.25rem,5vw,3.5rem)] max-w-full";
-const SECTION = "grid gap-5 border-t border-border pt-5";
-
-/** Stands in for `InvitationHeading`: poster, names, date and the actions. */
-function HeadingSkeleton({ actions = 2 }: { actions?: number }) {
-  return (
-    <div className="grid items-center gap-6 md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] md:gap-12">
-      <div className="grid place-items-center rounded-xl bg-sunken px-6 py-7 md:py-9">
-        <Skeleton className="aspect-[9/16] w-[min(42vw,11rem)] rounded-none md:w-48 xl:w-52" />
-      </div>
-      <div className="grid justify-items-center gap-5 md:justify-items-start">
-        <Skeleton className="h-4 w-24" />
-        <Skeleton className="h-12 w-72 max-w-full" />
-        <Skeleton className="h-11 w-56 max-w-full" />
-        <div className="flex flex-wrap gap-3">
-          {Array.from({ length: actions }, (_, i) => (
-            <Skeleton key={i} className="h-11 w-28" />
-          ))}
-        </div>
-      </div>
-    </div>
-  );
-}
 
 /** Stands in for `ReplyCount`: the big number, the key and the sheaf. */
 export function ReplyCountSkeleton() {
   return (
-    <Busy label="Loading replies" className="grid items-center gap-6 md:grid-cols-[minmax(0,1fr)_minmax(0,24rem)] md:gap-10">
-      <div className="grid content-start gap-4 max-md:order-last max-md:justify-items-center">
-        <Skeleton className="h-14 w-56" />
+    <Busy label="Loading replies" className="grid grid-cols-[minmax(0,1fr)_minmax(0,10rem)] items-center gap-x-4 md:grid-cols-[minmax(0,1fr)_minmax(0,24rem)] md:gap-10">
+      <div className="grid content-start gap-4 ">
+        <Skeleton className="h-14 w-56 max-w-full" />
         <Skeleton className="h-6 w-64 max-w-full" />
       </div>
-      <Sheaf counts={{ coming: 0, maybe: 0, declined: 0, waiting: 40 }} label="" className="sheaf-loading mx-auto max-w-[19rem] md:max-w-none" />
+      <Sheaf counts={{ coming: 0, maybe: 0, declined: 0, waiting: 24 }} label="" className="sheaf-loading mx-auto max-w-[19rem] md:max-w-none" />
     </Busy>
   );
 }
@@ -78,13 +57,13 @@ function FamilyRowsSkeleton({ rows = 5 }: { rows?: number }) {
 /** Stands in for `ReplyBoard`: the count on its field, then the families. */
 export function RepliesSkeleton() {
   return (
-    <div className="grid rounded-xl bg-surface shadow-rest lg:grid-cols-[5fr_7fr]">
-      <Busy label="Loading replies" className="grid content-start gap-6 border-border px-5 py-7 max-lg:border-b md:px-8 lg:border-r">
+    <div className="grid gap-x-12 gap-y-8 rounded-xl bg-surface px-5 py-7 shadow-rest md:px-10 md:py-10 lg:grid-cols-[5fr_6fr]">
+      <Busy label="Loading replies" className="grid content-center gap-6">
         <Sheaf counts={{ coming: 0, maybe: 0, declined: 0, waiting: 24 }} label="" className="sheaf-loading mx-auto max-w-[19rem]" />
         <Skeleton className="h-14 w-56" />
         <Skeleton className="h-6 w-64 max-w-full" />
       </Busy>
-      <div className="px-5 py-6 md:px-8">
+      <div>
         <Skeleton className="mb-3 h-7 w-28" />
         <FamilyRowsSkeleton />
       </div>
@@ -92,45 +71,46 @@ export function RepliesSkeleton() {
   );
 }
 
-/** Home under its greeting: the next wedding and its replies. */
+/** Home: the next wedding's card, names and answers, over the whole window. */
 export function HomeSkeleton() {
   return (
-    <Busy label="Loading your invitations" className="grid gap-8 md:gap-10">
-      <HeadingSkeleton />
-      <RepliesSkeleton />
-    </Busy>
-  );
-}
-
-/** Stands in for the invitation tiles. */
-export function TilesSkeleton() {
-  return (
-    <Busy label="Loading invitations" className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-      {Array.from({ length: 3 }, (_, i) => (
-        <div key={i} className="grid grid-cols-[6.5rem_minmax(0,1fr)] gap-5 rounded-xl bg-surface p-4 shadow-rest">
-          <Skeleton className="aspect-[9/16] w-full rounded-none" />
-          <div className="grid content-start gap-3">
-            <Skeleton className="h-8 w-4/5" />
-            <Skeleton className="h-4 w-3/5" />
-            <Skeleton className="h-4 w-2/3" />
-            <Skeleton className="h-4 w-20" />
-            <Skeleton className="mt-6 h-7 w-28" />
-          </div>
-        </div>
-      ))}
-    </Busy>
-  );
-}
-
-export function InvitationSkeleton() {
-  return (
-    <Busy label="Loading invitation" className="grid gap-6">
-      <Skeleton className="my-3 h-5 w-24" />
-      <HeadingSkeleton actions={4} />
-      <div className="mt-2">
-        <RepliesSkeleton />
+    <Busy label="Loading your next wedding" className="flood -mb-16 grid min-h-[calc(100svh-var(--header-h)-0.5rem)] items-center gap-x-16 gap-y-7 pb-10 [--field:var(--sunken)] max-md:content-center md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+      <Skeleton className="aspect-[9/16] w-[min(46vw,11.5rem,23svh)] justify-self-center rounded-none md:w-[min(100%,22rem,40svh)] md:justify-self-end" />
+      <div className="grid justify-items-center gap-6 md:justify-items-start">
+        <Skeleton className="h-16 w-96 max-w-full" />
+        <Skeleton className="h-6 w-56" />
+        <Skeleton className="h-20 w-48" />
+        <Skeleton className="h-17 w-full max-w-[26rem] rounded-xl" />
       </div>
     </Busy>
+  );
+}
+
+/** Stands in for the invitation stage: the card in front, its names and the actions. */
+export function TilesSkeleton() {
+  return (
+    <Busy label="Loading invitations" className="flood grid justify-items-center gap-6 pb-16 [--field:var(--sunken)]">
+      <Skeleton className="aspect-[9/16] h-[clamp(19rem,46svh,30rem)] rounded-none" />
+      <Skeleton className="h-12 w-72 max-w-full" />
+      <Skeleton className="h-17 w-full max-w-[26rem] rounded-xl" />
+    </Busy>
+  );
+}
+
+/** An invitation's desk before its card is known: the side with its tabs, and the page beside it. */
+function WorkspaceSkeleton({ children }: { children: ReactNode }) {
+  return (
+    <div className="flood grid grid-cols-[minmax(0,1fr)] items-start gap-x-8 gap-y-5 [--field:var(--sunken)] before:bottom-auto before:h-[34rem] md:before:h-[36rem] lg:grid-cols-[16.5rem_minmax(0,1fr)] xl:gap-x-10">
+      <div className="grid gap-5 lg:justify-items-center lg:pt-3">
+        <Skeleton className="aspect-[9/16] w-16 rounded-none lg:w-[min(8.5rem,17svh)]" />
+        <Skeleton className="h-6 w-40" />
+        <Skeleton className="h-14 w-full rounded-xl lg:h-96" />
+      </div>
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-7 lg:pt-3">
+        <Skeleton className="h-12 w-64 max-w-full lg:mt-14" />
+        {children}
+      </div>
+    </div>
   );
 }
 
@@ -147,19 +127,6 @@ export function GuestRowsSkeleton() {
         <FamilyRowsSkeleton rows={6} />
       </div>
     </Busy>
-  );
-}
-
-function GuestsSkeleton() {
-  return (
-    <div className="mx-auto grid w-full max-w-4xl gap-6">
-      <div className="grid gap-3">
-        <Skeleton className="my-3 h-5 w-36" />
-        <Skeleton className={cn(TITLE, "w-44")} />
-        <Skeleton className="h-6 w-40" />
-      </div>
-      <GuestRowsSkeleton />
-    </div>
   );
 }
 
@@ -237,25 +204,21 @@ function TitleAnd({ children, line = true }: { children: ReactNode; line?: boole
 
 function ProfileSkeleton() {
   return (
-    <TitleAnd>
-      <Busy label="Loading your profile" className="grid grid-cols-[minmax(0,1fr)] gap-8">
-        <div className="flex items-center gap-5 rounded-xl bg-young p-6 md:gap-8 md:p-10">
-          <Skeleton className="size-28 shrink-0 rounded-full" />
-          <div className="grid min-w-0 flex-1 grid-cols-[minmax(0,1fr)] gap-3">
-            <Skeleton className="h-10 w-64 max-w-full" />
-            <Skeleton className="h-5 w-48 max-w-full" />
+    <Busy label="Loading your profile" className="grid grid-cols-[minmax(0,1fr)]">
+      <div className="flood grid justify-items-center gap-5 pb-28 pt-4 [--field:var(--sunken)] md:justify-items-start md:pb-36 md:pt-8">
+        <Skeleton className="size-28 rounded-full" />
+        <Skeleton className="h-12 w-64 max-w-full" />
+        <Skeleton className="h-5 w-48 max-w-full" />
+      </div>
+      <div className={cn(LAID_OVER, "grid gap-x-14 gap-y-10 rounded-xl bg-surface px-5 py-8 shadow-rest md:px-10 md:py-10 lg:grid-cols-2")}>
+        {[0, 1].map((i) => (
+          <div key={i} className="grid content-start gap-4">
+            <Skeleton className="h-7 w-44" />
+            <Skeleton className="h-24 w-full" />
           </div>
-        </div>
-        <div className="grid gap-8 lg:grid-cols-2">
-          {[0, 1].map((i) => (
-            <div key={i} className={SECTION}>
-              <Skeleton className="h-8 w-36" />
-              <Skeleton className="h-12 w-full" />
-            </div>
-          ))}
-        </div>
-      </Busy>
-    </TitleAnd>
+        ))}
+      </div>
+    </Busy>
   );
 }
 
@@ -305,23 +268,13 @@ export function PageSkeleton() {
   }
   if (path.startsWith("/designs/")) return <DesignSkeleton />;
   if (path.startsWith("/profile")) return <ProfileSkeleton />;
-  if (path.endsWith("/guests")) return <GuestsSkeleton />;
-  if (path.endsWith("/arrangements")) {
-    return (
-      <TitleAnd>
-        <ArrangementsSkeleton />
-      </TitleAnd>
-    );
-  }
   if (path.endsWith("/edit")) return <EditorSkeleton />;
-  if (path.endsWith("/print")) {
-    return (
-      <TitleAnd line={false}>
-        <PrintSkeleton />
-      </TitleAnd>
-    );
-  }
-  return <InvitationSkeleton />;
+  const sheet = (page: ReactNode) => <div className="rounded-xl bg-surface p-6 shadow-rest md:p-8">{page}</div>;
+  return (
+    <WorkspaceSkeleton>
+      {path.endsWith("/guests") ? <GuestRowsSkeleton /> : path.endsWith("/arrangements") ? sheet(<ArrangementsSkeleton />) : path.endsWith("/print") ? sheet(<PrintSkeleton />) : <RepliesSkeleton />}
+    </WorkspaceSkeleton>
+  );
 }
 
 /** `PageSkeleton` for pages that bring their own shell: the same column, clear of the nav. */

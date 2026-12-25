@@ -139,7 +139,7 @@ export function HostShell({ children, signedIn = true, bleed = false }: { childr
     return (
       <MotionConfig reducedMotion="user">
         <TooltipProvider>
-          <div className="flex min-h-dvh flex-col">
+          <div className="flex min-h-dvh flex-col overflow-x-clip">
             {SKIP}
             <NavBar>
               <NavBrand />
@@ -158,7 +158,7 @@ export function HostShell({ children, signedIn = true, bleed = false }: { childr
       <MotionConfig reducedMotion="user">
         <TooltipProvider>
           {/* Phones have the tab bar instead of the pill, so nothing covers the top. */}
-          <div className="flex min-h-dvh flex-col max-md:[--header-h:0.5rem]">
+          <div className="flex min-h-dvh flex-col overflow-x-clip max-md:[--header-h:0.5rem]">
             {SKIP}
             {full ? null : <NavBar className="max-md:hidden">
               <NavBrand />

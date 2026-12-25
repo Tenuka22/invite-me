@@ -1,17 +1,19 @@
 import { PRESETS as PRESET_IDS, type PresetId } from "@invite-me/api/invites/card";
-import { Button, buttonStyles, SegmentedControl } from "@invite-me/ui/components";
+import { buttonStyles, SegmentedControl } from "@invite-me/ui/components";
 import { cn } from "@invite-me/ui/lib/utils";
 import { Link, createFileRoute, notFound } from "@tanstack/react-router";
 import { Maximize2, Monitor, RotateCcw, Smartphone } from "lucide-react";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { type CSSProperties, useMemo, useState } from "react";
 import { z } from "zod";
 
+import { BackLink } from "@/components/back-link";
 import { HostShell } from "@/components/host-shell";
-import { useCreateInvitation } from "@/components/invitation-tile";
+import { startPath } from "@/components/new-invitation-dialog";
 import { InvitationThumb } from "@/components/invitation-thumb";
 import { breadcrumbs, ogImage, pageHead } from "@/lib/seo";
 import { LiveDesign, type Screen } from "@/components/live-design";
 import { PublicPageSkeleton } from "@/components/skeletons";
+import { LAID_OVER } from "@/lib/layout";
 import { loadVisitor, useVisitor } from "@/lib/visitor";
 import { PRESETS } from "@/presets";
 import { ArtCredit } from "@/presets/art-credit";
@@ -51,44 +53,14 @@ export const Route = createFileRoute("/designs/$preset")({
   pendingComponent: PublicPageSkeleton,
 });
 
-/** The shell and the switcher stay put; the design below remounts, so its colours never carry over to the next. */
+/** The shell and its bar stay put; the design below remounts, so its colours never carry over to the next. */
 function DesignRoute() {
   const id = Route.useParams().preset as PresetId;
   const { signedIn } = useVisitor(Route.useRouteContext());
   return (
-    <HostShell signedIn={signedIn} bleed>
-      <DesignSwitcher id={id} />
+    <HostShell signedIn={signedIn}>
       <DesignPage key={id} id={id} signedIn={signedIn} />
     </HostShell>
-  );
-}
-
-/** Every design by name, one press apart. Scrolls sideways when they do not fit, with the open one in view. */
-function DesignSwitcher({ id }: { id: PresetId }) {
-  const list = useRef<HTMLUListElement>(null);
-  useEffect(() => {
-    const el = list.current;
-    const open = el?.querySelector<HTMLElement>("[aria-current]");
-    if (el && open) el.scrollTo({ left: open.offsetLeft - (el.clientWidth - open.offsetWidth) / 2, behavior: "smooth" });
-  }, [id]);
-  return (
-    <nav aria-label="Designs" className="pt-[calc(var(--header-h)-0.25rem)]">
-      <ul ref={list} className="relative flex overflow-x-auto px-(--gutter) [scrollbar-width:none]">
-        {PRESET_IDS.map((other) => (
-          <li key={other} className="shrink-0 first:ml-auto last:mr-auto">
-            <Link
-              to="/designs/$preset"
-              params={{ preset: other }}
-              resetScroll={false}
-              aria-current={other === id ? "page" : undefined}
-              className="inline-flex min-h-12 items-center border-b-[3px] border-transparent px-4 font-medium text-text-muted transition-colors duration-(--duration-fast) hover:text-text focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus-ring aria-[current]:border-text aria-[current]:font-bold aria-[current]:text-text"
-            >
-              {PRESETS[other].name}
-            </Link>
-          </li>
-        ))}
-      </ul>
-    </nav>
   );
 }
 
@@ -117,9 +89,12 @@ function DesignPage({ id, signedIn }: { id: PresetId; signedIn: boolean }) {
   return (
     <>
       <div
-        className="relative grid place-items-center overflow-hidden px-(--gutter) py-8 transition-colors duration-700 [--gap:clamp(1.5rem,3.5vw,4rem)] [--side:min(17vw,13.5rem)] [--tall:clamp(26rem,calc(100svh-21rem),46rem)] max-lg:[--tall:clamp(26rem,calc(100svh-14rem),46rem)]"
-        style={{ backgroundColor: fieldFor(id, look) }}
+        className="flood grid justify-items-center gap-5 pb-32 pt-3 transition-[--field] duration-700 md:pb-36 [--gap:clamp(1.5rem,3.5vw,4rem)] [--side:min(17vw,13.5rem)] [--tall:clamp(26rem,calc(100svh-21rem),46rem)] max-lg:[--tall:clamp(26rem,calc(100svh-14rem),46rem)]"
+        style={{ "--field": fieldFor(id, look) } as CSSProperties}
       >
+        <div className="justify-self-start">
+          <BackLink to="/designs" label="All designs" />
+        </div>
         <div className="relative" style={{ width: phone ? "calc(var(--tall) / 2)" : "min(calc(100vw - 2 * var(--gutter)), calc(var(--tall) * 1.6))", viewTransitionName: `design-${id}` }}>
           <LiveDesign card={card} name={name} screen={screen} run={run} className="shadow-overlay" />
           {NEIGHBOURS.map(({ step, place, tall }) => {
@@ -140,7 +115,7 @@ function DesignPage({ id, signedIn }: { id: PresetId; signedIn: boolean }) {
         </div>
       </div>
 
-      <div className={cn("mx-auto grid w-full max-w-[92rem] gap-x-12 gap-y-8 px-(--gutter) pt-7 lg:grid-cols-[minmax(0,1fr)_auto_auto] lg:items-start", signedIn ? "pb-16 max-md:pb-[calc(6rem+env(safe-area-inset-bottom))]" : "pb-16")}>
+      <div className={cn(LAID_OVER, "grid gap-x-12 gap-y-8 rounded-xl bg-surface px-5 py-7 shadow-rest md:p-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,24rem)] lg:items-start")}>
         <div className="grid gap-4">
           <div className="grid gap-2">
             <h1 className="text-balance font-ceremony text-[clamp(2rem,3.6vw,2.75rem)] leading-[1.08] tracking-[-0.015em]">{name}</h1>
@@ -154,9 +129,11 @@ function DesignPage({ id, signedIn }: { id: PresetId; signedIn: boolean }) {
           </div>
           <div className="flex flex-wrap gap-2">
             {signedIn ? (
-              <UseDesign id={id} look={look} />
+              <Link to="/invitations/new" search={{ preset: id, look }} className={buttonStyles({ size: "lg" })}>
+                Use this design
+              </Link>
             ) : (
-              <Link to="/login" search={{ next: `/invitations/new?${new URLSearchParams({ preset: id, look: JSON.stringify(look) })}` }} className={buttonStyles({ size: "lg" })}>
+              <Link to="/login" search={{ next: startPath({ preset: id, look }) }} className={buttonStyles({ size: "lg" })}>
                 Use this design
               </Link>
             )}
@@ -166,8 +143,9 @@ function DesignPage({ id, signedIn }: { id: PresetId; signedIn: boolean }) {
           </div>
           <ArtCredit preset={id} className="max-w-[60ch] text-pretty text-label text-text-muted" />
         </div>
-        {lookOptions.length ? <LookPicker options={lookOptions} look={look} onChange={setLook} swatches={SWATCHES[id]} className="lg:max-w-md lg:gap-4" /> : null}
-        <div className="grid gap-2 lg:w-64">
+        <div className="grid gap-6">
+        {lookOptions.length ? <LookPicker options={lookOptions} look={look} onChange={setLook} swatches={SWATCHES[id]} className="lg:gap-4" /> : null}
+        <div className="grid gap-2">
           <SegmentedControl aria-label="Screen to preview on" value={screen} onValueChange={(value) => setScreen(value as Screen)} options={SCREENS} />
           <button
             type="button"
@@ -178,17 +156,8 @@ function DesignPage({ id, signedIn }: { id: PresetId; signedIn: boolean }) {
           </button>
           <p className="px-2 text-label text-text-muted">Sample names. Nothing is sent.</p>
         </div>
+        </div>
       </div>
     </>
-  );
-}
-
-/** Starts an invitation in the look on screen. Only for signed-in hosts. */
-function UseDesign({ id, look }: { id: PresetId; look: Look }) {
-  const create = useCreateInvitation();
-  return (
-    <Button size="lg" loading={create.isPending} onClick={() => create.mutate({ preset: id, look })}>
-      Use this design
-    </Button>
   );
 }

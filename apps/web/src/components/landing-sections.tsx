@@ -1,19 +1,21 @@
+import type { PresetId } from "@invite-me/api/invites/card";
 import { AnimatedNumber } from "@invite-me/ui/components/animated-number";
 import { cn } from "@invite-me/ui/lib/utils";
 import { Link } from "@tanstack/react-router";
 import { Plus, ArrowRight } from "lucide-react";
-import { motion, useInView, useReducedMotion } from "motion/react";
-import { useEffect, useRef, useState } from "react";
+import { AnimatePresence, motion, useInView, useReducedMotion } from "motion/react";
+import { type CSSProperties, useEffect, useRef, useState } from "react";
 
 import { AuthorNote } from "@/components/author-note";
 import { Leaf, type LeafCounts, type LeafState, Sheaf, Sprig } from "@/components/betel";
 import { DesignCarousel } from "@/components/design-carousel";
-import { Envelope } from "@/components/envelope";
+import { InvitationThumb } from "@/components/invitation-thumb";
 import { GitHubMark, REPO_URL } from "@/components/github-mark";
 import { OG_VERSION, QUESTIONS } from "@/lib/seo";
 import { PeopleGroup, PersonAvatar } from "@/components/person-avatar";
-import { type SizeId, SIZES } from "@/components/print-sheet";
+import { type SizeId, SIZES } from "@/lib/print-layout";
 import { Tilt } from "@/components/tilt";
+import { fieldFor } from "@/presets/thumbs";
 import { NO_GUEST, SAMPLE_PARTY, sampleCard } from "@/presets/sample";
 import type { GuestPartyView } from "@/presets/types";
 
@@ -37,26 +39,76 @@ function StartAction() {
   );
 }
 
-/** What it feels like to get one: a sealed envelope that opens. Press it to close or open it again. */
+/** Cards dealt on the opening screen, each to a family by name. */
+const DEALT: { id: PresetId; family: string }[] = [
+  { id: "traditional-golden-caller", family: "Silva family" },
+  { id: "nelum", family: "Aunty Nirmala" },
+  { id: "beira-dusk", family: "Kasun & Dilini" },
+  { id: "palace-doors", family: "Perera family" },
+  { id: "sanni-tiles", family: "Uncle Ranjith" },
+];
+const DEAL_MS = 4200;
+
+/** Where a card lies: the one in front, the two waiting behind it. */
+const LIES = [
+  { x: "0%", y: "0%", rotate: -2, scale: 1 },
+  { x: "26%", y: "2%", rotate: 7, scale: 0.92 },
+  { x: "48%", y: "6%", rotate: 15, scale: 0.84 },
+];
+
+/** One card after another, each to another family, and the whole screen takes the colour of the one in front. */
 export function HomeHero() {
-  const [open, setOpen] = useState(false);
+  const still = useReducedMotion();
+  const [at, setAt] = useState(0);
+  const [held, setHeld] = useState(false);
   useEffect(() => {
-    const timer = window.setTimeout(() => setOpen(true), 900);
-    return () => window.clearTimeout(timer);
-  }, []);
+    if (still || held) return;
+    const timer = window.setInterval(() => setAt((n) => (n + 1) % DEALT.length), DEAL_MS);
+    return () => window.clearInterval(timer);
+  }, [still, held]);
+  const front = DEALT[at]!;
   return (
-    <section aria-labelledby="hero-title" className="overflow-hidden">
-      <div className={cn(WRAP, "grid items-center gap-x-16 gap-y-6 pb-16 pt-28 md:min-h-svh md:grid-cols-[5fr_6fr] md:pb-20")}>
-        <div className="grid justify-items-start gap-6">
-          <h1 id="hero-title" className="max-w-[13ch] text-balance font-ceremony text-[clamp(2.75rem,5.6vw,4.75rem)] leading-[1.02] tracking-[-0.025em]">
+    <section aria-labelledby="hero-title" className="on-field overflow-hidden bg-(--field) transition-[--field] duration-1000" style={{ "--field": fieldFor(front.id) } as CSSProperties}>
+      <div className={cn(WRAP, "grid items-center gap-x-10 gap-y-12 pb-16 pt-28 md:min-h-svh md:grid-cols-[6fr_5fr] md:pb-20")}>
+        <div className="grid justify-items-start gap-6 max-md:justify-items-center max-md:text-center">
+          <h1 id="hero-title" className="max-w-[13ch] text-balance font-ceremony text-[clamp(2.75rem,5.6vw,5rem)] leading-[1] tracking-[-0.03em]">
             A wedding invitation for every family
           </h1>
-          <p className="max-w-[38ch] text-pretty text-lead text-text-muted">Choose a card made in Sri Lanka, send each family their own link on WhatsApp, and watch who says yes.</p>
+          <p className="max-w-[38ch] text-pretty text-lead">Choose a card made in Sri Lanka, send each family their own link on WhatsApp, and watch who says yes.</p>
           <StartAction />
         </div>
-        <button type="button" aria-label={open ? "Close the sample envelope" : "Open the sample envelope"} onClick={() => setOpen((now) => !now)} className="mx-auto w-full max-w-[34rem] cursor-pointer rounded-xl pb-10 pt-[50vw] outline-offset-4 md:pt-68">
-          <Envelope card={sampleCard("traditional-golden-caller")} name="Silva family" open={open} />
-        </button>
+        <div className="relative mx-auto aspect-[9/16] w-[min(56vw,16rem)] -translate-x-[14%] md:w-[min(24vw,21rem,38svh)]" onPointerEnter={() => setHeld(true)} onPointerLeave={() => setHeld(false)}>
+          <AnimatePresence initial={false}>
+            {LIES.map((lie, i) => {
+              const { id, family } = DEALT[(at + i) % DEALT.length]!;
+              return (
+                <motion.div
+                  key={id}
+                  className="absolute inset-0"
+                  style={{ zIndex: 3 - i }}
+                  initial={{ x: "66%", y: "12%", rotate: 22, scale: 0.76, opacity: 0 }}
+                  animate={{ ...lie, opacity: 1 }}
+                  exit={{ x: "-60%", y: "6%", rotate: -16, scale: 0.94, opacity: 0, zIndex: 4 }}
+                  transition={SPRING}
+                >
+                  {i === 0 ? (
+                    <Link to="/designs/$preset" params={{ preset: id }} aria-label={`Try the invitation for ${family}`} className="block outline-current outline-offset-8">
+                      <Tilt>
+                        <InvitationThumb card={sampleCard(id)} size="lg" className="w-full" />
+                      </Tilt>
+                      <span className="absolute -bottom-11 left-1/2 flex -translate-x-1/2 items-center gap-4 whitespace-nowrap rounded-full bg-[#fdf9ee] py-1.5 pl-5 pr-1.5 text-[#12392a] shadow-overlay">
+                        <span className="font-ceremony text-body">{family}</span>
+                        <span className="key key-areca inline-flex min-h-10 items-center rounded-full px-5 text-label font-bold text-white">Open</span>
+                      </span>
+                    </Link>
+                  ) : (
+                    <InvitationThumb card={sampleCard(id)} size="lg" className="w-full" />
+                  )}
+                </motion.div>
+              );
+            })}
+          </AnimatePresence>
+        </div>
       </div>
     </section>
   );
@@ -65,14 +117,14 @@ export function HomeHero() {
 /** The four answers, with how many of the 40 sample seats gave each. */
 const STATES: { state: LeafState; name: string; text: string; seats: number }[] = [
   { state: "coming", name: "Coming", text: "The leaf turns green.", seats: 24 },
-  { state: "maybe", name: "Maybe", text: "Half filled, so you know to ask again.", seats: 6 },
+  { state: "maybe", name: "Maybe", text: "It starts to turn, so ask again.", seats: 6 },
   {
     state: "declined",
     name: "Can't come",
     text: "The leaf dries, and the seat is free.",
     seats: 4,
   },
-  { state: "waiting", name: "No reply", text: "A dotted leaf, still waiting.", seats: 6 },
+  { state: "waiting", name: "No reply", text: "A paper leaf, still waiting.", seats: 6 },
 ];
 const SAMPLE_COUNTS = Object.fromEntries(STATES.map((s) => [s.state, s.seats])) as LeafCounts;
 
@@ -449,7 +501,7 @@ export function StartBand() {
       {/* Everyone has said yes: the whole sheaf is green. */}
       <div
         aria-hidden
-        className="absolute -bottom-px right-[-6vw] -z-1 w-[min(54vw,64rem)] max-lg:hidden"
+        className="absolute bottom-0 right-[max(-2vw,calc(50vw-38rem))] -z-1 w-[min(38vw,33rem)] max-lg:hidden"
       >
         <Sheaf counts={{ ...NO_LEAVES, coming: 44 }} label="" />
       </div>
@@ -459,7 +511,7 @@ export function StartBand() {
         </div>
         <h2
           id="start-title"
-          className={cn(TITLE, "text-[clamp(2.75rem,6vw,5rem)] leading-[1.02]")}
+          className={cn(TITLE, "max-w-[10ch] text-[clamp(2.75rem,6vw,5rem)] leading-[1.02]")}
         >
           Who will you ask first?
         </h2>

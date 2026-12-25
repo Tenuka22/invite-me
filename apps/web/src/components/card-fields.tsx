@@ -1,4 +1,4 @@
-import { CONNECTORS, type Card, HOST_MODES, type HostMode, OCCASION_PHRASES, REQUEST_PHRASES } from "@invite-me/api/invites/card";
+import { CONNECTORS, type Card, HOST_MODES, type HostMode, OCCASION_PHRASES, REQUEST_PHRASES, SECOND_VENUE_KEYS, secondVenue, VENUE_DETAIL_KEYS, type VenueDetailKey } from "@invite-me/api/invites/card";
 import { useMutation } from "@tanstack/react-query";
 import { Plus, Trash2 } from "lucide-react";
 import { type ReactNode, useState } from "react";
@@ -18,11 +18,11 @@ export function TextField({
   error,
   optional,
   inputMode,
-  autoComplete,
+  autoFocus,
 }: {
   label: string;
   value: string;
-  max: number;
+  max?: number;
   onChange: (value: string) => void;
   type?: string;
   placeholder?: string;
@@ -30,20 +30,113 @@ export function TextField({
   error?: string;
   optional?: boolean;
   inputMode?: "text" | "tel" | "url";
-  autoComplete?: string;
+  autoFocus?: boolean;
 }) {
   return (
     <Field label={label} description={description} error={error} optional={optional}>
       <Input
         type={type}
         inputMode={inputMode}
-        autoComplete={autoComplete}
+        autoFocus={autoFocus}
         placeholder={placeholder}
         maxLength={max}
         value={value}
         onValueChange={onChange}
       />
     </Field>
+  );
+}
+
+const VENUE_EXTRA: Record<VenueDetailKey, { label: string; placeholder: string; max: number }> = {
+  hall: { label: "Hall", placeholder: "e.g. Ballroom A", max: 80 },
+  address: { label: "Address", placeholder: "e.g. 12 Galle Road, Colombo 3", max: 160 },
+  parking: { label: "Parking", placeholder: "e.g. Free parking at the front", max: 160 },
+  directions: { label: "Directions", placeholder: "e.g. Turn left after the bridge", max: 300 },
+  dressCode: { label: "Dress code", placeholder: "e.g. Formal, or traditional", max: 80 },
+  venuePhone: { label: "Phone", placeholder: "e.g. 011 234 5678", max: 24 },
+};
+
+/**
+ * Optional venue details: the host adds only the ones they need. A detail stays visible once added, even while blank.
+ * The second venue (a church before the reception, say) gets its own block, with its own directions link.
+ */
+export function VenueExtras({ draft, set }: { draft: Card; set: <K extends keyof Card>(key: K, value: Card[K]) => void }) {
+  const [added, setAdded] = useState<VenueDetailKey[]>([]);
+  const [fresh, setFresh] = useState<VenueDetailKey | null>(null);
+  const [secondAdded, setSecondAdded] = useState(false);
+  const shown = VENUE_DETAIL_KEYS.filter((key) => added.includes(key) || draft[key] !== "");
+  const hidden = VENUE_DETAIL_KEYS.filter((key) => !shown.includes(key));
+  const hasSecond = secondVenue(draft) !== null || secondAdded;
+
+  function add(key: VenueDetailKey) {
+    setAdded([...added, key]);
+    setFresh(key);
+  }
+
+  function remove(key: VenueDetailKey) {
+    set(key, "");
+    setAdded(added.filter((k) => k !== key));
+  }
+
+  function removeSecond() {
+    for (const key of SECOND_VENUE_KEYS) set(key, "");
+    setSecondAdded(false);
+  }
+
+  return (
+    <div className="grid gap-5">
+      {shown.map((key) => (
+        <div key={key} className="grid gap-2">
+          <TextField
+            label={VENUE_EXTRA[key].label}
+            placeholder={VENUE_EXTRA[key].placeholder}
+            value={draft[key]}
+            max={VENUE_EXTRA[key].max}
+            onChange={(v) => set(key, v)}
+            autoFocus={fresh === key}
+          />
+          <Button variant="ghost" size="compact" className="justify-self-start" icon={<Trash2 className="size-4" aria-hidden />} aria-label={`Remove ${VENUE_EXTRA[key].label.toLowerCase()}`} onClick={() => remove(key)}>
+            Remove
+          </Button>
+        </div>
+      ))}
+      {hasSecond ? (
+        <div className="grid gap-5 border-t border-border pt-5">
+          <p className="text-label text-text-muted">Second venue</p>
+          <TextField label="Venue name" placeholder="e.g. St. Mary's Church" value={draft.venue2Name} max={80} onChange={(v) => set("venue2Name", v)} />
+          <TextField label="City" placeholder="e.g. Negombo" value={draft.venue2City} max={60} onChange={(v) => set("venue2City", v)} />
+          <TextField label="Time" placeholder="e.g. 2.00 PM" value={draft.venue2Time} max={40} onChange={(v) => set("venue2Time", v)} />
+          <TextField
+            label="Maps link"
+            placeholder="Paste a Google Maps link"
+            value={draft.venue2MapsUrl}
+            max={500}
+            optional
+            onChange={(v) => set("venue2MapsUrl", v)}
+          />
+          <Button variant="ghost" size="compact" className="justify-self-start" icon={<Trash2 className="size-4" aria-hidden />} aria-label="Remove second venue" onClick={removeSecond}>
+            Remove
+          </Button>
+        </div>
+      ) : null}
+      {hidden.length > 0 || !hasSecond ? (
+        <div className="grid gap-2">
+          <p className="text-label text-text-muted">Add more</p>
+          <div className="flex flex-wrap gap-2">
+            {hidden.map((key) => (
+              <Button key={key} variant="secondary" size="compact" icon={<Plus className="size-4" aria-hidden />} onClick={() => add(key)}>
+                {VENUE_EXTRA[key].label}
+              </Button>
+            ))}
+            {hasSecond ? null : (
+              <Button variant="secondary" size="compact" icon={<Plus className="size-4" aria-hidden />} onClick={() => setSecondAdded(true)}>
+                Second venue
+              </Button>
+            )}
+          </div>
+        </div>
+      ) : null}
+    </div>
   );
 }
 

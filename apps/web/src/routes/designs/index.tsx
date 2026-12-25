@@ -1,17 +1,18 @@
 import type { PresetId } from "@invite-me/api/invites/card";
-import { buttonStyles } from "@invite-me/ui/components";
 import { cn } from "@invite-me/ui/lib/utils";
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { Link, createFileRoute } from "@tanstack/react-router";
-import { motion } from "motion/react";
-import { useState } from "react";
+import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
+import { Maximize2, Play, Shuffle } from "lucide-react";
+import { type CSSProperties, useState } from "react";
 
+import { CardStage } from "@/components/card-stage";
 import { DesignSwatches, colourOption } from "@/components/design-swatches";
 import { HostShell } from "@/components/host-shell";
+import { ActionBar, ActionLabel, actionStyles } from "@/components/action-bar";
 import { InvitationThumb } from "@/components/invitation-thumb";
+import { LAID_OVER } from "@/lib/layout";
 import { popularDesignsQuery } from "@/lib/popular-designs";
 import { PublicPageSkeleton } from "@/components/skeletons";
-import { Tilt } from "@/components/tilt";
 import { breadcrumbs, pageHead } from "@/lib/seo";
 import { loadVisitor, useVisitor } from "@/lib/visitor";
 import { PRESETS } from "@/presets";
@@ -35,117 +36,126 @@ export const Route = createFileRoute("/designs/")({
   pendingComponent: PublicPageSkeleton,
 });
 
-const SPRING = { type: "spring", stiffness: 140, damping: 18 } as const;
-const WRAP = "mx-auto w-full max-w-[92rem] px-(--gutter)";
-
 function DesignsPage() {
   const { signedIn } = useVisitor(Route.useRouteContext());
   const { data } = useSuspenseQuery(popularDesignsQuery);
-  const [first, ...rest] = data.order;
+  const { order } = data;
+  const navigate = useNavigate();
+  const [at, setAt] = useState(0);
+  /** The colours tried so far, so a design keeps them when you come back to it. */
+  const [looks, setLooks] = useState<Partial<Record<PresetId, Look>>>({});
+  const id = order[at]!;
+  const look = looks[id] ?? {};
+  const { name, blurb, maker } = PRESETS[id];
+  const open = (preset: PresetId) => void navigate({ to: "/designs/$preset", params: { preset }, search: { look: looks[preset] ?? {} } });
+
+  /** Another design, and one of its colours, by chance. */
+  function surprise() {
+    const others = order.filter((other) => other !== id);
+    const next = others[Math.floor(Math.random() * others.length)]!;
+    const option = colourOption(next);
+    const colour = option?.choices[Math.floor(Math.random() * option.choices.length)];
+    if (option && colour) setLooks((now) => ({ ...now, [next]: { ...now[next], [option.key]: colour.value } }));
+    setAt(order.indexOf(next));
+  }
+
   return (
-    <HostShell signedIn={signedIn} bleed>
-      <FirstDesign id={first!} chosen={data.top === first} total={data.order.length} />
-      {/* The cards tilt in; clip that so a phone never scrolls sideways. */}
-      <ul className={cn(WRAP, "grid grid-cols-2 gap-x-4 gap-y-12 overflow-x-clip pt-14 md:gap-x-8 md:pt-20 lg:grid-cols-4", signedIn ? "pb-24 max-md:pb-[calc(7rem+env(safe-area-inset-bottom))]" : "pb-24")}>
-        {rest.map((id, i) => (
-          <DesignTile key={id} id={id} column={i % 4} />
-        ))}
-      </ul>
+    <HostShell signedIn={signedIn}>
+      <section
+        aria-labelledby="designs-title"
+        className="flood grid grid-cols-[minmax(0,1fr)] gap-6 pb-28 pt-3 transition-[--field] duration-700 md:pb-32 md:pt-5"
+        style={{ "--field": fieldFor(id, look) } as CSSProperties}
+      >
+        <h1 id="designs-title" className="font-ceremony text-display leading-tight max-md:text-center">
+          Designs
+        </h1>
+        <CardStage
+          items={order.map((preset) => ({ id: preset, label: PRESETS[preset].name, card: sampleCard(preset, looks[preset]), transition: `design-${preset}` }))}
+          at={at}
+          onShow={setAt}
+          onOpen={(index) => open(order[index]!)}
+        />
+        <div className="grid justify-items-center gap-4 text-center">
+          <div className="grid justify-items-center gap-1">
+            <p className="min-h-5 text-label font-semibold opacity-85">{data.top === id ? "Most chosen" : null}</p>
+            <h2 className="font-ceremony text-display-lg leading-tight tracking-[-0.02em] md:text-[3.5rem] md:leading-none">{name}</h2>
+            <p className="mt-1 min-h-[3lh] max-w-[44ch] text-pretty opacity-85 sm:min-h-[2lh]">{blurb}</p>
+            <p className="text-label font-semibold">
+              By {maker.name}
+              {maker.handle ? ` (${maker.handle})` : ""}
+            </p>
+          </div>
+          {/* The dots' rings follow the ink of the colour they lie on. Their row keeps its height for designs with one colouring. */}
+          <div className="min-h-11">
+            <DesignSwatches id={id} look={look} onChange={(next) => setLooks((now) => ({ ...now, [id]: next }))} className="mx-0 justify-center [--background:var(--field)] [--border-strong:currentColor] [--text:currentColor]" />
+          </div>
+          <ActionBar>
+            <button type="button" onClick={surprise} className={actionStyles()}>
+              <ActionLabel icon={Shuffle}>Surprise me</ActionLabel>
+            </button>
+            <Link to="/designs/$preset" params={{ preset: id }} search={{ look }} className={actionStyles(true)}>
+              <ActionLabel icon={Play}>Try it</ActionLabel>
+            </Link>
+            <Link to="/preview/$preset" params={{ preset: id }} search={{ look }} target="_blank" className={actionStyles()}>
+              <ActionLabel icon={Maximize2}>Full screen</ActionLabel>
+            </Link>
+          </ActionBar>
+        </div>
+      </section>
+
+      <section aria-labelledby="all-designs" className={LAID_OVER}>
+        <h2 id="all-designs" className="sr-only">
+          All {order.length} designs
+        </h2>
+        <ul className="grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-4">
+          {order.map((preset, i) => (
+            <DesignTile key={preset} id={preset} wide={WIDE.has(i)} look={looks[preset] ?? {}} onLook={(next) => setLooks((now) => ({ ...now, [preset]: next }))} />
+          ))}
+        </ul>
+      </section>
     </HostShell>
   );
 }
 
-/** The lead design on its own colour: fanned out in all its colours, which can be tried here. */
-function FirstDesign({ id, chosen, total }: { id: PresetId; chosen: boolean; total: number }) {
-  const [look, setLook] = useState<Look>({});
-  const option = colourOption(id);
-  const picked = option ? (look[option.key] ?? option.default) : "";
-  // The picked colour lies on top, the others are fanned behind it.
-  const behind = option ? option.choices.map((c) => c.value).filter((value) => value !== picked).slice(0, 3) : [];
-  return (
-    <section aria-labelledby="designs-title" className="relative overflow-hidden bg-young">
-      <div aria-hidden className="absolute inset-y-0 right-0 w-full transition-colors duration-700 max-lg:top-auto max-lg:h-[19rem] lg:w-[56%]" style={{ backgroundColor: fieldFor(id, look) }} />
-      <div className={cn(WRAP, "relative grid gap-10 pt-[calc(var(--header-h)+1.5rem)] lg:min-h-[min(46rem,100svh)] lg:grid-cols-[44fr_56fr] lg:gap-0 lg:pt-(--header-h)")}>
-        <div className="flex flex-col justify-between gap-10 lg:py-12 lg:pr-12">
-          <div>
-            <h1 id="designs-title" className="font-ceremony text-[clamp(2.25rem,4.4vw,3.5rem)] leading-[1.05] tracking-[-0.02em]">
-              Designs
-            </h1>
-            <p className="mt-5 max-w-[34ch] text-pretty text-lead font-semibold">Open any of the {total} and try it the way your guests will. Press a colour to see it change.</p>
-          </div>
-          <div className="grid justify-items-start gap-3 border-t border-border pt-5">
-            {chosen ? <p className="font-bold">Most chosen</p> : null}
-            <h2 className="font-ceremony text-display-lg leading-none">{PRESETS[id].name}</h2>
-            <p className="max-w-[42ch] text-pretty text-lead">{PRESETS[id].blurb}</p>
-            <p className="text-body font-semibold">
-              Designed by {PRESETS[id].maker.name}
-              {PRESETS[id].maker.handle ? ` (${PRESETS[id].maker.handle})` : ""}
-            </p>
-            <DesignSwatches id={id} look={look} onChange={setLook} className="[--background:var(--young)]" />
-            <Link to="/designs/$preset" params={{ preset: id }} search={{ look }} className={buttonStyles({ size: "lg" })}>
-              Try this design
-            </Link>
-          </div>
-        </div>
-        <div className="relative mx-auto grid w-full place-items-center pb-12 lg:py-10">
-          <div className="relative w-[min(46vw,17rem)] lg:w-[min(20vw,19rem,36svh)]">
-            {behind.map((value, i) => {
-              const turn = [-9, 9, 18][i]!;
-              return (
-                <motion.div
-                  key={value}
-                  aria-hidden
-                  className="absolute inset-0 origin-[50%_130%]"
-                  initial={{ rotate: 0 }}
-                  animate={{ rotate: turn, scale: 0.94 }}
-                  transition={{ ...SPRING, delay: 0.1 + i * 0.06 }}
-                  style={{ zIndex: -Math.abs(turn) + 20 }}
-                >
-                  <InvitationThumb card={sampleCard(id, { ...look, [option!.key]: value })} size="lg" className="w-full" />
-                </motion.div>
-              );
-            })}
-            <Link to="/designs/$preset" params={{ preset: id }} search={{ look }} aria-label={`Try ${PRESETS[id].name}`} className="group relative z-20 block" style={{ viewTransitionName: `design-${id}` }}>
-              <Tilt>
-                <InvitationThumb card={sampleCard(id, look)} size="lg" className="w-full" />
-              </Tilt>
-            </Link>
-          </div>
-        </div>
-      </div>
-    </section>
-  );
-}
+/** Places in the mosaic that take two columns. With thirteen designs these three fill every row, in two columns and in four. */
+const WIDE = new Set([0, 5, 10]);
 
-function DesignTile({ id, column }: { id: PresetId; column: number }) {
-  const [look, setLook] = useState<Look>({});
+/** A design as a block of its own colour, its card rising out of the lower edge. A wide one fans out its other colourings. */
+function DesignTile({ id, wide, look, onLook }: { id: PresetId; wide: boolean; look: Look; onLook: (look: Look) => void }) {
+  const { name, blurb } = PRESETS[id];
+  const option = colourOption(id);
+  const picked = option ? (look[option.key] ?? option.default) : null;
+  const others = wide && option ? option.choices.map((c) => c.value).filter((value) => value !== picked).slice(0, 2) : [];
   return (
-    <motion.li
-      data-tilt-area
-      className="group relative grid content-start gap-5"
-      initial={{ y: 60, rotate: (column - 1.5) * 4 }}
-      whileInView={{ y: 0, rotate: 0 }}
-      viewport={{ once: true, amount: 0.15 }}
-      transition={{ ...SPRING, delay: column * 0.05 }}
+    <li
+      style={{ "--field": fieldFor(id, look) } as CSSProperties}
+      className={cn("on-field group relative h-64 overflow-hidden rounded-xl bg-(--field) shadow-rest transition-[--field,box-shadow] duration-700 hover:shadow-raised md:h-96", wide && "col-span-2")}
     >
-      <div style={{ viewTransitionName: `design-${id}` }}>
-        <Tilt>
-          <InvitationThumb card={sampleCard(id, look)} size="lg" className="w-full" />
-        </Tilt>
-      </div>
-      <div className="grid gap-1">
-        <h2 className="font-ceremony text-heading leading-tight">
-          <Link to="/designs/$preset" params={{ preset: id }} search={{ look }} className="after:absolute after:inset-0">
-            {PRESETS[id].name}
+      <div className={cn("relative z-1 grid content-start gap-2 p-4 md:p-6", wide && "h-full w-1/2")}>
+        <h3 className={cn("text-balance font-ceremony leading-[1.05] tracking-[-0.015em]", wide ? "text-display md:text-[2.75rem]" : "text-title md:text-heading")}>
+          <Link to="/designs/$preset" params={{ preset: id }} search={{ look }} className="outline-none after:absolute after:inset-0">
+            {name}
           </Link>
-        </h2>
-        <p className="text-pretty text-label text-text-muted md:text-body">{PRESETS[id].blurb}</p>
-        <p className="text-label font-semibold">
-          By {PRESETS[id].maker.name}
-          {PRESETS[id].maker.handle ? ` (${PRESETS[id].maker.handle})` : ""}
-        </p>
-        <DesignSwatches id={id} look={look} onChange={setLook} />
+        </h3>
+        {wide ? <p className="text-pretty text-label opacity-85 md:text-body">{blurb}</p> : null}
+        <DesignSwatches id={id} look={look} onChange={onLook} className={cn("[--background:var(--field)] [--border-strong:currentColor] [--text:currentColor]", wide ? "mt-auto max-md:hidden" : "hidden md:flex")} />
       </div>
-    </motion.li>
+      <div
+        aria-hidden
+        className={cn(
+          "pointer-events-none absolute transition-[translate,rotate] duration-(--duration-slow) ease-(--ease-out) group-hover:-translate-y-5",
+          wide ? "right-[12%] top-8 w-[34%] md:right-[13%] md:top-12 md:w-[36%]" : "-right-3 top-24 w-[66%] rotate-6 group-hover:rotate-2 md:-right-4 md:top-40 md:w-[62%]",
+        )}
+      >
+        {others.map((value, i) => (
+          <span key={value} className={cn("absolute inset-0 origin-bottom transition-[rotate] duration-(--duration-slow) ease-(--ease-out)", i === 0 ? "-rotate-12 group-hover:-rotate-[16deg]" : "rotate-12 group-hover:rotate-[16deg]")}>
+            <InvitationThumb card={sampleCard(id, { ...look, [option!.key]: value })} size="md" className="w-full" />
+          </span>
+        ))}
+        <InvitationThumb card={sampleCard(id, look)} size="md" className="relative w-full" />
+      </div>
+      {/* The link covers the block, so its focus ring goes round the block. */}
+      <span aria-hidden className="pointer-events-none absolute inset-1.5 rounded-lg outline-2 outline-current [li:not(:has(h3_a:focus-visible))>&]:hidden" />
+    </li>
   );
 }

@@ -10,9 +10,10 @@ import { AlertTriangle, ArrowLeft, Check, ChevronRight, CloudOff, Eye, Loader2, 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { GROUPS, type GroupId } from "@/components/card-groups";
+import { LiveCardParts } from "@/components/card-parts";
 import { GuestPreview } from "@/components/guest-preview";
 import { useFullScreen } from "@/components/host-shell";
-import { InvitationCard, invitationTitle } from "@/components/invitation-card";
+import { invitationTitle } from "@/components/invitation-card";
 import { NotFound } from "@/components/not-found";
 import { EditorSkeleton } from "@/components/skeletons";
 import { edit, redo, startHistory, undo } from "@/lib/history";
@@ -270,7 +271,7 @@ function Editor({ id, initial, rev, onReload }: { id: string; initial: Card; rev
         {/* The card is always in view: the open sheet takes the room below it, and it grows back when the sheet closes. */}
         <section aria-label="Your card, live" className="grid min-h-0 min-w-0 flex-1 place-items-center p-4 transition-[padding] duration-(--duration-sheet) ease-sheet [container-type:size] md:p-8" style={!wide && current ? { marginBottom: `calc(${LIVE_SHEET_HEIGHT} + var(--kb, 0px))` } : undefined}>
           <div className="w-[min(100cqw,56.25cqh)]">
-            <InvitationCard card={draft} mode="print" />
+            <LiveCardParts card={draft} active={group} onPick={setGroup} />
           </div>
         </section>
 
@@ -287,6 +288,7 @@ function Editor({ id, initial, rev, onReload }: { id: string; initial: Card; rev
                 <div key={current.id} className="min-h-0 flex-1 overflow-y-auto px-6 pb-6 pt-2 transition-[opacity,translate] duration-(--duration-slow) ease-(--ease-out) starting:translate-x-4 starting:opacity-0">
                   {current.hint ? <p className="mb-5 text-label text-text-muted">{current.hint}</p> : null}
                   {fields}
+                  {current ? <NextPanel group={current} draft={draft} onGo={setGroup} /> : null}
                 </div>
               </>
             ) : (
@@ -297,7 +299,7 @@ function Editor({ id, initial, rev, onReload }: { id: string; initial: Card; rev
                       <g.icon className="size-5 shrink-0 text-text-muted" strokeWidth={1.75} aria-hidden />
                       <span className="grid min-w-0 flex-1">
                         <span className="font-semibold">{g.label}</span>
-                        <span className={cn("truncate text-label", wrongGroup === g.id ? "font-semibold text-danger" : "text-text-muted")}>{g.summary(draft)}</span>
+                        <span className={cn("truncate text-label", wrongGroup === g.id ? "font-semibold text-danger" : "text-text-muted")}>{g.needs?.(draft) ? "Still needs your words" : g.summary(draft)}</span>
                       </span>
                       <ChevronRight className="size-5 shrink-0 text-text-muted transition-transform duration-(--duration-base) group-hover:translate-x-0.5" aria-hidden />
                     </button>
@@ -318,17 +320,32 @@ function Editor({ id, initial, rev, onReload }: { id: string; initial: Card; rev
             </nav>
             <LiveSheet open={Boolean(current)} onOpenChange={(open) => !open && setGroup(null)} title={sheet?.label ?? ""} description={sheet?.hint}>
               {fields}
+              {sheet ? <NextPanel group={sheet} draft={draft} onGo={setGroup} /> : null}
             </LiveSheet>
           </>
         )}
       </div>
 
-      <GuestPreview eventId={id} card={draft} open={previewOpen} onOpenChange={setPreviewOpen} />
+      <GuestPreview eventId={id} card={draft} open={previewOpen} onOpenChange={setPreviewOpen} onKeep={(opening) => set("opening", opening)} />
     </div>
   );
 }
 
 const groupWithError = (errors: Partial<Record<string, string>>) => GROUPS.find((g) => g.fields.some((field) => errors[field]))?.id;
+
+/** Walks the panels in order. The count shows how many panels no longer hold sample text. */
+function NextPanel({ group, draft, onGo }: { group: (typeof GROUPS)[number]; draft: Card; onGo: (id: GroupId) => void }) {
+  const next = GROUPS[GROUPS.indexOf(group) + 1];
+  const ready = GROUPS.filter((g) => !g.needs?.(draft)).length;
+  return (
+    <div className="mt-6 grid gap-3 border-t border-border pt-4">
+      <p className="text-label text-text-muted">
+        {ready} of {GROUPS.length} ready
+      </p>
+      {next ? <Button variant="secondary" onClick={() => onGo(next.id)}>Next: {next.label}</Button> : null}
+    </div>
+  );
+}
 
 function friendly(key: string, message: string) {
   if (key === "name1" || key === "name2") return "Enter a name.";

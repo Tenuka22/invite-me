@@ -113,7 +113,7 @@ function Join({ eventId, secret, token, signedIn }: { eventId: string; secret: s
   if (offer.data.state === "closed") return <ClosedLink />;
 
   const { card, from } = offer.data;
-  const as = offer.data.side === 1 ? "bride" : "groom";
+  const as = offer.data.place === 1 ? "as the bride" : offer.data.place === 2 ? "as the groom" : "to help";
   const venue = venueLine(card);
   return (
     <div className="grid min-h-svh lg:grid-cols-2">
@@ -123,14 +123,14 @@ function Join({ eventId, secret, token, signedIn }: { eventId: string; secret: s
       <div className="grid content-center justify-items-start gap-6 px-6 py-10 md:px-12 lg:px-16 lg:pt-[calc(var(--header-h)+2rem)]">
         <p className="text-lead font-bold">{from} invited you</p>
         <h1 className="text-balance break-words font-ceremony text-[clamp(2rem,3.6vw,2.75rem)] leading-[1.08] tracking-[-0.015em]">
-          Join {titleCase(card.name1)} & {titleCase(card.name2)} as the {as}?
+          Join {titleCase(card.name1)} & {titleCase(card.name2)} {as}?
         </h1>
         <p className="text-body font-semibold">
           {invitationDate(card)}
           {venue ? <span className="block font-medium text-text-muted">{venue}</span> : null}
         </p>
         <ul className="w-full max-w-xl divide-y divide-border border-y border-border text-body font-semibold">
-          {["Check the card and change its words.", "Add your side's families and send their links.", "See every reply as it comes in."].map((line) => (
+          {["Check the card and change its words.", "Add families and send their links.", "See every reply as it comes in."].map((line) => (
             <li key={line} className="flex items-center gap-3 py-3">
               <Leaf state="coming" className="h-8 w-7 shrink-0" />
               {line}
@@ -139,7 +139,7 @@ function Join({ eventId, secret, token, signedIn }: { eventId: string; secret: s
         </ul>
         <div className="grid w-full max-w-xl gap-2 sm:grid-cols-[2fr_1fr]">
           <Button size="lg" loading={join.isPending} disabled={signedIn === null} onClick={agree}>
-            Yes, join as the {as}
+            Yes, join {as}
           </Button>
           <Link to={signedIn ? "/invitations" : "/"} className={buttonStyles({ variant: "secondary", size: "lg" })}>
             Not now

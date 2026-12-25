@@ -76,7 +76,10 @@ This runs `alchemy dev` in `packages/infra`. It starts:
 - the API Worker on **http://localhost:4000**, with a local D1 database, and
 - the web app on **http://localhost:4001**.
 
-Open http://localhost:4001 in a browser. Sign-in works only if you set a provider's credentials.
+Open http://localhost:4001 in a browser. You are signed in already, as a developer account that exists only on
+your machine. Sign out from the profile to see the signed-out pages; the login page then offers
+"Continue as a developer". The API answers this only when `BETTER_AUTH_URL` is on `localhost`. The real
+providers work once you set their credentials.
 
 ## Web app only
 

@@ -1,3 +1,4 @@
+import type { Person, Place } from "@invite-me/api/invites/partners";
 import { type MemberAge, RELATIONS, type Relation, type Side } from "@invite-me/api/invites/party";
 import type { PartyView } from "@invite-me/api/invites/store";
 import { useQuery } from "@tanstack/react-query";
@@ -42,10 +43,18 @@ export function whoseGuest(side: Side | null, couple: Couple | null) {
   return side && couple ? `${couple[side - 1]}'s guest` : null;
 }
 
-/** "Bride 1", "Groom 2": each person's place, numbered in the order given. People with no side get none. */
-export function placeLabels(people: readonly { userId: string; side: Side | null }[]) {
-  const count = { 1: 0, 2: 0 };
-  return new Map(people.flatMap((p) => (p.side ? [[p.userId, `${p.side === 1 ? "Bride" : "Groom"} ${++count[p.side]}`] as const] : [])));
+export const PLACES: readonly { place: Place; label: string }[] = [
+  { place: 1, label: "Bride" },
+  { place: 2, label: "Groom" },
+  { place: "other", label: "Other 1" },
+  { place: "other", label: "Other 2" },
+  { place: "other", label: "Other 3" },
+];
+
+/** The five places with whoever holds each. A planner, and anyone who hasn't said who they are, holds none. */
+export function seated(people: readonly Person[]) {
+  const others = people.filter((p) => p.place === "other");
+  return PLACES.map(({ place, label }, i) => ({ place, label, person: place === "other" ? others[i - 2] : people.find((p) => p.place === place) }));
 }
 
 export const peopleCount = (n: number) => `${n} ${n === 1 ? "person" : "people"}`;

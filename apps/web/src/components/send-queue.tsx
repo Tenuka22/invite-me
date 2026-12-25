@@ -1,12 +1,12 @@
 import type { Card } from "@invite-me/api/invites/card";
 import type { PartyView } from "@invite-me/api/invites/store";
 import { Button, Dialog, DialogClose, DialogContent } from "@invite-me/ui/components";
-import { Copy, Send } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { useState } from "react";
 
 import { Envelope } from "@/components/envelope";
 import { useGuestShare } from "@/components/guest-share";
+import { ShareChannels } from "@/components/share-channels";
 import { seatCount } from "@/lib/guest-labels";
 
 /** Everyone whose link hasn't gone out, one envelope at a time: send, and the next one is on top. */
@@ -27,8 +27,7 @@ function Queue({ eventId, card, parties }: { eventId: string; card: Card; partie
   const party = pile[at];
   const left = pile.length - at;
 
-  async function send(to: PartyView) {
-    if (!(await share.send(to))) return;
+  function sentOne() {
     setSent((n) => n + 1);
     setAt((n) => n + 1);
   }
@@ -40,17 +39,9 @@ function Queue({ eventId, card, parties }: { eventId: string; card: Card; partie
       size="md"
       footer={
         party ? (
-          <>
-            <Button variant="ghost" onClick={() => setAt((n) => n + 1)}>
-              Skip
-            </Button>
-            <Button variant="secondary" size="icon" aria-label={`Copy ${party.displayName}'s link`} onClick={() => void share.copy(party)}>
-              <Copy className="size-5" strokeWidth={1.75} aria-hidden />
-            </Button>
-            <Button className="flex-1" icon={<Send className="size-5" strokeWidth={1.75} aria-hidden />} onClick={() => void send(party)}>
-              Send invitation
-            </Button>
-          </>
+          <Button variant="ghost" className="mx-auto" onClick={() => setAt((n) => n + 1)}>
+            {left > 1 ? "Next family" : "Finish"}
+          </Button>
         ) : (
           <DialogClose render={<Button />}>Done</DialogClose>
         )
@@ -61,7 +52,7 @@ function Queue({ eventId, card, parties }: { eventId: string; card: Card; partie
           {party ? (
             <motion.div key={party.id} className="grid w-full max-w-72 justify-items-center gap-6" initial={{ y: 28, scale: 0.94, opacity: 0 }} animate={{ y: 0, scale: 1, opacity: 1 }} exit={{ x: "120%", rotate: 8, opacity: 0 }} transition={{ type: "spring", stiffness: 260, damping: 28 }}>
               <Envelope card={card} name={party.displayName} />
-              <p className="text-text-muted">
+              <p className="-mt-2 text-text-muted">
                 {seatCount(party.seats)}, card in {party.locale === "si" ? "Sinhala" : "English"}
               </p>
             </motion.div>
@@ -70,6 +61,11 @@ function Queue({ eventId, card, parties }: { eventId: string; card: Card; partie
           )}
         </AnimatePresence>
       </div>
+      {party ? (
+        <div className="mt-4 grid justify-items-center">
+          <ShareChannels party={party} share={share} onSent={sentOne} />
+        </div>
+      ) : null}
     </DialogContent>
   );
 }

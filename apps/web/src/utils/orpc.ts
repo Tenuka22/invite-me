@@ -10,6 +10,7 @@ import { toast } from "@invite-me/ui/components/toast";
 
 import { ENV } from "../env.public";
 import { track, trackError } from "../lib/analytics";
+import { getSession } from "../lib/auth-client";
 
 /** "parties.create" from an oRPC mutation's key; what was sent is never read, as it holds guests' details. */
 function actionName(mutationKey: readonly unknown[] | undefined) {
@@ -31,6 +32,8 @@ export function createQueryClient() {
     queryCache: new QueryCache({
       onError: (error, query) => {
         if (typeof window === "undefined") return;
+        // Signed out: the page guard sends them to sign in, which says it better.
+        if (error instanceof ORPCError && error.status === 401) return;
         trackError(error);
         toast.error(`Error: ${error.message}`, {
           action: {
@@ -90,7 +93,9 @@ export const API_URL = ENV.VITE_SERVER_URL.replace(/\/$/, "");
 const link = new RPCLink({
   url: `${API_URL}/rpc`,
   headers: siteHeaders,
-  fetch(url, options) {
+  async fetch(url, options) {
+    // In development the first request waits for the automatic sign-in.
+    if (import.meta.env.DEV && typeof window !== "undefined") await getSession();
     return apiFetch(url, { ...options, credentials: "include" });
   },
   // Queries started in the same tick travel as one request, so one Worker invocation serves a whole page.

@@ -16,7 +16,7 @@ export const VIEW = { x: 3.2, y: 2.4, width: 17.6, height: 19.4 };
 /** What the renderer needs to know about one person, live or replayed. */
 export type Sprite = Pick<Face, "side" | "runner" | "x" | "y" | "z" | "r" | "it" | "itFor" | "state">;
 
-type Effect = { kind: "tag" | "fall"; x: number; y: number; vx: number; vy: number; spin: number; age: number; life: number; size: number; colour: string };
+type Effect = { x: number; y: number; vx: number; vy: number; spin: number; age: number; life: number; size: number; colour: string };
 type Tag = { key: string; text: string; age: number };
 
 const SIDE_RING: Record<Side, string> = { 1: "#cfe08a", 2: "#e3a21a" };
@@ -79,26 +79,7 @@ export class Painter {
     this.lastCatch = { x: at.x, y: at.y };
     for (let i = 0; i < 7; i++) {
       const angle = (i / 7) * Math.PI * 2 + Math.random();
-      this.effects.push({ kind: "tag", x: at.x, y: at.y, vx: Math.cos(angle) * 4, vy: Math.sin(angle) * 4, spin: angle, age: 0, life: 0.55, size: 0.6, colour: i % 2 ? "#cfe08a" : PAPER });
-    }
-  }
-
-  /** Leaves come down over the whole arena when the round is won. */
-  celebrate(winner: Side | "draw") {
-    const colours = winner === "draw" ? ["#cfe08a", "#e3a21a", "#3b8a3e"] : [SIDE_RING[winner], "#cfe08a", "#3b8a3e"];
-    for (let i = 0; i < 46; i++) {
-      this.effects.push({
-        kind: "fall",
-        x: VIEW.x + Math.random() * VIEW.width,
-        y: VIEW.y - 1 - Math.random() * 9,
-        vx: (Math.random() - 0.5) * 1.6,
-        vy: 4.5 + Math.random() * 3,
-        spin: Math.random() * 6,
-        age: 0,
-        life: 4,
-        size: 0.7 + Math.random() * 0.7,
-        colour: colours[i % colours.length]!,
-      });
+      this.effects.push({ x: at.x, y: at.y, vx: Math.cos(angle) * 4, vy: Math.sin(angle) * 4, spin: angle, age: 0, life: 0.55, size: 0.6, colour: i % 2 ? "#cfe08a" : PAPER });
     }
   }
 
@@ -224,13 +205,13 @@ export class Painter {
     const c = this.context;
     for (const e of this.effects) {
       e.age += dt;
-      e.x += (e.vx + (e.kind === "fall" ? Math.sin(e.age * 3 + e.spin) * 1.2 : 0)) * dt;
+      e.x += e.vx * dt;
       e.y += e.vy * dt;
       c.globalAlpha = Math.max(0, Math.min(1, (e.life - e.age) * 2.5));
-      this.smallLeaf(e.x, e.y, e.size, e.spin + e.age * (e.kind === "fall" ? 2 : 6), e.colour);
+      this.smallLeaf(e.x, e.y, e.size, e.spin + e.age * 6, e.colour);
     }
     c.globalAlpha = 1;
-    this.effects = this.effects.filter((e) => e.age < e.life && e.y < VIEW.y + VIEW.height + 1);
+    this.effects = this.effects.filter((e) => e.age < e.life);
   }
 
   private drawTags(sprites: readonly Sprite[], dt: number) {

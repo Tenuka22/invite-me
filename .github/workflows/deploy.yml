@@ -23,7 +23,7 @@ jobs:
         env:
           VITE_SERVER_URL: https://invite-me-api.tenu22.dev
       - name: Test API
-        run: bun test packages/api
+        run: bun test packages/api apps/server
       - name: Check SEO and share cards
         run: bun run seo-check
 

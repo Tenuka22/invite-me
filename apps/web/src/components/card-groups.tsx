@@ -1,13 +1,15 @@
-import { type Card, PRESETS as PRESET_IDS, type PresetId, hostBlock } from "@invite-me/api/invites/card";
+import { type Card, DEFAULT_CARD, type Opening, PRESETS as PRESET_IDS, type PresetId, hostBlock, musicOf, openingOf } from "@invite-me/api/invites/card";
 import { DatePicker } from "@invite-me/ui/components/date-picker";
 import { Field, Textarea, TimeField } from "@invite-me/ui/components";
 import { cn } from "@invite-me/ui/lib/utils";
-import { CalendarDays, CalendarClock, Check, Heart, HeartHandshake, type LucideIcon, MapPin, MessageSquareQuote, Palette, Phone, StickyNote } from "lucide-react";
+import { CalendarDays, CalendarClock, Check, DoorOpen, Heart, HeartHandshake, type LucideIcon, MapPin, MessageSquareQuote, Palette, Phone, StickyNote } from "lucide-react";
 import { type ReactNode, useEffect, useRef } from "react";
 
-import { HostFields, ListEditor, MapsLinkField, TextField, WordingFields } from "@/components/card-fields";
+import { HostFields, ListEditor, MapsLinkField, TextField, VenueExtras, WordingFields } from "@/components/card-fields";
+import { GuestCover, OPENING_LABEL } from "@/components/guest-cover";
 import { invitationDate, invitationTitle } from "@/components/invitation-card";
 import { InvitationThumb } from "@/components/invitation-thumb";
+import { MusicPicker } from "@/components/music-picker";
 import { PRESETS, presetFor } from "@/presets";
 import { LookPicker } from "@/presets/look-picker";
 import { SWATCHES } from "@/presets/thumbs";
@@ -15,7 +17,7 @@ import { SWATCHES } from "@/presets/thumbs";
 type Set = <K extends keyof Card>(key: K, value: Card[K]) => void;
 type Tools = { draft: Card; set: Set; patch: (changes: Partial<Card>) => void; errors: Partial<Record<string, string>> };
 
-export type GroupId = "design" | "names" | "date" | "venue" | "hosts" | "wording" | "events" | "contacts" | "note";
+export type GroupId = "design" | "opening" | "names" | "date" | "venue" | "hosts" | "wording" | "events" | "contacts" | "note";
 
 /** One group of options: a plain label, what is set now, and its controls. */
 export type CardGroup = {
@@ -25,6 +27,8 @@ export type CardGroup = {
   hint?: string;
   /** Card fields it edits, so an error can point at its group. */
   fields: readonly (keyof Card)[];
+  /** Whether the host still has to write something here: sample text is left, or a required part is blank. Pick-only groups have none. */
+  needs?: (card: Card) => boolean;
   summary: (card: Card) => string;
   render: (tools: Tools) => ReactNode;
 };
@@ -32,34 +36,50 @@ export type CardGroup = {
 const sentence = (s: string) => s.charAt(0).toUpperCase() + s.slice(1).toLowerCase();
 const names = (s: string) => (s === s.toUpperCase() ? s.toLowerCase().replace(/(^|[\s.'-])([a-z])/g, (_, a, b) => a + b.toUpperCase()) : s);
 
+/** Whether any of these fields still holds the sample text the design shipped with. */
+const isSample = (card: Card, keys: readonly (keyof Card)[]) => keys.some((key) => JSON.stringify(card[key]) === JSON.stringify(DEFAULT_CARD[key]));
+
 export const GROUPS: readonly CardGroup[] = [
   {
     id: "design",
     label: "Design",
     icon: Palette,
     hint: "Your words stay the same in every design.",
-    fields: ["preset", "look"],
+    fields: ["preset", "look", "music"],
     summary: (card) => presetFor(card.preset).name,
     render: ({ draft, set, patch }) => {
       const preset = presetFor(draft.preset);
       return (
         <div className="grid grid-cols-[minmax(0,1fr)] gap-6">
-          <DesignPicker draft={draft} onPick={(id) => patch({ preset: id, look: {} })} />
-          {preset.lookOptions.length ? <LookPicker options={preset.lookOptions} look={draft.look} onChange={(look) => set("look", look)} swatches={SWATCHES[draft.preset]} className="border-t border-border pt-5" /> : null}
+          {preset.lookOptions.length ? <LookPicker options={preset.lookOptions} look={draft.look} onChange={(look) => set("look", look)} swatches={SWATCHES[draft.preset]} /> : null}
+          <MusicPicker value={musicOf(draft)} onChange={(music) => set("music", music)} className="border-t border-border pt-5" />
+          <div className="border-t border-border pt-5">
+            <DesignPicker draft={draft} onPick={(id) => patch({ preset: id, look: {} })} />
+          </div>
         </div>
       );
     },
+  },
+  {
+    id: "opening",
+    label: "Opening",
+    icon: DoorOpen,
+    hint: "What your guests see before the invitation.",
+    fields: ["opening"],
+    summary: (card) => OPENING_LABEL[openingOf(card)],
+    render: ({ draft, set }) => <OpeningPicker draft={draft} onPick={(value) => set("opening", value)} />,
   },
   {
     id: "names",
     label: "Names",
     icon: Heart,
     fields: ["name1", "name2"],
+    needs: (card) => isSample(card, ["name1", "name2"]),
     summary: (card) => (card.name1.trim() && card.name2.trim() ? invitationTitle(card) : "Add both names"),
     render: ({ draft, set, errors }) => (
       <div className="grid gap-5">
-        <TextField label="First name" placeholder="e.g. Binuri" value={draft.name1} max={40} error={errors.name1} onChange={(v) => set("name1", v)} />
-        <TextField label="Second name" placeholder="e.g. Sameera" value={draft.name2} max={40} error={errors.name2} onChange={(v) => set("name2", v)} />
+        <TextField label="First name" placeholder="e.g. Binuri" value={names(draft.name1)} max={40} error={errors.name1} onChange={(v) => set("name1", v)} />
+        <TextField label="Second name" placeholder="e.g. Sameera" value={names(draft.name2)} max={40} error={errors.name2} onChange={(v) => set("name2", v)} />
       </div>
     ),
   },
@@ -68,6 +88,7 @@ export const GROUPS: readonly CardGroup[] = [
     label: "Date",
     icon: CalendarDays,
     fields: ["date", "timeFrom", "timeTo"],
+    needs: (card) => isSample(card, ["date"]),
     summary: (card) => (card.date ? [invitationDate(card), card.timeFrom].filter(Boolean).join(", ") : "Choose the day"),
     render: ({ draft, set, errors }) => (
       <div className="grid gap-5">
@@ -81,13 +102,15 @@ export const GROUPS: readonly CardGroup[] = [
     id: "venue",
     label: "Venue",
     icon: MapPin,
-    fields: ["venueName", "city", "mapsUrl", "venueGeo"],
+    fields: ["venueName", "city", "mapsUrl", "venueGeo", "hall", "address", "parking", "directions", "dressCode", "venuePhone", "venue2Name", "venue2City", "venue2Time", "venue2MapsUrl"],
+    needs: (card) => isSample(card, ["venueName", "city"]),
     summary: (card) => [card.venueName, card.city].map((v) => names(v.trim())).filter(Boolean).join(", ") || "Add the place",
     render: ({ draft, set, patch }) => (
       <div className="grid gap-5">
-        <TextField label="Venue" placeholder="e.g. The Kingsbury" value={draft.venueName} max={80} onChange={(v) => set("venueName", v)} />
-        <TextField label="City" placeholder="e.g. Colombo" value={draft.city} max={60} onChange={(v) => set("city", v)} />
+        <TextField label="Venue" placeholder="e.g. The Kingsbury" value={names(draft.venueName)} max={80} onChange={(v) => set("venueName", v)} />
+        <TextField label="City" placeholder="e.g. Colombo" value={names(draft.city)} max={60} onChange={(v) => set("city", v)} />
         <MapsLinkField url={draft.mapsUrl} geo={draft.venueGeo} onChange={(mapsUrl, venueGeo) => patch({ mapsUrl, venueGeo })} />
+        <VenueExtras draft={draft} set={set} />
       </div>
     ),
   },
@@ -97,6 +120,7 @@ export const GROUPS: readonly CardGroup[] = [
     icon: HeartHandshake,
     hint: "Who is inviting. You can leave it out.",
     fields: ["hostMode", "hostLine1", "connector", "hostLine2"],
+    needs: (card) => card.hostMode !== "none" && isSample(card, ["hostLine1"]),
     summary: (card) => {
       const { hosts, connector } = hostBlock(card);
       return hosts.length ? hosts.map(names).join(` ${connector ? connector.toLowerCase() : "and"} `) : "No host named";
@@ -109,6 +133,7 @@ export const GROUPS: readonly CardGroup[] = [
     icon: MessageSquareQuote,
     hint: "The lines around the couple's names.",
     fields: ["requestLine", "occasionLine"],
+    needs: (card) => isSample(card, ["requestLine", "occasionLine"]),
     summary: (card) => sentence(hostBlock(card).request),
     render: ({ draft, set }) => <WordingFields card={draft} set={set} />,
   },
@@ -118,6 +143,7 @@ export const GROUPS: readonly CardGroup[] = [
     icon: CalendarClock,
     hint: "Anything before or after, like the poruwa ceremony.",
     fields: ["subEvents"],
+    needs: (card) => isSample(card, ["subEvents"]),
     summary: (card) => {
       const events = card.subEvents.filter((e) => e.label.trim());
       return events.length ? events.map((e) => [sentence(e.label), e.time].filter(Boolean).join(" ")).join(", ") : "No other events";
@@ -145,6 +171,7 @@ export const GROUPS: readonly CardGroup[] = [
     icon: Phone,
     hint: "Who guests can call. They find it under the card's details.",
     fields: ["rsvpContacts"],
+    needs: (card) => isSample(card, ["rsvpContacts"]),
     summary: (card) => card.rsvpContacts.map((c) => names(c.name.trim())).filter(Boolean).join(", ") || "No contacts",
     render: ({ draft, set }) => (
       <ListEditor
@@ -179,13 +206,36 @@ export const GROUPS: readonly CardGroup[] = [
   },
 ];
 
+/** Five ways the invitation can open, each shown as the card's own cover. Pointing at one opens it a little. */
+function OpeningPicker({ draft, onPick }: { draft: Card; onPick: (value: Opening) => void }) {
+  const current = openingOf(draft);
+  return (
+    <div role="radiogroup" aria-label="How it opens" className="grid grid-cols-3 gap-x-4 gap-y-5">
+      {(Object.keys(OPENING_LABEL) as Opening[]).map((value) => {
+        const picked = current === value;
+        return (
+          <button key={value} type="button" role="radio" aria-checked={picked} onClick={() => onPick(value)} className="grid gap-2 text-center text-label font-semibold">
+            <span className={cn("relative block aspect-[9/16] overflow-hidden rounded-sm bg-sunken outline-2 outline-offset-4 transition-[outline-color] duration-(--duration-fast)", picked ? "outline-text" : "outline-transparent hover:outline-border-strong")}>
+              {value === "none" ? <InvitationThumb card={draft} className="size-full" /> : <GuestCover card={{ ...draft, opening: value }} name="" demo className="absolute inset-0" />}
+            </span>
+            {OPENING_LABEL[value]}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
 /** Thumbnails of every design that has letters for the couple's names, drawn with their own words. */
 function DesignPicker({ draft, onPick }: { draft: Card; onPick: (id: PresetId) => void }) {
   // A design without the names' letters is not offered; the one already chosen stays, with a note.
   const shown = useRef<HTMLLIElement>(null);
   // The chosen design is in view when the row opens, wherever it stands in the list.
   useEffect(() => {
-    shown.current?.scrollIntoView({ block: "nearest", inline: "center" });
+    const item = shown.current;
+    const row = item?.parentElement;
+    // Sideways only: the colours and the music above the row have to stay in sight.
+    if (item && row) row.scrollLeft = item.offsetLeft - (row.clientWidth - item.offsetWidth) / 2;
   }, []);
   const offered = PRESET_IDS.filter((id) => id === draft.preset || (PRESETS[id].supports?.(draft) ?? true));
   return (

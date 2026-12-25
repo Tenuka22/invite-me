@@ -1,4 +1,4 @@
-import { type Card, tidyText } from "@invite-me/api/invites/card";
+import { type Card, secondVenue, tidyText, venueDetails } from "@invite-me/api/invites/card";
 import { Badge } from "@invite-me/ui/components/badge";
 import { AnimatedNumber } from "@invite-me/ui/components/animated-number";
 import { Sheet } from "@invite-me/ui/components/sheet";
@@ -114,6 +114,7 @@ export function GuestStage({
   const [savedHead, setSavedHead] = useState<number | null>(null);
   const { locale, c } = useCopy();
   const date = datePartsFor(card.date, locale);
+  const second = secondVenue(card);
   const reply = answer === "yes" || answer === "maybe" || answer === "no" ? answer : null;
   const confirmed = reply ? c.confirmed[reply] : null;
   const barRef = useRef<HTMLDivElement>(null);
@@ -297,6 +298,13 @@ export function GuestStage({
                       {tidyText(card.city) ? <p className="stage-muted">{titleCase(tidyText(card.city))}</p> : null}
                     </>
                   ) : null}
+                  {venueDetails(card).map(({ key, value }) => (
+                    <p key={key}>
+                      <span className="stage-label">{c.venueDetails[key]}</span>
+                      <br />
+                      {key === "venuePhone" ? <a href={`tel:${value.replace(/\s/g, "")}`}>{value}</a> : value}
+                    </p>
+                  ))}
                   {!lite && card.venueGeo ? (
                     <VenueMap lat={card.venueGeo.lat} lng={card.venueGeo.lng} label={`${card.venueName}, ${card.city}`} />
                   ) : null}
@@ -311,6 +319,21 @@ export function GuestStage({
                     </button>
                   </div>
                 </section>
+                {second ? (
+                  <section className="stage-block">
+                    <p className="stage-label">{c.secondVenue}</p>
+                    {second.name ? <p className="stage-big" lang={langOf(second.name)}>{titleCase(second.name)}</p> : null}
+                    {second.city ? <p className="stage-muted">{titleCase(second.city)}</p> : null}
+                    {second.time ? <p>{second.time}</p> : null}
+                    {second.mapsUrl ? (
+                      <div className="stage-actions">
+                        <a className="stage-action is-primary" href={second.mapsUrl} target="_blank" rel="noopener noreferrer">
+                          <MapPin className="size-5" aria-hidden /> {c.getDirections}
+                        </a>
+                      </div>
+                    ) : null}
+                  </section>
+                ) : null}
                 {party.seatLabel || card.rules || party.rules ? (
                   <section className="stage-block">
                     {party.seatLabel ? (

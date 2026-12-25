@@ -1,17 +1,18 @@
 import type { PartyView } from "@invite-me/api/invites/store";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Download, RotateCw, Send, Users } from "lucide-react";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { Download, Plus, RotateCw, Send } from "lucide-react";
+import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 
-import { Sheaf } from "@/components/betel";
-import { EditGuestDialog } from "@/components/add-guest-dialog";
+import { Leaf, type LeafState, Sheaf } from "@/components/betel";
+import { AddGuestDialog, EditGuestDialog } from "@/components/add-guest-dialog";
 import { GuestLinkDialog } from "@/components/guest-link-dialog";
 import { guestLink, useGuestShare } from "@/components/guest-share";
-import { ReplyCount } from "@/components/family-list";
+import { add } from "@/components/family-list";
+import { partyLeaves } from "@/lib/party-leaves";
 import { GuestRow } from "@/components/guest-row";
-import { guestStatus, STATUS, STATUS_ORDER, type GuestStatus } from "@/components/guest-status";
+import { guestStatus, STATUS } from "@/components/guest-status";
+import { WorkspacePage } from "@/components/invitation-workspace";
 import { PrintDialog } from "@/components/print-dialog";
-import { QuickAdd } from "@/components/quick-add";
 import { ReplyDialog } from "@/components/reply-dialog";
 import { SendQueue } from "@/components/send-queue";
 import { GuestRowsSkeleton } from "@/components/skeletons";
@@ -21,17 +22,26 @@ import {
   AlertDialogContent,
   Button,
   EmptyState,
-  FilterChips,
+  Pager,
   SearchField,
+  usePages,
 } from "@invite-me/ui/components";
+import { AnimatedNumber } from "@invite-me/ui/components/animated-number";
+import { cn } from "@invite-me/ui/lib/utils";
 import { downloadCsv } from "@/lib/csv";
 import { countsChanged, keepGuests, patchGuest } from "@/lib/guest-writes";
 import { useVillageGate } from "@/components/village-gate";
-import { type Couple, LANGUAGES, RELATION_LABELS, peopleText, useCouple } from "@/lib/guest-labels";
+import { type Couple, LANGUAGES, RELATION_LABELS, peopleText, seatCount, useCouple } from "@/lib/guest-labels";
 import { useParties } from "@/lib/use-parties";
 import { orpc } from "@/utils/orpc";
 
-type Filter = "all" | GuestStatus;
+/** The four answers, which are also the four ways to narrow the list. */
+const ANSWERS: { state: LeafState; label: string; rsvp: PartyView["rsvp"] }[] = [
+  { state: "coming", label: "Coming", rsvp: "yes" },
+  { state: "waiting", label: "No reply", rsvp: "pending" },
+  { state: "maybe", label: "Maybe", rsvp: "maybe" },
+  { state: "declined", label: "Can't come", rsvp: "no" },
+];
 
 const INVITED_AS: Record<PartyView["invitedAs"], string> = { single: "One person", couple: "Couple", group: "Family or group" };
 
@@ -60,7 +70,7 @@ function downloadGuestCsv(rows: PartyView[], couple: Couple | null) {
   toast.success(`Saved ${rows.length} ${rows.length === 1 ? "guest" : "guests"}`, { description: "Open guests.csv in Excel or Google Sheets." });
 }
 
-export function GuestList({ eventId, onAddFirst, onAddMany }: { eventId: string; onAddFirst: (name: string) => void; onAddMany: () => void }) {
+export function GuestList({ eventId }: { eventId: string }) {
   const queryClient = useQueryClient();
   const parties = useParties(eventId);
   const share = useGuestShare(eventId);
@@ -115,8 +125,9 @@ export function GuestList({ eventId, onAddFirst, onAddMany }: { eventId: string;
   );
   const invitation = useQuery(orpc.invitations.get.queryOptions({ input: { id: eventId } }));
   const [sending, setSending] = useState(false);
+  const [adding, setAdding] = useState(false);
   const [query, setQuery] = useState("");
-  const [filter, setFilter] = useState<Filter>("all");
+  const [filter, setFilter] = useState<LeafState | null>(null);
   const [revoking, setRevoking] = useState<PartyView | null>(null);
   const [removing, setRemoving] = useState<PartyView | null>(null);
   const [answeringId, setAnsweringId] = useState<string | null>(null);
@@ -140,17 +151,23 @@ export function GuestList({ eventId, onAddFirst, onAddMany }: { eventId: string;
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
-  const counts = useMemo(() => {
-    const c: Partial<Record<GuestStatus, number>> = {};
-    for (const p of parties.data ?? []) {
-      const s = guestStatus(p);
-      c[s] = (c[s] ?? 0) + 1;
-    }
-    return c;
-  }, [parties.data]);
+  const seats = useMemo(() => add((parties.data ?? []).filter((p) => !p.revoked).map(partyLeaves)), [parties.data]);
+  const addButton = (
+    <Button size="lg" icon={<Plus className="size-5" aria-hidden />} onClick={() => setAdding(true)}>
+      Add guests
+    </Button>
+  );
+  const page = (line: string, action: ReactNode, body: ReactNode) => (
+    <WorkspacePage title="Guests" line={line} action={action} sheet={false}>
+      {body}
+      <AddGuestDialog eventId={eventId} open={adding} onOpenChange={setAdding} />
+    </WorkspacePage>
+  );
 
   if (parties.isError && !parties.data) {
-    return (
+    return page(
+      "\u00a0",
+      null,
       <EmptyState
         title="Couldn't load your guests"
         description="Check your connection and try again."
@@ -159,25 +176,20 @@ export function GuestList({ eventId, onAddFirst, onAddMany }: { eventId: string;
             Retry
           </Button>
         }
-      />
+      />,
     );
   }
-  if (!parties.data) {
-    return <GuestRowsSkeleton />;
-  }
+  if (!parties.data) return page("\u00a0", null, <GuestRowsSkeleton />);
   if (parties.data.length === 0) {
-    return (
-      <div className="grid grid-cols-[minmax(0,1fr)] gap-6">
-        <section aria-labelledby="no-guests" className="grid justify-items-center gap-3 pt-2 text-center">
-          <Sheaf counts={{ coming: 0, maybe: 0, declined: 0, waiting: 14 }} label="An empty sheaf of betel leaves" className="mx-auto w-full max-w-60 text-border-strong" />
-          <h2 id="no-guests" className="font-ceremony text-heading">Who will you ask first?</h2>
-          <p className="max-w-[40ch] text-text-muted">Every seat is a leaf. It turns green when they say yes.</p>
-        </section>
-        <QuickAdd eventId={eventId} onSend={(party) => void share.send(party)} onMore={onAddFirst} />
-        <Button variant="ghost" className="justify-self-center" icon={<Users className="size-5" strokeWidth={1.75} aria-hidden />} onClick={onAddMany}>
-          Paste a whole list
-        </Button>
-      </div>
+    return page(
+      "Nobody is invited yet",
+      null,
+      <section aria-labelledby="no-guests" className="grid justify-items-center gap-4 rounded-xl bg-surface px-6 py-10 text-center shadow-rest">
+        <Sheaf counts={{ coming: 0, maybe: 0, declined: 0, waiting: 14 }} label="An empty bulath heppuwa" className="mx-auto w-full max-w-72" />
+        <h2 id="no-guests" className="font-ceremony text-heading">Who will you ask first?</h2>
+        <p className="max-w-[40ch] text-text-muted">Every seat is a leaf. It turns green when they say yes.</p>
+        {addButton}
+      </section>,
     );
   }
 
@@ -187,36 +199,46 @@ export function GuestList({ eventId, onAddFirst, onAddMany }: { eventId: string;
   const needle = query.trim().toLowerCase();
   const visible = [...parties.data]
     .sort((a, b) => b.createdAt - a.createdAt)
-    .filter((p) => (filter === "all" || guestStatus(p) === filter) && (!needle || p.displayName.toLowerCase().includes(needle) || (p.seatLabel ?? "").toLowerCase().includes(needle)));
+    .filter((p) => (filter === null || (!p.revoked && ANSWERS.find((a) => a.state === filter)!.rsvp === p.rsvp)) && (!needle || p.displayName.toLowerCase().includes(needle) || (p.seatLabel ?? "").toLowerCase().includes(needle)));
 
   const unsent = parties.data.filter((p) => guestStatus(p) === "not-shared");
-  const chips = [
-    { value: "all", label: "All", count: parties.data.length },
-    ...[...STATUS_ORDER, "revoked" as const].filter((s) => counts[s]).map((s) => ({ value: s, label: STATUS[s].label, count: counts[s] })),
-  ];
+  const invited = parties.data.filter((p) => !p.revoked).length;
+  const total = seats.coming + seats.maybe + seats.declined + seats.waiting;
 
-  return (
+  return page(
+    `${invited} ${invited === 1 ? "family" : "families"}, ${seatCount(total)}`,
+    addButton,
     <div ref={root} className="grid grid-cols-[minmax(0,1fr)] gap-4">
-      <section aria-label="Replies" className="rounded-xl bg-surface px-5 py-6 shadow-rest md:px-8">
-        <ReplyCount eventId={eventId} empty={null} only={filter === "all" || filter === "revoked" ? null : STATUS[filter].leaf} />
-      </section>
-      <QuickAdd eventId={eventId} onSend={actions.send} onMore={onAddFirst} />
-      {unsent.length > 1 && invitation.data ? (
-        <section aria-label="Not sent yet" className="flex flex-wrap items-center justify-between gap-3 px-1">
+      {/* How many, and the way to see only them: one thing, not two. */}
+      <div role="group" aria-label="Show guests by their answer" className="grid grid-cols-2 gap-1.5 rounded-xl bg-surface p-1.5 shadow-rest md:grid-cols-4">
+        {ANSWERS.map(({ state, label }) => {
+          const on = filter === state;
+          return (
+            <button key={state} type="button" aria-pressed={on} onClick={() => setFilter(on ? null : state)} className={cn("flex min-h-18 items-center gap-3 rounded-lg px-3 text-left transition-[background-color,opacity] duration-(--duration-fast) md:px-4", on ? "bg-young text-[#12392a]" : "hover:bg-sunken", filter && !on && "opacity-60")}>
+              <Leaf state={state} className="h-12 w-9 shrink-0" />
+              <span className="grid">
+                <AnimatedNumber value={seats[state]} startOnView={false} className="font-ceremony text-display leading-none tabular-nums" />
+                <span className="text-label font-semibold">{label}</span>
+              </span>
+            </button>
+          );
+        })}
+      </div>
+      {unsent.length > 0 && invitation.data ? (
+        <section aria-label="Not sent yet" className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-young py-3 pl-5 pr-3 text-[#12392a]">
           <p>
-            <b className="font-semibold">{unsent.length} families</b> are waiting for their invitation.
+            <b className="font-semibold">{unsent.length === 1 ? unsent[0]!.displayName : `${unsent.length} families`}</b> {unsent.length === 1 ? "hasn't" : "haven't"} been sent their invitation.
           </p>
-          <Button variant="accent" icon={<Send className="size-5" strokeWidth={1.75} aria-hidden />} onClick={() => setSending(true)}>
-            Send them one by one
+          <Button variant="secondary" icon={<Send className="size-5" strokeWidth={1.75} aria-hidden />} onClick={() => setSending(true)}>
+            Send now
           </Button>
         </section>
       ) : null}
-      <div className="mt-2 grid grid-cols-[minmax(0,1fr)_auto] items-end gap-3">
+      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-end gap-2">
         <SearchField hideLabel label="Find a guest (press /)" value={query} onValueChange={setQuery} placeholder="Find a name or table" count={needle ? visible.length : undefined} countText={(n) => `${n} ${n === 1 ? "guest matches" : "guests match"}`} />
-        <Button variant="secondary" size="icon" className="size-12" aria-label="Export this list as CSV" title="Export CSV" onClick={() => downloadGuestCsv(visible, couple)} disabled={visible.length === 0}>
-          <Download className="size-5" strokeWidth={1.75} aria-hidden />
+        <Button variant="secondary" className="h-12" icon={<Download className="size-5" strokeWidth={1.75} aria-hidden />} onClick={() => downloadGuestCsv(visible, couple)} disabled={visible.length === 0}>
+          Excel
         </Button>
-        <FilterChips className="col-span-2 max-md:-mx-(--gutter) max-md:flex-nowrap max-md:overflow-x-auto max-md:px-(--gutter) max-md:pb-1 max-md:[scrollbar-width:none]" aria-label="Show guests" value={filter} onValueChange={(v) => setFilter(v as Filter)} options={chips} />
       </div>
 
       {visible.length === 0 ? (
@@ -228,7 +250,7 @@ export function GuestList({ eventId, onAddFirst, onAddMany }: { eventId: string;
               variant="secondary"
               onClick={() => {
                 setQuery("");
-                setFilter("all");
+                setFilter(null);
               }}
             >
               Clear search
@@ -236,11 +258,7 @@ export function GuestList({ eventId, onAddFirst, onAddMany }: { eventId: string;
           }
         />
       ) : (
-        <ul className="grid grid-cols-[minmax(0,1fr)] divide-y divide-border overflow-hidden rounded-xl bg-surface shadow-rest">
-          {visible.map((party) => (
-            <GuestRow key={party.id} party={party} actions={actions} couple={split} />
-          ))}
-        </ul>
+        <GuestPages parties={visible} listKey={`${filter} ${needle}`} render={(party) => <GuestRow key={party.id} party={party} actions={actions} couple={split} />} />
       )}
 
       <AlertDialog open={revoking !== null} onOpenChange={(open) => !open && setRevoking(null)}>
@@ -273,6 +291,17 @@ export function GuestList({ eventId, onAddFirst, onAddMany }: { eventId: string;
       />
       {invitation.data ? <SendQueue eventId={eventId} card={invitation.data.card} parties={unsent} open={sending} onOpenChange={setSending} /> : null}
       {village.dialog}
+    </div>,
+  );
+}
+
+/** The guests a page at a time, so a list of hundreds stays quick to draw and easy to keep your place in. */
+function GuestPages({ parties, listKey, render }: { parties: readonly PartyView[]; listKey: string; render: (party: PartyView) => ReactNode }) {
+  const { rows, top, pager } = usePages(parties, 25, listKey);
+  return (
+    <div ref={top} className="grid scroll-mt-24 grid-cols-[minmax(0,1fr)] gap-4">
+      <ul className="grid grid-cols-[minmax(0,1fr)] divide-y divide-border overflow-hidden rounded-xl bg-surface shadow-rest">{rows.map(render)}</ul>
+      <Pager {...pager} noun="guests" />
     </div>
   );
 }

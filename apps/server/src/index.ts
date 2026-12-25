@@ -13,7 +13,7 @@ import { logger } from "hono/logger";
 import { createContext } from "./context";
 import { ENV } from "./env.server";
 import { createAuth, getDb, limit } from "./services";
-import { signInMethods } from "@invite-me/auth";
+import { signInDeveloper, signInMethods } from "@invite-me/auth";
 
 const app = new Hono();
 
@@ -57,6 +57,9 @@ app.get("/api/methods", (c) => {
   c.header("Cache-Control", "public, max-age=300");
   return c.json(signInMethods(ENV));
 });
+
+/** Local development needs no sign-in. Not found on every deployment. */
+app.post("/api/dev/sign-in", async (c) => (await signInDeveloper(ENV, await createAuth(), c.req.raw.headers)) ?? c.notFound());
 
 /** Anything about one person's session stays out of shared caches. */
 app.use("/api/auth/*", async (c, next) => {

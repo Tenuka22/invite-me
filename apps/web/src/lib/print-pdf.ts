@@ -1,7 +1,7 @@
-import { type PrintPayload, PX_PER_MM, layoutFor } from "@/components/print-sheet";
+import { type PrintPayload, PX_PER_MM, layoutFor, paginate } from "@/lib/print-layout";
 import type { GuestPartyView } from "@/presets/types";
 
-import { type PdfPage, writePdf } from "./pdf";
+import { type PdfPage, type PdfPicture, writePdf } from "./pdf";
 
 const DOTS_PER_INCH = 300;
 const CARD_TIMEOUT_MS = 60_000;
@@ -13,7 +13,7 @@ export type PictureReply = { type: "invite-preview-picture"; id: number } & ({ j
  * Makes the PDF in this browser. One hidden card, laid out at the paper's real size, takes each guest in
  * turn and draws itself; the pictures become the pages. Nothing is sent anywhere.
  */
-export async function makePrintPdf(job: PrintPayload, onPage: (page: number) => void, signal: AbortSignal): Promise<Blob> {
+export async function makePrintPdf(job: PrintPayload, onProgress: (drawn: number) => void, signal: AbortSignal): Promise<Blob> {
   const layout = layoutFor(job);
   const frame = document.createElement("iframe");
   frame.title = "PDF pages";
@@ -62,16 +62,22 @@ export async function makePrintPdf(job: PrintPayload, onPage: (page: number) => 
     // The card says "ready" when it wakes and again when the first content reaches it.
     await ask(card(job.parties[0] ?? null), (data) => (data?.type === "invite-preview-ready" ? true : undefined), true);
     const pages: PdfPage[] = [];
-    for (const [id, party] of job.parties.entries()) {
-      onPage(id + 1);
-      frame.contentWindow?.postMessage(card(party), window.location.origin);
-      const reply = await ask(
-        { type: "invite-preview-draw", id, scale: DOTS_PER_INCH / 96 },
-        (data) => (data?.type === "invite-preview-picture" && data.id === id ? (data as PictureReply) : undefined),
-        false,
-      );
-      if ("error" in reply) throw new Error(reply.error);
-      pages.push({ jpeg: new Uint8Array(reply.jpeg), pixelW: reply.width, pixelH: reply.height });
+    let drawn = 0;
+    for (const group of paginate(job.parties.length, job.perPage)) {
+      const pictures: PdfPicture[] = [];
+      for (const id of group) {
+        drawn += 1;
+        onProgress(drawn);
+        frame.contentWindow?.postMessage(card(job.parties[id]), window.location.origin);
+        const reply = await ask(
+          { type: "invite-preview-draw", id, scale: DOTS_PER_INCH / 96 },
+          (data) => (data?.type === "invite-preview-picture" && data.id === id ? (data as PictureReply) : undefined),
+          false,
+        );
+        if ("error" in reply) throw new Error(reply.error);
+        pictures.push({ jpeg: new Uint8Array(reply.jpeg), pixelW: reply.width, pixelH: reply.height });
+      }
+      pages.push({ pictures });
     }
     return writePdf(pages, layout);
   } finally {

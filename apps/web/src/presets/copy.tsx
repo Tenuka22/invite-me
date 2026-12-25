@@ -46,11 +46,14 @@ export type Catalogue = {
   daysToGo: (days: number) => readonly [before: string, after: string];
   when: string;
   where: string;
+  venueDetails: { hall: string; address: string; parking: string; directions: string; dressCode: string; venuePhone: string };
   yourSeat: string;
   mapOf: (place: string) => string;
   zoomIn: string;
   zoomOut: string;
   openMaps: string;
+  secondVenue: string;
+  getDirections: string;
   addCalendar: string;
   questions: string;
   call: (name: string) => string;
@@ -121,11 +124,14 @@ const EN: Catalogue = {
   daysToGo: (days) => ["", days === 1 ? "day to go" : "days to go"],
   when: "When",
   where: "Where",
+  venueDetails: { hall: "Hall", address: "Address", parking: "Parking", directions: "Directions", dressCode: "Dress code", venuePhone: "Phone" },
   yourSeat: "Your seat",
   mapOf: (place) => `Map showing ${place}`,
   zoomIn: "Zoom in",
   zoomOut: "Zoom out",
   openMaps: "Open in Google Maps",
+  secondVenue: "Second venue",
+  getDirections: "Directions",
   addCalendar: "Add to calendar",
   questions: "Questions about the day",
   call: (name) => `Call ${name}`,
@@ -194,11 +200,14 @@ const SI: Catalogue = {
   daysToGo: () => ["තව දින", "යි"],
   when: "දිනය හා වේලාව",
   where: "ස්ථානය",
+  venueDetails: { hall: "ශාලාව", address: "ලිපිනය", parking: "වාහන නැවතුම", directions: "මඟ පෙන්වීම", dressCode: "ඇඳුම", venuePhone: "දුරකථන" },
   yourSeat: "ඔබේ ආසනය",
   mapOf: (place) => `${place} දැක්වෙන සිතියම`,
   zoomIn: "විශාල කරන්න",
   zoomOut: "කුඩා කරන්න",
   openMaps: "Google Maps හි විවෘත කරන්න",
+  secondVenue: "දෙවන ස්ථානය",
+  getDirections: "දිශාවන්",
   addCalendar: "දින දර්ශනයට එක් කරන්න",
   questions: "උත්සවය පිළිබඳ විමසීම්",
   call: (name) => `${name} අමතන්න`,

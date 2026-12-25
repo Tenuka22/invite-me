@@ -1,21 +1,21 @@
-import type { Card, PresetId } from "@invite-me/api/invites/card";
+import { type Card, PRESETS as PRESET_IDS, type PresetId } from "@invite-me/api/invites/card";
 import type { ListedInvitation } from "@invite-me/api/invites/store";
+import { cn } from "@invite-me/ui/lib/utils";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
-import { CheckCircle2, Copy, MailOpen, MoreHorizontal, Pencil, Plus, Printer, Send, TriangleAlert, Trash2, UserPlus } from "lucide-react";
-import { useMemo, useState } from "react";
+import { Copy, MailOpen, MoreHorizontal, Pencil, Plus, Printer, TriangleAlert, Trash2, UserPlus } from "lucide-react";
+import { type ComponentProps, type ReactElement, useMemo, useState } from "react";
 
 import { Sheaf } from "@/components/betel";
 import { invitationTitle, shortDate } from "@/components/invitation-card";
 import { InvitationThumb } from "@/components/invitation-thumb";
 import { useNewInvitation } from "@/components/host-shell";
 import { TilesSkeleton } from "@/components/skeletons";
-import { TemplatePicker } from "@/components/new-invitation-dialog";
+import { type DesignPick, TemplatePicker } from "@/components/new-invitation-dialog";
 import { toast } from "@invite-me/ui/components/toast";
 import {
   AlertDialog,
   AlertDialogContent,
-  Badge,
   Button,
   EmptyState,
   FilterChips,
@@ -25,10 +25,14 @@ import {
   MenuItem,
   MenuSeparator,
   MenuTrigger,
+  Pager,
   buttonStyles,
+  usePages,
 } from "@invite-me/ui/components";
+import { InvitationStage } from "@/components/invitation-stage";
 import { PartnerDialog } from "@/components/partner-dialog";
 import { useAccount } from "@/lib/account";
+import { LAID_OVER } from "@/lib/layout";
 import { orpc } from "@/utils/orpc";
 
 /** Whole days from today (host's local date) to a YYYY-MM-DD card date; both read as UTC so DST cannot shift it. */
@@ -74,28 +78,21 @@ export function useCreateInvitation() {
   );
 }
 
-/** What the host sees at a glance: no guests = Draft, guests but no replies = Shared, at least one reply = Replies in. */
-export function StatusBadge({ total, replied }: ListedInvitation["guests"]) {
-  if (total === 0) return <Badge tone="neutral" icon={Pencil}>Draft</Badge>;
-  if (replied === 0) return <Badge tone="ceremony" icon={Send}>Shared</Badge>;
-  return <Badge tone="success" icon={CheckCircle2}>Replies in</Badge>;
-}
-
-
-export function InvitationTile({ invitation }: { invitation: ListedInvitation }) {
+/** Everything else you can do with an invitation, behind one button, with the questions it asks. */
+export function InvitationMenu({ invitation, trigger, onDeleted }: { invitation: Pick<ListedInvitation, "id" | "card" | "role">; trigger: ReactElement<ComponentProps<"button">>; onDeleted?: () => void }) {
   const navigate = useNavigate();
-  const { id, card, role, guests } = invitation;
+  const { id, card, role } = invitation;
   const queryClient = useQueryClient();
   const [confirmDelete, setConfirmDelete] = useState(false);
   const canCreate = useAccount().data?.canCreate === true;
   const [sharing, setSharing] = useState(false);
   const title = invitationTitle(card);
-  const venue = venueLine(card);
 
   const remove = useMutation(
     orpc.invitations.remove.mutationOptions({
       onSuccess: async () => {
         setConfirmDelete(false);
+        onDeleted?.();
         await queryClient.invalidateQueries({ queryKey: orpc.invitations.key() });
         toast.success("Invitation deleted");
       },
@@ -131,33 +128,11 @@ export function InvitationTile({ invitation }: { invitation: ListedInvitation })
     }
   }
 
-  const replies = guests.total === 0 ? "No guests yet" : `${guests.replied} of ${guests.total} replied`;
   return (
-    <li className="group relative grid grid-cols-[6.5rem_minmax(0,1fr)] gap-5 rounded-xl bg-surface p-4 shadow-rest transition-shadow duration-(--duration-base) hover:shadow-raised has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-2 has-[a:focus-visible]:outline-focus-ring">
-      <div style={{ viewTransitionName: `card-${id}` }}>
-        <InvitationThumb card={card} size="sm" className="w-full" />
-      </div>
-      <div className="flex min-w-0 flex-col gap-1.5 pr-10">
-        <h2 className="font-ceremony text-title leading-snug">
-          {/* The link covers the whole card; the menu sits above it. */}
-          <Link to="/invitations/$id" params={{ id }} className="outline-none after:absolute after:inset-0">
-            {title}
-          </Link>
-        </h2>
-        <p className="text-label text-text-muted">{shortDate(card)}</p>
-        {venue ? <p className="truncate text-label text-text-muted">{venue}</p> : null}
-        <p className="text-label font-semibold">{daysLabel(card.date)}</p>
-        <div className="mt-auto flex flex-wrap items-center gap-x-3 gap-y-2 pt-2 text-label">
-          <StatusBadge {...guests} />
-          <span className="text-text-muted">{replies}</span>
-          {role === "partner" ? <span className="text-text-muted">You're a partner</span> : null}
-        </div>
-      </div>
+    <>
       <Menu>
-        <MenuTrigger
-          render={<Button variant="ghost" size="icon" aria-label={`More actions for ${title}`} disabled={duplicating} className="absolute right-2 top-2 z-(--z-sticky)" />}
-        >
-          <MoreHorizontal className="size-5" strokeWidth={1.75} aria-hidden />
+        <MenuTrigger render={trigger} disabled={duplicating}>
+          {trigger.props.children}
         </MenuTrigger>
         <MenuContent>
           <MenuItem onClick={() => void navigate({ to: "/invitations/$id/edit", params: { id } })}>
@@ -200,13 +175,51 @@ export function InvitationTile({ invitation }: { invitation: ListedInvitation })
           onConfirm={() => remove.mutate({ id })}
         />
       </AlertDialog>
+    </>
+  );
+}
+
+/** How far the replies have come, in words. */
+export const repliesLine = ({ total, replied }: ListedInvitation["guests"]) => (total === 0 ? "No guests yet" : `${replied} of ${total} replied`);
+
+/** One invitation as a row: its card, names, when and where, and the replies. `onPoint` runs as the pointer meets it. */
+export function InvitationRow({ invitation, onPoint }: { invitation: ListedInvitation; onPoint?: () => void }) {
+  const { id, card, role, guests } = invitation;
+  return (
+    <li onPointerEnter={onPoint} className="group relative flex items-center gap-4 rounded-lg p-2 pr-1 transition-colors duration-(--duration-fast) hover:bg-sunken has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-focus-ring">
+      <InvitationThumb card={card} size="sm" className="w-12 shrink-0 transition-transform duration-(--duration-base) group-hover:-rotate-3 group-hover:scale-105" />
+      <div className="grid min-w-0 flex-1 gap-x-4 sm:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] sm:items-center">
+        <div className="min-w-0">
+          <h3 className="truncate text-body font-semibold">
+            <Link to="/invitations/$id" params={{ id }} className="outline-none after:absolute after:inset-0">
+              {invitationTitle(card)}
+            </Link>
+          </h3>
+          <p className="truncate text-label text-text-muted">{[shortDate(card), venueLine(card)].filter(Boolean).join(", ")}</p>
+        </div>
+        <p className="text-label sm:text-right">
+          <span className="font-semibold">{repliesLine(guests)}</span>
+          <span className="text-text-muted sm:block">
+            <span className="sm:hidden">, </span>
+            {role === "partner" ? "You're a partner" : daysLabel(card.date)}
+          </span>
+        </p>
+      </div>
+      <InvitationMenu
+        invitation={invitation}
+        trigger={
+          <button type="button" aria-label={`More actions for ${invitationTitle(card)}`} className={buttonStyles({ variant: "ghost", size: "icon", className: "relative z-(--z-sticky)" })}>
+            <MoreHorizontal className="size-5" strokeWidth={1.75} aria-hidden />
+          </button>
+        }
+      />
     </li>
   );
 }
 
 /** Starts the first invitation: every design, one tap to use it. */
 function FirstInvitation() {
-  const [picked, setPicked] = useState<PresetId | null>(null);
+  const [picked, setPicked] = useState<DesignPick>({ preset: PRESET_IDS[0], look: {} });
   const create = useCreateInvitation();
   return (
     <section aria-label="Choose a design" className="grid gap-5">
@@ -218,7 +231,7 @@ function FirstInvitation() {
       />
       <TemplatePicker value={picked} onChange={setPicked} />
       <div>
-        <Button size="lg" disabled={!picked} loading={create.isPending} onClick={() => picked && create.mutate({ preset: picked })}>
+        <Button size="lg" loading={create.isPending} onClick={() => create.mutate({ preset: picked.preset, look: picked.look })}>
           Use this design
         </Button>
       </div>
@@ -228,84 +241,91 @@ function FirstInvitation() {
 
 type ListFilter = "all" | "upcoming" | "past";
 
-/** The signed-in invitations screen: every card, soonest wedding first, with search and an upcoming/past filter once the list is long. */
+/** The signed-in invitations screen: every card on one stage, soonest wedding first, and a list to find one in once there are many. */
 export function InvitationList({ title }: { title: string }) {
   const openNew = useNewInvitation();
   const canCreate = useAccount().data?.canCreate === true;
   const list = useQuery(orpc.invitations.list.queryOptions());
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<ListFilter>("all");
-  const empty = list.data?.length === 0;
-  const { shown, counts } = useMemo(() => {
+  const { ordered, counts } = useMemo(() => {
     const all = list.data ?? [];
     const upcoming = all.filter((i) => daysUntil(i.card.date) >= 0).sort((a, b) => a.card.date.localeCompare(b.card.date));
     const past = all.filter((i) => daysUntil(i.card.date) < 0).sort((a, b) => b.card.date.localeCompare(a.card.date));
-    const ordered = filter === "upcoming" ? upcoming : filter === "past" ? past : [...upcoming, ...past];
-    const needle = query.trim().toLowerCase();
-    const matching = needle ? ordered.filter((i) => `${invitationTitle(i.card)} ${venueLine(i.card)}`.toLowerCase().includes(needle)) : ordered;
-    return { shown: matching, counts: { all: all.length, upcoming: upcoming.length, past: past.length } };
-  }, [list.data, filter, query]);
-  return (
-    <div className="grid gap-8">
-      <header className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
-        <h1 className="flex items-baseline gap-3 font-ceremony text-display tracking-[-0.015em]">
-          {title}
-          {list.data ? <span className="text-heading text-text-muted tabular-nums">{counts.all}</span> : null}
-        </h1>
-        {empty ? null : (
-          <div className="flex flex-wrap gap-2">
-            <Link to="/designs" className={buttonStyles({ variant: "secondary" })}>
-              Browse designs
-            </Link>
-            {canCreate ? (
-              <Button icon={<Plus className="size-5" strokeWidth={1.75} aria-hidden />} onClick={openNew}>
-                New invitation
-              </Button>
-            ) : null}
-          </div>
+    return { ordered: { all: [...upcoming, ...past], upcoming, past }, counts: { all: all.length, upcoming: upcoming.length, past: past.length } };
+  }, [list.data]);
+  const needle = query.trim().toLowerCase();
+  const shown = ordered[filter].filter((i) => !needle || `${invitationTitle(i.card)} ${venueLine(i.card)}`.toLowerCase().includes(needle));
+
+  const { rows, top, pager } = usePages(shown, 12, `${filter} ${needle}`);
+
+  const header = (
+    <header className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+      <h1 className="flex items-baseline gap-3 font-ceremony text-display tracking-[-0.015em]">
+        {title}
+        {list.data ? <span className="text-heading tabular-nums opacity-70">{counts.all}</span> : null}
+      </h1>
+      {canCreate && counts.all > 0 ? (
+        <Button variant="secondary" icon={<Plus className="size-5" strokeWidth={1.75} aria-hidden />} onClick={openNew}>
+          New invitation
+        </Button>
+      ) : null}
+    </header>
+  );
+
+  if (counts.all === 0) {
+    return (
+      <div className="grid gap-8">
+        {header}
+        {list.isError ? (
+          <EmptyState
+            icon={TriangleAlert}
+            title="We could not load your invitations"
+            description="Check your connection and try again."
+            action={<Button onClick={() => void list.refetch()} loading={list.isFetching}>Try again</Button>}
+          />
+        ) : !list.data ? (
+          <TilesSkeleton />
+        ) : (
+          <FirstInvitation />
         )}
-      </header>
-      {list.isError ? (
-        <EmptyState
-          icon={TriangleAlert}
-          title="We could not load your invitations"
-          description="Check your connection and try again."
-          action={<Button onClick={() => void list.refetch()} loading={list.isFetching}>Try again</Button>}
-        />
-      ) : !list.data ? (
-        <TilesSkeleton />
-      ) : empty ? (
-        <FirstInvitation />
-      ) : (
-        <div className="grid gap-5">
-          {counts.all > 4 ? (
-            <div className="grid gap-3 lg:grid-cols-[minmax(0,20rem)_minmax(0,1fr)] lg:items-end">
-              <SearchField label="Find an invitation" value={query} onValueChange={setQuery} placeholder="Names or venue" />
-              <div className="flex flex-wrap items-center gap-2 lg:justify-end">
-                <FilterChips
-                  aria-label="Show invitations"
-                  value={filter}
-                  onValueChange={(v) => setFilter(v as ListFilter)}
-                  options={[
-                    { value: "all", label: "All", count: counts.all },
-                    { value: "upcoming", label: "Upcoming", count: counts.upcoming },
-                    { value: "past", label: "Past", count: counts.past },
-                  ]}
-                />
-              </div>
-            </div>
-          ) : null}
+      </div>
+    );
+  }
+  const long = counts.all > 3;
+  return (
+    <div className="grid gap-6">
+      <InvitationStage invitations={ordered.all} top={header} fill={!long} />
+      {long ? (
+        <section aria-label="All invitations" className={cn(LAID_OVER, "grid gap-4 rounded-xl bg-surface p-4 shadow-rest md:p-6")}>
+          <div className="grid gap-3 lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)] lg:items-end">
+            <SearchField hideLabel label="Find an invitation" value={query} onValueChange={setQuery} placeholder="Find by names or venue" />
+            <FilterChips
+              className="lg:justify-end"
+              aria-label="Show invitations"
+              value={filter}
+              onValueChange={(v) => setFilter(v as ListFilter)}
+              options={[
+                { value: "all", label: "All", count: counts.all },
+                { value: "upcoming", label: "Upcoming", count: counts.upcoming },
+                { value: "past", label: "Past", count: counts.past },
+              ]}
+            />
+          </div>
           {shown.length === 0 ? (
             <EmptyState icon={MailOpen} title="No invitations match" description="Try a different name, or show all invitations." action={<Button variant="secondary" onClick={() => { setQuery(""); setFilter("all"); }}>Show all</Button>} />
           ) : (
-            <ul className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-              {shown.map((inv) => (
-                <InvitationTile key={inv.id} invitation={inv} />
-              ))}
-            </ul>
+            <div ref={top} className="grid scroll-mt-24 gap-4">
+              <ul className="grid gap-x-6 xl:grid-cols-2">
+                {rows.map((inv) => (
+                  <InvitationRow key={inv.id} invitation={inv} />
+                ))}
+              </ul>
+              <Pager {...pager} noun="invitations" />
+            </div>
           )}
-        </div>
-      )}
+        </section>
+      ) : null}
     </div>
   );
 }

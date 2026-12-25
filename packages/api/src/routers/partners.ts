@@ -11,8 +11,8 @@ const link = inEvent.extend({ secret: z.string().min(1).max(100) });
 export const partnersRouter = {
   list: protectedProcedure.input(inEvent).handler(({ context, input }) => guard(() => listPeople(context.db, context.userId, input.eventId))),
   createLink: hostWrite
-    .input(inEvent.extend({ side: z.union([z.literal(1), z.literal(2)]).optional() }))
-    .handler(({ context, input }) => guard(() => createPartnerLink(context.db, context.userId, input.eventId, input.side))),
+    .input(inEvent.extend({ place: z.union([z.literal(1), z.literal(2), z.literal("other")]).optional() }))
+    .handler(({ context, input }) => guard(() => createPartnerLink(context.db, context.userId, input.eventId, input.place))),
   /** Open to anyone holding the link, so they can see what it offers before signing in. */
   readLink: publicProcedure.input(link).handler(async ({ context, input }) => {
     await throttle(context, "guestIp", `join:${context.clientIp}`);

@@ -2,7 +2,7 @@ import type { Side } from "@invite-me/api/invites/party";
 import type { Runner } from "@invite-me/api/invites/tag-game";
 import { type KeyboardEvent, type PointerEvent, type ReactNode, type Ref, useEffect, useImperativeHandle, useRef } from "react";
 
-import { LEAF, RIB, STEM } from "@/components/betel";
+import { LEAF, STEM } from "@/components/betel";
 
 import { Chase, type Face, type Point, outlineOf } from "./chase";
 import { Painter, type Sprite, VIEW } from "./draw";
@@ -162,8 +162,6 @@ export function Arena({ ref, runners, arrivals, side, still, onState, onTag, lab
             tags.push(at);
             latest.current.onTag(event.by.runner, event.caught.runner);
           } else {
-            const [one, two] = [chase.standing(1), chase.standing(2)];
-            painter.celebrate(one === two ? "draw" : one > two ? 1 : 2);
             engine.tail = AFTER;
           }
           engine.quiet = 0;
@@ -346,10 +344,25 @@ export function Arena({ ref, runners, arrivals, side, still, onState, onTag, lab
         style={{ touchAction: engine.chase.phase === "run" && !still ? "none" : "pan-y" }}
       >
         <svg viewBox={`${VIEW.x} ${VIEW.y} ${VIEW.width} ${VIEW.height}`} aria-hidden className="absolute inset-0 size-full" fill="none" strokeLinecap="round" strokeLinejoin="round">
-          <path d={STEM} stroke="var(--leaf-fill)" strokeWidth={0.7} />
-          <path d={LEAF} fill="var(--leaf-fill)" />
-          <path d={LEAF} transform="translate(12 13) scale(0.94) translate(-12 -13)" stroke="var(--leaf-edge)" strokeOpacity={0.35} strokeWidth={0.08} />
-          <path d={RIB} stroke="var(--leaf-edge)" strokeOpacity={0.35} strokeWidth={0.14} />
+          <defs>
+            <radialGradient id="arena-leaf" cx="0.5" cy="0.22" r="0.8">
+              <stop offset="0" stopColor="#4c9f52" />
+              <stop offset="0.6" stopColor="#23743f" />
+              <stop offset="1" stopColor="#14522f" />
+            </radialGradient>
+            <clipPath id="arena-edge">
+              <path d={LEAF} />
+            </clipPath>
+          </defs>
+          <path d={STEM} stroke="#6d9b45" strokeWidth={0.55} />
+          <path d={LEAF} fill="url(#arena-leaf)" />
+          <g clipPath="url(#arena-edge)">
+            {/* The pleats between the ribs, every other one in shade, then the ribs themselves. */}
+            <path d="M12 7.5C9.6 10 9 15 11.4 19.6C8.6 17.5 6 12.5 12 7.5ZM12 7.5C14.4 10 15 15 12.6 19.6C15.4 17.5 18 12.5 12 7.5Z" fill="#082a18" fillOpacity={0.2} />
+            <path d="M12 7.5V20.6" stroke="#cfe6a0" strokeWidth={0.15} />
+            <path d="M12 7.5C9.6 10 9 15 11.4 19.6M12 7.5C14.4 10 15 15 12.6 19.6M12 7.5C6.6 8.9 5.8 13.5 9.4 17.8M12 7.5C17.4 8.9 18.2 13.5 14.6 17.8M12 7.5C6.5 6.4 4 9 6.2 14.2M12 7.5C17.5 6.4 20 9 17.8 14.2" stroke="#cfe6a0" strokeOpacity={0.7} strokeWidth={0.1} />
+            <path d={LEAF} stroke="#8fc46b" strokeOpacity={0.6} strokeWidth={0.22} />
+          </g>
         </svg>
         <canvas ref={canvas} aria-hidden className="absolute inset-0 size-full" />
       </div>

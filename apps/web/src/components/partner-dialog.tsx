@@ -1,35 +1,36 @@
-import type { Person } from "@invite-me/api/invites/partners";
+import type { Person, Place } from "@invite-me/api/invites/partners";
 import { AlertDialog, AlertDialogContent, Button, Dialog, DialogContent, Skeleton, buttonStyles } from "@invite-me/ui/components";
 import { toast } from "@invite-me/ui/components/toast";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { Copy, Link2, Share2 } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import { PersonAvatar } from "@/components/person-avatar";
-import { placeLabels } from "@/lib/guest-labels";
+import { seated } from "@/lib/guest-labels";
 import { orpc } from "@/utils/orpc";
 
-/** Places on each side; the server enforces the same number. */
-const PLACES = 2;
-
 /** Who manages this invitation. The owner lets a partner in with a link; a partner can leave. */
-export function PartnerDialog({ eventId, title, open, onOpenChange }: { eventId: string; title: string; open: boolean; onOpenChange: (open: boolean) => void }) {
+export function PartnerDialog({ eventId, title, ask, open, onOpenChange }: { eventId: string; title: string; /** The place already chosen, so its link is made at once. */ ask?: Place | null; open: boolean; onOpenChange: (open: boolean) => void }) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent title="Manage it together" description={`Brides and grooms can edit ${title}, add guests and see every reply. Only its owner can delete it.`} size="md">
-        {open ? <People eventId={eventId} title={title} /> : null}
+      <DialogContent title="Manage it together" description={`They can edit ${title}, add guests and see every reply. Only its owner can delete it.`} size="md">
+        {open ? <People eventId={eventId} title={title} ask={ask ?? null} /> : null}
       </DialogContent>
     </Dialog>
   );
 }
 
-function People({ eventId, title }: { eventId: string; title: string }) {
+function People({ eventId, title, ask }: { eventId: string; title: string; ask: Place | null }) {
   const queryClient = useQueryClient();
   const navigate = useNavigate();
   const people = useQuery(orpc.partners.list.queryOptions({ input: { eventId } }));
   const [removing, setRemoving] = useState<Person | null>(null);
   const link = useMutation(orpc.partners.createLink.mutationOptions({ onError: (error) => toast.error("Couldn't make the link", { description: error.message }) }));
+  const { mutate: makeLink } = link;
+  useEffect(() => {
+    if (ask) makeLink({ eventId, place: ask });
+  }, [ask, eventId, makeLink]);
   const remove = useMutation(
     orpc.partners.remove.mutationOptions({
       onSuccess: async () => {
@@ -64,12 +65,12 @@ function People({ eventId, title }: { eventId: string; title: string }) {
   }
   const owner = people.data.some((p) => p.you && p.role === "owner");
   const url = link.data ? `${window.location.origin}${link.data.path}` : null;
-  const places = placeLabels(people.data);
-  const open = ([1, 2] as const).flatMap((side) => {
-    const next = people.data.filter((p) => p.side === side).length + 1;
-    return next > PLACES ? [] : [{ side, label: `${side === 1 ? "Bride" : "Groom"} ${next}` }];
-  });
-  const asked = link.data ? open.find((place) => place.side === link.variables?.side)?.label : undefined;
+  const places = seated(people.data);
+  const labelOf = (userId: string) => places.find((p) => p.person?.userId === userId)?.label;
+  // One button for each kind of place that still has room.
+  const open = places.filter((p, i) => !p.person && places.findIndex((q) => !q.person && q.place === p.place) === i);
+  const askedFor = link.data ? link.variables?.place : undefined;
+  const asked = askedFor === 1 ? "the bride" : askedFor === 2 ? "the groom" : undefined;
   const message = `Look after the wedding invitation for ${title} with me${asked ? ` as ${asked}` : ""}: ${url}`;
 
   async function copy() {
@@ -92,7 +93,7 @@ function People({ eventId, title }: { eventId: string; title: string }) {
                 {p.name || p.email}
                 {p.you ? " (you)" : ""}
               </span>
-              <span className="truncate text-label text-text-muted">{places.get(p.userId) ?? (p.role === "owner" ? "Owner" : "Partner")}{p.name ? `, ${p.email}` : ""}</span>
+              <span className="truncate text-label text-text-muted">{labelOf(p.userId) ?? (p.planner ? "Planner" : p.role === "owner" ? "Owner" : "Partner")}{p.name ? `, ${p.email}` : ""}</span>
             </span>
             {p.role === "partner" && (owner || p.you) ? (
               <Button variant="secondary" size="compact" onClick={() => setRemoving(p)}>
@@ -104,7 +105,7 @@ function People({ eventId, title }: { eventId: string; title: string }) {
       </ul>
 
       {owner ? (
-        <section aria-label="Invite a bride or groom" className="grid justify-items-start gap-3">
+        <section aria-label="Invite someone" className="grid justify-items-start gap-3">
           {url ? (
             <>
               <p className="w-full break-all rounded-md bg-sunken px-4 py-3 text-label">{url}</p>
@@ -121,10 +122,10 @@ function People({ eventId, title }: { eventId: string; title: string }) {
           ) : null}
           <div className="flex flex-wrap gap-2">
             {open
-              .filter((place) => !(url && link.variables?.side === place.side))
-              .map(({ side, label }) => (
-                <Button key={side} variant="secondary" icon={<Link2 className="size-5" aria-hidden />} loading={link.isPending && link.variables.side === side} onClick={() => link.mutate({ eventId, side })}>
-                  Invite {label}
+              .filter((place) => !(url && askedFor === place.place))
+              .map(({ place, label }) => (
+                <Button key={String(place)} variant="secondary" icon={<Link2 className="size-5" aria-hidden />} loading={link.isPending && link.variables.place === place} onClick={() => link.mutate({ eventId, place })}>
+                  Invite {place === "other" ? "someone else" : `the ${label.toLowerCase()}`}
                 </Button>
               ))}
           </div>

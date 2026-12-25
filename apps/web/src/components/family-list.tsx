@@ -5,7 +5,7 @@ import { cn } from "@invite-me/ui/lib/utils";
 import { RotateCw } from "lucide-react";
 import type { ReactNode } from "react";
 
-import { Leaf, type LeafCounts, type LeafState, Sheaf, Sprig } from "@/components/betel";
+import { Leaf, type LeafCounts, type LeafState, Sheaf } from "@/components/betel";
 import { relativeTime } from "@/components/guest-row";
 import { STATUS, guestStatus } from "@/components/guest-status";
 import { ReplyCountSkeleton } from "@/components/skeletons";
@@ -15,7 +15,7 @@ import { useParties } from "@/lib/use-parties";
 /** Past this many seats a leaf per seat is too small to read, so the sheaf shows a leaf per family. */
 const SEAT_LEAVES_MAX = 100;
 
-function add(all: readonly LeafCounts[]): LeafCounts {
+export function add(all: readonly LeafCounts[]): LeafCounts {
   const sum = { ...NONE };
   for (const one of all) for (const state of Object.keys(sum) as LeafState[]) sum[state] += one[state];
   return sum;
@@ -37,7 +37,7 @@ const KEY: { state: LeafState; label: string }[] = [
  * reply count in the app, so no two screens can disagree. The sheaf stands next to the number from
  * tablets up, and only answers somebody gave are listed. `empty` stands in until there is a guest.
  */
-export function ReplyCount({ eventId, empty, only, stacked = false }: { eventId: string; empty: ReactNode; /** Picks out the leaves of one answer. */ only?: LeafState | null; /** The sheaf above the count at every size, for a narrow column. */ stacked?: boolean }) {
+export function ReplyCount({ eventId, empty, only, stacked = false, lifted, onLift, onPick }: { /** The family whose leaves are raised, and what to do when the pointer meets one. */ lifted?: string | null; onLift?: (id: string | null) => void; onPick?: (id: string) => void; eventId: string; empty: ReactNode; /** Picks out the leaves of one answer. */ only?: LeafState | null; /** The sheaf above the count at every size, for a narrow column. */ stacked?: boolean }) {
   const list = useParties(eventId);
   if (list.isError && !list.data) return <RepliesError onRetry={() => void list.refetch()} />;
   if (!list.data) return <ReplyCountSkeleton />;
@@ -49,9 +49,9 @@ export function ReplyCount({ eventId, empty, only, stacked = false }: { eventId:
   const perFamily = total > SEAT_LEAVES_MAX;
   const words = `${seats.coming} of ${total} seats coming, ${seats.maybe} maybe, ${seats.declined} can't come, ${seats.waiting} no reply`;
   return (
-    <div className={cn("grid items-center gap-6", !stacked && "md:grid-cols-[minmax(0,1fr)_minmax(0,24rem)] md:gap-10")}>
-      <div className={cn("grid content-start gap-4", stacked ? "order-last justify-items-start" : "max-md:order-last max-md:justify-items-center max-md:text-center")}>
-        <p className="flex items-baseline gap-2.5">
+    <div className={cn("grid items-center", stacked ? "gap-6" : "grid-cols-[minmax(0,1fr)_minmax(0,10rem)] gap-x-4 md:grid-cols-[minmax(0,1fr)_minmax(0,24rem)] md:gap-10")}>
+      <div className={cn("grid content-start gap-4", stacked && "order-last justify-items-start")}>
+        <p className={cn("flex gap-x-2.5", stacked ? "items-baseline" : "max-md:flex-col md:items-baseline")}>
           <AnimatedNumber value={seats.coming} className="font-ceremony text-[3.5rem] leading-none tracking-[-0.03em]" />
           <span className="text-lead text-text-muted">
             of {total} {total === 1 ? "seat" : "seats"} coming
@@ -60,7 +60,7 @@ export function ReplyCount({ eventId, empty, only, stacked = false }: { eventId:
         {seats.coming === total ? (
           <p className="text-body">Everyone you invited is coming.</p>
         ) : (
-          <ul className={cn("flex flex-wrap gap-x-5 gap-y-1 text-label font-semibold", !stacked && "max-md:justify-center")}>
+          <ul className={cn("flex flex-wrap gap-x-5 gap-y-1 text-label font-semibold")}>
             {KEY.filter((k) => seats[k.state] > 0).map((k) => (
               <li key={k.state} className="inline-flex items-center gap-1.5">
                 <Leaf state={k.state} className="h-6 w-5 text-border-strong" />
@@ -71,8 +71,40 @@ export function ReplyCount({ eventId, empty, only, stacked = false }: { eventId:
         )}
         {perFamily ? <p className="text-label text-text-muted">One leaf for each family</p> : null}
       </div>
-      <Sheaf counts={perFamily ? familyLeaves(parties) : seats} only={only} label={words} className={cn("mx-auto max-w-[19rem] text-border-strong", !stacked && "md:max-w-none")} />
+      <Sheaf
+        counts={perFamily ? familyLeaves(parties) : seats}
+        owners={onLift ? parties.map((p) => ({ id: p.id, counts: perFamily ? familyLeaves([p]) : partyLeaves(p) })) : undefined}
+        lifted={lifted}
+        onLift={onLift}
+        onPick={onPick}
+        only={only} label={words} className={cn("mx-auto max-h-72 md:max-h-96", stacked && "max-w-[27rem]")} />
     </div>
+  );
+}
+
+/** The answers in one line, each a leaf and a number, for a place with room for nothing more. */
+export function ReplyLine({ eventId }: { eventId: string }) {
+  const parties = useParties(eventId).data?.filter((p) => !p.revoked);
+  if (!parties) return <span className="block min-h-9" />;
+  if (parties.length === 0) return <p className="min-h-9 text-lead">Nobody is invited yet.</p>;
+  const seats = add(parties.map(partyLeaves));
+  return (
+    <ul className="flex min-h-9 flex-wrap justify-center gap-x-6 gap-y-1 text-lead font-semibold md:justify-start">
+      <li className="inline-flex items-center gap-2">
+        <Leaf state="coming" className="h-8 w-6" />
+        <span>
+          <AnimatedNumber value={seats.coming} startOnView={false} className="tabular-nums" /> of {seats.coming + seats.maybe + seats.declined + seats.waiting} coming
+        </span>
+      </li>
+      {KEY.filter((k) => seats[k.state] > 0).map((k) => (
+        <li key={k.state} className="inline-flex items-center gap-2">
+          <Leaf state={k.state} className="h-8 w-6" />
+          <span>
+            <AnimatedNumber value={seats[k.state]} startOnView={false} className="tabular-nums" /> {k.label}
+          </span>
+        </li>
+      ))}
+    </ul>
   );
 }
 
@@ -90,24 +122,29 @@ function RepliesError({ onRetry }: { onRetry: () => void }) {
   );
 }
 
-/** Families as ruled rows: their sprig, name, seats and answer. `action` replaces the answer on the right. */
-export function FamilyList({ parties, action, className }: { parties: readonly PartyView[]; action?: (party: PartyView) => ReactNode; className?: string }) {
+/**
+ * Families as rows that answer to the hand of betel beside them: pointing at one raises its leaves, pressing it
+ * records an answer. `action` stands at the end of the row.
+ */
+export function FamilyList({ parties, lifted, onLift, onPick, action, className }: { parties: readonly PartyView[]; lifted: string | null; onLift: (id: string | null) => void; onPick: (id: string) => void; action?: (party: PartyView) => ReactNode; className?: string }) {
   return (
-    <ul className={cn("divide-y divide-border", className)}>
+    <ul className={cn("-mx-3 grid", className)} onPointerLeave={() => onLift(null)}>
       {parties.map((party) => {
-        const status = STATUS[guestStatus(party)].label;
-        const seats = `${party.seats} ${party.seats === 1 ? "seat" : "seats"}`;
+        const status = STATUS[guestStatus(party)];
+        const coming = party.rsvp === "yes" && party.confirmedSeats < party.seats ? `${party.confirmedSeats} of ${party.seats} coming` : status.label;
         return (
-          <li key={party.id} className="grid grid-cols-[4.5rem_minmax(0,1fr)_auto] items-center gap-3 py-3 sm:gap-4">
-            <Sprig counts={partyLeaves(party)} className="w-full text-border-strong" />
-            <div className="min-w-0">
-              <p className="break-words font-semibold leading-snug">{party.displayName}</p>
-              <p className="text-label text-text-muted">
-                {action ? `${status}, ${seats}` : seats}
-                {party.lastOpenedAt && !action ? `, opened ${relativeTime(party.lastOpenedAt)}` : null}
-              </p>
-            </div>
-            {action ? action(party) : <p className="max-w-[9ch] text-right text-label font-bold">{status}</p>}
+          <li key={party.id} className={cn("flex items-center gap-2 rounded-lg pr-2 transition-colors duration-(--duration-fast)", lifted === party.id && "bg-sunken")} onPointerEnter={() => onLift(party.id)}>
+            <button type="button" aria-haspopup="dialog" onClick={() => onPick(party.id)} onFocus={() => onLift(party.id)} onBlur={() => onLift(null)} className="flex min-h-16 min-w-0 flex-1 items-center gap-3 rounded-lg px-3 text-left">
+              <Leaf state={status.leaf ?? "waiting"} className="h-11 w-8 shrink-0" />
+              <span className="min-w-0 flex-1">
+                <span className="block break-words font-semibold leading-snug">{party.displayName}</span>
+                <span className="text-label text-text-muted">
+                  {coming}, {party.seats} {party.seats === 1 ? "seat" : "seats"}
+                  {party.lastOpenedAt ? `, opened ${relativeTime(party.lastOpenedAt)}` : null}
+                </span>
+              </span>
+            </button>
+            {action?.(party)}
           </li>
         );
       })}

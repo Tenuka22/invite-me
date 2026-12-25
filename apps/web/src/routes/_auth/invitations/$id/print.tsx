@@ -2,8 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod";
 
 import { PrintStudio } from "@/components/print-dialog";
-import { PageHeader } from "@invite-me/ui/components";
-import { BackLink } from "@/components/back-link";
+import { WorkspacePage } from "@/components/invitation-workspace";
 import { prefetchInvitation } from "@/lib/prefetch";
 
 export const Route = createFileRoute("/_auth/invitations/$id/print")({
@@ -17,12 +16,8 @@ function PrintPage() {
   const { guest } = Route.useSearch();
 
   return (
-    <div>
-      <PageHeader
-        title="Print or save as PDF"
-        breadcrumbs={<BackLink to="/invitations/$id" params={{ id }} label="Back to invitation" />}
-      />
+    <WorkspacePage title="Print or save as PDF">
       <PrintStudio invitationId={id} guestId={guest} />
-    </div>
+    </WorkspacePage>
   );
 }

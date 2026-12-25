@@ -1,7 +1,9 @@
-import type { Card } from "@invite-me/api/invites/card";
+import { type Card, openingOf } from "@invite-me/api/invites/card";
+import type { PartyView } from "@invite-me/api/invites/store";
 import { cn } from "@invite-me/ui/lib/utils";
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 
+import { GuestCover } from "@/components/guest-cover";
 import { InvitationThumb } from "@/components/invitation-thumb";
 import { SAMPLE_PARTY } from "@/presets/sample";
 import { fieldFor } from "@/presets/thumbs";
@@ -11,20 +13,24 @@ const SCREENS = {
   computer: { w: 1280, h: 800 },
 } as const;
 export type Screen = keyof typeof SCREENS;
+type Guest = Pick<PartyView, "displayName" | "ageGroup" | "seats" | "seatLabel" | "rules" | "locale">;
 
 /**
  * The real guest page of a design, working: motion, details and the reply sheet, filled with sample
  * content. It is laid out at the size of a phone or a computer and scaled to fit its box, so it looks
  * the way a guest gets it. Replies here go nowhere.
  */
-export function LiveDesign({ card, name, screen, run = 0, className }: { card: Card; name: string; screen: Screen; /** Raise it to play the design again from the start. */ run?: number; className?: string }) {
+export function LiveDesign({ card, name, party = SAMPLE_PARTY, screen, run = 0, className }: { card: Card; /** What is shown, for a screen reader. */ name: string; /** Who opens it. */ party?: Guest; screen: Screen; /** Raise it to play the design again from the start. */ run?: number; className?: string }) {
   const box = useRef<HTMLDivElement>(null);
   const frame = useRef<HTMLIFrameElement>(null);
   const [scale, setScale] = useState(0);
   const { w, h } = SCREENS[screen];
   /** The page that has booted. Until it matches, the design's poster holds its place. */
   const [ready, setReady] = useState("");
+  /** The page the guest has uncovered. */
+  const [opened, setOpened] = useState("");
   const page = `${card.preset}-${screen}-${run}`;
+  const reveal = useCallback(() => setOpened(page), [page]);
 
   // The look goes in the address too, so the page is right from its first paint. Later changes arrive as messages.
   // biome-ignore lint/correctness/useExhaustiveDependencies: a new address would reload the page on every change
@@ -42,7 +48,7 @@ export function LiveDesign({ card, name, screen, run = 0, className }: { card: C
 
   // The page asks for its content once it has booted, and gets it again whenever the look changes.
   useEffect(() => {
-    const send = () => frame.current?.contentWindow?.postMessage({ type: "invite-preview", card, party: SAMPLE_PARTY }, window.location.origin);
+    const send = () => frame.current?.contentWindow?.postMessage({ type: "invite-preview", card, party }, window.location.origin);
     const onReady = (event: MessageEvent) => {
       if (event.source !== frame.current?.contentWindow || event.data?.type !== "invite-preview-ready") return;
       send();
@@ -52,12 +58,13 @@ export function LiveDesign({ card, name, screen, run = 0, className }: { card: C
     // The page may have asked before this one was listening. It answers the first card it gets, so sending is enough.
     send();
     return () => window.removeEventListener("message", onReady);
-  }, [card, page]);
+  }, [card, party, page]);
 
-  // Openings are short, so they start when the page is uncovered, not while the poster still hides it.
+  // Openings are short, so they start when the page is uncovered, not while the cover still hides it.
+  const revealed = opened === page || openingOf(card) === "none";
   useEffect(() => {
-    if (ready === page) frame.current?.contentWindow?.postMessage({ type: "invite-preview-play" }, window.location.origin);
-  }, [ready, page]);
+    if (ready === page && revealed) frame.current?.contentWindow?.postMessage({ type: "invite-preview-play" }, window.location.origin);
+  }, [ready, page, revealed]);
 
   return (
     <div ref={box} className={cn("relative w-full overflow-hidden", className)} style={{ aspectRatio: `${w} / ${h}`, backgroundColor: `color-mix(in oklab, ${fieldFor(card.preset, card.look)} 80%, black)` }}>
@@ -68,11 +75,17 @@ export function LiveDesign({ card, name, screen, run = 0, className }: { card: C
       <iframe
         key={page}
         ref={frame}
-        title={`${name} on a ${screen}, with sample names`}
+        title={`${name} on a ${screen}`}
         src={src}
         className={cn("ph-no-capture absolute left-0 top-0 origin-top-left border-0 transition-opacity duration-(--duration-slow)", ready === page ? "opacity-100" : "opacity-0")}
         style={{ width: w, height: h, transform: `scale(${scale})` }}
       />
+      {/* Laid out at the size of the screen, like the page under it, then scaled with it. */}
+      {scale > 0 ? (
+        <div className={cn("absolute left-0 top-0 origin-top-left", opened === page && "pointer-events-none")} style={{ width: w, height: h, transform: `scale(${scale})` }}>
+          <GuestCover key={`${page}-${openingOf(card)}`} card={card} name={party.displayName} locale={party.locale} onReveal={reveal} className="absolute inset-0" />
+        </div>
+      ) : null}
     </div>
   );
 }

@@ -8,6 +8,7 @@ import { invitationsRouter } from "./invitations";
 import { meterRouter } from "./meter";
 import { partiesRouter } from "./parties";
 import { partnersRouter } from "./partners";
+import { tablesRouter } from "./tables";
 
 export { o, protectedProcedure, publicProcedure } from "../base";
 
@@ -22,6 +23,7 @@ export const appRouter = {
   invite: guestRouter,
   parties: partiesRouter,
   partners: partnersRouter,
+  tables: tablesRouter,
   /** The designs by popularity, for the public gallery. */
   popularDesigns: publicProcedure.handler(async ({ context }) => {
     await throttle(context, "guestIp", `popular:${context.clientIp}`);

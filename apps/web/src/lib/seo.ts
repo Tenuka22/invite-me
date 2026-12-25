@@ -89,7 +89,7 @@ export const QUESTIONS = [
   { q: "Do my guests need an account or an app?", a: "No. They tap their link, usually in WhatsApp, and the invitation opens in the browser." },
   { q: "Can the invitation be in Sinhala?", a: "Yes. You choose English or Sinhala for each family." },
   { q: "Can I print the invitations?", a: "Yes. Print them or save a PDF in A4, A5 or A6, with cut marks for a print shop." },
-  { q: "Can the bride, groom and a wedding planner manage it together?", a: "Yes. Each wedding has two places for the bride's side and two for the groom's, joined by invite link. Event planners can look after many weddings." },
+  { q: "Can the bride, groom and a wedding planner manage it together?", a: "Yes. Each wedding has a place for the bride, the groom and three others who help, joined by invite link. Event planners can look after many weddings." },
   { q: "Who makes Invite Me?", a: "Invite Me at invite-me.tenu22.dev is made by Tenuka Omaljith (Tenu22) in Sri Lanka. It is its own free, open-source project and is not connected to other services with a similar name." },
 ] as const;
 

@@ -2,9 +2,7 @@ import type { RsvpStatus } from "@invite-me/api/invites/party";
 import type { PartyView } from "@invite-me/api/invites/store";
 import { AlertDialog, AlertDialogContent, Button, Dialog, DialogContent, NumberField } from "@invite-me/ui/components";
 import { toast } from "@invite-me/ui/components/toast";
-import { cn } from "@invite-me/ui/lib/utils";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { Check } from "lucide-react";
 import { type ReactNode, useState } from "react";
 
 import { Leaf, type LeafState } from "@/components/betel";
@@ -30,10 +28,10 @@ export function ReplyDialog({ eventId, party, onClose }: { eventId: string; part
   );
 }
 
-const CHOICE =
-  "flex min-h-14 w-full items-center gap-3 rounded-sm px-1 text-left text-body font-bold outline-none transition-colors duration-(--duration-fast) hover:bg-sunken focus-visible:outline-2 focus-visible:outline-focus-ring disabled:opacity-60";
+const ANSWER =
+  "grid min-h-28 content-center justify-items-center gap-2 rounded-lg key key-paper px-1 text-label font-bold disabled:opacity-60 aria-pressed:[--key:var(--young)] aria-pressed:text-[#12392a]";
 const COUNT =
-  "grid h-12 min-w-12 place-items-center rounded-md key key-paper px-3 text-body font-bold tabular-nums disabled:opacity-60 aria-pressed:[--key:var(--young)] aria-pressed:text-betel";
+  "grid h-12 min-w-12 place-items-center rounded-md key key-paper px-3 text-body font-bold tabular-nums disabled:opacity-60 aria-pressed:[--key:var(--young)] aria-pressed:text-[#12392a]";
 
 /** The four answers. One tap saves; an answer the guest gave online is only replaced after asking. */
 export function ReplyChoices({ eventId, party, onSaved }: { eventId: string; party: PartyView; onSaved: (party: PartyView) => void }) {
@@ -78,11 +76,10 @@ export function ReplyChoices({ eventId, party, onSaved }: { eventId: string; par
   const busy = check.isPending || record.isPending;
   const pick = (rsvp: RsvpStatus, confirmedSeats = 0) => check.mutate({ rsvp, confirmedSeats });
 
-  const choice = (rsvp: RsvpStatus, leaf: LeafState, label: string, count?: number): ReactNode => (
-    <button type="button" disabled={busy} aria-pressed={party.rsvp === rsvp} onClick={() => pick(rsvp, count)} className={CHOICE}>
-      <Leaf state={leaf} className="h-8 w-7 shrink-0" />
-      <span className="flex-1">{label}</span>
-      {party.rsvp === rsvp ? <Check className="size-5 shrink-0" strokeWidth={2.25} aria-hidden /> : null}
+  const answer = (rsvp: RsvpStatus, leaf: LeafState, label: string, count?: number): ReactNode => (
+    <button type="button" disabled={busy} aria-pressed={party.rsvp === rsvp && (rsvp !== "yes" || party.confirmedSeats === party.seats)} onClick={() => pick(rsvp, count)} className={ANSWER}>
+      <Leaf state={leaf} className="h-12 w-10" />
+      {label}
     </button>
   );
 
@@ -91,39 +88,41 @@ export function ReplyChoices({ eventId, party, onSaved }: { eventId: string; par
       <p aria-live="polite" className="sr-only">
         {busy ? "Saving the answer…" : record.isError ? "The answer wasn't saved." : ""}
       </p>
-      <ul aria-busy={busy} className="divide-y divide-border border-y border-border">
-        <li className={cn(party.seats > 1 && "grid gap-3 px-1 py-3")}>
-          {party.seats === 1 ? (
-            choice("yes", "coming", "Coming", 1)
-          ) : (
-            <>
-              <p id="how-many" className="flex items-center gap-3 font-bold">
-                <Leaf state="coming" className="h-8 w-7 shrink-0" />
-                How many are coming?
-              </p>
-              {party.seats <= COUNT_BUTTONS_MAX ? (
-                <div role="group" aria-labelledby="how-many" className="flex flex-wrap gap-2">
-                  {Array.from({ length: party.seats }, (_, i) => i + 1).map((n) => (
-                    <button key={n} type="button" disabled={busy} aria-pressed={party.rsvp === "yes" && party.confirmedSeats === n} aria-label={n === party.seats ? `All ${n} coming` : `${n} coming`} onClick={() => pick("yes", n)} className={COUNT}>
-                      {n === party.seats ? `All ${n}` : n}
-                    </button>
-                  ))}
-                </div>
-              ) : (
-                <div className="flex flex-wrap items-center gap-3">
-                  <NumberField label="People coming" value={several} onValueChange={setSeveral} min={1} max={party.seats} />
-                  <Button loading={busy} onClick={() => pick("yes", several)}>
-                    {several === party.seats ? `All ${several} coming` : `${several} coming`}
-                  </Button>
-                </div>
-              )}
-            </>
-          )}
-        </li>
-        <li>{choice("maybe", "maybe", "Maybe")}</li>
-        <li>{choice("no", "declined", "Can't come")}</li>
-        <li>{choice("pending", "waiting", party.rsvp === "pending" ? "No answer yet" : "Clear the answer")}</li>
-      </ul>
+      <div aria-busy={busy} className="grid gap-5 pt-1">
+        <div role="group" aria-label="Their answer" className="grid grid-cols-3 gap-2">
+          {answer("yes", "coming", party.seats === 1 ? "Coming" : party.seats === 2 ? "Both coming" : `All ${party.seats} coming`, party.seats)}
+          {answer("maybe", "maybe", "Maybe")}
+          {answer("no", "declined", "Can't come")}
+        </div>
+        {party.seats > 1 ? (
+          <div className="grid gap-2">
+            <p id="how-many" className="text-label text-text-muted">
+              Only some of them?
+            </p>
+            {party.seats <= COUNT_BUTTONS_MAX ? (
+              <div role="group" aria-labelledby="how-many" className="flex flex-wrap gap-2">
+                {Array.from({ length: party.seats - 1 }, (_, i) => i + 1).map((n) => (
+                  <button key={n} type="button" disabled={busy} aria-pressed={party.rsvp === "yes" && party.confirmedSeats === n} aria-label={`${n} coming`} onClick={() => pick("yes", n)} className={COUNT}>
+                    {n}
+                  </button>
+                ))}
+              </div>
+            ) : (
+              <div className="flex flex-wrap items-center gap-3">
+                <NumberField label="People coming" value={several} onValueChange={setSeveral} min={1} max={party.seats} />
+                <Button variant="secondary" loading={busy} onClick={() => pick("yes", several)}>
+                  {several === party.seats ? `All ${several} coming` : `${several} coming`}
+                </Button>
+              </div>
+            )}
+          </div>
+        ) : null}
+        {party.rsvp === "pending" ? null : (
+          <Button variant="ghost" className="justify-self-center" disabled={busy} onClick={() => pick("pending")}>
+            Clear the answer
+          </Button>
+        )}
+      </div>
 
       <AlertDialog open={replacing !== null} onOpenChange={(open) => !open && setReplacing(null)}>
         <AlertDialogContent

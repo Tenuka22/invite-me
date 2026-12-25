@@ -2,8 +2,7 @@ import "@fontsource/gloock/latin-400.css";
 import "@fontsource/outfit/latin-400.css";
 import "@fontsource/outfit/latin-600.css";
 import { joinPlace, tidyText } from "@invite-me/api/invites/card";
-import { Music2, VolumeX } from "lucide-react";
-import { type CSSProperties, useEffect, useRef, useState } from "react";
+import { type CSSProperties, useRef } from "react";
 
 import { useFit } from "../fit";
 import { datePartsFor, formatTimeFor, hostsFor, langOf, nameUnits, useCopy } from "../copy";
@@ -14,7 +13,6 @@ import type { GuestPageProps } from "../types";
 import "./beira.css";
 import { resolveLook } from "./config";
 import { isWide, LakeView } from "./lake";
-import { type Music, startMusic } from "./music";
 
 const CARD_EVENTS = 2;
 
@@ -24,34 +22,6 @@ function calm(text: string, mode: "names" | "sentence") {
   if (line !== line.toUpperCase()) return line;
   const lower = line.toLowerCase();
   return mode === "names" ? lower.replace(/(^|[\s.(-])\p{L}/gu, (c) => c.toUpperCase()) : lower;
-}
-
-/** How the card greets this party, by the age group the host chose. */
-/** Quiet music the guest switches on themselves. It never plays on its own. */
-function MusicToggle() {
-  const music = useRef<Music | null>(null);
-  const { c } = useCopy();
-  const [on, setOn] = useState(false);
-  useEffect(() => () => music.current?.stop(), []);
-  return (
-    <button
-      type="button"
-      className="stage-action"
-      aria-pressed={on}
-      onClick={() => {
-        if (on) {
-          music.current?.stop();
-          music.current = null;
-        } else {
-          music.current = startMusic();
-        }
-        setOn(!on);
-      }}
-    >
-      {on ? <VolumeX className="size-5" aria-hidden /> : <Music2 className="size-5" aria-hidden />}
-      {on ? c.musicOff : c.musicOn}
-    </button>
-  );
 }
 
 /** The box the words must stay inside. The fit hook keeps the floating buttons clear by itself. */
@@ -84,7 +54,7 @@ export function BeiraGuestPage(props: GuestPageProps) {
   useFit(root, ".bd-words, .bd-names, .bd-when", limits, [card, party.displayName, party.ageGroup, lite, locale]);
 
   return (
-    <GuestStage {...props} toneClass="tone-beira" infoExtra={look.music === "offer" && !lite ? <MusicToggle /> : null}>
+    <GuestStage {...props} toneClass="tone-beira">
       <article
         ref={root}
         className={`bd bd-hour bd-hour-${look.hour}`}

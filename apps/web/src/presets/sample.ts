@@ -30,4 +30,5 @@ export const SAMPLE_PARTY = {
   seats: 4,
   seatLabel: "Hall B, table 4",
   rules: "Please arrive by 9.00 AM",
+  locale: "en",
 } as const;

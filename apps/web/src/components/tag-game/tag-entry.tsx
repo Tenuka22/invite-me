@@ -1,8 +1,8 @@
 import { plannerWin, tagScore } from "@invite-me/api/invites/tag-game";
-import { buttonStyles } from "@invite-me/ui/components";
 import { cn } from "@invite-me/ui/lib/utils";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
+import { ChevronRight } from "lucide-react";
 
 import { faceImage } from "@/components/person-avatar";
 import { useCouple } from "@/lib/guest-labels";
@@ -24,21 +24,34 @@ export function TagEntry({ eventId, className }: { eventId: string; className?: 
       : winner === "draw"
         ? `Level, ${one} coming on each side.`
         : `${couple[winner - 1]}'s side is ahead by ${lead}, ${one} to ${two}.`;
+  const total = one + two;
   return (
-    <section aria-labelledby="tag-entry" className={cn("flex flex-wrap items-center gap-x-4 gap-y-3 border-t border-border py-5", className)}>
-      <span aria-hidden className="flex shrink-0">
-        <img src={faceImage(couple[0], 1)} alt="" className="size-10 -rotate-6" />
-        <img src={faceImage(couple[1], 2)} alt="" className="-ml-2 size-10 rotate-6" />
-      </span>
-      <div className="min-w-0 flex-1 basis-48">
-        <h2 id="tag-entry" className="text-body font-semibold">
+    <Link to="/invitations/$id/tag" params={{ id: eventId }} aria-labelledby="tag-entry" className={cn("group grid content-between gap-6 rounded-xl bg-betel p-6 text-[#f4f8e9] no-underline md:p-8", className)}>
+      <span>
+        <span id="tag-entry" className="block font-ceremony text-heading leading-tight">
           {couple[0]}'s side against {couple[1]}'s
-        </h2>
-        <p className="text-label text-text-muted">{line}</p>
-      </div>
-      <Link to="/invitations/$id/tag" params={{ id: eventId }} className={buttonStyles({ variant: "secondary" })}>
-        Play tag
-      </Link>
-    </section>
+        </span>
+        <span className="mt-1 block text-label opacity-85">{line}</span>
+      </span>
+      <span className="grid gap-3">
+        {/* On hover the second face runs after the first, along the score between them. */}
+        <span aria-hidden className="relative flex h-14 items-end justify-between">
+          <img src={faceImage(couple[0], 1)} alt="" className="size-14 -rotate-6 transition-transform duration-700 ease-(--ease-in-out) group-hover:translate-x-6 group-hover:rotate-12" />
+          <span className="mb-3 inline-flex items-center gap-1 text-label font-semibold">
+            Play tag
+            <ChevronRight className="size-4 transition-transform duration-(--duration-base) group-hover:translate-x-1" strokeWidth={2.25} />
+          </span>
+          <img src={faceImage(couple[1], 2)} alt="" className="size-14 rotate-6 transition-transform duration-700 ease-(--ease-in-out) group-hover:-translate-x-16 group-hover:-rotate-12" />
+        </span>
+        <span className="flex h-2.5 overflow-hidden rounded-full bg-white/15">
+          <span className="bg-[#cfe08a] transition-[width] duration-700" style={{ width: `${total ? (one / total) * 100 : 50}%` }} />
+          <span className="flex-1 bg-[#e3a21a]" />
+        </span>
+        <span className="flex justify-between text-label font-semibold tabular-nums">
+          <span>{one} coming</span>
+          <span>{two} coming</span>
+        </span>
+      </span>
+    </Link>
   );
 }

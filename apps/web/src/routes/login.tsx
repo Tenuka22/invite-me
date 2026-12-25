@@ -13,7 +13,7 @@ import { Button, Skeleton } from "@invite-me/ui/components";
 
 import { HeroSheaf } from "@/components/betel";
 import { PeopleGroup } from "@/components/person-avatar";
-import { authClient, getSession } from "@/lib/auth-client";
+import { authClient, devSignIn, getSession } from "@/lib/auth-client";
 import { loadVisitor } from "@/lib/visitor";
 import { PRESETS } from "@/presets";
 import { API_URL, apiFetch } from "@/utils/orpc";
@@ -104,6 +104,11 @@ function LoginPage() {
             <div role="status" aria-busy="true" aria-label="Checking sign-in options">
               <Skeleton className="h-12 w-full" />
             </div>
+          ) : null}
+          {import.meta.env.DEV ? (
+            <Button size="lg" className="w-full" onClick={() => void devSignIn().then(() => navigate({ href: returnTo, replace: true }))}>
+              Continue as a developer
+            </Button>
           ) : null}
           {available.map((provider) => (
             <Button

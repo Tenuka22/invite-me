@@ -49,9 +49,9 @@ export function Envelope({ card, name, open = false, className }: { card: Card; 
 const REVEAL_MS = 1500;
 const LEAVE_MS = 420;
 
-const WORDS = {
-  en: { from: (couple: string) => `An invitation from ${couple}`, open: "Open your invitation" },
-  si: { from: (couple: string) => `${couple} වෙතින් ආරාධනාවක්`, open: "ඔබගේ ආරාධනා පත විවෘත කරන්න" },
+export const WORDS = {
+  en: { from: (couple: string) => `An invitation from ${couple}`, open: "Open your invitation", button: "Open" },
+  si: { from: (couple: string) => `${couple} වෙතින් ආරාධනාවක්`, open: "ඔබගේ ආරාධනා පත විවෘත කරන්න", button: "විවෘත කරන්න" },
 } as const;
 
 /**

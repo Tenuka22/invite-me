@@ -1,6 +1,6 @@
 ---
 name: Invite Me, "Paper and betel" (v9)
-description: White paper on a pale chunam table, lit from the top left. Keys that press in, envelopes that open, and a betel leaf for every seat. Everything else is quiet.
+description: White paper on a pale chunam table, lit from the top left. Keys that press in, covers that open, and a betel leaf for every seat. Everything else is quiet.
 source-of-truth: packages/ui/src/styles/globals.css
 colors:
   background: "#EEF1E6"
@@ -28,14 +28,14 @@ The invitation is the star, so the app around it is a clean table. Only things p
 
 In Sri Lanka, close family are traditionally invited to a wedding with a sheaf of betel leaves, so **one leaf is one seat**. In the guest list the sprig is the family's answer and the button that changes it; in the add bar, tapping a leaf sets the seats.
 
-The artwork is `paan` from [IconOven](https://iconoven.com/icons) (MIT). Do not redraw it. It lives in `apps/web/src/components/betel.tsx`.
+Leaves are one drawing after a real betel leaf with its seven ribs, in four states (`apps/web/public/betel`; `leaf.svg` is the drawing). `Sheaf` in `apps/web/src/components/betel.tsx` stands them by the stems in a bulath heppuwa (`heppuwa.tsx`), each covering half of the next. Never a photograph, and never flat clip art. Only the logo and the leaves carried in the tag game use the `paan` line drawing from [IconOven](https://iconoven.com/icons) (MIT).
 
 | Answer | Leaf |
 |---|---|
 | Coming | Whole and green |
-| Maybe | Half filled, in turmeric |
+| Maybe | Turning yellow |
 | Can't come | Dried, with a small cross |
-| No reply | Dotted outline |
+| No reply | A pale paper leaf |
 
 - Shape and colour both change, and a word always sits beside the leaf.
 - `Leaf` is one answer, `Sprig` one family, `Sheaf` the whole list. Above 100 seats the sheaf shows one leaf per family.
@@ -51,7 +51,8 @@ One light, up and to the left. Never add a shadow of your own; use these.
 | Sheet of paper | `rounded-xl bg-surface shadow-rest` | A group of content. Never one inside another. One per topic: side notes sit on the table as plain ruled lines. |
 | Key | `.key` with `key-areca`, `key-ink`, `key-young`, `key-paper` | Buttons (use `Button`). A press moves it down onto the page. |
 | Well | `.well` | Inputs and tracks, pressed into the page. |
-| Envelope | `Envelope`, `EnvelopeScene` | Sending, previewing and receiving. Lined in the design's own colour. |
+| Cover | `GuestCover` | How a guest's invitation arrives: doors, book, lift, envelope or none. Each design has its own default, never the envelope. |
+| Dinner table | `FloorPlan` | A round table with a dot for each seat. Red only when it holds too many, or the family over it won't fit. |
 
 ## Colour
 
@@ -63,6 +64,22 @@ One light, up and to the left. Never add a shadow of your own; use these.
 ## Type
 
 Headings use `font-ceremony` at the fixed sizes `text-title` to `text-display-lg`; only public pages go larger. Everything else is Manrope. No all-caps labels.
+
+## Colour from the card
+
+- `.flood` runs a colour from the invitation's own design across the window. Set `--field` with `fieldFor`; the ink on it turns light or dark by itself. The next sheet lies over its edge (`LAID_OVER`).
+- Actions for one invitation sit in one `ActionBar`: an icon over a word, all the same width, one red key.
+- Invitations stand on a stage you swipe (`invitation-stage.tsx`), never in a grid of boxes. A list below it finds one among many.
+- A picture and its list answer each other: pointing at a family lifts its leaves, and the other way round.
+
+## Home and an invitation's desk
+
+- An invitation opens on its guests.
+- Adding people is one window with one box: a name, or a whole list with a name on each line.
+- Home shows the next wedding over the whole window, and nothing else.
+- Every page of one invitation sits in `InvitationWorkspace`: its card, colour and tabs stay still while the page beside them changes. A new page gets a tab there and wraps itself in `WorkspacePage`. Only the card editor takes the whole window.
+- Tabs carry live numbers. On a phone they run along the top and stick.
+- A list that can grow past a screen or two uses `usePages` and `Pager` from `@invite-me/ui/components`. A search or filter goes back to page one.
 
 ## Options
 
@@ -82,7 +99,7 @@ Headings use `font-ceremony` at the fixed sizes `text-title` to `text-display-lg
 
 | Moment | What moves |
 |---|---|
-| Envelope | The flap lifts, the card rises, and the page takes over |
+| Cover | It opens the way the host chose, and the page takes over. Music waits for the guest to press it |
 | Keys | Down 2px on a press |
 | A reply changes | Its leaves pop and the count runs |
 | Page change | The poster and the active tab glide to their new place |

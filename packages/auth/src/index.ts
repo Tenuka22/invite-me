@@ -4,7 +4,7 @@ import * as schema from "@invite-me/db/schema/auth";
 import { betterAuth } from "better-auth";
 import { emailOTP } from "better-auth/plugins/email-otp";
 
-import { type EmailConfig, canSendEmail, sendEmail } from "./email";
+import { type EmailConfig, canSendEmail, isLocal, sendEmail } from "./email";
 
 const CODE_MINUTES = 10;
 
@@ -76,6 +76,25 @@ export function createAuth(
       },
     },
   });
+}
+
+const DEV_EMAIL = "dev@localhost.test";
+
+type CodeApi = {
+  createVerificationOTP: (input: { body: { email: string; type: "sign-in" } }) => Promise<string>;
+  signInEmailOTP: (input: { body: { email: string; otp: string; name: string }; headers: Headers; asResponse: true }) => Promise<Response>;
+};
+
+/**
+ * Signs a developer in on their own machine, creating the account the first time. It asks for an email code and
+ * uses it straight away, so the session is an ordinary one. Null anywhere but on localhost.
+ */
+export async function signInDeveloper(env: AuthConfig, auth: ReturnType<typeof createAuth>, headers: Headers): Promise<Response | null> {
+  if (!isLocal(env)) return null;
+  // The email plugin is always on locally, but its presence depends on the env, so the types can't know.
+  const api = auth.api as unknown as CodeApi;
+  const otp = await api.createVerificationOTP({ body: { email: DEV_EMAIL, type: "sign-in" } });
+  return api.signInEmailOTP({ body: { email: DEV_EMAIL, otp, name: "Dev" }, headers, asResponse: true });
 }
 
 export type Session = ReturnType<typeof createAuth>["$Infer"]["Session"];

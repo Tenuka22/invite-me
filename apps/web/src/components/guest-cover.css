@@ -1,0 +1,72 @@
+/* The closed cover: the design's own poster, opened by one tap. The frame is sized from the box it sits in,
+   so the same cover fits a phone, a computer, and a small tile in the card editor. */
+.guest-cover {
+  container-type: size;
+  display: grid;
+  /* The room left under the card is where the family's name lies, so it covers none of the design. */
+  place-items: start center;
+  transition: background-color 500ms var(--ease-out);
+}
+.guest-cover[data-open] {
+  background-color: transparent !important;
+}
+
+.guest-frame {
+  position: relative;
+  width: min(100cqw, calc((100cqh - 5.5rem) * 9 / 16));
+  aspect-ratio: 9 / 16;
+  perspective: 1400px;
+}
+
+.guest-face {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  /* Turned past its edge it is gone, so nobody reads the names backwards. */
+  backface-visibility: hidden;
+  transition: transform 900ms var(--ease-out), opacity 900ms var(--ease-out);
+}
+
+/* Doors: two copies of the poster, each showing one half, swing away on their outer edges. */
+.guest-cover[data-opening="doors"] .guest-face[data-half="left"] {
+  transform-origin: left center;
+  clip-path: inset(0 50% 0 0);
+}
+.guest-cover[data-opening="doors"] .guest-face[data-half="right"] {
+  transform-origin: right center;
+  clip-path: inset(0 0 0 50%);
+}
+
+/* Book: the cover turns on its left edge like a page. */
+.guest-cover[data-opening="book"] .guest-face {
+  transform-origin: left center;
+}
+
+.guest-cover:is([data-open], [data-demo]:hover)[data-opening="doors"] .guest-face[data-half="left"] {
+  transform: rotateY(-112deg);
+}
+.guest-cover:is([data-open], [data-demo]:hover)[data-opening="doors"] .guest-face[data-half="right"] {
+  transform: rotateY(112deg);
+}
+.guest-cover:is([data-open], [data-demo]:hover)[data-opening="book"] .guest-face {
+  transform: rotateY(-105deg);
+}
+.guest-cover:is([data-open], [data-demo]:hover)[data-opening="lift"] .guest-face {
+  transform: translateY(-110%) rotate(-3deg);
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .guest-face {
+    transition: opacity 300ms;
+  }
+  .guest-cover:is([data-open], [data-demo]:hover) .guest-face {
+    transform: none !important;
+    opacity: 0;
+  }
+}
+
+/* A tile in the editor is all card: there is no name to leave room for. */
+.guest-cover[data-demo] .guest-frame {
+  width: 100cqw;
+}

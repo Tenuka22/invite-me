@@ -15,16 +15,6 @@ export const LOOK_OPTIONS = [
       { value: "moon", label: "Full moon" },
     ],
   },
-  {
-    key: "music",
-    label: "Music",
-    hint: "A quiet drone with temple bells. Guests switch it on themselves; it never plays on its own.",
-    default: "offer",
-    choices: [
-      { value: "offer", label: "Offer music" },
-      { value: "off", label: "No music" },
-    ],
-  },
 ] as const satisfies readonly LookOption[];
 
 export function resolveLook(raw: Look | undefined): Look {

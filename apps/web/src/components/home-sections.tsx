@@ -1,116 +1,98 @@
 import type { Card } from "@invite-me/api/invites/card";
-import { Button, EmptyState, buttonStyles } from "@invite-me/ui/components";
+import { AnimatedNumber } from "@invite-me/ui/components/animated-number";
+import { Button, EmptyState } from "@invite-me/ui/components";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { Pencil, Plus, Users } from "lucide-react";
-import { useMemo, useState } from "react";
+import { MailOpen, Pencil, Plus, Users } from "lucide-react";
+import { type CSSProperties, useMemo } from "react";
 
-import { Envelope } from "@/components/envelope";
-import { useNewInvitation } from "@/components/host-shell";
-import { invitationTitle } from "@/components/invitation-card";
-import { InvitationHeading } from "@/components/invitation-heading";
-import { InvitationTile, daysUntil } from "@/components/invitation-tile";
 import { ChooseAccount } from "@/components/account-choice";
-import { PartnerDialog } from "@/components/partner-dialog";
-import { ReplyBoard } from "@/components/reply-board";
+import { Envelope } from "@/components/envelope";
+import { ReplyLine } from "@/components/family-list";
+import { useNewInvitation } from "@/components/host-shell";
+import { invitationDate, invitationTitle } from "@/components/invitation-card";
+import { ActionBar, ActionLabel, actionStyles } from "@/components/action-bar";
+import { InvitationThumb } from "@/components/invitation-thumb";
+import { daysLabel, daysUntil, venueLine } from "@/components/invitation-tile";
 import { HomeSkeleton } from "@/components/skeletons";
-import { TagEntry } from "@/components/tag-game/tag-entry";
-import { TogetherPanel } from "@/components/together-panel";
+import { Tilt } from "@/components/tilt";
 import { useAccount } from "@/lib/account";
 import { sampleCard } from "@/presets/sample";
+import { fieldFor } from "@/presets/thumbs";
 import { orpc } from "@/utils/orpc";
 
 type Invitation = { id: string; card: Card };
 
-/** Signed-in home: who is coming to the next wedding, then every other invitation. */
+/** Signed-in home: the next wedding and nothing else. Everything about it is one press away, on its own desk. */
 export function HostHome({ name }: { name: string | null }) {
   const openNew = useNewInvitation();
   const list = useQuery(orpc.invitations.list.queryOptions());
   const account = useAccount().data;
-  const planner = account?.type === "planner";
-  const { next, rest } = useMemo(() => {
+  const next = useMemo<Invitation | undefined>(() => {
     const all = list.data ?? [];
-    // Next up: the soonest wedding that hasn't happened; if all are past, the newest one.
+    // The soonest wedding that hasn't happened; if all are past, the newest one.
     const soon = all.filter((i) => daysUntil(i.card.date) >= 0).sort((a, b) => a.card.date.localeCompare(b.card.date));
-    const first: Invitation | undefined = soon[0] ?? all[0];
-    return { next: first, rest: all.filter((i) => i.id !== first?.id) };
+    return soon[0] ?? all[0];
   }, [list.data]);
 
   // Home is outside the signed-in layout, so it asks the question itself.
   if (account && !account.type) return <ChooseAccount />;
-
-  return (
-    <div className="grid gap-8 md:gap-10">
-      <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
-        <h1 className="font-ceremony text-heading">{name ? `Hi, ${name}` : "Hi there"}</h1>
-        {next ? (
-          <p className="text-label text-text-muted">
-            {planner ? `${rest.length + 1} ${rest.length === 0 ? "wedding" : "weddings"} you're planning. Next up:` : "Your wedding, at a glance."}
-          </p>
-        ) : null}
-      </div>
-      {list.isError ? (
-        <EmptyState title="We couldn't load your invitations" description="Check your connection and try again." action={<Button onClick={() => void list.refetch()}>Try again</Button>} />
-      ) : !list.data ? (
-        <HomeSkeleton />
-      ) : !next ? (
-        <FirstRun onCreate={openNew} />
-      ) : (
-        <>
-          <NextUp invitation={next} />
-          {rest.length > 0 ? (
-            <section aria-labelledby="others" className="grid gap-5 pt-6">
-              <div className="flex flex-wrap items-end justify-between gap-3">
-                <h2 id="others" className="font-ceremony text-heading">
-                  Your other invitations
-                </h2>
-                <Link to="/invitations" className={buttonStyles({ variant: "secondary" })}>
-                  See all
-                </Link>
-              </div>
-              <ul className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-                {rest.slice(0, 6).map((inv) => (
-                  <InvitationTile key={inv.id} invitation={inv} />
-                ))}
-              </ul>
-            </section>
-          ) : null}
-        </>
-      )}
-    </div>
-  );
+  if (list.isError && !list.data) {
+    return <EmptyState title="We couldn't load your invitations" description="Check your connection and try again." action={<Button onClick={() => void list.refetch()}>Try again</Button>} />;
+  }
+  if (!list.data) return <HomeSkeleton />;
+  return next ? <NextUp key={next.id} invitation={next} name={name} /> : <FirstRun onCreate={openNew} />;
 }
 
-/** The next wedding: its poster, names and date, then its replies. */
-function NextUp({ invitation: { id, card } }: { invitation: Invitation }) {
-  const [sharing, setSharing] = useState(false);
+/** The window filled with the next wedding: how long is left, whose it is, and who has answered. */
+function NextUp({ invitation: { id, card }, name }: { invitation: Invitation; name: string | null }) {
+  const days = daysUntil(card.date);
+  const venue = venueLine(card);
   return (
-    <section aria-label={invitationTitle(card)} className="grid gap-8 md:gap-10">
-      <InvitationHeading
-        as="h2"
-        card={card}
-        poster={(art) => (
-          <Link to="/invitations/$id" params={{ id }} aria-label={`Open ${invitationTitle(card)}`} className="shrink-0 outline-offset-4" style={{ viewTransitionName: `card-${id}` }}>
-            {art}
+    <section
+      aria-labelledby="next-up"
+      className="flood -mb-16 grid min-h-[calc(100svh-var(--header-h)-0.5rem)] items-center gap-x-16 gap-y-7 pb-10 max-md:-mb-[calc(6rem+env(safe-area-inset-bottom))] max-md:content-center max-md:pb-[calc(7rem+env(safe-area-inset-bottom))] md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]"
+      style={{ "--field": fieldFor(card.preset, card.look) } as CSSProperties}
+    >
+      <Link to="/invitations/$id" params={{ id }} aria-label={`Open ${invitationTitle(card)}`} className="group block w-[min(46vw,11.5rem,23svh)] justify-self-center outline-current outline-offset-8 md:w-[min(100%,22rem,40svh)] md:justify-self-end" style={{ viewTransitionName: `card-${id}` }}>
+        <Tilt>
+          <InvitationThumb card={card} size="lg" className="w-full" />
+        </Tilt>
+      </Link>
+      <div className="grid min-w-0 justify-items-center gap-6 text-center md:justify-items-start md:gap-8 md:text-left">
+        <div className="grid gap-2 md:gap-3">
+          <p className="text-lead font-semibold opacity-85">{name ? `Hi, ${name}` : "Hi there"}</p>
+          <h1 id="next-up" className="text-balance break-words font-ceremony text-[clamp(2.5rem,6vw,5rem)] leading-[0.98] tracking-[-0.03em]">
+            {invitationTitle(card)}
+          </h1>
+          <p className="text-lead opacity-85">
+            {invitationDate(card)}
+            {venue ? <span className="block">{venue}</span> : null}
+          </p>
+        </div>
+        <p className="flex items-baseline gap-3 font-semibold">
+          {days > 1 ? (
+            <>
+              <AnimatedNumber value={days} className="font-ceremony text-[4rem] leading-none tracking-[-0.03em] tabular-nums md:text-[5.5rem]" />
+              <span className="text-lead">days to go</span>
+            </>
+          ) : (
+            <span className="font-ceremony text-display-lg">{daysLabel(card.date)}</span>
+          )}
+        </p>
+        <ReplyLine eventId={id} />
+        <ActionBar>
+          <Link to="/invitations/$id/guests" params={{ id }} className={actionStyles(true)}>
+            <ActionLabel icon={Users}>Guests</ActionLabel>
           </Link>
-        )}
-        actions={
-          <>
-            <Link to="/invitations/$id/guests" params={{ id }} className={buttonStyles({ size: "lg" })}>
-              <Users className="size-5" strokeWidth={1.75} aria-hidden /> Open guest list
-            </Link>
-            <Link to="/invitations/$id/edit" params={{ id }} className={buttonStyles({ variant: "secondary", size: "lg" })}>
-              <Pencil className="size-5" strokeWidth={1.75} aria-hidden /> Edit card
-            </Link>
-          </>
-        }
-      />
-      <ReplyBoard eventId={id} />
-      <div className="grid gap-x-12 md:has-[>:nth-child(2)]:grid-cols-2">
-        <TogetherPanel eventId={id} onInvite={() => setSharing(true)} />
-        <TagEntry eventId={id} />
+          <Link to="/invitations/$id/overview" params={{ id }} className={actionStyles()}>
+            <ActionLabel icon={MailOpen}>Overview</ActionLabel>
+          </Link>
+          <Link to="/invitations/$id/edit" params={{ id }} className={actionStyles()}>
+            <ActionLabel icon={Pencil}>Edit card</ActionLabel>
+          </Link>
+        </ActionBar>
       </div>
-      <PartnerDialog eventId={id} title={invitationTitle(card)} open={sharing} onOpenChange={setSharing} />
     </section>
   );
 }

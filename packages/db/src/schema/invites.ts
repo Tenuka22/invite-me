@@ -38,11 +38,16 @@ export const event = sqliteTable(
     /** A second open link, for the groom, so a planner can ask both at once. */
     groomInvite: text("groom_invite"),
     groomInviteExpiresAt: integer("groom_invite_expires_at", { mode: "timestamp_ms" }),
+    /** A third, for someone else who helps. */
+    otherInvite: text("other_invite"),
+    otherInviteExpiresAt: integer("other_invite_expires_at", { mode: "timestamp_ms" }),
     /** Seats each side may invite before the host is asked about it. See `invites/village`. */
     brideLimit: integer("bride_limit").default(150).notNull(),
     groomLimit: integer("groom_limit").default(150).notNull(),
     /** Which of the couple the owner is: 1 for the card's first name, 2 for the second. Null until they say. */
     ownerSide: integer("owner_side"),
+    /** The floor plan: JSON `Table[]`, validated by `invites/tables`. Null until the host adds a table. */
+    tables: text("tables"),
     createdAt: integer("created_at", { mode: "timestamp_ms" }).default(now).notNull(),
   },
   (table) => [index("event_clientId_idx").on(table.clientId)],
@@ -106,6 +111,7 @@ export const eventAdmin = sqliteTable(
     userId: text("user_id")
       .notNull()
       .references(() => user.id),
+    /** "other" for someone who helps without being the bride or groom; "admin" for everyone else. */
     role: text("role").notNull().default("admin"),
     /** Which of the couple this partner stands with, as `event.owner_side`. */
     side: integer("side"),

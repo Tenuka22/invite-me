@@ -1,4 +1,4 @@
-import type { Card as CardData } from "@invite-me/api/invites/card";
+import { type Card as CardData, musicOf, openingOf } from "@invite-me/api/invites/card";
 import { parseLinkToken } from "@invite-me/api/invites/token";
 import { Button } from "@invite-me/ui/components";
 import { GuestSkeleton } from "@/components/skeletons";
@@ -6,7 +6,8 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { useCallback, useEffect, useRef, useState } from "react";
 
-import { EnvelopeScene } from "@/components/envelope";
+import { GuestCover } from "@/components/guest-cover";
+import { GuestMusic } from "@/components/guest-music";
 import { privateLinkHead } from "@/lib/seo";
 import { presetFor } from "@/presets";
 import type { GuestPartyView } from "@/presets/types";
@@ -73,13 +74,13 @@ type OpenProps = { input: LinkInput; party: GuestPartyView & { rsvp: string }; c
 
 /** Their envelope first. Someone coming back with an answer given has opened it before, and goes straight in. */
 function Sealed(props: OpenProps) {
-  const [sealed] = useState(props.party.rsvp === "pending");
+  const [sealed] = useState(props.party.rsvp === "pending" && openingOf(props.card) !== "none");
   const [open, setOpen] = useState(!sealed);
   const reveal = useCallback(() => setOpen(true), []);
   return (
     <>
       {open ? <Open {...props} /> : null}
-      {sealed ? <EnvelopeScene card={props.card} name={props.party.displayName} locale={props.party.locale} onReveal={reveal} /> : null}
+      {sealed ? <GuestCover card={props.card} name={props.party.displayName} locale={props.party.locale} onReveal={reveal} /> : null}
     </>
   );
 }
@@ -122,17 +123,18 @@ function Open({ input, party, card }: OpenProps) {
 
   const { GuestPage } = presetFor(card.preset);
   return (
-    <GuestPage
-      card={card}
-      party={party}
-      answer={party.rsvp}
-      pending={rsvp.isPending ? rsvp.variables?.status : undefined}
-      onAnswer={(status, headCount) =>
-        rsvp.mutate(status === "yes" ? { ...input, status, headCount } : { ...input, status })
-      }
-      answerError={rsvp.error?.message ?? null}
-      latestAnswer={latestAnswer}
-    />
+    <>
+      <GuestPage
+        card={card}
+        party={party}
+        answer={party.rsvp}
+        pending={rsvp.isPending ? rsvp.variables?.status : undefined}
+        onAnswer={(status, headCount) => rsvp.mutate(status === "yes" ? { ...input, status, headCount } : { ...input, status })}
+        answerError={rsvp.error?.message ?? null}
+        latestAnswer={latestAnswer}
+      />
+      <GuestMusic piece={musicOf(card)} locale={party.locale} />
+    </>
   );
 }
 

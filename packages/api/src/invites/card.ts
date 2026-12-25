@@ -9,6 +9,31 @@ export type HostMode = (typeof HOST_MODES)[number];
 export const PRESETS = ["traditional-golden-caller", "beira-dusk", "ceylon-block-print", "sanni-tiles", "poppy-press", "palace-doors", "ran-poruwa", "nelum", "mayura-raathri", "field", "kite", "bloom", "handa"] as const;
 export type PresetId = (typeof PRESETS)[number];
 
+/** How the guest's cover opens. Missing means the design's own default, see `openingOf`. */
+export const OPENINGS = ["doors", "book", "lift", "envelope", "none"] as const;
+export type Opening = (typeof OPENINGS)[number];
+
+/** Calm background music a guest may switch on from the page; missing means off. */
+export const MUSIC = ["off", "pads", "bells", "flute", "drums"] as const;
+export type Music = (typeof MUSIC)[number];
+
+/** Never the envelope: that hides the design. */
+const DEFAULT_OPENING: Record<PresetId, Opening> = {
+  "traditional-golden-caller": "doors",
+  "beira-dusk": "lift",
+  "ceylon-block-print": "book",
+  "sanni-tiles": "doors",
+  "poppy-press": "book",
+  "palace-doors": "doors",
+  "ran-poruwa": "doors",
+  nelum: "lift",
+  "mayura-raathri": "doors",
+  field: "lift",
+  kite: "lift",
+  bloom: "lift",
+  handa: "book",
+};
+
 /** Card content for one wedding event. Text is stored as typed; layout handles case. */
 export const cardSchema = z.object({
   hostMode: z.enum(HOST_MODES).default("families"),
@@ -30,6 +55,10 @@ export const cardSchema = z.object({
   rules: line(400),
   /** Preset-defined appearance choices (option key to choice value). The preset validates them; the API only stores them. */
   look: z.record(z.string().max(32), z.string().max(32)).default({}),
+  /** How the guest's cover opens; missing means the design's own default (`openingOf`). */
+  opening: z.enum(OPENINGS).optional(),
+  /** Background music the guest may switch on; missing means off. */
+  music: z.enum(MUSIC).optional(),
   /** Which preset renders the guest page. */
   preset: z.enum(PRESETS).default("traditional-golden-caller"),
   /** Whether guests may switch to another design for themselves; it never changes what the host chose. */
@@ -41,9 +70,31 @@ export const cardSchema = z.object({
     .object({ lat: z.number().min(-90).max(90), lng: z.number().min(-180).max(180) })
     .nullable()
     .default(null),
+  /** Optional venue details. Each is a line on the guest sheet; blank hides it. Defaults keep cards saved before these existed valid. */
+  hall: line(80).default(""),
+  address: line(160).default(""),
+  parking: line(160).default(""),
+  directions: line(300).default(""),
+  dressCode: line(80).default(""),
+  venuePhone: line(24).default(""),
+  venue2Name: line(80).default(""),
+  venue2City: line(60).default(""),
+  venue2Time: line(40).default(""),
+  venue2MapsUrl: z.string().max(500).default(""),
 });
 
 export type Card = z.infer<typeof cardSchema>;
+
+/** The opening a guest sees: the host's choice, or the design's own when the card has none. */
+export function openingOf(card: Pick<Card, "preset" | "opening">): Opening {
+  return card.opening ?? DEFAULT_OPENING[card.preset];
+}
+
+/** The music a guest may switch on. Saved Beira Dusk cards with its old "offer music" look keep the same music. */
+export function musicOf(card: Pick<Card, "preset" | "look" | "music">): Music {
+  if (card.music) return card.music;
+  return card.preset === "beira-dusk" && card.look.music === "offer" ? "pads" : "off";
+}
 
 /** Template copy from `docs/invite-v1-01.png`, used until the host edits. */
 export const DEFAULT_CARD: Card = {
@@ -68,7 +119,43 @@ export const DEFAULT_CARD: Card = {
   allowGuestDesign: true,
   mapsUrl: "",
   venueGeo: null,
+  hall: "",
+  address: "",
+  parking: "",
+  directions: "",
+  dressCode: "",
+  venuePhone: "",
+  venue2Name: "",
+  venue2City: "",
+  venue2Time: "",
+  venue2MapsUrl: "",
 };
+
+/** The venue detail fields in the order the guest sheet shows them. */
+export const VENUE_DETAIL_KEYS = ["hall", "address", "parking", "directions", "dressCode", "venuePhone"] as const;
+export type VenueDetailKey = (typeof VENUE_DETAIL_KEYS)[number];
+
+/** A card sent by a server a version behind this page has none of the newer fields, so they are read as blank. */
+const said = (text: string | undefined) => tidyText(text ?? "");
+
+/** The venue details the host filled in, tidied, blank ones left out. */
+export function venueDetails(card: Card): { key: VenueDetailKey; value: string }[] {
+  return VENUE_DETAIL_KEYS.map((key) => ({ key, value: said(card[key]) })).filter((detail) => detail.value !== "");
+}
+
+/** The fields that make up the optional second venue. */
+export const SECOND_VENUE_KEYS = ["venue2Name", "venue2City", "venue2Time", "venue2MapsUrl"] as const;
+
+/** The second venue the host added, tidied; null while every part is blank. */
+export function secondVenue(card: Card): { name: string; city: string; time: string; mapsUrl: string } | null {
+  const venue = {
+    name: said(card.venue2Name),
+    city: said(card.venue2City),
+    time: said(card.venue2Time),
+    mapsUrl: said(card.venue2MapsUrl),
+  };
+  return venue.name || venue.city || venue.time || venue.mapsUrl ? venue : null;
+}
 
 /** Month, day, weekday and year for the date line, in English and UTC so no timezone shifts it. */
 export function cardDateParts(iso: string): { month: string; day: string; weekday: string; year: string } {

@@ -14,7 +14,8 @@ const VISITOR: Visitor = { signedIn: false, name: null };
 
 const firstName = (name: string | undefined) => name?.trim().split(/\s+/)[0] || null;
 
-const hasHostCookie = () => document.cookie.includes(`${HOST_COOKIE}=1`);
+// In development everyone is signed in until they sign out.
+const hasHostCookie = () => document.cookie.includes(`${HOST_COOKIE}=1`) || (import.meta.env.DEV && !document.cookie.includes(`${HOST_COOKIE}=out`));
 
 /**
  * Who is probably looking at a page that is open to everyone. For a route's `beforeLoad`. No request: the

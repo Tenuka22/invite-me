@@ -30,17 +30,18 @@ describe("a bride or groom", () => {
 });
 
 describe("the places on a wedding", () => {
-  test("are two for the bride's side and two for the groom's", async () => {
+  test("are the bride, the groom and those who help them", async () => {
     const [owner, second, groom, other, extra] = ["Binuri", "Nethmi", "Sameera", "Kasun", "Extra"].map((name) => addUser(name)) as [string, string, string, string, string];
     await setAccountType(db, owner, "bride");
     const { id } = await make(owner);
-    const join = async (user: string, side: 1 | 2) => acceptPartnerLink(db, user, id, secretOf((await createPartnerLink(db, owner, id, side)).path));
-    await join(second, 1);
+    const join = async (user: string, side: 1 | 2 | "other") => acceptPartnerLink(db, user, id, secretOf((await createPartnerLink(db, owner, id, side)).path));
+    await join(second, "other");
     await join(groom, 2);
-    await join(other, 2);
-    expect((await listPeople(db, owner, id)).map((p) => p.side).sort()).toEqual([1, 1, 2, 2]);
-    await expect(createPartnerLink(db, owner, id, 1)).rejects.toThrow("bride places are taken");
-    await expect(createPartnerLink(db, owner, id, 2)).rejects.toThrow("groom places are taken");
+    await join(other, "other");
+    expect((await listPeople(db, owner, id)).map((p) => [p.name, p.place]).sort()).toEqual([["Binuri", 1], ["Kasun", "other"], ["Nethmi", "other"], ["Sameera", 2]]);
+    expect(await accountType(db, second)).toBe("planner");
+    await expect(createPartnerLink(db, owner, id, 1)).rejects.toThrow("bride's place is taken");
+    await expect(createPartnerLink(db, owner, id, 2)).rejects.toThrow("groom's place is taken");
     expect(await readPartnerLink(db, null, id, "guess")).toEqual({ state: "closed" });
     expect(await accountType(db, extra)).toBeNull();
   });
@@ -61,7 +62,7 @@ describe("a planner", () => {
     const { id } = await make(planner);
     const forBride = secretOf((await createPartnerLink(db, planner, id, 1)).path);
     const forGroom = secretOf((await createPartnerLink(db, planner, id, 2)).path);
-    expect(await readPartnerLink(db, groom, id, forGroom)).toMatchObject({ state: "open", side: 2 });
+    expect(await readPartnerLink(db, groom, id, forGroom)).toMatchObject({ state: "open", place: 2 });
     await acceptPartnerLink(db, groom, id, forGroom);
     await acceptPartnerLink(db, bride, id, forBride);
     // Both may join within one millisecond, so their order between themselves is not fixed.
