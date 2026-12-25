@@ -17,7 +17,6 @@ import {
   sg,
   spline,
   svg,
-  SWAY_GAP,
 } from "../sethun/kit";
 import { type Design, GENERAL_SANS, OPEN, SethunGuestPage, type Words } from "../sethun/card";
 import grain from "./layers/grain.webp";
@@ -515,7 +514,6 @@ export const KITE: Design = {
     const count = spline(path(0, 0)).length;
     const moving = (4 * count) / (path(0, 0).length - 1) / count;
     let settled = false;
-    let drawnSway = -1;
     let drawnBow = -1;
 
     return (T, still) => {
@@ -548,14 +546,9 @@ export const KITE: Design = {
       // The string is drawn up to the point the kite has reached along it.
       const P = path(dx, dy);
       const i = indexAt(p);
-      // While it flies everything is drawn each frame; once in, only the swaying parts, 30 times a second.
-      const sway = p < 1 || still || T < drawnSway || T - drawnSway >= SWAY_GAP;
-      if (sway) {
-        drawnSway = T;
-        const g = paint(R1, DS);
-        if (p >= 1) ribbon(g, P, col, 0, moving + 1 / count);
-        else if (p > 0) ribbon(g, P, col, i / S0.length, 1);
-      }
+      const g = paint(R1, DS);
+      if (p >= 1) ribbon(g, P, col, 0, moving + 1 / count);
+      else if (p > 0) ribbon(g, P, col, i / S0.length, 1);
       if (settled !== p >= 1) {
         settled = p >= 1;
         const s = paint(R1S, DS);
@@ -580,8 +573,8 @@ export const KITE: Design = {
 
       // The lower ribbon grows down from the hand, its points shivering a little.
       const d = still ? 1 : io(sg(t, 3.6, 4.4));
-      const h = sway ? paint(R2, DS) : null;
-      if (h && d > 0) {
+      const h = paint(R2, DS);
+      if (d > 0) {
         ribbon(
           h,
           D.map(

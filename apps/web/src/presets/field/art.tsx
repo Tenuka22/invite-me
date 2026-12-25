@@ -17,7 +17,6 @@ import {
   sg,
   silk,
   svg,
-  SWAY_GAP,
 } from "../sethun/kit";
 import type { GuestPageProps } from "../types";
 import couple from "./layers/couple.webp";
@@ -663,11 +662,12 @@ async function build({ root, el, layout, words }: Parameters<Design["build"]>[0]
   cp!.width = CW;
   cp!.height = CH;
   cp!.style.cssText = `left:${cx * k}px;top:${cy * k + oy}px;width:${cwS}px;height:${chS}px;transform-origin:45% 100%`;
-  const drawCouple = (t: number, a: number) => {
-    cg.clearRect(0, 0, CW, CH);
-    const vx = Math.round(CW * 0.235);
-    const ik = cim.width / CW;
-    cg.drawImage(cim, vx * ik, 0, cim.width - vx * ik, cim.height, vx, 0, CW - vx, CH);
+  // Only the veil, left of `vx`, moves: the rest of the couple is drawn once.
+  const vx = Math.round(CW * 0.235);
+  const ik = cim.width / CW;
+  cg.drawImage(cim, vx * ik, 0, cim.width - vx * ik, cim.height, vx, 0, CW - vx, CH);
+  const drawVeil = (t: number, a: number) => {
+    cg.clearRect(0, 0, vx, CH);
     for (let x = 0; x < vx; x++) {
       const e = 1 - x / vx;
       const dy =
@@ -788,7 +788,6 @@ async function build({ root, el, layout, words }: Parameters<Design["build"]>[0]
   // What each canvas last showed, so one that has not changed is left alone instead of drawn again every frame.
   let drawnBow = -1;
   let drawnAmp = -1;
-  let drawnTail = -1;
   let leaves = false;
 
   return (t: number, still: boolean) => {
@@ -809,7 +808,7 @@ async function build({ root, el, layout, words }: Parameters<Design["build"]>[0]
     const e = 1 - oc(r);
     cp!.style.opacity = String(cl(r * 5));
     cp!.style.transform = `translate(${-e * cwS * 0.32}px,${e * chS * 0.42 - Math.abs(Math.sin(r * Math.PI * 5)) * chS * 0.018 * (1 - r)}px) scale(${1 + e * 0.55}) rotate(${Math.sin(r * Math.PI * 5) * 0.7 * (1 - r)}deg)`;
-    drawCouple(still ? 0 : t, still ? 0 : 1);
+    drawVeil(still ? 0 : t, still ? 0 : 1);
     wipe(A1!, B1[0] * k, o1 * k, io(sg(t, 2.1, 3.3)));
     wipe(A2!, B2[0] * k, o2 * k, io(sg(t, 2.6, 3.9)));
     const pt = io(sg(t, 3.3, 4.3));
@@ -821,11 +820,8 @@ async function build({ root, el, layout, words }: Parameters<Design["build"]>[0]
       camera(a);
       if (pa > 0) ribbon(a, P, COL, 1 - io(pa), 1);
     }
-    // Once the ribbon has landed it only sways; while it flies it is drawn on every frame.
-    if (pt < 1 || still || t < drawnTail || t - drawnTail >= SWAY_GAP) {
-      drawnTail = t;
-      drawTail(t, pt, wd);
-    }
+    // The ribbon sways for as long as the card is open: drawn on every frame, or it stutters.
+    drawTail(t, pt, wd);
     fg!.style.transform = still
       ? ""
       : `skewX(${0.45 * Math.sin(t * 1.5) + 0.2 * Math.sin(t * 2.7)}deg)`;

@@ -203,9 +203,6 @@ export const oc = (x: number) => 1 - (1 - x) ** 3;
 export const back = (x: number) => (x >= 1 ? 1 : 1 + 2.4 * (x - 1) ** 3 + 1.4 * (x - 1) ** 2);
 export const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 
-/** How often a part that only sways is redrawn: 30 times a second, a fraction of a pixel of movement between draws. */
-export const SWAY_GAP = 1 / 31;
-
 /** A cleared canvas, scaled so one unit is one card pixel. */
 export function paint(canvas: HTMLCanvasElement, ds: number) {
   const g = canvas.getContext("2d")!;
