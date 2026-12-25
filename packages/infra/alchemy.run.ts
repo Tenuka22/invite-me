@@ -64,7 +64,7 @@ export default Alchemy.Stack(
       },
       env: {
         VITE_SERVER_URL: serverWorker.url.as<string>(),
-        VITE_POSTHOG_KEY: Config.String("VITE_POSTHOG_KEY").pipe(Config.withDefault("phc_HheQhE8SqzxchkknD9Q2IKhDyR7KFqN2iMwUnnwuRJv")),
+        VITE_POSTHOG_KEY: Config.String("VITE_POSTHOG_KEY").pipe(Config.withDefault("phc_5As6zcG7X52CEidIyAFlchO5gOVP8vQ8fzqSGtt9crL")),
         VITE_POSTHOG_HOST: Config.String("VITE_POSTHOG_HOST").pipe(Config.withDefault("https://eu.i.posthog.com")),
         // Server renders call the API through this binding: no second billed request.
         API: serverWorker,

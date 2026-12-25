@@ -3,18 +3,35 @@ import { ORPCError, createORPCClient } from "@orpc/client";
 import { RPCLink } from "@orpc/client/fetch";
 import { BatchLinkPlugin } from "@orpc/client/plugins";
 import { createTanstackQueryUtils } from "@orpc/tanstack-query";
-import { QueryCache, QueryClient, hashKey } from "@tanstack/react-query";
+import { MutationCache, QueryCache, QueryClient, hashKey } from "@tanstack/react-query";
 import { createIsomorphicFn } from "@tanstack/react-start";
 import { getRequest } from "@tanstack/react-start/server";
 import { toast } from "@invite-me/ui/components/toast";
 
 import { ENV } from "../env.public";
+import { track, trackError } from "../lib/analytics";
+
+/** "parties.create" from an oRPC mutation's key; what was sent is never read, as it holds guests' details. */
+function actionName(mutationKey: readonly unknown[] | undefined) {
+  const path = mutationKey?.[0];
+  return Array.isArray(path) ? path.join(".") : "unknown";
+}
 
 export function createQueryClient() {
   const queryClient: QueryClient = new QueryClient({
+    // Every host action is one event, recorded here so a new one is counted without remembering to.
+    mutationCache: new MutationCache({
+      onSuccess: (_data, _input, _context, mutation) => {
+        track(actionName(mutation.options.mutationKey));
+      },
+      onError: (error, _input, _context, mutation) => {
+        trackError(error, { action: actionName(mutation.options.mutationKey) });
+      },
+    }),
     queryCache: new QueryCache({
       onError: (error, query) => {
         if (typeof window === "undefined") return;
+        trackError(error);
         toast.error(`Error: ${error.message}`, {
           action: {
             label: "Try again",

@@ -4,6 +4,12 @@ import posthog from "posthog-js";
 import { ENV } from "@/env.public";
 
 /**
+ * Guest pages load no analytics (the privacy policy says so), and neither do the design previews: they are framed
+ * inside other pages and would count twice.
+ */
+const UNTRACKED_PATH = /^\/(i|preview)\//;
+
+/**
  * Pages whose address carries a bearer secret (a guest's private link, a host-invite link). They are
  * never recorded, and the secret is cut out of every address that is sent.
  */
@@ -31,7 +37,8 @@ const ADDRESS_KEYS = [
 ];
 
 function beforeSend(event: CaptureResult | null): CaptureResult | null {
-  if (!event) return null;
+  // A host who opens a guest link in an already running app sends nothing from it either.
+  if (!event || UNTRACKED_PATH.test(window.location.pathname)) return null;
   for (const bag of [event.properties, event.properties?.$set, event.properties?.$set_once]) {
     if (!bag) continue;
     for (const key of ADDRESS_KEYS) if (key in bag) bag[key] = scrub(bag[key]);
@@ -46,6 +53,7 @@ let started = false;
 /** Starts PostHog in the browser, once. A build without a project key records nothing. */
 export function startAnalytics() {
   if (started || typeof window === "undefined" || !ENV.VITE_POSTHOG_KEY) return;
+  if (UNTRACKED_PATH.test(window.location.pathname)) return;
   started = true;
   posthog.init(ENV.VITE_POSTHOG_KEY, {
     api_host: ENV.VITE_POSTHOG_HOST,
@@ -77,10 +85,15 @@ export function startAnalytics() {
   });
 }
 
+/** An error the app caught and showed, which never reaches the browser's own error handlers. */
+export function trackError(error: unknown, properties?: Record<string, unknown>) {
+  if (started) posthog.captureException(error, properties);
+}
+
 /** Recording runs everywhere except pages whose address is a secret. */
 export function syncRecording(pathname: string) {
   if (!started) return;
-  if (SECRET_PATH.test(pathname)) {
+  if (SECRET_PATH.test(pathname) || UNTRACKED_PATH.test(pathname)) {
     if (posthog.sessionRecordingStarted()) posthog.stopSessionRecording();
   } else if (!posthog.sessionRecordingStarted()) {
     posthog.startSessionRecording();

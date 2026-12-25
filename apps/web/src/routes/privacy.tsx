@@ -26,7 +26,7 @@ function PrivacyPage() {
         <LegalArticle
           title="Privacy policy"
           intro="Invite Me is a free tool for sending wedding invitations and counting replies. This page explains, in plain language, what is stored and who can see it."
-          updated="24 December 2026"
+          updated="25 December 2026"
           sections={[
             {
               heading: "Who runs this",
@@ -58,6 +58,7 @@ function PrivacyPage() {
                 "Cloudflare Workers and D1 host the app and store the data.",
                 "Google or GitHub handle sign-in if you choose them; Resend sends one-time sign-in codes if email sign-in is enabled.",
                 "OpenStreetMap tiles are used only when a venue map is shown on a card.",
+                "PostHog (hosted in the EU) measures how visitors and signed-in hosts use the site: pages, clicks, errors, speed, and session recordings with typed text hidden. For a signed-in host it is linked to their name and email.",
                 "Guest pages load no analytics, advertising, or social tracking scripts.",
               ],
             },
@@ -67,6 +68,7 @@ function PrivacyPage() {
                 "A Better Auth session cookie keeps hosts signed in for 30 days (HttpOnly, Secure, SameSite=None).",
                 "A small invite-me-host cookie on this site tells the server whether to show the signed-in home page.",
                 "Your light or dark theme choice is stored in your browser's localStorage.",
+                "PostHog keeps an anonymous identifier in a cookie and localStorage, on every page except guest invitations.",
               ],
             },
             {
