@@ -259,7 +259,12 @@ function Art({ design, words, buttons, mode, openedAt, thumb = false }: ArtProps
     return () => cancelAnimationFrame(raf);
   }, [built, mode, openedAt]);
 
-  const z = box ? (thumb ? Math.max : Math.min)(box.w / layout.VW, box.h / layout.VH) : 0;
+  // Fit the stage inside its box. A thumbnail, or a box within a few pixels of the card's own shape (a real phone),
+  // is covered instead, a pixel past each edge: a fit that misses by a fraction of a pixel leaves a hairline of the
+  // colour behind along the sides.
+  const fit = box ? Math.min(box.w / layout.VW, box.h / layout.VH) : 0;
+  const near = box !== null && box.w - layout.VW * fit < 6 && box.h - layout.VH * fit < 6;
+  const z = box ? (thumb || near ? Math.max((box.w + 2) / layout.VW, (box.h + 2) / layout.VH) : fit) : 0;
   return (
     <div ref={host} className="sx-box">
       {design.stylesheets?.map((href) => (
