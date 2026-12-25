@@ -6,6 +6,7 @@ import { z } from "zod";
 
 import { PRESETS } from "@/presets";
 import { NO_GUEST, SAMPLE_PARTY, sampleCard } from "@/presets/sample";
+import { THUMBS, swatchOption } from "@/presets/thumbs";
 
 /**
  * A design shown at the size of the window it is in. `?lite=1` is the light version for small
@@ -14,7 +15,7 @@ import { NO_GUEST, SAMPLE_PARTY, sampleCard } from "@/presets/sample";
 export const Route = createFileRoute("/preview/$preset")({
   // Drawn in the browser only: every preview frame is a request, and rendering art on the server costs CPU.
   ssr: false,
-  validateSearch: z.object({ lite: z.coerce.boolean().optional(), print: z.coerce.boolean().optional(), look: z.record(z.string(), z.string()).optional() }),
+  validateSearch: z.object({ lite: z.coerce.boolean().optional(), print: z.coerce.boolean().optional(), poster: z.coerce.boolean().optional(), variant: z.string().optional(), look: z.record(z.string(), z.string()).optional() }),
   head: () => ({ meta: [{ title: "Preview" }, { name: "robots", content: "noindex, nofollow" }] }),
   beforeLoad: ({ params }) => {
     if (!(PRESET_IDS as readonly string[]).includes(params.preset)) throw notFound();
@@ -38,7 +39,7 @@ async function draw({ id, scale }: { id: number; scale: number }) {
 
 function Preview() {
   const id = Route.useParams().preset as PresetId;
-  const { lite: liteParam, print, look } = Route.useSearch();
+  const { lite: liteParam, print, look, poster, variant } = Route.useSearch();
   const lite = liteParam || print;
   const [answer, setAnswer] = useState("pending");
   const [draft, setDraft] = useState<Card | null>(null);
@@ -65,6 +66,17 @@ function Preview() {
     hello();
     return () => window.removeEventListener("message", onMessage);
   }, []);
+
+  // The poster alone, filling the window, for `scripts/seo-assets.ts` to photograph.
+  if (poster) {
+    const Art = THUMBS[id];
+    const option = swatchOption(id);
+    return (
+      <div className="@container relative h-svh w-full overflow-hidden">
+        <Art card={sampleCard(id, option && variant ? { [option.key]: variant } : {})} size="lg" />
+      </div>
+    );
+  }
 
   const card = draft ?? sampleCard(id, look);
   const { GuestPage } = PRESETS[card.preset] ?? PRESETS[id];

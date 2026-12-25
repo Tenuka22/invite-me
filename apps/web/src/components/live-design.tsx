@@ -70,7 +70,7 @@ export function LiveDesign({ card, name, screen, run = 0, className }: { card: C
         ref={frame}
         title={`${name} on a ${screen}, with sample names`}
         src={src}
-        className={cn("absolute left-0 top-0 origin-top-left border-0 transition-opacity duration-(--duration-slow)", ready === page ? "opacity-100" : "opacity-0")}
+        className={cn("ph-no-capture absolute left-0 top-0 origin-top-left border-0 transition-opacity duration-(--duration-slow)", ready === page ? "opacity-100" : "opacity-0")}
         style={{ width: w, height: h, transform: `scale(${scale})` }}
       />
     </div>

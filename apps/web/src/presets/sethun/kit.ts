@@ -2,6 +2,7 @@
  * The drawing kit Sethun's four cards (Field, Kite, Bloom, Handa) share: measuring the real ink of a word, the
  * silk ribbons and the easing curves. A straight port of the cards' `lib.js`; numbers are kept as designed.
  */
+import { quads } from "./quads";
 
 /** A point on a ribbon's centre line: x, y and half its width. */
 export type Pt = readonly [number, number, number];
@@ -61,7 +62,7 @@ export function ribbon(
   const i0 = Math.floor(n * from);
   const i1 = Math.floor(n * to);
   const N = 13;
-  g.lineCap = "butt";
+  const out = quads(g);
   const normal = (i: number) => {
     const a = s[Math.max(0, i - 1)]!;
     const b = s[Math.min(n - 1, i + 1)]!;
@@ -88,9 +89,6 @@ export function ribbon(
             (u < -0.6 ? 0.12 : 0),
         ),
       );
-      const c = [0, 1, 2].map((q) => Math.round(col[0][q]! * (1 - sh) + col[1][q]! * sh));
-      g.fillStyle = `rgb(${c})`;
-      g.beginPath();
       const e = (p: Pt, nrm: readonly [number, number], w: number, t: number) =>
         [p[0] + nrm[0] * w * t, p[1] + nrm[1] * w * t] as const;
       const p1 = e(s[i]!, A, wa, u);
@@ -99,13 +97,22 @@ export function ribbon(
       const dy = (s[i + 1]![1] - s[i]![1]) * 0.35;
       const p3 = e(s[i + 1]!, B, wb, Math.min(1, v));
       const p4 = e(s[i + 1]!, B, wb, u);
-      g.moveTo(...p1);
-      g.lineTo(...p2);
-      g.lineTo(p3[0] + dx, p3[1] + dy);
-      g.lineTo(p4[0] + dx, p4[1] + dy);
-      g.fill();
+      out.add(
+        p1[0],
+        p1[1],
+        p2[0],
+        p2[1],
+        p3[0] + dx,
+        p3[1] + dy,
+        p4[0] + dx,
+        p4[1] + dy,
+        Math.round(col[0][0] * (1 - sh) + col[1][0] * sh),
+        Math.round(col[0][1] * (1 - sh) + col[1][1] * sh),
+        Math.round(col[0][2] * (1 - sh) + col[1][2] * sh),
+      );
     }
   }
+  out.end();
 }
 
 /**
@@ -125,7 +132,7 @@ export function silk(
   const s = spline(points, step);
   const n = s.length;
   const N = 26;
-  const mix = (a: Rgb, b: Rgb, t: number) => a.map((v, i) => v + (b[i]! - v) * t);
+  const out = quads(g);
   const turnAt = (i: number) => {
     const f = (i / (n - 1)) * (turns.length - 1);
     const k = Math.min(turns.length - 2, Math.floor(f));
@@ -149,7 +156,6 @@ export function silk(
       sn: Math.sin(ph),
     };
   });
-  type Row = (typeof R)[number];
   for (let i = Math.floor((n - 1) * from); i < Math.floor((n - 1) * to); i++) {
     const A = R[i]!;
     const B = R[i + 1]!;
@@ -165,21 +171,27 @@ export function silk(
       if (Math.abs(u) > 0.9) L += 0.1;
       L = Math.max(0, Math.min(1, L));
       const pal = A.c > 0 ? front : back;
-      const c = (L < 0.5 ? mix(pal[0]!, pal[1]!, L * 2) : mix(pal[1]!, pal[2]!, L * 2 - 1)).map(
-        Math.round,
+      const a = L < 0.5 ? pal[0]! : pal[1]!;
+      const b = L < 0.5 ? pal[1]! : pal[2]!;
+      const t = L < 0.5 ? L * 2 : L * 2 - 1;
+      const ox = (B.x - A.x) * 0.5;
+      const oy = (B.y - A.y) * 0.5;
+      out.add(
+        A.x + A.nx * A.w * u,
+        A.y + A.ny * A.w * u,
+        A.x + A.nx * A.w * v,
+        A.y + A.ny * A.w * v,
+        B.x + B.nx * B.w * v + ox,
+        B.y + B.ny * B.w * v + oy,
+        B.x + B.nx * B.w * u + ox,
+        B.y + B.ny * B.w * u + oy,
+        Math.round(a[0] + (b[0] - a[0]) * t),
+        Math.round(a[1] + (b[1] - a[1]) * t),
+        Math.round(a[2] + (b[2] - a[2]) * t),
       );
-      g.fillStyle = `rgb(${c})`;
-      const q = (r: Row, t: number, o: readonly [number, number]) =>
-        [r.x + r.nx * r.w * t + o[0], r.y + r.ny * r.w * t + o[1]] as const;
-      const o = [(B.x - A.x) * 0.5, (B.y - A.y) * 0.5] as const;
-      g.beginPath();
-      g.moveTo(...q(A, u, [0, 0]));
-      g.lineTo(...q(A, v, [0, 0]));
-      g.lineTo(...q(B, v, o));
-      g.lineTo(...q(B, u, o));
-      g.fill();
     }
   }
+  out.end();
 }
 
 /* ---- Easing ---- */

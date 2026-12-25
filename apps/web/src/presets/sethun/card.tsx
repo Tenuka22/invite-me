@@ -299,7 +299,7 @@ function Art({ design, words, buttons, mode, openedAt, thumb = false }: ArtProps
   // hairline shows along a side.
   const z = box ? Math.max(box.w / layout.VW, box.h / layout.VH) : 0;
   return (
-    <div ref={host} className="sx-box">
+    <div ref={host} className="sx-box ph-no-capture">
       {design.stylesheets?.map((href) => (
         <link key={href} rel="stylesheet" href={href} precedence="default" />
       ))}

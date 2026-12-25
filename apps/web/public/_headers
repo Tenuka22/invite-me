@@ -20,6 +20,8 @@
 # Share images are versioned by ?v= in the metadata, so a bump busts caches.
 /og/*
   Cache-Control: public, max-age=86400
+/thumbs/*
+  Cache-Control: public, max-age=86400
 /manifest.webmanifest
   Cache-Control: public, max-age=86400
 /icon-*.png

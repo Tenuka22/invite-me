@@ -134,7 +134,7 @@ export function InvitationCard({
           tabIndex={-1}
           onLoad={() => frame.current?.contentWindow?.postMessage({ type: "invite-preview", card, party }, window.location.origin)}
           src={`/preview/${card.preset}?${mode === "print" ? "print=1" : "lite=1"}`}
-          className={cn("pointer-events-none absolute left-0 top-0 origin-top-left border-0 transition-opacity duration-(--duration-base)", ready ? "opacity-100" : "opacity-0")}
+          className={cn("ph-no-capture pointer-events-none absolute left-0 top-0 origin-top-left border-0 transition-opacity duration-(--duration-base)", ready ? "opacity-100" : "opacity-0")}
           style={{ width: REFERENCE_WIDTH, height, transform: `scale(${scale})` }}
         />
       ) : null}

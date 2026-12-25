@@ -11,6 +11,8 @@ import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 
 import { PRESETS as DESIGNS } from "../packages/api/src/invites/card";
+import { NO_GUEST, sampleCard } from "../apps/web/src/presets/sample";
+import { SWATCHES } from "../apps/web/src/presets/swatches";
 import { HOME_DESCRIPTION, QUESTIONS, SITE_URL } from "../apps/web/src/lib/seo";
 
 const WEB = resolve(import.meta.dir, "../apps/web");
@@ -96,11 +98,14 @@ async function capture(path: string, html: string, width: number, height: number
   pages.set(path, html);
   const file = join(profile, "shot.png");
   rmSync(file, { force: true });
-  const run = Bun.spawn(
-    [chrome!, "--headless=new", "--no-sandbox", "--hide-scrollbars", "--force-device-scale-factor=1", `--user-data-dir=${profile}`, `--window-size=${width},${height}`, "--virtual-time-budget=12000", `--screenshot=${file}`, origin + path],
-    { stdout: "ignore", stderr: "ignore", timeout: 90_000 },
-  );
-  await run.exited;
+  // A busy machine now and then gets no picture out of the browser; it is asked again.
+  for (let tries = 0; tries < 3 && !existsSync(file); tries++) {
+    const run = Bun.spawn(
+      [chrome!, "--headless=new", "--no-sandbox", "--hide-scrollbars", "--force-device-scale-factor=1", `--user-data-dir=${profile}`, `--window-size=${width},${height}`, "--virtual-time-budget=12000", `--screenshot=${file}`, origin + path],
+      { stdout: "ignore", stderr: "ignore", timeout: 90_000 },
+    );
+    await run.exited;
+  }
   if (!existsSync(file)) throw new Error(`The browser drew nothing for ${path}`);
   return new Bun.Image(await Bun.file(file).bytes()).resize(width, height);
 }
@@ -111,11 +116,57 @@ for (const [name, html] of Object.entries(shares)) {
   await Bun.write(join(PUBLIC, "og", `${name}.jpg`), await image.jpeg({ quality: 82 }).bytes());
   console.log(`og/${name}.jpg`);
 }
-// Hash the drawn images so any change to them gives the metadata a new ?v= and busts social-preview caches.
+/** A picture of a card, `out` pixels wide. A heavy design can still be blank when the shutter fires: it packs to almost nothing, so it is taken again. */
+async function poster(name: string, html: string, width: number, height: number, out: number) {
+  for (let tries = 0; tries < 4; tries++) {
+    const image = await capture(`/_thumb/${name}`, html, width, height);
+    const bytes = await image.resize(out, Math.round((height * out) / width)).webp({ quality: 80 }).bytes();
+    if (bytes.length > 5_000) return bytes;
+  }
+  throw new Error(`The browser drew a blank picture of ${name}`);
+}
+
+// The pictures the public pages show for each design's sample card, one for each of its colours.
+mkdirSync(join(PUBLIC, "thumbs"), { recursive: true });
+const posters: string[] = [];
+const drawn = new Set<number | bigint>();
+for (const { id } of designs) {
+  const variants = Object.keys(SWATCHES[id]);
+  for (const variant of variants.length ? variants : [""]) {
+    const name = variant ? `${id}-${variant}` : id;
+    const html = `<body style="margin:0"><iframe src="/preview/${id}?poster=1&variant=${variant}" style="display:block;border:0;width:720px;height:1280px"></iframe>`;
+    const bytes = await poster(name, html, 720, 1280, 540);
+    // Swatches that change something off the poster (a jewel, say) draw the same picture; one copy is enough.
+    const hash = Bun.hash(bytes);
+    if (drawn.has(hash)) continue;
+    drawn.add(hash);
+    await Bun.write(join(PUBLIC, "thumbs", `${name}.webp`), bytes);
+    posters.push(name);
+    console.log(`thumbs/${name}.webp`);
+  }
+}
+// The home page's sample cards, as pictures: the guest's view and the three printed papers.
+const homeCards = [
+  { name: "home-guest", path: "/preview/sanni-tiles?lite=1", height: 693, party: null },
+  { name: "home-print-a4", path: "/preview/traditional-golden-caller?print=1", height: 552, party: NO_GUEST },
+  { name: "home-print-a5", path: "/preview/traditional-golden-caller?print=1", height: 552, party: null },
+  { name: "home-print-a6", path: "/preview/traditional-golden-caller?print=1", height: 552, party: { ...NO_GUEST, displayName: "Aunty Kumari", ageGroup: "elder", seats: 1 } },
+];
+for (const { name, path, height, party } of homeCards) {
+  // The preview page asks for its content; with none sent it shows the sample family.
+  const send = party
+    ? `<script>addEventListener("message",(e)=>{if(e.data?.type==="invite-preview-ready")e.source.postMessage({type:"invite-preview",card:${JSON.stringify(sampleCard("traditional-golden-caller"))},party:${JSON.stringify(party)}},location.origin)})</script>`
+    : "";
+  const html = `<body style="margin:0">${send}<iframe src="${path}" style="display:block;border:0;width:390px;height:${height}px;transform:scale(2);transform-origin:0 0"></iframe>`;
+  await Bun.write(join(PUBLIC, "thumbs", `${name}.webp`), await poster(name, html, 780, height * 2, 780));
+  posters.push(name);
+  console.log(`thumbs/${name}.webp`);
+}
+// Hash the drawn images so any change to them gives the addresses a new ?v= and busts their caches.
 const hasher = new Bun.CryptoHasher("sha256");
-for (const name of Object.keys(shares).sort()) {
-  hasher.update(name);
-  hasher.update(await Bun.file(join(PUBLIC, "og", `${name}.jpg`)).bytes());
+for (const file of [...Object.keys(shares).map((n) => `og/${n}.jpg`), ...posters.map((n) => `thumbs/${n}.webp`)].sort()) {
+  hasher.update(file);
+  hasher.update(await Bun.file(join(PUBLIC, file)).bytes());
 }
 const version = hasher.digest("hex").slice(0, 8);
 await Bun.write(join(WEB, "src/lib/og-version.ts"), `// Generated by scripts/seo-assets.ts — do not edit.\nexport const OG_VERSION = "${version}";\n`);
