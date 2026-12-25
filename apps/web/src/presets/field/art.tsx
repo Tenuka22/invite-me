@@ -30,6 +30,7 @@ import wideFg from "./layers/wide_fg.webp";
 import wideLeaves from "./layers/wide_leaves.webp";
 import wideTree from "./layers/wide_tree.webp";
 import "./field.css";
+import { veil } from "./veil";
 
 /*
  * FIELD, by Sethun. A couple runs through a field, and the ribbon in the groom's hand flies through the tree and
@@ -656,25 +657,10 @@ async function build({ root, el, layout, words }: Parameters<Design["build"]>[0]
   const [cx, cy, cw, ch] = CP;
   const cwS = cw * k;
   const chS = ch * k;
-  const cg = cp!.getContext("2d")!;
-  const CW = Math.round(cwS * DS);
-  const CH = Math.round(chS * DS);
-  cp!.width = CW;
-  cp!.height = CH;
+  cp!.width = Math.round(cwS * DS);
+  cp!.height = Math.round(chS * DS);
   cp!.style.cssText = `left:${cx * k}px;top:${cy * k + oy}px;width:${cwS}px;height:${chS}px;transform-origin:45% 100%`;
-  // Only the veil, left of `vx`, moves: the rest of the couple is drawn once.
-  const vx = Math.round(CW * 0.235);
-  const ik = cim.width / CW;
-  cg.drawImage(cim, vx * ik, 0, cim.width - vx * ik, cim.height, vx, 0, CW - vx, CH);
-  const drawVeil = (t: number, a: number) => {
-    cg.clearRect(0, 0, vx, CH);
-    for (let x = 0; x < vx; x++) {
-      const e = 1 - x / vx;
-      const dy =
-        a * CH * 0.011 * e ** 1.3 * (Math.sin(t * 3.1 + e * 5) + 0.45 * Math.sin(t * 5.3 + e * 9));
-      cg.drawImage(cim, x * ik, 0, ik, cim.height, x, dy, 1, CH);
-    }
-  };
+  const drawVeil = veil(cp!, cim);
 
   // The closed cover: names, a bow, the date.
   {
