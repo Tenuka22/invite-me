@@ -128,6 +128,8 @@ export function silk(
   from = 0,
   to = 1,
   step = 0.012,
+  /** The share of the length, from its first drawn slice, over which it narrows to a point. 0 cuts it square. */
+  taper = 0,
 ) {
   const s = spline(points, step);
   const n = s.length;
@@ -146,12 +148,13 @@ export function silk(
     const l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
     const ph = turnAt(i) * Math.PI;
     const c = Math.cos(ph);
+    const near = taper ? Math.min(1, Math.max(0, (i / (n - 1) - from) / taper)) : 1;
     return {
       x: p[0],
       y: p[1],
       nx: -(b[1] - a[1]) / l,
       ny: (b[0] - a[0]) / l,
-      w: Math.max(0.55, p[2] * Math.abs(c)),
+      w: Math.max(0.55, p[2] * Math.abs(c)) * Math.sin((near * Math.PI) / 2),
       c,
       sn: Math.sin(ph),
     };

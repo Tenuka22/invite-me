@@ -500,6 +500,17 @@ function wipe(el: Element & ElementCSSInlineStyle, x0: number, w: number, p: num
   el.style.opacity = p <= 0 ? "0" : "1";
 }
 
+/**
+ * Setting a canvas's size wipes it, even to the size it has. The card is built again when a font arrives late, and what
+ * is on screen has to stay there until the next frame is drawn.
+ */
+function resize(canvas: HTMLCanvasElement, width: number, height: number) {
+  const w = Math.round(width);
+  const h = Math.round(height);
+  if (canvas.width !== w) canvas.width = w;
+  if (canvas.height !== h) canvas.height = h;
+}
+
 async function build({ root, el, layout, words }: Parameters<Design["build"]>[0]) {
   const { wide: WIDE, VW, VH, DS } = layout;
   const { DH, k, oy } = sceneOf(layout);
@@ -519,8 +530,7 @@ async function build({ root, el, layout, words }: Parameters<Design["build"]>[0]
   const cim = new Image();
   cim.src = couple;
   for (const c of [R1!, R2!, PT!, BW!]) {
-    c.width = VW * DS;
-    c.height = VH * DS;
+    resize(c, VW * DS, VH * DS);
   }
   // The names and the ribbon are drawn in design units; this maps them onto the photo.
   for (const s of [A1!, A2!]) s.setAttribute("viewBox", `0 ${-oy / k} ${VW / k} ${VH / k}`);
@@ -657,8 +667,7 @@ async function build({ root, el, layout, words }: Parameters<Design["build"]>[0]
   const [cx, cy, cw, ch] = CP;
   const cwS = cw * k;
   const chS = ch * k;
-  cp!.width = Math.round(cwS * DS);
-  cp!.height = Math.round(chS * DS);
+  resize(cp!, cwS * DS, chS * DS);
   cp!.style.cssText = `left:${cx * k}px;top:${cy * k + oy}px;width:${cwS}px;height:${chS}px;transform-origin:45% 100%`;
   const drawVeil = veil(cp!, cim);
 
@@ -834,7 +843,8 @@ async function build({ root, el, layout, words }: Parameters<Design["build"]>[0]
           v + wd * 0.1 * Math.sin(t * 1.9 + i * 0.8) * Math.sin((Math.PI * i) / (TR.length - 1)),
       );
       // Half as many slices as the bow needs: along this long, gentle run they are still under a pixel or two apart.
-      silk(q, TT, G, K, TS, 1 - pt, 1, 0.02);
+      // Its free end is a point: cut square, it showed as a raw edge in flight and in the gaps of the tree.
+      silk(q, TT, G, K, TS, 1 - pt, 1, 0.02, 0.24);
       // The ribbon is in shadow where it comes out of the tree.
       q.globalCompositeOperation = "source-atop";
       const [X, Y] = tail[0]!;
