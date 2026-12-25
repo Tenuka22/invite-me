@@ -904,3 +904,8 @@
 .stage-map .leaflet-control-attribution {
   font-size: 0.75rem;
 }
+
+/* A design that draws its own buttons into the card has the whole stage. */
+.stage.has-own-buttons .stage-art {
+  padding-bottom: 0;
+}

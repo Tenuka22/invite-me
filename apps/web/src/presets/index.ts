@@ -18,8 +18,17 @@ import { NelumGuestPage } from "./nelum/art";
 import { LOOK_OPTIONS as NELUM_LOOK, PRESET_NAME as NELUM_NAME } from "./nelum/config";
 import { MayuraGuestPage } from "./mayura-raathri/art";
 import { LOOK_OPTIONS as MAYURA_LOOK, PRESET_NAME as MAYURA_NAME } from "./mayura-raathri/config";
+import { FieldGuestPage } from "./field/art";
+import { LOOK_OPTIONS as FIELD_LOOK, PRESET_NAME as FIELD_NAME } from "./field/config";
+import { KiteGuestPage } from "./kite/art";
+import { LOOK_OPTIONS as KITE_LOOK, PRESET_NAME as KITE_NAME } from "./kite/config";
+import { BloomGuestPage } from "./bloom/art";
+import { LOOK_OPTIONS as BLOOM_LOOK, PRESET_NAME as BLOOM_NAME } from "./bloom/config";
+import { HandaGuestPage } from "./handa/art";
+import { LOOK_OPTIONS as HANDA_LOOK, PRESET_NAME as HANDA_NAME } from "./handa/config";
+import { namesIn, SINHALA, TAMIL } from "./sethun/card";
 import { withLocale } from "./copy";
-import { AVISHKA, TENUKA } from "./makers";
+import { AVISHKA, SETHUN, TENUKA } from "./makers";
 import "./sinhala.css";
 import type { Preset } from "./types";
 
@@ -86,6 +95,38 @@ export const PRESETS: Record<PresetId, Preset> = {
     blurb: "A peacock opens his tail on a sapphire night, among araliya and fireflies.",
     lookOptions: MAYURA_LOOK,
     GuestPage: withLocale(MayuraGuestPage),
+  },
+  field: {
+    name: FIELD_NAME,
+    maker: SETHUN,
+    blurb: "A couple runs through a field, and the ribbon in his hand flies through a tree to write the \u201c&\u201d.",
+    lookOptions: FIELD_LOOK,
+    supports: namesIn(),
+    GuestPage: withLocale(FieldGuestPage),
+  },
+  kite: {
+    name: KITE_NAME,
+    maker: SETHUN,
+    blurb: "The groom's kite string writes the \u201c&\u201d, and its loose end ties a bow on the reply button.",
+    lookOptions: KITE_LOOK,
+    supports: namesIn(),
+    GuestPage: withLocale(KiteGuestPage),
+  },
+  bloom: {
+    name: BLOOM_NAME,
+    maker: SETHUN,
+    blurb: "Poppies, and a letter both names share, handwritten once in each.",
+    lookOptions: BLOOM_LOOK,
+    supports: namesIn(SINHALA),
+    GuestPage: withLocale(BloomGuestPage),
+  },
+  handa: {
+    name: HANDA_NAME,
+    maker: SETHUN,
+    blurb: "The real moon of your wedding night, as seen from Colombo, rises over a lagoon behind your names.",
+    lookOptions: HANDA_LOOK,
+    supports: namesIn(SINHALA, TAMIL),
+    GuestPage: withLocale(HandaGuestPage),
   },
 };
 

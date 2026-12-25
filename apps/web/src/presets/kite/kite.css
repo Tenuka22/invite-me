@@ -1,0 +1,213 @@
+/* The face of the name letters. Gloock is only in Latin, so Kite takes Latin names (see `supports` in index.ts). */
+@font-face {
+  font-family: "Kite Gloock";
+  src: url(./fonts/gloock-latin-400-normal.woff2) format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: block;
+}
+
+/* Card colours: the blue sky of the card, its cream text. */
+.sx-kite {
+  background: #0b3f78;
+  color: #fff6e2;
+  font-family: "General Sans", sans-serif;
+}
+
+/* The sky, the cloud wash at the top and the dark ground under the kite string. */
+.sx-kite .sky {
+  left: 0;
+  right: 0;
+  top: -1000px;
+  height: 1001px;
+}
+.sx-kite .top-wash {
+  background: linear-gradient(#07315f8c, #07315f00 22%);
+}
+.sx-kite .dk {
+  background: linear-gradient(#0000 60%, #08290fd9 74%, #062410f5 90%);
+  -webkit-mask: linear-gradient(90deg, #0004 38%, #000 62%);
+  mask: linear-gradient(90deg, #0004 38%, #000 62%);
+}
+.sx-kite .dk2 {
+  background: linear-gradient(#0000 80%, #062410f2 93%);
+}
+.sx-kite.is-wide .dk {
+  background: linear-gradient(#0000 64%, #08290fe6 76%, #062410f7 92%);
+  -webkit-mask: linear-gradient(90deg, #0006 30%, #000 56%);
+  mask: linear-gradient(90deg, #0006 30%, #000 56%);
+}
+.sx-kite.is-wide .dk2 {
+  background:
+    linear-gradient(90deg, #06241000 45%, #062410c0 62%) 0 100% / 100% 30% no-repeat,
+    linear-gradient(#0000 84%, #062410d9 97%);
+  -webkit-mask: linear-gradient(#0000 70%, #000 84%);
+  mask: linear-gradient(#0000 70%, #000 84%);
+}
+
+/* Text. The small text is General Sans, the names and dates are Gloock. */
+.sx-kite .m {
+  font:
+    500 12.5px/1.36 "General Sans",
+    sans-serif;
+}
+.sx-kite .m b {
+  font-weight: 600;
+}
+.sx-kite.is-wide .m {
+  font-size: 17px;
+  line-height: 1.4;
+}
+.sx-kite .d {
+  font:
+    400 28px/1.02 "Kite Gloock",
+    sans-serif;
+  letter-spacing: -0.01em;
+}
+.sx-kite.is-wide .d {
+  font-size: 50px;
+}
+.sx-kite .venue {
+  text-underline-offset: 3px;
+}
+.sx-kite.is-wide .venue {
+  text-underline-offset: 4px;
+}
+
+/* The venue is a link, but it keeps the card's ink colour rather than the browser's blue. */
+.sx-kite a {
+  color: inherit;
+}
+
+/* Boxes for the texts that come in. Each has a set width and height, so long data steps down (`data-fit`). */
+.sx-kite .hosts {
+  left: 22px;
+  top: 26px;
+  width: 331px;
+  height: 52px;
+}
+.sx-kite .request {
+  left: 22px;
+  top: 84px;
+  width: 230px;
+  height: 52px;
+  text-wrap: balance;
+}
+.sx-kite .date {
+  left: 219px;
+  top: 516px;
+  width: 150px;
+  height: 86px;
+}
+.sx-kite .details {
+  left: 220px;
+  top: 611px;
+  width: 145px;
+  height: 104px;
+  white-space: nowrap;
+}
+.sx-kite.is-wide .hosts {
+  left: 56px;
+  top: 40px;
+  width: 230px;
+  height: 72px;
+}
+.sx-kite.is-wide .request {
+  left: 300px;
+  top: 40px;
+  width: 380px;
+  height: 72px;
+}
+.sx-kite.is-wide .date {
+  left: 868px;
+  top: 650px;
+  width: 420px;
+  height: 102px;
+}
+.sx-kite.is-wide .details-a {
+  left: 870px;
+  top: 776px;
+  width: 250px;
+  height: 96px;
+}
+.sx-kite.is-wide .details-b {
+  left: 1130px;
+  top: 776px;
+  width: 260px;
+  height: 72px;
+}
+
+/* The closed cover: the date sits under the names. */
+.sx-kite .cover-date {
+  left: 0;
+  right: 0;
+  top: 712px;
+  text-align: center;
+  font:
+    600 16px "General Sans",
+    sans-serif;
+}
+.sx-kite.is-wide .cover-date {
+  top: 792px;
+  font-size: 21px;
+}
+
+/* The two buttons. The bow is drawn over them but must not take their clicks. */
+.sx-kite .btn,
+.sx-kite .i {
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  font:
+    400 21px "Kite Gloock",
+    sans-serif;
+}
+.sx-kite .btn {
+  left: 22px;
+  right: 82px;
+  bottom: 18px;
+  height: 56px;
+  background: #f8c63a;
+  color: #2a1206;
+}
+.sx-kite .i {
+  right: 18px;
+  bottom: 18px;
+  width: 56px;
+  height: 56px;
+  background: #fff6e2;
+  color: #a51d12;
+}
+.sx-kite.is-wide .btn {
+  left: 468px;
+  right: auto;
+  width: 260px;
+  bottom: 40px;
+}
+.sx-kite.is-wide .i {
+  left: 740px;
+  right: auto;
+  bottom: 40px;
+}
+.sx-kite .bow {
+  pointer-events: none;
+}
+
+/* The stage around the card, and the sheets' colours. The sheet background is the card's own dark ground, so its
+   cream ink reads at well over AA; the primary button is the card's yellow with its dark text. */
+.stage.tone-kite {
+  --st-bg: #062410;
+}
+.tone-kite {
+  --st-bg: #062410;
+  --st-ink: #fff6e2;
+  --st-muted: #d9cfb4;
+  --st-accent: #f8c63a;
+  --st-on-accent: #2a1206;
+  --st-line: #1d4a2e;
+  --st-gold: #f8c63a;
+  --st-gold-text: #f8c63a;
+  --st-font: "Kite Gloock", Georgia, serif;
+  --st-body: "General Sans", var(--si), sans-serif;
+  --st-map: invert(0.92) hue-rotate(190deg) sepia(0.3) brightness(0.9);
+}

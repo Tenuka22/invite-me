@@ -1,0 +1,129 @@
+/* FIELD, by Sethun: a port of his card's styles. Colours: names #12414f, small text #12343f, light text #fff3df,
+   button #ffb347 with #2a1504. */
+@font-face {
+  font-family: "Field Lux";
+  src: url("./fonts/luxurious-script-latin-400-normal.woff2") format("woff2");
+  font-display: block;
+}
+
+/* Around the card, and the sheets: the dark of the ground under the field. */
+.tone-field {
+  --st-bg: #1c0d02;
+  --st-ink: #fff3df;
+  --st-muted: #dcc7a8;
+  --st-accent: #ffb347;
+  --st-on-accent: #2a1504;
+  --st-line: #4a2f18;
+  --st-gold: #ffb347;
+  --st-gold-text: #ffb347;
+  --st-font: "General Sans", var(--si), sans-serif;
+  --st-body: "General Sans";
+  --st-map: invert(0.92) hue-rotate(180deg) sepia(0.35) saturate(0.9) brightness(0.92)
+    contrast(0.92);
+}
+
+.sx-field {
+  background: #dfe6e8;
+  color: #12343f;
+  font-family: "General Sans", var(--si), sans-serif;
+}
+/* Sky above the field, for while the scene is pushed down at the start. */
+.sx-field [data-el="scene"] {
+  transform-origin: 50% 0;
+}
+.sx-field [data-el="scene"]::before {
+  content: "";
+  position: absolute;
+  left: -10%;
+  right: -10%;
+  top: -300px;
+  height: 303px;
+  background: #a4c9e4;
+}
+.sx-field.is-wide [data-el="scene"]::before {
+  background: #b3d2e8;
+}
+.sx-field .fd-fg {
+  transform-origin: 50% 100%;
+}
+
+.sx-field .m {
+  font:
+    600 12.5px/1.3 "General Sans",
+    var(--si),
+    sans-serif;
+}
+.sx-field.is-wide .m {
+  font-size: 17px;
+  line-height: 1.36;
+}
+.sx-field .l {
+  color: #fff3df;
+}
+.sx-field .n {
+  font-weight: 500;
+}
+.sx-field .d {
+  font:
+    600 31px/0.98 "General Sans",
+    var(--si),
+    sans-serif;
+  letter-spacing: -0.035em;
+}
+.sx-field.is-wide .d {
+  font-size: 43px;
+}
+
+.sx-field .btn {
+  left: 22px;
+  right: 82px;
+  bottom: 18px;
+  height: 56px;
+  border-radius: 28px;
+  background: #ffb347;
+  color: #2a1504;
+  font:
+    600 17px "General Sans",
+    var(--si),
+    sans-serif;
+  display: grid;
+  place-items: center;
+}
+.sx-field .i {
+  right: 18px;
+  bottom: 18px;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: #fff3df;
+  color: #12343f;
+  font:
+    600 18px "General Sans",
+    sans-serif;
+  display: grid;
+  place-items: center;
+}
+.sx-field.is-wide .btn {
+  left: auto;
+  right: 118px;
+  width: 236px;
+  bottom: 30px;
+}
+.sx-field.is-wide .i {
+  right: 48px;
+  bottom: 30px;
+}
+
+.sx-field .cd {
+  left: 0;
+  right: 0;
+  color: #fff3df;
+  font:
+    600 16px "General Sans",
+    sans-serif;
+  letter-spacing: 0.01em;
+  text-align: center;
+}
+.sx-field.is-wide .cd {
+  font-size: 21px;
+}

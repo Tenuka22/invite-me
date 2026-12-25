@@ -170,12 +170,15 @@ export function CustomizeList({ draft, set, patch }: { draft: Card; set: Set; pa
   );
 }
 
-/** Thumbnails of every design, drawn with the couple's own words. */
+/** Thumbnails of every design that has letters for the couple's names, drawn with their own words. */
 function DesignPicker({ draft, onPick }: { draft: Card; onPick: (id: PresetId) => void }) {
+  // A design without the names' letters is not offered; the one already chosen stays, with a note.
+  const offered = PRESET_IDS.filter((id) => id === draft.preset || (PRESETS[id].supports?.(draft) ?? true));
   return (
     <ul role="radiogroup" aria-label="Design" className="grid grid-cols-2 gap-x-4 gap-y-6 lg:grid-cols-4">
-      {PRESET_IDS.map((id) => {
+      {offered.map((id) => {
         const chosen = draft.preset === id;
+        const fits = PRESETS[id].supports?.(draft) ?? true;
         return (
           <li key={id} className="flex">
             <button
@@ -204,6 +207,7 @@ function DesignPicker({ draft, onPick }: { draft: Card; onPick: (id: PresetId) =
               <span className="flex flex-1 flex-col gap-1">
                 <span className="font-ceremony text-title leading-[0.98] text-pretty">{PRESETS[id].name}</span>
                 <span className="text-label text-text-muted">{PRESETS[id].blurb}</span>
+                {fits ? null : <span className="text-label font-semibold">Not drawn for the letters in these names yet. Pick another design.</span>}
               </span>
             </button>
           </li>

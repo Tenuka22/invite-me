@@ -24,7 +24,7 @@ export const Route = createFileRoute("/designs/")({
   head: () =>
     pageHead({
       title: "Wedding invitation designs for Sri Lanka · Invite Me",
-      description: "Try nine wedding invitation designs, from Kandyan jewellery to a lotus lake, exactly as your guests will see them. Free, with WhatsApp RSVP.",
+      description: "Try thirteen wedding invitation designs, from Kandyan jewellery to a lotus lake, exactly as your guests will see them. Free, with WhatsApp RSVP.",
       path: "/designs",
       image: "designs",
       jsonLd: { "@context": "https://schema.org", "@graph": [breadcrumbs([{ name: "Home", path: "/" }, { name: "Designs", path: "/designs" }])] },
@@ -77,7 +77,10 @@ function FirstDesign({ id, chosen, total }: { id: PresetId; chosen: boolean; tot
             {chosen ? <p className="font-bold">Most chosen</p> : null}
             <h2 className="font-ceremony text-display-lg leading-none">{PRESETS[id].name}</h2>
             <p className="max-w-[42ch] text-pretty text-lead">{PRESETS[id].blurb}</p>
-            <p className="text-body font-semibold">Designed by {PRESETS[id].maker.name}</p>
+            <p className="text-body font-semibold">
+              Designed by {PRESETS[id].maker.name}
+              {PRESETS[id].maker.handle ? ` (${PRESETS[id].maker.handle})` : ""}
+            </p>
             <DesignSwatches id={id} look={look} onChange={setLook} className="[--background:var(--young)]" />
             <Link to="/designs/$preset" params={{ preset: id }} search={{ look }} className={buttonStyles({ size: "lg" })}>
               Try this design
@@ -137,7 +140,10 @@ function DesignTile({ id, column }: { id: PresetId; column: number }) {
           </Link>
         </h2>
         <p className="text-pretty text-label text-text-muted md:text-body">{PRESETS[id].blurb}</p>
-        <p className="text-label font-semibold">By {PRESETS[id].maker.name}</p>
+        <p className="text-label font-semibold">
+          By {PRESETS[id].maker.name}
+          {PRESETS[id].maker.handle ? ` (${PRESETS[id].maker.handle})` : ""}
+        </p>
         <DesignSwatches id={id} look={look} onChange={setLook} />
       </div>
     </motion.li>

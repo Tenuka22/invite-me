@@ -56,15 +56,32 @@ function titleCase(text: string) {
   return text.toLowerCase().replace(/(^|\s)\S/g, (c) => c.toUpperCase());
 }
 
+/** What a design that draws its own buttons gets to drive the drawers with. */
+export type StageControls = {
+  /** Opens the reply sheet. */
+  rsvp: () => void;
+  /** Opens the details sheet. */
+  info: () => void;
+  /** The reply button's words for the current answer. */
+  cta: string;
+  /** The details button's label. */
+  moreInfo: string;
+};
+
 export type StageProps = GuestPageProps & {
   /** CSS class that sets the `--st-*` colours for this design and look. */
   toneClass: string;
-  /** The card artwork. It fills the stage above the floating buttons. */
-  children: ReactNode;
+  /**
+   * The card artwork. It fills the stage above the floating buttons. A function draws the reply and details
+   * buttons into the card itself: the floating bar is left out and the card gets the whole stage.
+   */
+  children: ReactNode | ((controls: StageControls) => ReactNode);
   /** Extra controls for the info sheet (for example a music switch). */
   infoExtra?: ReactNode;
   /** Controls floating in the corner (for example a music button). */
   corner?: ReactNode;
+  /** Who designed the card, named under the contact details. */
+  credit?: ReactNode;
 };
 
 /**
@@ -83,6 +100,7 @@ export function GuestStage({
   children,
   infoExtra,
   corner,
+  credit,
   answerError,
   latestAnswer,
 }: StageProps) {
@@ -134,28 +152,29 @@ export function GuestStage({
     };
   }, []);
 
+  const openReply = () => {
+    setLeaving(false);
+    setRsvpOpen(true);
+  };
+  const ownButtons = typeof children === "function";
+
   return (
-    <div className={`stage ${toneClass} ${lite ? "is-lite" : ""}`} lang={locale} data-leaving={(rsvpOpen && leaving) || undefined}>
+    <div className={`stage ${toneClass} ${lite ? "is-lite" : ""} ${ownButtons ? "has-own-buttons" : ""}`} lang={locale} data-leaving={(rsvpOpen && leaving) || undefined}>
       <div className="stage-art">
-        {children}
+        {ownButtons ? children({ rsvp: openReply, info: () => setInfoOpen(true), cta: c.cta[reply ?? "pending"], moreInfo: c.moreInfo }) : children}
       </div>
       {corner}
 
-      <div className="stage-bar" hidden={lite} ref={barRef}>
-        <button
-          type="button"
-          className="stage-cta"
-          onClick={() => {
-            setLeaving(false);
-            setRsvpOpen(true);
-          }}
-        >
-          {c.cta[reply ?? "pending"]}
-        </button>
-        <button type="button" className="stage-more" aria-label={c.moreInfo} onClick={() => setInfoOpen(true)}>
-          <Info className="size-6" aria-hidden />
-        </button>
-      </div>
+      {ownButtons ? null : (
+        <div className="stage-bar" hidden={lite} ref={barRef}>
+          <button type="button" className="stage-cta" onClick={openReply}>
+            {c.cta[reply ?? "pending"]}
+          </button>
+          <button type="button" className="stage-more" aria-label={c.moreInfo} onClick={() => setInfoOpen(true)}>
+            <Info className="size-6" aria-hidden />
+          </button>
+        </div>
+      )}
 
       <Sheet
         open={rsvpOpen}
@@ -352,6 +371,7 @@ export function GuestStage({
                   </div>
                 )}
                 <ArtCredit preset={card.preset} className="mt-6 text-pretty text-label" />
+                {credit ? <p className="mt-2 text-pretty text-label">{credit}</p> : null}
               </div>
             </TabsPanel>
           </Tabs>

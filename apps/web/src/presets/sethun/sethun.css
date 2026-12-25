@@ -1,0 +1,85 @@
+/* The frame of Sethun's cards: a fixed stage scaled into the window, with nothing to scroll. Each card's own
+   CSS sets its colours on `.sx-<id>` and its sheet colours on `.tone-<id>`. */
+.sx {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  outline: none;
+}
+.sx-thumb {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+.sx-box {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+.sx-card {
+  position: absolute;
+  left: 0;
+  top: 0;
+  overflow: hidden;
+  transform-origin: 0 0;
+  font-weight: 500;
+  -webkit-font-smoothing: antialiased;
+  font-synthesis: none;
+}
+.sx-card .abs {
+  position: absolute;
+}
+.sx-card .f {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.sx-card img {
+  max-width: none;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+.sx-card a {
+  color: inherit;
+}
+.sx-card button {
+  padding: 0;
+  border: 0;
+  cursor: pointer;
+}
+.sx-card button:disabled {
+  cursor: default;
+}
+.sx-card button:focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 3px;
+}
+.sx-grain {
+  position: absolute;
+  inset: 0;
+  background-position: 0 0;
+  background-size: 400px;
+  mix-blend-mode: overlay;
+  opacity: 0.2;
+  pointer-events: none;
+}
+
+/* The closed cover is one big button: a tap or Enter opens the card. */
+.sx-open {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+.sx-open:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: -8px;
+  box-shadow: inset 0 0 0 9px #0008;
+}
+
+/* Paper has nobody to press the buttons. */
+.sx[data-print] .sx-card button {
+  visibility: hidden;
+}

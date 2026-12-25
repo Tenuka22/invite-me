@@ -10,6 +10,10 @@ import { PalaceThumb } from "./palace-doors/thumb";
 import { RanThumb } from "./ran-poruwa/thumb";
 import { NelumThumb } from "./nelum/thumb";
 import { MayuraThumb } from "./mayura-raathri/thumb";
+import { FieldThumb } from "./field/thumb";
+import { KiteThumb } from "./kite/thumb";
+import { BloomThumb } from "./bloom/thumb";
+import { HandaThumb } from "./handa/thumb";
 import { PRESETS } from "./index";
 import { type Look, resolveLook } from "./look";
 import type { ThumbArtProps } from "./thumb-text";
@@ -25,6 +29,10 @@ export const THUMBS: Record<PresetId, ComponentType<ThumbArtProps>> = {
   "ran-poruwa": RanThumb,
   nelum: NelumThumb,
   "mayura-raathri": MayuraThumb,
+  field: FieldThumb,
+  kite: KiteThumb,
+  bloom: BloomThumb,
+  handa: HandaThumb,
 };
 
 /** The colours of each look choice, for the swatch dots. Choices without a colour (music) have none. */
@@ -66,6 +74,10 @@ export const SWATCHES: Record<PresetId, Record<string, readonly string[]>> = {
   "ran-poruwa": {},
   nelum: {},
   "mayura-raathri": {},
+  field: {},
+  kite: {},
+  bloom: {},
+  handa: {},
 };
 
 /** The field behind a design that has one set of colours, or whose first set would hide the card on its own colour. */
@@ -74,6 +86,10 @@ const FIELD: Partial<Record<PresetId, string>> = {
   "ran-poruwa": "#d9a94e",
   nelum: "#d98b96",
   "mayura-raathri": "#1f6b5c",
+  field: "#ffb347",
+  kite: "#0b3f78",
+  bloom: "#c8402a",
+  handa: "#0d1c38",
 };
 
 /** A strong colour from the design's own palette, to stand its card on. It follows the look when the look has colours. */

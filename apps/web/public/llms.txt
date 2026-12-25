@@ -1,13 +1,13 @@
 # Invite Me
 
-> Free online wedding invitations for Sri Lanka. Send every family a private link on WhatsApp, in English or Sinhala, and see who is coming. Nine designs, printable too.
+> Free online wedding invitations for Sri Lanka. Send every family a private link on WhatsApp, in English or Sinhala, and see who is coming. Thirteen designs, printable too.
 
 Made by Tenuka Omaljith (https://tenu22.dev). Source code: https://github.com/Tenuka22/invite-me (AGPL-3.0-or-later).
 
 ## Pages
 
 - [Home](https://invite-me.tenu22.dev/): what it does and how replies are counted
-- [Designs](https://invite-me.tenu22.dev/designs): all 9 designs, each with a live preview
+- [Designs](https://invite-me.tenu22.dev/designs): all 13 designs, each with a live preview
 - [Privacy policy](https://invite-me.tenu22.dev/privacy): what is stored, who can see it, and how to delete it
 - [Terms of use](https://invite-me.tenu22.dev/terms): your content, private links, and acceptable use
 - [Traditional Golden Caller](https://invite-me.tenu22.dev/designs/traditional-golden-caller): A Kandyan bride's jewellery: the sun and moon, and seven necklaces that swing. Designed by Tenuka Omaljith.
@@ -19,6 +19,10 @@ Made by Tenuka Omaljith (https://tenu22.dev). Source code: https://github.com/Te
 - [Ran Poruwa](https://invite-me.tenu22.dev/designs/ran-poruwa): A pair of gold hansa bow to each other between lit oil lamps, under a makara arch. Designed by Avishka Madushan.
 - [Nelum](https://invite-me.tenu22.dev/designs/nelum): A lotus opens on a lake at dawn, and two butterflies come to it. Designed by Avishka Madushan.
 - [Mayura Raathri](https://invite-me.tenu22.dev/designs/mayura-raathri): A peacock opens his tail on a sapphire night, among araliya and fireflies. Designed by Avishka Madushan.
+- [Field](https://invite-me.tenu22.dev/designs/field): A couple runs through a field, and the ribbon in his hand flies through a tree to write the “&amp;”. Designed by Sethun.
+- [Kite](https://invite-me.tenu22.dev/designs/kite): The groom's kite string writes the “&amp;”, and its loose end ties a bow on the reply button. Designed by Sethun.
+- [Bloom](https://invite-me.tenu22.dev/designs/bloom): Poppies, and a letter both names share, handwritten once in each. Designed by Sethun.
+- [Handa](https://invite-me.tenu22.dev/designs/handa): The real moon of your wedding night, as seen from Colombo, rises over a lagoon behind your names. Designed by Sethun.
 
 ## Questions
 
@@ -45,3 +49,7 @@ Yes. Print them or save a PDF in A4, A5 or A6, with cut marks for a print shop.
 ### Can the bride, groom and a wedding planner manage it together?
 
 Yes. Each wedding has two places for the bride's side and two for the groom's, joined by invite link. Event planners can look after many weddings.
+
+### Who makes Invite Me?
+
+Invite Me at invite-me.tenu22.dev is made by Tenuka Omaljith (Tenu22) in Sri Lanka. It is its own free, open-source project and is not connected to other services with a similar name.

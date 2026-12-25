@@ -40,7 +40,7 @@ export const Route = createFileRoute("/designs/$preset")({
       jsonLd: {
         "@context": "https://schema.org",
         "@graph": [
-          { "@type": "CreativeWork", name: preset.name, description: preset.blurb, image: ogImage(params.preset), creator: { "@type": "Person", ...preset.maker } },
+          { "@type": "CreativeWork", name: preset.name, description: preset.blurb, image: ogImage(params.preset), creator: { "@type": "Person", name: preset.maker.name, url: preset.maker.url } },
           breadcrumbs([{ name: "Home", path: "/" }, { name: "Designs", path: "/designs" }, { name: preset.name, path: `/designs/${params.preset}` }]),
         ],
       },
@@ -148,7 +148,7 @@ function DesignPage({ id, signedIn }: { id: PresetId; signedIn: boolean }) {
             <p className="text-body font-semibold">
               Designed by{" "}
               <a href={maker.url} target="_blank" rel="noopener" className="underline underline-offset-4">
-                {maker.name}
+                {maker.handle ? `${maker.name} (${maker.handle})` : maker.name}
               </a>
             </p>
           </div>

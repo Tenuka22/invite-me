@@ -44,10 +44,15 @@ export type GuestPageProps = {
 export type Preset = {
   name: string;
   /** Who built the design. */
-  maker: { name: string; url: string };
+  maker: { name: string; url: string; /** Their Instagram handle, shown beside the name. */ handle?: string };
   /** One line for the host choosing a design. */
   blurb: string;
   lookOptions: readonly LookOption[];
+  /**
+   * Whether the design has letters for the couple's names. A design that answers no is not offered for that
+   * couple: the browser would set the names in another face and break the design. Every name works when left out.
+   */
+  supports?: (names: { name1: string; name2: string }) => boolean;
   /** One single-screen card per orientation: portrait is centred, landscape is split left and right. */
   GuestPage: ComponentType<GuestPageProps>;
 };

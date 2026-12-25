@@ -36,6 +36,10 @@ const TONE: Record<PresetId, string> = {
   "ran-poruwa": "#4a0e12",
   nelum: "#f8f0e6",
   "mayura-raathri": "#0b1430",
+  field: "#a4c9e4",
+  kite: "#0b3f78",
+  bloom: "#14301c",
+  handa: "#0d1c38",
 };
 
 /**

@@ -1,0 +1,377 @@
+import { type Card, cardDateParts, hostBlock } from "@invite-me/api/invites/card";
+import {
+  type ButtonHTMLAttributes,
+  type ReactNode,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
+
+import { mapsLinkFor } from "../calendar";
+import { formatTimeFor, timeRangeFor, useCopy } from "../copy";
+import { calm } from "../guest-kit";
+import { SETHUN } from "../makers";
+import { GuestStage } from "../stage";
+import type { GuestPageProps, GuestPartyView } from "../types";
+import "./sethun.css";
+
+/*
+ * The frame of Sethun's four cards. Each card is a fixed stage, 375 x 812 on a phone and 1440 x 900 on a computer,
+ * scaled to fit its box, and drawn from one function of time: `frame(seconds)`. The card opens at `OPEN`, so a time in
+ * a card's read-me plus 1.1 is its time in code.
+ */
+export const OPEN = 1.1;
+
+export type Layout = {
+  wide: boolean;
+  /** The stage's own width and height, in card pixels. */
+  VW: number;
+  VH: number;
+  /** Canvas pixels per card pixel. */
+  DS: number;
+};
+
+/** Everything a card says, from the host's data, in the card's case. Blank when the host left it out. */
+export type Words = {
+  names: readonly [string, string];
+  /** None, one or two hosts. */
+  hosts: string[];
+  /** What stands between two hosts ("together with"); blank unless there are two. */
+  connector: string;
+  request: string;
+  occasion: string;
+  weekday: string;
+  day: string;
+  month: string;
+  year: string;
+  /** "Saturday, 23 January 2027" */
+  dateLine: string;
+  /** The wedding's date, `YYYY-MM-DD`. */
+  iso: string;
+  /** "9:30 AM to 2:30 PM" */
+  time: string;
+  events: { label: string; time: string }[];
+  venue: string;
+  city: string;
+  /** The venue's Google Maps link; blank in previews. */
+  map: string;
+  guest: string;
+  /** "4 seats", blank for one. */
+  seats: string;
+  /** "Hall B, table 4" */
+  seatLabel: string;
+};
+
+/** Seconds since the tap, plus `OPEN`; `still` draws the finished card without movement. */
+export type Frame = (t: number, still: boolean) => void;
+
+export type BuildContext = {
+  /** The card's stage. */
+  root: HTMLElement;
+  /** The element marked `data-el="name"` inside this card. */
+  el: <T extends Element = HTMLElement>(name: string) => T;
+  layout: Layout;
+  words: Words;
+};
+
+type Buttons = {
+  /** Spread on the card's "Will you attend?" button: its words, label and action. */
+  cta: ButtonHTMLAttributes<HTMLButtonElement>;
+  /** Spread on the card's "i" button. */
+  info: ButtonHTMLAttributes<HTMLButtonElement>;
+};
+
+export type Design = {
+  /** Sets the `sx-<id>` class on the card and `tone-<id>` on its sheets. */
+  id: string;
+  /** The card's markup for a layout. Elements the drawing needs carry `data-el`; texts that come in carry `data-in`. */
+  render: (parts: { layout: Layout; words: Words; buttons: Buttons }) => ReactNode;
+  /** Measures the names, places the layers and returns the frame function. Runs again when the layout or words change. */
+  build: (ctx: BuildContext) => Promise<Frame>;
+  /** Card time (seconds) when the last button has come in. The buttons press from then. */
+  liveAt: number;
+  /** Faces loaded from elsewhere, like General Sans from Fontshare. */
+  stylesheets?: readonly string[];
+};
+
+/**
+ * General Sans 500 and 600, from Fontshare (Indian Type Foundry). Its licence keeps it out of this repository, as the
+ * cards ask; host it here only after reading https://www.fontshare.com/licenses.
+ */
+export const GENERAL_SANS =
+  "https://api.fontshare.com/v2/css?f[]=general-sans@500,600&display=swap";
+
+/** Letters each card has a face for. Names in other letters would be set in a fallback face. */
+const LATIN = "\\u0020-\\u007E\\u00A0-\\u00FF\\u2019";
+export const SINHALA = "\\u0D80-\\u0DFF\\u200C\\u200D";
+export const TAMIL = "\\u0B80-\\u0BFF";
+
+/** A `Preset.supports` that allows Latin names and the extra ranges given. */
+export function namesIn(...ranges: string[]) {
+  const letters = new RegExp(`^[${LATIN}${ranges.join("")}]*$`, "u");
+  return ({ name1, name2 }: { name1: string; name2: string }) =>
+    letters.test(name1) && letters.test(name2);
+}
+
+/** The card is written in English for now, so its words are always English. */
+export function wordsFor(card: Card, party: GuestPartyView, lite: boolean): Words {
+  const host = hostBlock(card);
+  const date = cardDateParts(card.date);
+  const weekday = calm(date.weekday, "names");
+  const month = calm(date.month, "names");
+  return {
+    names: [calm(card.name1, "names"), calm(card.name2, "names")],
+    hosts: host.hosts.map((h) => calm(h, "names")),
+    connector: calm(host.connector, "sentence"),
+    request: calm(host.request, "sentence"),
+    occasion: calm(host.occasion, "sentence"),
+    weekday,
+    day: date.day,
+    month,
+    year: date.year,
+    dateLine: `${weekday}, ${date.day} ${month} ${date.year}`,
+    iso: card.date,
+    time: timeRangeFor(card, "en"),
+    events: card.subEvents
+      .filter((s) => s.label.trim())
+      .map((s) => ({ label: calm(s.label, "names"), time: formatTimeFor(s.time, "en") })),
+    venue: calm(card.venueName, "names"),
+    city: calm(card.city, "names"),
+    map: lite ? "" : mapsLinkFor(card),
+    guest: party.displayName.trim(),
+    seats: party.seats > 1 ? `${party.seats} seats` : "",
+    seatLabel: party.seatLabel?.trim() ?? "",
+  };
+}
+
+/** Steps a box's words down until they fit the box it was given (`data-fit`, with a set width and height). */
+function squeeze(root: HTMLElement) {
+  for (const el of root.querySelectorAll<HTMLElement>("[data-fit]")) {
+    el.style.fontSize = "";
+    const full = Number.parseFloat(getComputedStyle(el).fontSize);
+    for (
+      let size = full;
+      size > full * 0.62 &&
+      (el.scrollHeight > el.clientHeight + 1 || el.scrollWidth > el.clientWidth + 1);
+      size -= 0.5
+    )
+      el.style.fontSize = `${size - 0.5}px`;
+  }
+}
+
+const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+type ArtProps = {
+  design: Design;
+  words: Words;
+  buttons: Buttons;
+  /** `cover` holds the closed card, `still` the finished one; `play` opens at `openedAt`. */
+  mode: "play" | "still" | "cover";
+  /** `performance.now()` of the tap that opened the card. */
+  openedAt: number | null;
+  /** Thumbnails fill their box with the phone card and draw fewer canvas pixels. */
+  thumb?: boolean;
+};
+
+/** The card's stage, scaled into its box. Builds the drawing, then runs it frame by frame. */
+function Art({ design, words, buttons, mode, openedAt, thumb = false }: ArtProps) {
+  const host = useRef<HTMLDivElement>(null);
+  const root = useRef<HTMLDivElement>(null);
+  const [box, setBox] = useState<{ w: number; h: number } | null>(null);
+  const frame = useRef<Frame | null>(null);
+  const [built, setBuilt] = useState(0);
+
+  useLayoutEffect(() => {
+    const el = host.current!;
+    const measure = () =>
+      setBox((b) =>
+        b && b.w === el.clientWidth && b.h === el.clientHeight
+          ? b
+          : { w: el.clientWidth, h: el.clientHeight },
+      );
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+
+  // The cards switch to the computer layout from 900 px wide; a smaller landscape box takes it too, scaled down.
+  const wide = !thumb && box !== null && (box.w >= 900 || box.w / box.h >= 5 / 4);
+  const layout = useMemo<Layout>(
+    () => ({ wide, VW: wide ? 1440 : 375, VH: wide ? 900 : 812, DS: thumb ? 1 : wide ? 2 : 3 }),
+    [wide, thumb],
+  );
+  const measured = box !== null;
+  const wordsKey = JSON.stringify(words);
+  /** Bumped when a face finishes loading: names measured in a stand-in face are measured again. */
+  const [faces, setFaces] = useState(0);
+
+  useEffect(() => {
+    // A face can arrive after the build measured with a stand-in: General Sans from Fontshare, or a Sinhala or Tamil
+    // face the browser only fetched once those letters were drawn.
+    const reload = () => setFaces((n) => n + 1);
+    document.fonts.addEventListener("loadingdone", reload);
+    return () => document.fonts.removeEventListener("loadingdone", reload);
+  }, []);
+
+  useEffect(() => {
+    const el = root.current;
+    if (!measured || !el) return;
+    let alive = true;
+    void (async () => {
+      const next = await design.build({
+        root: el,
+        el: (name) => el.querySelector(`[data-el="${name}"]`)!,
+        layout,
+        words,
+      });
+      await document.fonts.ready;
+      if (!alive) return;
+      squeeze(el);
+      frame.current = next;
+      setBuilt((n) => n + 1);
+    })();
+    return () => {
+      alive = false;
+    };
+    // biome-ignore lint/correctness/useExhaustiveDependencies: `wordsKey` stands for `words`, which is a new object on every render
+  }, [measured, layout, wordsKey, design, faces]);
+
+  useEffect(() => {
+    const draw = frame.current;
+    if (!draw) return;
+    if (mode === "still") return draw(1e4, true);
+    if (mode === "cover" || openedAt === null) return draw(0, false);
+    // People who turn on "reduce motion" get the finished card straight after the tap.
+    if (reducedMotion()) return draw(1e4, true);
+    let raf = 0;
+    const loop = (now: number) => {
+      draw((now - openedAt) / 1000 + OPEN, false);
+      raf = requestAnimationFrame(loop);
+    };
+    raf = requestAnimationFrame(loop);
+    return () => cancelAnimationFrame(raf);
+  }, [built, mode, openedAt]);
+
+  const z = box ? (thumb ? Math.max : Math.min)(box.w / layout.VW, box.h / layout.VH) : 0;
+  return (
+    <div ref={host} className="sx-box">
+      {design.stylesheets?.map((href) => (
+        <link key={href} rel="stylesheet" href={href} precedence="default" />
+      ))}
+      <div
+        ref={root}
+        className={`sx-card sx-${design.id} ${layout.wide ? "is-wide" : "is-phone"}`}
+        style={{
+          width: layout.VW,
+          height: layout.VH,
+          transform: box
+            ? `translate(${(box.w - layout.VW * z) / 2}px, ${(box.h - layout.VH * z) / 2}px) scale(${z})`
+            : undefined,
+          visibility: built ? undefined : "hidden",
+        }}
+      >
+        {design.render({ layout, words, buttons })}
+      </div>
+    </div>
+  );
+}
+
+/** "Designed by Sethun", linked to his Instagram. He asked for it on every one of his cards. */
+export function SethunCredit() {
+  return (
+    <a
+      href={SETHUN.url}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="underline underline-offset-2"
+    >
+      DESIGNED BY SETHUN ({SETHUN.handle})
+    </a>
+  );
+}
+
+/**
+ * The guest page of one of Sethun's cards. It opens on the closed cover, which is a real button; the card's own
+ * "Will you attend?" and "i" buttons drive the reply and details sheets once they have come in.
+ */
+export function SethunGuestPage({ design, ...props }: GuestPageProps & { design: Design }) {
+  const { card, party, lite = false, print = false } = props;
+  const { c } = useCopy();
+  const words = useMemo(() => wordsFor(card, party, lite), [card, party, lite]);
+  const mode = lite || print ? "still" : "play";
+  const [openedAt, setOpenedAt] = useState<number | null>(null);
+  const [live, setLive] = useState(false);
+  const article = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    if (openedAt === null) return;
+    const wait = reducedMotion()
+      ? 0
+      : (design.liveAt - OPEN) * 1000 - (performance.now() - openedAt);
+    const timer = setTimeout(() => setLive(true), Math.max(0, wait));
+    return () => clearTimeout(timer);
+  }, [openedAt, design.liveAt]);
+
+  const [first, second] = words.names;
+  return (
+    <GuestStage {...props} toneClass={`tone-${design.id}`} credit={<SethunCredit />}>
+      {({ rsvp, info, cta, moreInfo }) => {
+        const pressable = mode === "play" && live;
+        const buttons: Buttons = {
+          cta: { type: "button", onClick: rsvp, disabled: !pressable, children: cta },
+          info: { type: "button", onClick: info, disabled: !pressable, "aria-label": moreInfo },
+        };
+        return (
+          <article
+            ref={article}
+            tabIndex={-1}
+            className="sx"
+            data-print={print || undefined}
+            aria-label={party.displayName ? c.invitationFor(party.displayName) : c.invitation}
+          >
+            <h1 className="sr-only">
+              {first} &amp; {second}
+            </h1>
+            <Art design={design} words={words} buttons={buttons} mode={mode} openedAt={openedAt} />
+            {mode === "play" && openedAt === null ? (
+              <button
+                type="button"
+                className="sx-open"
+                aria-label={`${c.tapToOpen}: ${first} & ${second}`}
+                onClick={() => {
+                  setOpenedAt(performance.now());
+                  article.current?.focus({ preventScroll: true });
+                }}
+              />
+            ) : null}
+          </article>
+        );
+      }}
+    </GuestStage>
+  );
+}
+
+const NOBODY: GuestPartyView = {
+  displayName: "",
+  ageGroup: null,
+  seats: 0,
+  seatLabel: null,
+  rules: null,
+};
+const NO_BUTTONS: Buttons = {
+  cta: { type: "button", disabled: true, tabIndex: -1 },
+  info: { type: "button", disabled: true, tabIndex: -1 },
+};
+
+/** The closed cover at poster size, standing still: the names and the date. */
+export function SethunThumb({ card, design }: { card: Card; design: Design }) {
+  const words = useMemo(() => wordsFor(card, NOBODY, true), [card]);
+  return (
+    <div className="sx sx-thumb" aria-hidden>
+      <Art design={design} words={words} buttons={NO_BUTTONS} mode="cover" openedAt={null} thumb />
+    </div>
+  );
+}

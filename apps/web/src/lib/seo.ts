@@ -9,7 +9,7 @@ export const ogImage = (image: string) => `${SITE_URL}/og/${image}.jpg?v=${OG_VE
 export const AUTHOR = { "@type": "Person", name: "Tenuka Omaljith", url: "https://tenu22.dev", sameAs: ["https://github.com/Tenuka22"] } as const;
 
 export const HOME_TITLE = "Invite Me: Sri Lankan wedding invitations online, with WhatsApp RSVP";
-export const HOME_DESCRIPTION = "Free online wedding invitations for Sri Lanka. Send every family a private link on WhatsApp, in English or Sinhala, and see who is coming. Nine designs, printable too.";
+export const HOME_DESCRIPTION = "Free online wedding invitations for Sri Lanka. Send every family a private link on WhatsApp, in English or Sinhala, and see who is coming. Thirteen designs, printable too.";
 
 /** Title, description, canonical and share-card tags for one public page. `image` is a 1200x630 file under `/og`. */
 export function pageHead({ title, description, path, image = "home", imageAlt = title, jsonLd }: { title: string; description: string; path: string; image?: string; imageAlt?: string; jsonLd?: object }) {
