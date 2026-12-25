@@ -223,9 +223,16 @@ function Art({ design, words, buttons, mode, openedAt, thumb = false }: ArtProps
     thumb && box
       ? Math.min(2, Math.max(0.5, Math.ceil((box.w / VW) * window.devicePixelRatio * 4) / 4))
       : 1;
+  // Canvases are drawn at the pixels the screen shows, never more than the card was designed for: finer is unseen work.
+  const screenDs = box
+    ? Math.min(
+        wide ? 2 : 3,
+        Math.max(1.5, Math.ceil((box.w / VW) * window.devicePixelRatio * 4) / 4),
+      )
+    : 2;
   const layout = useMemo<Layout>(
-    () => ({ wide, VW, VH, DS: thumb ? thumbDs : wide ? 2 : 3 }),
-    [wide, VW, VH, thumb, thumbDs],
+    () => ({ wide, VW, VH, DS: thumb ? thumbDs : screenDs }),
+    [wide, VW, VH, thumb, thumbDs, screenDs],
   );
   const measured = box !== null;
   const wordsKey = JSON.stringify(words);
@@ -273,12 +280,19 @@ function Art({ design, words, buttons, mode, openedAt, thumb = false }: ArtProps
     if (reducedMotion()) return draw(1e4, true);
     let raf = 0;
     const start = Math.max(openedAt, readyAt.current);
+    // A card scrolled out of sight is not drawn; its clock runs on, so it is where it should be on return.
+    let seen = true;
+    const watch = new IntersectionObserver(([entry]) => (seen = entry!.isIntersecting));
+    watch.observe(host.current!);
     const loop = (now: number) => {
-      draw((now - start) / 1000 + OPEN, false);
+      if (seen) draw((now - start) / 1000 + OPEN, false);
       raf = requestAnimationFrame(loop);
     };
     raf = requestAnimationFrame(loop);
-    return () => cancelAnimationFrame(raf);
+    return () => {
+      watch.disconnect();
+      cancelAnimationFrame(raf);
+    };
   }, [built, mode, openedAt]);
 
   // The stage has the box's shape, to within a pixel of rounding; the larger of the two scales covers that pixel, so no

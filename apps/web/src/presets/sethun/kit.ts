@@ -120,8 +120,9 @@ export function silk(
   turns: readonly number[],
   from = 0,
   to = 1,
+  step = 0.012,
 ) {
-  const s = spline(points, 0.012);
+  const s = spline(points, step);
   const n = s.length;
   const N = 26;
   const mix = (a: Rgb, b: Rgb, t: number) => a.map((v, i) => v + (b[i]! - v) * t);
@@ -189,6 +190,9 @@ export const io = (x: number) => (x < 0.5 ? 4 * x * x * x : 1 - (-2 * x + 2) ** 
 export const oc = (x: number) => 1 - (1 - x) ** 3;
 export const back = (x: number) => (x >= 1 ? 1 : 1 + 2.4 * (x - 1) ** 3 + 1.4 * (x - 1) ** 2);
 export const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
+
+/** How often a part that only sways is redrawn: 30 times a second, a fraction of a pixel of movement between draws. */
+export const SWAY_GAP = 1 / 31;
 
 /** A cleared canvas, scaled so one unit is one card pixel. */
 export function paint(canvas: HTMLCanvasElement, ds: number) {

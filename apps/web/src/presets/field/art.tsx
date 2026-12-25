@@ -17,6 +17,7 @@ import {
   sg,
   silk,
   svg,
+  SWAY_GAP,
 } from "../sethun/kit";
 import type { GuestPageProps } from "../types";
 import couple from "./layers/couple.webp";
@@ -784,6 +785,12 @@ async function build({ root, el, layout, words }: Parameters<Design["build"]>[0]
   const o1 = B1[1] - B1[0];
   const o2 = B2[1] - B2[0];
 
+  // What each canvas last showed, so one that has not changed is left alone instead of drawn again every frame.
+  let drawnBow = -1;
+  let drawnAmp = -1;
+  let drawnTail = -1;
+  let leaves = false;
+
   return (t: number, still: boolean) => {
     const op = sg(t, OPEN, OPEN + 1.5);
     const bl = 1 - io(sg(t, OPEN + 0.25, OPEN + 1.5));
@@ -793,7 +800,10 @@ async function build({ root, el, layout, words }: Parameters<Design["build"]>[0]
     dk.style.opacity = String(1 - bl);
     cov.style.opacity = String(1 - io(sg(t, OPEN, OPEN + 0.7)));
     cov.style.transform = `translateY(${-io(sg(t, OPEN, OPEN + 0.8)) * 18}px)`;
-    bow(op);
+    if (Math.min(op, 1) !== drawnBow) {
+      drawnBow = Math.min(op, 1);
+      bow(op);
+    }
     // They run in, away from us.
     const r = sg(t, OPEN + 0.55, OPEN + 2.5);
     const e = 1 - oc(r);
@@ -805,9 +815,25 @@ async function build({ root, el, layout, words }: Parameters<Design["build"]>[0]
     const pt = io(sg(t, 3.3, 4.3));
     const pa = sg(t, 4.2, 5.4);
     const wd = still ? 0 : 1;
-    const a = paint(R1!, DS);
-    camera(a);
-    if (pa > 0) ribbon(a, P, COL, 1 - io(pa), 1);
+    if (pa !== drawnAmp) {
+      drawnAmp = pa;
+      const a = paint(R1!, DS);
+      camera(a);
+      if (pa > 0) ribbon(a, P, COL, 1 - io(pa), 1);
+    }
+    // Once the ribbon has landed it only sways; while it flies it is drawn on every frame.
+    if (pt < 1 || still || t < drawnTail || t - drawnTail >= SWAY_GAP) {
+      drawnTail = t;
+      drawTail(t, pt, wd);
+    }
+    fg!.style.transform = still
+      ? ""
+      : `skewX(${0.45 * Math.sin(t * 1.5) + 0.2 * Math.sin(t * 2.7)}deg)`;
+    drawLeaves(t, still);
+    fadeIns(inn, t, still);
+  };
+
+  function drawTail(t: number, pt: number, wd: number) {
     const q = paint(R2!, DS);
     camera(q);
     if (pt > 0) {
@@ -825,7 +851,8 @@ async function build({ root, el, layout, words }: Parameters<Design["build"]>[0]
         (v, i) =>
           v + wd * 0.1 * Math.sin(t * 1.9 + i * 0.8) * Math.sin((Math.PI * i) / (TR.length - 1)),
       );
-      silk(q, TT, G, K, TS, 1 - pt, 1);
+      // Half as many slices as the bow needs: along this long, gentle run they are still under a pixel or two apart.
+      silk(q, TT, G, K, TS, 1 - pt, 1, 0.02);
       // The ribbon is in shadow where it comes out of the tree.
       q.globalCompositeOperation = "source-atop";
       const [X, Y] = tail[0]!;
@@ -835,11 +862,14 @@ async function build({ root, el, layout, words }: Parameters<Design["build"]>[0]
       q.fillStyle = sh;
       q.fillRect(X - 37 * z, Y - 28 * z, 110 * z, 80 * z);
     }
-    fg!.style.transform = still
-      ? ""
-      : `skewX(${0.45 * Math.sin(t * 1.5) + 0.2 * Math.sin(t * 2.7)}deg)`;
+  }
+
+  function drawLeaves(t: number, still: boolean) {
+    const falling = !still && LEAVES.some((o) => t > o.d && t < o.d + 4.2);
+    if (!falling && !leaves) return;
+    leaves = falling;
     const l = paint(PT!, DS);
-    if (!still)
+    if (falling)
       for (const o of LEAVES) {
         const p = (t - o.d) / 4.2;
         if (p <= 0 || p >= 1) continue;
@@ -863,8 +893,7 @@ async function build({ root, el, layout, words }: Parameters<Design["build"]>[0]
         l.fill();
         l.restore();
       }
-    fadeIns(inn, t, still);
-  };
+  }
 }
 
 export const FIELD: Design = {

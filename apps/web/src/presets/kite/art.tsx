@@ -17,6 +17,7 @@ import {
   sg,
   spline,
   svg,
+  SWAY_GAP,
 } from "../sethun/kit";
 import { type Design, GENERAL_SANS, OPEN, SethunGuestPage, type Words } from "../sethun/card";
 import grain from "./layers/grain.webp";
@@ -161,6 +162,8 @@ export const KITE: Design = {
         <svg className="abs f" data-el="a1" aria-hidden />
         <svg className="abs f" data-el="a2" aria-hidden />
         <canvas className="abs f" data-el="r1" aria-hidden />
+        {/* The part of the string that never moves, drawn once over the part that sways with the kite. */}
+        <canvas className="abs f" data-el="r1s" aria-hidden />
         <div className="abs f" data-el="front">
           <div className="abs f dk" data-el="dk" />
           <img className="abs" data-el="cp" src={kiteCouple} alt="" aria-hidden />
@@ -504,6 +507,17 @@ export const KITE: Design = {
     }
 
     // One frame of the card at time `T` (seconds since the tap, plus OPEN). `still` draws the finished card.
+    // The string's first three points follow the kite, which bends the four stretches of curve next to it. The rest,
+    // the "&" included, never moves once it is drawn: it is painted once and kept.
+    const R1S = el<HTMLCanvasElement>("r1s");
+    R1S.width = VW * DS;
+    R1S.height = VH * DS;
+    const count = spline(path(0, 0)).length;
+    const moving = (4 * count) / (path(0, 0).length - 1) / count;
+    let settled = false;
+    let drawnSway = -1;
+    let drawnBow = -1;
+
     return (T, still) => {
       // The scene slides up into place as the card opens.
       const pan = still ? 1 : io(sg(T, OPEN, OPEN + 1.5));
@@ -534,8 +548,19 @@ export const KITE: Design = {
       // The string is drawn up to the point the kite has reached along it.
       const P = path(dx, dy);
       const i = indexAt(p);
-      const g = paint(R1, DS);
-      if (p > 0) ribbon(g, P, col, p >= 1 ? 0 : i / S0.length, 1);
+      // While it flies everything is drawn each frame; once in, only the swaying parts, 30 times a second.
+      const sway = p < 1 || still || T < drawnSway || T - drawnSway >= SWAY_GAP;
+      if (sway) {
+        drawnSway = T;
+        const g = paint(R1, DS);
+        if (p >= 1) ribbon(g, P, col, 0, moving + 1 / count);
+        else if (p > 0) ribbon(g, P, col, i / S0.length, 1);
+      }
+      if (settled !== p >= 1) {
+        settled = p >= 1;
+        const s = paint(R1S, DS);
+        if (settled) ribbon(s, P, col, moving, 1);
+      }
       const pt = p >= 1 ? ([KX + dx, KY + dy] as const) : S0[i]!;
       const b = S0[Math.min(S0.length - 1, i + 6)]!;
       const sm = 0.16 + 0.84 * Math.pow(p, 1.7);
@@ -555,8 +580,8 @@ export const KITE: Design = {
 
       // The lower ribbon grows down from the hand, its points shivering a little.
       const d = still ? 1 : io(sg(t, 3.6, 4.4));
-      const h = paint(R2, DS);
-      if (d > 0) {
+      const h = sway ? paint(R2, DS) : null;
+      if (h && d > 0) {
         ribbon(
           h,
           D.map(
@@ -581,6 +606,15 @@ export const KITE: Design = {
 
       // The bow pops in at the kite's tail.
       const k = still ? 1 : back(sg(t, 4.4, 4.9));
+      if (k !== drawnBow) {
+        drawnBow = k;
+        drawBow(k);
+      }
+
+      fadeIns(inn, t, still);
+    };
+
+    function drawBow(k: number) {
       const r = paint(R4, DS);
       if (k > 0) {
         const sc = k * (wide ? 1.25 : 1);
@@ -614,9 +648,7 @@ export const KITE: Design = {
         r.arc(0, 0, 2.7, 0, 7);
         r.fill();
       }
-
-      fadeIns(inn, t, still);
-    };
+    }
   },
 };
 
