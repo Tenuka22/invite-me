@@ -19,6 +19,9 @@ jobs:
       - run: bun install --frozen-lockfile
       - name: Type-check
         run: bun run check-types
+        # The build inside it draws the preview pages, which need a server address; any real one will do.
+        env:
+          VITE_SERVER_URL: https://invite-me-api.tenu22.dev
       - name: Test API
         run: bun test packages/api
       - name: Check SEO and share cards
