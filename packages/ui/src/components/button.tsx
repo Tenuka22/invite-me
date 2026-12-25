@@ -9,17 +9,17 @@ export type ButtonSize = "md" | "lg" | "icon" | "compact";
 
 const VARIANT: Record<ButtonVariant, string> = {
   /** Areca red: the screen's one main action. */
-  primary: "bg-areca text-white hover:bg-areca-hover",
-  secondary: "bg-surface text-text border border-border-strong hover:bg-sunken",
+  primary: "key key-areca text-white",
+  secondary: "key key-paper text-text",
   /** Young leaf: a friendly highlight. Betel ink in either theme. */
-  accent: "bg-young text-betel hover:brightness-105",
-  ghost: "bg-transparent text-text hover:bg-sunken",
-  danger: "bg-danger-soft text-danger border border-danger/30 hover:bg-danger-soft/70",
+  accent: "key key-young text-betel",
+  ghost: "bg-transparent text-text transition-[background-color,scale] duration-(--duration-fast) hover:bg-sunken active:scale-[0.96]",
+  danger: "key key-paper text-danger",
   link: "h-auto min-h-0 bg-transparent p-0 text-primary underline-offset-4 hover:underline",
 };
 const SIZE: Record<ButtonSize, string> = {
-  md: "h-11 min-w-11 px-6 text-label",
-  lg: "h-12 min-w-12 px-7 text-label",
+  md: "h-11 min-w-11 px-5 text-label",
+  lg: "h-13 min-w-13 px-7 text-body",
   icon: "size-11 p-0",
   compact: "h-9 min-w-9 px-3 text-label",
 };
@@ -28,7 +28,6 @@ const SIZE: Record<ButtonSize, string> = {
 export function buttonStyles({ variant = "primary", size = "md", className }: { variant?: ButtonVariant; size?: ButtonSize; className?: string } = {}) {
   return cn(
     "inline-flex shrink-0 select-none items-center justify-center gap-2 whitespace-nowrap rounded-md font-label text-label font-semibold no-underline",
-    "transition-[background-color,transform] duration-(--duration-fast) ease-(--ease-out) active:scale-[0.96]",
     "data-disabled:cursor-not-allowed data-disabled:opacity-50 disabled:cursor-not-allowed disabled:opacity-50",
     VARIANT[variant],
     variant === "link" ? undefined : SIZE[size],

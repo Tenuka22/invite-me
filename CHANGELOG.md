@@ -9,6 +9,11 @@ entries are grouped by the period they describe. The format follows
 
 ### Added
 
+- Guests get a sealed envelope with their name on it, and one tap opens the invitation. Someone who has already answered goes straight in.
+- Undo and redo while editing a card, on the buttons or with Ctrl Z, and Undo after recording a guest's answer or turning off a link.
+- Preview as a guest: open any family's envelope and try their page. Nothing is saved.
+- Add a family from the guest list itself: type the name, tap a leaf for the seats, and send. "Send them one by one" works through everyone still waiting.
+
 - Each design says who built it. Ran Poruwa, Nelum and Mayura Raathri are by Avishka Madushan.
 
 - Share images, page titles and descriptions, a sitemap, `llms.txt`, structured data, a favicon and a questions section, so the site can be found and links look right when shared.
@@ -65,6 +70,8 @@ entries are grouped by the period they describe. The format follows
 
 ### Changed
 
+- A new look for the app: quiet paper, buttons that press in, and betel leaves for every family's answer. The invitation cards are the same.
+- The card stays in view while you edit it. Options are grouped by name and open in a sheet on phones and at the side on a computer.
 - A new invitation starts with a date about six months away. It used to start in the past.
 - New look for the public site and the whole host app: betel green, condensed headlines and a betel leaf for every seat. A leaf turns green for yes, half fills for maybe and dries when someone can't come.
 - Home, the invitation page and the guest list now show the same reply count. Seats a family won't use count as "can't come".

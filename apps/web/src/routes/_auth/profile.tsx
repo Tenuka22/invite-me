@@ -56,11 +56,11 @@ function ProfileComponent() {
     <div className="grid gap-6 lg:grid-cols-2 lg:gap-8">
       <PageHeader className="lg:col-span-2 mb-0" title="Profile" description="Your account, how the app looks, and where it comes from." />
 
-      <section aria-labelledby="account-heading" className="grid gap-5 rounded-xl bg-young p-6 md:p-10 lg:col-span-2 sm:flex sm:items-center sm:justify-between">
+      <section aria-labelledby="account-heading" className="grid gap-5 rounded-xl bg-surface shadow-rest p-6 md:p-10 lg:col-span-2 sm:flex sm:items-center sm:justify-between">
         <div className="flex min-w-0 items-center gap-5 md:gap-8">
           <PersonAvatar name={user?.email || user?.name || "host"} src={user?.image} size={112} className="shrink-0" />
           <div className="min-w-0">
-            <h2 id="account-heading" className="break-words font-ceremony text-[clamp(2.25rem,5vw,4rem)] leading-[0.9] tracking-[-0.025em] text-balance">
+            <h2 id="account-heading" className="break-words font-ceremony text-[clamp(2rem,3.6vw,2.75rem)] leading-[1.08] tracking-[-0.015em] text-balance">
               {user?.name || "No name set"}
             </h2>
             <p className="mt-2 break-all text-body">{user?.email}</p>
@@ -72,7 +72,7 @@ function ProfileComponent() {
       </section>
 
       {account?.type ? (
-        <section aria-labelledby="type-heading" className="grid content-start gap-4 border-t-[3px] border-text pt-5 lg:col-span-2">
+        <section aria-labelledby="type-heading" className="grid content-start gap-4 border-t border-border pt-5 lg:col-span-2">
           <h2 id="type-heading" className="font-ceremony text-display leading-none tracking-[-0.02em]">
             How you use Invite Me
           </h2>
@@ -80,7 +80,7 @@ function ProfileComponent() {
         </section>
       ) : null}
 
-      <section aria-labelledby="appearance-heading" className="grid content-start gap-3 border-t-[3px] border-text pt-5">
+      <section aria-labelledby="appearance-heading" className="grid content-start gap-3 border-t border-border pt-5">
         <h2 id="appearance-heading" className="font-ceremony text-display leading-none tracking-[-0.02em]">
           Appearance
         </h2>
@@ -88,7 +88,7 @@ function ProfileComponent() {
         <SegmentedControl value={theme} onValueChange={(value) => chooseTheme(value as Theme)} options={THEME_OPTIONS} aria-label="Appearance" />
       </section>
 
-      <section aria-labelledby="about-heading" className="grid content-start gap-3 border-t-[3px] border-text pt-5">
+      <section aria-labelledby="about-heading" className="grid content-start gap-3 border-t border-border pt-5">
         <h2 id="about-heading" className="font-ceremony text-display leading-none tracking-[-0.02em]">
           About
         </h2>
@@ -116,7 +116,7 @@ function ProfileComponent() {
         </ul>
       </section>
 
-      <AuthorNote className="border-t-[3px] border-text pt-6 lg:col-span-2" />
+      <AuthorNote className="border-t border-border pt-6 lg:col-span-2" />
     </div>
   );
 }

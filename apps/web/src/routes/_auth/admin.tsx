@@ -50,15 +50,15 @@ function AdminPage() {
             ["Replies", totals.replies],
           ] as const
         ).map(([label, value]) => (
-          <div key={label} className="flex flex-col-reverse gap-1 bg-young p-6">
+          <div key={label} className="flex flex-col-reverse gap-1 rounded-lg bg-surface shadow-rest p-6">
             <dt className="text-body font-bold">{label}</dt>
-            <dd className="font-ceremony text-[clamp(3rem,6vw,5rem)] leading-[0.85] tabular-nums">{value}</dd>
+            <dd className="font-ceremony text-display tabular-nums">{value}</dd>
           </div>
         ))}
       </dl>
       <SearchField label="Find a person or wedding" value={query} onValueChange={setQuery} placeholder="Name or email" />
       <div className="grid items-start gap-10 xl:grid-cols-2">
-        <section aria-labelledby="admin-people" className="border-t-[3px] border-text pt-5">
+        <section aria-labelledby="admin-people" className="border-t border-border pt-5">
           <h2 id="admin-people" className="font-ceremony text-heading">People</h2>
           <ul className="mt-2 divide-y divide-border">
             {users.map((u) => (
@@ -74,7 +74,7 @@ function AdminPage() {
             ))}
           </ul>
         </section>
-        <section aria-labelledby="admin-weddings" className="border-t-[3px] border-text pt-5">
+        <section aria-labelledby="admin-weddings" className="border-t border-border pt-5">
           <h2 id="admin-weddings" className="font-ceremony text-heading">Weddings</h2>
           <ul className="mt-2 divide-y divide-border">
             {weddings.map((w) => (

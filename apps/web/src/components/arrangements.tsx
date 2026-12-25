@@ -84,7 +84,7 @@ function usePrintInLight() {
 
 function Section({ title, note, children }: { title: string; note?: string; children: ReactNode }) {
   return (
-    <section aria-label={title} className="grid content-start gap-3 border-t-[3px] border-text pt-4 print:pt-2">
+    <section aria-label={title} className="grid content-start gap-3 border-t border-border pt-4 print:pt-2">
       <h2 className="break-after-avoid font-ceremony text-heading leading-tight">{title}</h2>
       {note ? <p className="max-w-[60ch] text-label text-text-muted">{note}</p> : null}
       {children}
@@ -223,7 +223,7 @@ export function FinalArrangements({ eventId }: { eventId: string }) {
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div className="grid gap-2">
           <p className="flex flex-wrap items-baseline gap-x-4 text-lead font-bold">
-            <AnimatedNumber value={data.coming} startOnView={false} className="font-ceremony text-[clamp(6rem,13vw,10rem)] leading-[0.8] tracking-[-0.04em] print:text-[5rem]" />
+            <AnimatedNumber value={data.coming} startOnView={false} className="font-ceremony text-[4.5rem] leading-none tracking-[-0.03em] print:text-[5rem]" />
             {data.coming === 1 ? "person coming" : "people coming"}
           </p>
           <p className="text-body font-semibold">{data.maybe > 0 ? `${everyone} if every maybe comes.` : "Nobody is a maybe."}</p>
@@ -317,7 +317,7 @@ export function ArrangementsSkeleton() {
   return (
     <div role="status" aria-busy="true" aria-label="Counting your guests" className="grid gap-10">
       <Skeleton className="h-[clamp(8rem,16vw,12rem)] w-full max-w-md" />
-      <div className="grid gap-4 border-t-[3px] border-text pt-4">
+      <div className="grid gap-4 border-t border-border pt-4">
         <Skeleton className="h-8 w-48" />
         {[0, 1, 2, 3].map((i) => (
           <Skeleton key={i} className="h-12 w-full" />

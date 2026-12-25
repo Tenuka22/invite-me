@@ -48,19 +48,28 @@ export function useGuestShare(eventId: string) {
       toast.error("Couldn't copy the link", { description: "Press and hold the link to copy it." });
     }
   }
+  /** Opens the phone's share sheet. False when it was closed without sending. */
   async function share(party: PartyView) {
     const link = guestLink(party);
     try {
       await navigator.share({ title: party.locale === "si" ? "ආරාධනා පත" : "Invitation", text: shareText(party, link), url: link });
       noteShared(party);
+      return true;
     } catch (error) {
       // Closing the share sheet is not an error.
       if (!(error instanceof DOMException && error.name === "AbortError")) toast.error("Couldn't open sharing");
+      return false;
     }
   }
   function openWhatsapp(party: PartyView) {
     window.open(whatsappUrl(party, guestLink(party)), "_blank", "noopener");
     noteShared(party);
   }
-  return { copy, share, openWhatsapp };
+  /** The shortest way to send: the phone's share sheet, or WhatsApp where there is none. */
+  async function send(party: PartyView) {
+    if (canNativeShare()) return share(party);
+    openWhatsapp(party);
+    return true;
+  }
+  return { copy, share, openWhatsapp, send };
 }

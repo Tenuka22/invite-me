@@ -20,7 +20,7 @@ export function NotFound({
       <div className="grid w-full max-w-md justify-items-center gap-6">
         <Leaf state="waiting" className="w-32" />
         <div className="grid gap-3">
-          <h1 className="text-balance font-ceremony text-[clamp(2.5rem,7vw,4rem)] leading-[0.9] tracking-[-0.025em]">{title}</h1>
+          <h1 className="text-balance font-ceremony text-[clamp(2rem,3.6vw,2.75rem)] leading-[1.08] tracking-[-0.015em]">{title}</h1>
           <p className="text-pretty text-body text-text-muted">{description}</p>
         </div>
         <Link to="/" className={buttonStyles({ variant: "primary", size: "lg" })}>

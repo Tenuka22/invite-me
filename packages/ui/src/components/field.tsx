@@ -5,8 +5,8 @@ import type { ComponentProps, ReactNode } from "react";
 
 /** Control frame shared by Input, Textarea, InputGroup and Select. 48px on phones, 44px when compact. */
 export const CONTROL =
-  "w-full min-h-12 rounded-md border border-border-strong bg-surface px-4 py-2 text-body text-text " +
-  "placeholder:text-text-placeholder transition-[border-color,background-color] duration-(--duration-fast) ease-(--ease-out) " +
+  "w-full min-h-12 rounded-md well border border-border-strong bg-surface px-4 py-2 text-body text-text " +
+  "placeholder:text-text-placeholder transition-[border-color] duration-(--duration-fast) ease-(--ease-out) " +
   "hover:border-text-muted " +
   "focus-visible:border-focus-ring focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring " +
   "data-[invalid]:border-danger data-[readonly]:bg-sunken data-[readonly]:hover:border-border-strong " +

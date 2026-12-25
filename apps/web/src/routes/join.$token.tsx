@@ -122,7 +122,7 @@ function Join({ eventId, secret, token, signedIn }: { eventId: string; secret: s
       </div>
       <div className="grid content-center justify-items-start gap-6 px-6 py-10 md:px-12 lg:px-16 lg:pt-[calc(var(--header-h)+2rem)]">
         <p className="text-lead font-bold">{from} invited you</p>
-        <h1 className="text-balance break-words font-ceremony text-[clamp(2.75rem,5.5vw,5.5rem)] leading-[0.9] tracking-[-0.025em]">
+        <h1 className="text-balance break-words font-ceremony text-[clamp(2rem,3.6vw,2.75rem)] leading-[1.08] tracking-[-0.015em]">
           Join {titleCase(card.name1)} & {titleCase(card.name2)} as the {as}?
         </h1>
         <p className="text-body font-semibold">

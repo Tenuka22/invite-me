@@ -5,8 +5,8 @@ import { useRef, useState } from "react";
 
 import { AddGuestDialog } from "@/components/add-guest-dialog";
 import { BackLink } from "@/components/back-link";
-import { CardPreview } from "@/components/card-preview";
-import { canNativeShare, useGuestShare } from "@/components/guest-share";
+import { GuestPreview } from "@/components/guest-preview";
+import { useGuestShare } from "@/components/guest-share";
 import { InvitationHeading } from "@/components/invitation-heading";
 import { NotFound } from "@/components/not-found";
 import { ReplyBoard } from "@/components/reply-board";
@@ -119,7 +119,6 @@ function InvitationPage() {
     return <InvitationSkeleton />;
   }
   const { card, role } = invitation.data;
-  const sendLink = canNativeShare() ? share.share : share.openWhatsapp;
 
   return (
     <div className="grid gap-6">
@@ -128,7 +127,7 @@ function InvitationPage() {
         as="h1"
         card={card}
         poster={(art) => (
-          <button type="button" aria-label="Open full preview" onClick={() => setPreviewing(true)} className="shrink-0 outline-offset-4" style={{ viewTransitionName: `card-${id}` }}>
+          <button type="button" aria-label="Preview as a guest" onClick={() => setPreviewing(true)} className="shrink-0 outline-offset-4" style={{ viewTransitionName: `card-${id}` }}>
             {art}
           </button>
         )}
@@ -137,24 +136,21 @@ function InvitationPage() {
             <Link to="/invitations/$id/guests" params={{ id }} className={buttonStyles({ variant: parties.data?.length === 0 ? "secondary" : "primary" })}>
               <Users className="size-5" strokeWidth={1.75} aria-hidden /> Guests
             </Link>
-            <Button ref={addGuestButton} variant="secondary" icon={<UserPlus className="size-5" strokeWidth={1.75} aria-hidden />} onClick={() => setAdding(true)}>
-              Add guest
-            </Button>
             <Link to="/invitations/$id/edit" params={{ id }} className={buttonStyles({ variant: "secondary" })}>
               <Pencil className="size-5" strokeWidth={1.75} aria-hidden /> Edit card
             </Link>
-            <Button variant="secondary" className="max-md:hidden" icon={<Printer className="size-5" strokeWidth={1.75} aria-hidden />} onClick={() => setPrinting(true)}>
-              Print or PDF
+            <Button variant="secondary" icon={<Eye className="size-5" strokeWidth={1.75} aria-hidden />} onClick={() => setPreviewing(true)}>
+              Preview
             </Button>
             <Menu>
-              <MenuTrigger className={buttonStyles({ variant: "secondary", size: "icon" })} aria-label="More actions">
+              <MenuTrigger ref={addGuestButton} className={buttonStyles({ variant: "secondary", size: "icon" })} aria-label="More actions">
                 <MoreHorizontal className="size-5" aria-hidden />
               </MenuTrigger>
               <MenuContent>
-                <MenuItem onClick={() => setPreviewing(true)}>
-                  <Eye className="size-5" aria-hidden /> Preview
+                <MenuItem onClick={() => setAdding(true)}>
+                  <UserPlus className="size-5" aria-hidden /> Add a guest
                 </MenuItem>
-                <MenuItem className="md:hidden" onClick={() => setPrinting(true)}>
+                <MenuItem onClick={() => setPrinting(true)}>
                   <Printer className="size-5" aria-hidden /> Print or PDF
                 </MenuItem>
                 {canCreate ? (
@@ -176,13 +172,13 @@ function InvitationPage() {
         }
       />
 
-      <TogetherPanel eventId={id} onInvite={() => setSharing(true)} />
-
-      <div className="mt-2">
-        <ReplyBoard eventId={id} onSend={sendLink} primary />
+      <div className="mt-4">
+        <ReplyBoard eventId={id} onSend={(party) => void share.send(party)} primary />
       </div>
 
-      <CardPreview card={card} open={previewing} onOpenChange={setPreviewing} />
+      <TogetherPanel eventId={id} onInvite={() => setSharing(true)} />
+
+      <GuestPreview eventId={id} card={card} open={previewing} onOpenChange={setPreviewing} />
 
       <AddGuestDialog eventId={id} open={adding} onOpenChange={setAdding} returnFocus={addGuestButton} />
       <PartnerDialog eventId={id} title={invitationTitle(card)} open={sharing} onOpenChange={setSharing} />

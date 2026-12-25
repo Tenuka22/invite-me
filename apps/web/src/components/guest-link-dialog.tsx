@@ -62,7 +62,7 @@ function LinkContent({ party, onCopy }: { party: PartyView; onCopy: (party: Part
     >
       <div className="grid gap-4">
         {/* Always black on white, in dark mode too, or cameras can't read it. */}
-        <svg role="img" aria-label={`QR code for ${party.displayName}'s link`} viewBox={`0 0 ${code.size} ${code.size}`} shapeRendering="crispEdges" className="mx-auto w-full max-w-64 rounded-md border border-border bg-white">
+        <svg role="img" aria-label={`QR code for ${party.displayName}'s link`} viewBox={`0 0 ${code.size} ${code.size}`} shapeRendering="crispEdges" className="mx-auto w-full max-w-64 rounded-md bg-white">
           <path d={code.path} fill="#000" />
         </svg>
         <p className="break-all rounded-md bg-sunken px-4 py-3 text-label text-text-muted">{link}</p>

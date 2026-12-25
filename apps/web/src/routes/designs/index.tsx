@@ -68,12 +68,12 @@ function FirstDesign({ id, chosen, total }: { id: PresetId; chosen: boolean; tot
       <div className={cn(WRAP, "relative grid gap-10 pt-[calc(var(--header-h)+1.5rem)] lg:min-h-[min(46rem,100svh)] lg:grid-cols-[44fr_56fr] lg:gap-0 lg:pt-(--header-h)")}>
         <div className="flex flex-col justify-between gap-10 lg:py-12 lg:pr-12">
           <div>
-            <h1 id="designs-title" className="font-ceremony text-[clamp(4rem,9vw,8.5rem)] leading-[0.84] tracking-[-0.03em]">
+            <h1 id="designs-title" className="font-ceremony text-[clamp(2.25rem,4.4vw,3.5rem)] leading-[1.05] tracking-[-0.02em]">
               Designs
             </h1>
             <p className="mt-5 max-w-[34ch] text-pretty text-lead font-semibold">Open any of the {total} and try it the way your guests will. Press a colour to see it change.</p>
           </div>
-          <div className="grid justify-items-start gap-3 border-t-[3px] border-text pt-5">
+          <div className="grid justify-items-start gap-3 border-t border-border pt-5">
             {chosen ? <p className="font-bold">Most chosen</p> : null}
             <h2 className="font-ceremony text-display-lg leading-none">{PRESETS[id].name}</h2>
             <p className="max-w-[42ch] text-pretty text-lead">{PRESETS[id].blurb}</p>

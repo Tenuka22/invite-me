@@ -13,7 +13,7 @@ export function NavBar({ label = "Main", className, children }: { label?: string
     <div className={cn("pointer-events-none fixed inset-x-0 top-3 z-(--z-nav) [view-transition-name:host-nav] flex justify-center px-3 print:hidden", className)}>
       <nav
         aria-label={label}
-        className="pointer-events-auto flex max-w-full items-center gap-1 overflow-x-auto rounded-full border border-border bg-surface-raised/90 p-1.5 shadow-overlay backdrop-blur-md"
+        className="pointer-events-auto flex max-w-full items-center gap-1 overflow-x-auto rounded-full bg-surface-raised p-1.5 shadow-raised"
       >
         {children}
       </nav>
@@ -45,9 +45,9 @@ export function NavLink({ icon: Icon, leading, label, active = false, tone = "de
         "inline-flex h-10 min-w-10 shrink-0 select-none items-center justify-center gap-2 rounded-full px-3 font-label text-label font-semibold no-underline",
         "transition-colors duration-(--duration-fast) ease-(--ease-out) active:scale-[0.98] sm:px-4",
         tone === "primary"
-          ? "bg-primary text-primary-foreground hover:bg-primary-hover"
+          ? "key key-ink text-[#fcfdf9]"
           : active
-            ? "bg-young text-betel [view-transition-name:nav-active]"
+            ? "bg-primary-soft text-text [view-transition-name:nav-active]"
             : "text-text hover:bg-sunken",
         className,
       ),
@@ -62,8 +62,8 @@ export function NavLink({ icon: Icon, leading, label, active = false, tone = "de
 }
 
 /**
- * The phone's tab bar: a floating dark pill pinned to the bottom (below `md` only). Inactive items
- * are icons; the active one grows into a young-leaf icon + label. Children are `BottomNavItem`s.
+ * The phone's tab bar: a slip of paper pinned to the bottom (below `md` only). Every item shows its
+ * icon and label. Children are `BottomNavItem`s.
  */
 export function BottomNav({ label = "Main", className, children }: { label?: string; className?: string; children: ReactNode }) {
   return (
@@ -75,7 +75,7 @@ export function BottomNav({ label = "Main", className, children }: { label?: str
     >
       <nav
         aria-label={label}
-        className="pointer-events-auto flex w-full max-w-sm items-center justify-between gap-1 rounded-full bg-betel p-2 shadow-overlay"
+        className="pointer-events-auto flex w-full max-w-sm items-center justify-around gap-1 rounded-xl bg-surface-raised p-1.5 shadow-raised"
       >
         {children}
       </nav>
@@ -85,7 +85,7 @@ export function BottomNav({ label = "Main", className, children }: { label?: str
 
 export type BottomNavItemProps = useRender.ComponentProps<"a"> & { icon: LucideIcon; leading?: ReactNode; label: string; active?: boolean };
 
-/** One tab. Active shows icon + label on a soft pill; inactive shows the icon only. */
+/** One tab: icon over label. */
 export function BottomNavItem({ icon: Icon, leading, label, active = false, className, render, ref, ...rest }: BottomNavItemProps) {
   return useRender({
     defaultTagName: "a",
@@ -96,29 +96,29 @@ export function BottomNavItem({ icon: Icon, leading, label, active = false, clas
       "aria-current": active ? "page" : undefined,
       "aria-label": label,
       className: cn(
-        "inline-flex h-12 select-none items-center justify-center gap-2 rounded-full font-label text-label font-semibold no-underline",
+        "grid h-13 min-w-0 flex-1 select-none content-center justify-items-center gap-0.5 rounded-lg font-label text-caption font-semibold no-underline",
         "transition-[background-color,color,padding] duration-(--duration-base) ease-(--ease-out) active:scale-[0.97]",
-        active ? "min-w-0 flex-[1.6] bg-young px-3 min-[360px]:px-4 text-betel [view-transition-name:nav-active]" : "w-12 shrink-0 text-white/75 hover:text-white",
+        active ? "bg-primary-soft text-text [view-transition-name:nav-active]" : "text-text-muted hover:text-text",
         className,
       ),
       children: (
         <>
           {leading ?? <Icon className="size-6 shrink-0" strokeWidth={active ? 2.25 : 1.75} aria-hidden />}
-          {active ? <span>{label}</span> : null}
+          <span>{label}</span>
         </>
       ),
     },
   });
 }
 
-/** The centre create action of the `BottomNav`: a round young-leaf button. */
+/** The centre create action of the `BottomNav`: a round key. */
 export function BottomNavAction({ icon: Icon, label, onClick }: { icon: LucideIcon; label: string; onClick?: () => void }) {
   return (
     <button
       type="button"
       aria-label={label}
       onClick={onClick}
-      className="grid size-12 shrink-0 place-items-center rounded-full bg-young text-betel transition-transform duration-(--duration-fast) active:scale-95"
+      className="grid size-12 shrink-0 place-items-center rounded-full key key-ink text-[#fcfdf9]"
     >
       <Icon className="size-6" strokeWidth={2.25} aria-hidden />
     </button>

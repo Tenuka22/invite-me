@@ -24,9 +24,9 @@ export function Card({
     <div
       {...props}
       className={cn(
-        "rounded-lg border border-border bg-surface",
+        "rounded-lg bg-surface shadow-rest",
         PADDING[padding],
-        interactive && "transition-[border-color] duration-(--duration-fast) ease-(--ease-out) hover:border-border-strong focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-focus-ring",
+        interactive && "transition-shadow duration-(--duration-base) ease-(--ease-out) hover:shadow-raised focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-focus-ring",
         className,
       )}
     />

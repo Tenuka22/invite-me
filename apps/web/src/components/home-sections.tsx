@@ -5,7 +5,7 @@ import { Link } from "@tanstack/react-router";
 import { Pencil, Plus, Users } from "lucide-react";
 import { useMemo, useState } from "react";
 
-import { Sheaf } from "@/components/betel";
+import { Envelope } from "@/components/envelope";
 import { useNewInvitation } from "@/components/host-shell";
 import { invitationTitle } from "@/components/invitation-card";
 import { InvitationHeading } from "@/components/invitation-heading";
@@ -16,6 +16,7 @@ import { ReplyBoard } from "@/components/reply-board";
 import { HomeSkeleton } from "@/components/skeletons";
 import { TogetherPanel } from "@/components/together-panel";
 import { useAccount } from "@/lib/account";
+import { sampleCard } from "@/presets/sample";
 import { orpc } from "@/utils/orpc";
 
 type Invitation = { id: string; card: Card };
@@ -40,9 +41,9 @@ export function HostHome({ name }: { name: string | null }) {
   return (
     <div className="grid gap-8 md:gap-10">
       <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
-        <h1 className="font-ceremony text-[clamp(2.25rem,4vw,3.5rem)] leading-none tracking-[-0.02em]">{name ? `Hi, ${name}` : "Hi there"}</h1>
+        <h1 className="font-ceremony text-heading">{name ? `Hi, ${name}` : "Hi there"}</h1>
         {next ? (
-          <p className="text-body font-semibold text-text-muted">
+          <p className="text-label text-text-muted">
             {planner ? `${rest.length + 1} ${rest.length === 0 ? "wedding" : "weddings"} you're planning. Next up:` : "Your wedding, at a glance."}
           </p>
         ) : null}
@@ -59,14 +60,14 @@ export function HostHome({ name }: { name: string | null }) {
           {rest.length > 0 ? (
             <section aria-labelledby="others" className="grid gap-5 pt-6">
               <div className="flex flex-wrap items-end justify-between gap-3">
-                <h2 id="others" className="text-balance font-ceremony text-[2.25rem] leading-none tracking-[-0.02em] md:text-[3rem]">
+                <h2 id="others" className="font-ceremony text-heading">
                   Your other invitations
                 </h2>
                 <Link to="/invitations" className={buttonStyles({ variant: "secondary" })}>
                   See all
                 </Link>
               </div>
-              <ul className="grid gap-x-10 gap-y-4 md:grid-cols-2 xl:grid-cols-3">
+              <ul className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
                 {rest.slice(0, 6).map((inv) => (
                   <InvitationTile key={inv.id} invitation={inv} />
                 ))}
@@ -103,27 +104,27 @@ function NextUp({ invitation: { id, card } }: { invitation: Invitation }) {
           </>
         }
       />
-      <TogetherPanel eventId={id} onInvite={() => setSharing(true)} />
       <ReplyBoard eventId={id} />
+      <TogetherPanel eventId={id} onInvite={() => setSharing(true)} />
       <PartnerDialog eventId={id} title={invitationTitle(card)} open={sharing} onOpenChange={setSharing} />
     </section>
   );
 }
 
-/** The first run: an empty sheaf and the one action. */
+/** The first run: an envelope waiting to be filled, and the one action. */
 function FirstRun({ onCreate }: { onCreate: () => void }) {
   return (
-    <section aria-labelledby="first-run" className="grid items-center gap-10 border-t-[3px] border-text pt-10 lg:grid-cols-[7fr_5fr]">
-      <div className="grid justify-items-start gap-6">
-        <h2 id="first-run" className="max-w-[12ch] text-balance font-ceremony text-[clamp(3rem,8vw,6.5rem)] leading-[0.88] tracking-[-0.025em]">
-          Who will you ask first?
+    <section aria-labelledby="first-run" className="grid justify-items-center gap-8 py-6 text-center md:py-12">
+      <Envelope card={sampleCard("nelum")} name="Your family" open className="mt-48 max-w-sm" />
+      <div className="grid justify-items-center gap-3">
+        <h2 id="first-run" className="text-balance font-ceremony text-display">
+          Make your invitation
         </h2>
-        <p className="max-w-[44ch] text-lead">Pick a design, add your names and date, then send each family their own link.</p>
-        <Button size="lg" icon={<Plus className="size-5" strokeWidth={1.75} aria-hidden />} onClick={onCreate}>
-          Create your first invitation
-        </Button>
+        <p className="max-w-[40ch] text-pretty text-text-muted">Pick a design, add your names and date, then send each family their own link.</p>
       </div>
-      <Sheaf counts={{ coming: 0, maybe: 0, declined: 0, waiting: 14 }} label="An empty sheaf of betel leaves" />
+      <Button size="lg" icon={<Plus className="size-5" strokeWidth={1.75} aria-hidden />} onClick={onCreate}>
+        Choose a design
+      </Button>
     </section>
   );
 }

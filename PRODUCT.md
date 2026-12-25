@@ -41,8 +41,15 @@ Sri Lankan heritage references the user chose for the new invitation: the moonst
 
 - **Tone:** warm, calm, traditional-but-premium. The host app should feel like a finished consumer app, not a form-heavy tool.
 - **Anti-references:** wizard-heavy forms, and cold admin panels. The host app may use dashboard structure (sidebar, top bar, command palette, dense tables) on tablet and desktop, but its tokens, copy and ornament must still feel like an invitation product. This rule covers the host app only; guest pages stay ceremonial.
-- **Locked visual identity (host app, v8 "The sheaf"):** betel ink on pale chunam, young-leaf and betel fields, one areca-red action, Anek Latin headlines, Manrope text, and a betel leaf for every seat. See DESIGN.md.
+- **Locked visual identity (host app, v9 "Paper and betel"):** white paper on pale chunam, one light, keys that press in, one areca-red action, and a betel leaf for every seat. See DESIGN.md.
 - **Locked visual identity (guest pages):** each preset keeps its artwork, fonts and serif display. Existing card artwork (Golden Caller, Beira Dusk, Mandala and the other presets) stays as it is.
+
+### Changes in v9 (2026-12-25)
+
+| Rule | Was | Now | Why | Status |
+|---|---|---|---|---|
+| Direction | "The sheaf": flat colour fields, heavy condensed headlines | "Paper and betel": quiet paper, real light on things people touch | Owner asked for a calm, tactile app as premium as the cards | Requested by owner |
+| Opening a link | Straight to the card | The family's envelope first, one tap to open; skipped once they have answered | Owner asked for the feeling of receiving a real invitation | Requested by owner |
 
 ### Changes in v8 (2026-12-23)
 

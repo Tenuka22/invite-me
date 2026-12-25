@@ -93,7 +93,7 @@ function LoginPage() {
       <div className="mx-auto grid w-full max-w-lg content-center justify-items-start gap-8 px-6 py-12 lg:max-w-xl">
         <Brand withName />
         <div className="grid max-w-md gap-4">
-          <h1 className="text-balance font-ceremony text-[clamp(3rem,6.5vw,5.5rem)] leading-[0.88] tracking-[-0.025em]">Sign in to send your invitations.</h1>
+          <h1 className="text-balance font-ceremony text-[clamp(2rem,3.6vw,2.75rem)] leading-[1.08] tracking-[-0.015em]">Sign in to send your invitations.</h1>
           <p className="text-pretty text-lead text-text-muted">
             {design ? `${PRESETS[design].name} is ready for your names. ` : ""}No password to remember.
           </p>
@@ -128,7 +128,7 @@ function LoginPage() {
         </div>
 
         {methods && available.length === 0 && !methods.email ? (
-          <div className="grid w-full max-w-md justify-items-start gap-4 border-t-[3px] border-text pt-5">
+          <div className="grid w-full max-w-md justify-items-start gap-4 border-t border-border pt-5">
             <TriangleAlert className="size-6" strokeWidth={2} aria-hidden />
             <div className="grid gap-1">
               <h2 className="font-ceremony text-heading leading-tight">Sign-in isn't available</h2>

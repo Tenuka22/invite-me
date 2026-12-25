@@ -38,7 +38,7 @@ export function ReplyBoard({ eventId, onSend, primary = false }: { eventId: stri
   return (
     <>
       {active.length === 0 ? (
-        <div className="border-t-[3px] border-text pt-8">
+        <div className="rounded-xl bg-surface px-5 py-8 shadow-rest md:px-10">
           <ReplyCount
             eventId={eventId}
             empty={
@@ -51,14 +51,14 @@ export function ReplyBoard({ eventId, onSend, primary = false }: { eventId: stri
           />
         </div>
       ) : (
-        <div className="grid gap-8 md:gap-10">
-          <section aria-label="Replies" className="bg-young px-5 py-8 md:px-10 md:py-10">
+        <div className="grid gap-5">
+          <section aria-label="Replies" className="rounded-xl bg-surface px-5 py-7 shadow-rest md:px-10">
             <ReplyCount eventId={eventId} empty={null} />
           </section>
-          <div className="grid items-start gap-10 lg:grid-cols-[7fr_5fr] lg:gap-14">
-            <section aria-labelledby="board-families" className="border-t-[3px] border-text pt-5">
+          <div className="grid items-start gap-5 lg:grid-cols-[7fr_5fr]">
+            <section aria-labelledby="board-families" className="rounded-xl bg-surface p-5 shadow-rest md:p-6">
               <div className="flex flex-wrap items-center justify-between gap-3">
-                <h2 id="board-families" className="font-ceremony text-heading leading-tight">
+                <h2 id="board-families" className="font-ceremony text-title">
                   {nudging ? "Needs a nudge" : "Families"}
                 </h2>
                 <div className="flex flex-wrap gap-2">
@@ -76,14 +76,14 @@ export function ReplyBoard({ eventId, onSend, primary = false }: { eventId: stri
                 action={
                   nudging && onSend
                     ? (party) => (
-                        <Button variant="secondary" size="icon" aria-label={`Send ${party.displayName} their link`} onClick={() => onSend(party)}>
+                        <Button variant="accent" size="icon" aria-label={`Send ${party.displayName} their link`} onClick={() => onSend(party)}>
                           <Send className="size-5" strokeWidth={1.75} aria-hidden />
                         </Button>
                       )
                     : undefined
                 }
               />
-              <Link to="/invitations/$id/guests" params={{ id: eventId }} className="inline-flex min-h-11 items-center font-bold underline">
+              <Link to="/invitations/$id/guests" params={{ id: eventId }} className="inline-flex min-h-11 items-center font-semibold underline">
                 {active.length > rows.length ? `See all ${active.length} families` : "Open the guest list"}
               </Link>
             </section>

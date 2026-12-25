@@ -1,24 +1,23 @@
-import { DatePicker } from "@invite-me/ui/components/date-picker";
 import { type Card, cardSchema, DEFAULT_CARD } from "@invite-me/api/invites/card";
+import { Button, Dialog, DialogContent, EmptyState, LIVE_SHEET_HEIGHT, LiveSheet, buttonStyles } from "@invite-me/ui/components";
+import { toast } from "@invite-me/ui/components/toast";
+import { WIDE, useMediaQuery } from "@invite-me/ui/lib/hooks/use-media-query";
+import { cn } from "@invite-me/ui/lib/utils";
 import { ORPCError } from "@orpc/client";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { AlertTriangle, Check, CloudOff, Eye, Loader2, TriangleAlert } from "lucide-react";
-import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
+import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
+import { AlertTriangle, ArrowLeft, Check, ChevronRight, CloudOff, Eye, Loader2, Redo2, Undo2 } from "lucide-react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
-import { MapsLinkField, TextField } from "@/components/card-fields";
-import { CardPreview } from "@/components/card-preview";
-import { CustomizeList } from "@/components/customize-dialogs";
-import { FlowBar } from "@/components/host-shell";
+import { GROUPS, type GroupId } from "@/components/card-groups";
+import { GuestPreview } from "@/components/guest-preview";
+import { useFullScreen } from "@/components/host-shell";
 import { InvitationCard, invitationTitle } from "@/components/invitation-card";
-import { EditorSkeleton } from "@/components/skeletons";
 import { NotFound } from "@/components/not-found";
-import { toast } from "@invite-me/ui/components/toast";
-import { Button, Dialog, DialogContent, EmptyState, Field, PageHeader, Textarea, TimeField } from "@invite-me/ui/components";
-import { cn } from "@invite-me/ui/lib/utils";
-import { BackLink } from "@/components/back-link";
-import { client, orpc } from "@/utils/orpc";
+import { EditorSkeleton } from "@/components/skeletons";
+import { edit, redo, startHistory, undo } from "@/lib/history";
 import { prefetchInvitation } from "@/lib/prefetch";
+import { client, orpc } from "@/utils/orpc";
 
 export const Route = createFileRoute("/_auth/invitations/$id/edit")({
   loader: ({ context, params }) => prefetchInvitation(context.queryClient, params.id),
@@ -63,24 +62,15 @@ function CardEditor() {
 
 type Status = "saved" | "saving" | "invalid" | "failed";
 
-const RAIL = [
-  { id: "essentials", label: "Names" },
-  { id: "date-time", label: "Date & time" },
-  { id: "venue", label: "Venue" },
-  { id: "hosts", label: "Hosts" },
-  { id: "wording", label: "Wording" },
-  { id: "schedule", label: "Event schedule" },
-  { id: "greetings", label: "Contacts" },
-  { id: "design", label: "Design & look" },
-  { id: "rules", label: "Rules" },
-] as const;
-
 const isConflict = (error: unknown) => error instanceof ORPCError && error.code === "CONFLICT";
 
 function Editor({ id, initial, rev, onReload }: { id: string; initial: Card; rev: number; onReload: () => Promise<void> }) {
   const queryClient = useQueryClient();
   const navigate = useNavigate();
-  const [draft, setDraft] = useState<Card>(() => withContactName(initial, initial.name1));
+  const [history, setHistory] = useState(() => startHistory(withContactName(initial, initial.name1)));
+  const draft = history.now;
+  /** Raised by undo and redo, so fields that keep their own text start again from the card. */
+  const [jumps, setJumps] = useState(0);
   const [savedKey, setSavedKey] = useState(() => JSON.stringify(cardSchema.safeParse(initial).data ?? initial));
   const [failedKey, setFailedKey] = useState<string | null>(null);
 
@@ -116,14 +106,29 @@ function Editor({ id, initial, rev, onReload }: { id: string; initial: Card; rev
   const key = parsed.success ? JSON.stringify(parsed.data) : null;
 
   function patch(changes: Partial<Card>) {
-    setDraft((prev) => {
-      const next = { ...prev, ...changes };
-      return changes.name1 !== undefined ? withContactName(next, changes.name1, prev.name1) : next;
+    setHistory((h) => {
+      const next = { ...h.now, ...changes };
+      return edit(h, changes.name1 !== undefined ? withContactName(next, changes.name1, h.now.name1) : next, Object.keys(changes).join());
     });
   }
   function set<K extends keyof Card>(k: K, value: Card[K]) {
     patch({ [k]: value } as Partial<Card>);
   }
+  const step = useCallback((way: typeof undo<Card>) => {
+    setHistory(way);
+    setJumps((n) => n + 1);
+  }, []);
+  useEffect(() => {
+    function onKey(event: KeyboardEvent) {
+      if (!(event.ctrlKey || event.metaKey) || event.altKey) return;
+      const key = event.key.toLowerCase();
+      if (key !== "z" && key !== "y") return;
+      event.preventDefault();
+      step(key === "y" || event.shiftKey ? redo : undo);
+    }
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [step]);
 
   // Autosave: wait for a pause in typing, then save the valid draft. Invalid drafts are never sent.
   useEffect(() => {
@@ -167,7 +172,9 @@ function Editor({ id, initial, rev, onReload }: { id: string; initial: Card; rev
 
   async function onDone() {
     if (!parsed.success) {
-      toast.error("Check the highlighted fields", { description: "The card can't be saved until they are fixed." });
+      const wrong = groupWithError(errors);
+      if (wrong) setGroup(wrong);
+      toast.error("Something is missing", { description: "Fill in the marked field to save the card." });
       return;
     }
     if (key !== savedKey) {
@@ -182,21 +189,25 @@ function Editor({ id, initial, rev, onReload }: { id: string; initial: Card; rev
         return;
       }
     }
-    toast.success("Card saved");
     await navigate({ to: "/invitations/$id", params: { id } });
   }
 
-  const filled: Partial<Record<string, boolean>> = {
-    essentials: Boolean(draft.name1.trim() && draft.name2.trim()),
-    "date-time": Boolean(draft.date),
-    venue: Boolean(draft.venueName.trim()),
-  };
   const names = [draft.name1, draft.name2].map((n) => n.trim()).filter(Boolean).join(" & ");
   const [previewOpen, setPreviewOpen] = useState(false);
-  const active = useActiveSection();
+  const wide = useMediaQuery(WIDE);
+  // A new card still has the sample names, so the first thing to do is already open.
+  const [group, setGroup] = useState<GroupId | null>(() => (initial.name1 === DEFAULT_CARD.name1 && initial.name2 === DEFAULT_CARD.name2 ? "names" : null));
+  const current = GROUPS.find((g) => g.id === group);
+  /** The sheet keeps its content while it slides away. */
+  const [last, setLast] = useState(current);
+  if (current && current !== last) setLast(current);
+  const sheet = current ?? last;
+  const wrongGroup = groupWithError(errors);
+  useFullScreen();
+  const fields = sheet ? <div key={`${sheet.id}-${jumps}`}>{sheet.render({ draft, set, patch, errors })}</div> : null;
 
   return (
-    <div>
+    <div className="fixed inset-0 flex flex-col bg-background">
       <Dialog open={conflict} onOpenChange={() => undefined}>
         <DialogContent
           title="Your partner changed this card"
@@ -230,111 +241,92 @@ function Editor({ id, initial, rev, onReload }: { id: string; initial: Card; rev
           <p className="text-text-muted">Keeping yours replaces their changes. Using theirs drops the changes you made since your last save.</p>
         </DialogContent>
       </Dialog>
-      <PageHeader
-        title={names ? invitationTitle(draft) : "Your card"}
-        description="Edit the card. Changes save as you type."
-        breadcrumbs={<BackLink to="/invitations/$id" params={{ id }} label="Invitation" />}
-      />
 
-      <div className="sticky top-0 z-10 max-md:-mx-(--gutter) max-md:px-(--gutter) md:top-[var(--header-h,4rem)] flex items-center gap-3 border-b border-border bg-background py-2 lg:hidden">
-        <div className="w-10 shrink-0">
-          <InvitationCard card={draft} mode="print" className="paper-sm" />
+      <header className="flex shrink-0 items-center gap-1 px-2 pb-2 pt-[max(0.5rem,env(safe-area-inset-top))] md:gap-2 md:px-4">
+        <Link to="/invitations/$id" params={{ id }} aria-label="Back to the invitation" className={cn(buttonStyles({ variant: "ghost", size: "icon" }), "rounded-full")}>
+          <ArrowLeft className="size-5" strokeWidth={1.75} aria-hidden />
+        </Link>
+        <div className="min-w-0 flex-1">
+          <h1 className={cn("truncate font-ceremony text-body leading-tight max-sm:sr-only")}>{names ? invitationTitle(draft) : "Your card"}</h1>
+          <SaveIndicator status={status} onRetry={() => setFailedKey(null)} />
         </div>
-        <p className="min-w-0 flex-1 text-label text-text-muted">Live preview</p>
-        <Button variant="secondary" icon={<Eye className="size-5" strokeWidth={1.75} aria-hidden />} onClick={() => setPreviewOpen(true)}>
-          Preview
+        <Button variant="ghost" size="icon" aria-label="Undo" title="Undo (Ctrl Z)" className="rounded-full" disabled={history.past.length === 0} onClick={() => step(undo)}>
+          <Undo2 className="size-5" strokeWidth={1.75} aria-hidden />
         </Button>
-      </div>
+        <Button variant="ghost" size="icon" aria-label="Redo" title="Redo (Ctrl Shift Z)" className="rounded-full" disabled={history.future.length === 0} onClick={() => step(redo)}>
+          <Redo2 className="size-5" strokeWidth={1.75} aria-hidden />
+        </Button>
+        <Button variant="secondary" size={wide ? "md" : "icon"} aria-label="Preview as a guest" icon={<Eye className="size-5" strokeWidth={1.75} aria-hidden />} onClick={() => setPreviewOpen(true)}>
+          {wide ? "Preview as guest" : null}
+        </Button>
+        <Button className="ml-1" onClick={onDone}>
+          Done
+        </Button>
+      </header>
 
-      <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,20rem)] xl:grid-cols-[10rem_minmax(0,1fr)_minmax(0,24rem)] xl:gap-8">
-        <nav aria-label="Sections" className="hidden xl:sticky xl:top-[calc(var(--header-h,4rem)+1.5rem)] xl:block">
-          <ol className="grid gap-0.5 border-l border-border pl-2 text-label">
-            {RAIL.map((s) => (
-              <li key={s.id}>
-                <a href={`#${s.id}`} aria-current={active === s.id ? "location" : undefined}
-                  className={cn(
-                    "relative flex min-h-11 items-center justify-between gap-2 rounded-md px-3 transition-colors",
-                    active === s.id ? "bg-text font-semibold text-background" : "text-text-muted hover:bg-sunken hover:text-text",
-                  )}>
-                  {s.label}
-                  {filled[s.id] ? <Check className="size-4 shrink-0" strokeWidth={2} aria-label="Filled in" /> : null}
-                </a>
-              </li>
-            ))}
-          </ol>
-        </nav>
-
-        <div className="grid min-w-0 gap-12 pb-6">
-          <EditorSection id="essentials" labelId="essentials-title" title="Names">
-            <div className="grid gap-4 sm:grid-cols-2">
-              <TextField label="First name" placeholder="e.g. Binuri" value={draft.name1} max={40} error={errors.name1} onChange={(v) => set("name1", v)} />
-              <TextField label="Second name" placeholder="e.g. Sameera" value={draft.name2} max={40} error={errors.name2} onChange={(v) => set("name2", v)} />
-            </div>
-          </EditorSection>
-
-          <EditorSection id="date-time" labelId="date-time-title" title="Date & time">
-            <DatePicker label="Date" error={errors.date} value={draft.date} onChange={(v) => set("date", v)} />
-            <div className="grid gap-4 sm:grid-cols-2">
-              <TimeField label="Starts" value={draft.timeFrom} onChange={(v) => set("timeFrom", v)} />
-              <TimeField label="Ends (optional)" placeholder="2.30 PM" value={draft.timeTo} onChange={(v) => set("timeTo", v)} />
-            </div>
-          </EditorSection>
-
-          <EditorSection id="venue" labelId="venue-title" title="Venue">
-            <div className="grid gap-4 sm:grid-cols-2">
-              <TextField label="Venue" placeholder="e.g. The Kingsbury" value={draft.venueName} max={80} onChange={(v) => set("venueName", v)} />
-              <TextField label="City" placeholder="e.g. Colombo" value={draft.city} max={60} onChange={(v) => set("city", v)} />
-            </div>
-            <MapsLinkField url={draft.mapsUrl} geo={draft.venueGeo} onChange={(mapsUrl, venueGeo) => patch({ mapsUrl, venueGeo })} />
-          </EditorSection>
-
-          <EditorSection labelId="customize-title" title="Hosts, wording and design">
-            <CustomizeList draft={draft} set={set} patch={patch} />
-          </EditorSection>
-
-          <EditorSection id="rules" labelId="rules-title" title="Rules">
-            <Field label="Note for every guest" optional description="Dress code or anything else.">
-              <Textarea placeholder="e.g. No whites, please" maxLength={400} value={draft.rules} onChange={(e) => set("rules", e.target.value)} />
-            </Field>
-          </EditorSection>
-        </div>
-
-        <aside aria-label="Live preview" className="hidden lg:sticky lg:top-24 lg:grid lg:gap-3 lg:self-start">
-          {/* Fits between the nav pill and the action bar, so the whole card is always in view. */}
-          <div className="mx-auto w-full" style={{ maxWidth: "min(100%, calc((100dvh - 14rem) * 0.5625))" }}>
+      <div className="flex min-h-0 flex-1 max-md:flex-col">
+        {/* The card is always in view: the open sheet takes the room below it, and it grows back when the sheet closes. */}
+        <section aria-label="Your card, live" className="grid min-h-0 min-w-0 flex-1 place-items-center p-4 transition-[padding] duration-(--duration-sheet) ease-sheet [container-type:size] md:p-8" style={!wide && current ? { marginBottom: `calc(${LIVE_SHEET_HEIGHT} + var(--kb, 0px))` } : undefined}>
+          <div className="w-[min(100cqw,56.25cqh)]">
             <InvitationCard card={draft} mode="print" />
           </div>
-          <p className="text-center text-label text-text-muted">Updates as you type</p>
-        </aside>
+        </section>
+
+        {wide ? (
+          <aside aria-label="Card options" className="mb-4 mr-4 flex w-[25rem] shrink-0 flex-col overflow-hidden rounded-xl bg-surface shadow-rest">
+            {current ? (
+              <>
+                <div className="flex shrink-0 items-center gap-1 px-3 pt-4">
+                  <Button variant="ghost" size="icon" aria-label="All options" className="rounded-full" onClick={() => setGroup(null)}>
+                    <ArrowLeft className="size-5" strokeWidth={1.75} aria-hidden />
+                  </Button>
+                  <h2 className="font-ceremony text-heading">{current.label}</h2>
+                </div>
+                <div key={current.id} className="min-h-0 flex-1 overflow-y-auto px-6 pb-6 pt-2 transition-[opacity,translate] duration-(--duration-slow) ease-(--ease-out) starting:translate-x-4 starting:opacity-0">
+                  {current.hint ? <p className="mb-5 text-label text-text-muted">{current.hint}</p> : null}
+                  {fields}
+                </div>
+              </>
+            ) : (
+              <ul aria-label="Options" className="min-h-0 flex-1 overflow-y-auto p-3">
+                {GROUPS.map((g) => (
+                  <li key={g.id}>
+                    <button type="button" onClick={() => setGroup(g.id)} className="group flex min-h-16 w-full items-center gap-4 rounded-md px-3 text-left transition-colors duration-(--duration-fast) hover:bg-sunken">
+                      <g.icon className="size-5 shrink-0 text-text-muted" strokeWidth={1.75} aria-hidden />
+                      <span className="grid min-w-0 flex-1">
+                        <span className="font-semibold">{g.label}</span>
+                        <span className={cn("truncate text-label", wrongGroup === g.id ? "font-semibold text-danger" : "text-text-muted")}>{g.summary(draft)}</span>
+                      </span>
+                      <ChevronRight className="size-5 shrink-0 text-text-muted transition-transform duration-(--duration-base) group-hover:translate-x-0.5" aria-hidden />
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </aside>
+        ) : (
+          <>
+            <nav aria-label="Card options" className="flex shrink-0 gap-1 overflow-x-auto bg-surface px-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2 shadow-sheet [scrollbar-width:none]" hidden={Boolean(current)}>
+              {GROUPS.map((g) => (
+                <button key={g.id} type="button" onClick={() => setGroup(g.id)} className={cn("grid min-h-14 min-w-[4.6rem] shrink-0 content-center justify-items-center gap-1 rounded-md text-label font-semibold transition-[background-color,scale] duration-(--duration-fast) active:scale-95 active:bg-sunken", wrongGroup === g.id && "text-danger")}>
+                  <g.icon className="size-5" strokeWidth={1.75} aria-hidden />
+                  {g.label}
+                </button>
+              ))}
+            </nav>
+            <LiveSheet open={Boolean(current)} onOpenChange={(open) => !open && setGroup(null)} title={sheet?.label ?? ""} description={sheet?.hint}>
+              {fields}
+            </LiveSheet>
+          </>
+        )}
       </div>
 
-      <CardPreview card={draft} open={previewOpen} onOpenChange={setPreviewOpen} />
-
-      <FlowBar>
-        <div className="flex w-full items-center gap-3">
-          <SaveIndicator status={status} onRetry={() => setFailedKey(null)} />
-          <div className="ml-auto flex items-center gap-2">
-            <Button variant="primary" size="lg" loading={save.isPending} onClick={onDone}>
-              Done
-            </Button>
-          </div>
-        </div>
-      </FlowBar>
+      <GuestPreview eventId={id} card={draft} open={previewOpen} onOpenChange={setPreviewOpen} />
     </div>
   );
 }
 
-/** One step of the card: a ruled heading and its fields. */
-function EditorSection({ id, labelId, title, children }: { id?: string; labelId: string; title: string; children: ReactNode }) {
-  return (
-    <section id={id} aria-labelledby={labelId} className="grid scroll-mt-24 gap-5 border-t-[3px] border-text pt-5">
-      <h2 id={labelId} className="font-ceremony text-display leading-none tracking-[-0.02em]">
-        {title}
-      </h2>
-      {children}
-    </section>
-  );
-}
+const groupWithError = (errors: Partial<Record<string, string>>) => GROUPS.find((g) => g.fields.some((field) => errors[field]))?.id;
 
 function friendly(key: string, message: string) {
   if (key === "name1" || key === "name2") return "Enter a name.";
@@ -344,56 +336,28 @@ function friendly(key: string, message: string) {
 
 /** Quiet, polite status for autosave. */
 function SaveIndicator({ status, onRetry }: { status: Status; onRetry: () => void }) {
+  const line = "flex items-center gap-1.5 whitespace-nowrap";
   return (
-    <p aria-live="polite" className="flex min-w-0 items-center gap-2 text-label text-text-muted">
+    <div aria-live="polite" className="text-label text-text-muted">
       {status === "saved" ? (
-        <>
-          <Check className="size-5 shrink-0 text-success" aria-hidden />
-          Saved
-        </>
-      ) : null}
-      {status === "saving" ? (
-        <>
-          <Loader2 className="size-5 shrink-0 animate-spin" aria-hidden />
-          Saving…
-        </>
-      ) : null}
-      {status === "invalid" ? (
-        <span className="flex items-center gap-2 text-warning">
-          <TriangleAlert className="size-5 shrink-0" aria-hidden />
-          Fix the highlighted fields to save
+        <span className={line}>
+          <Check className="size-4 shrink-0 text-success" aria-hidden /> Saved
         </span>
-      ) : null}
-      {status === "failed" ? (
-        <span className="flex flex-wrap items-center gap-x-2 text-danger">
-          <AlertTriangle className="size-5 shrink-0" aria-hidden />
-          Could not save
-          <Button variant="ghost" onClick={onRetry} className="h-11 px-3">
-            Retry
-          </Button>
+      ) : status === "saving" ? (
+        <span className={line}>
+          <Loader2 className="size-4 shrink-0 animate-spin" aria-hidden /> Saving…
         </span>
-      ) : null}
-    </p>
+      ) : status === "invalid" ? (
+        <span className={cn(line, "font-semibold text-warning")}>
+          <AlertTriangle className="size-4 shrink-0" aria-hidden /> Not saved yet
+        </span>
+      ) : (
+        <button type="button" onClick={onRetry} className={cn(line, "min-h-11 font-semibold text-danger underline")}>
+          <AlertTriangle className="size-4 shrink-0" aria-hidden /> Try saving again
+        </button>
+      )}
+    </div>
   );
-}
-
-/** The section in view, for the rail: the last one whose top has passed a line a third down the screen. */
-function useActiveSection() {
-  const [active, setActive] = useState<string>(RAIL[0].id);
-  useEffect(() => {
-    const update = () => {
-      let current: string = RAIL[0].id;
-      for (const s of RAIL) {
-        const el = document.getElementById(s.id);
-        if (el && el.getBoundingClientRect().top < window.innerHeight / 3) current = s.id;
-      }
-      setActive(current);
-    };
-    update();
-    window.addEventListener("scroll", update, { passive: true });
-    return () => window.removeEventListener("scroll", update);
-  }, []);
-  return active;
 }
 
 /**

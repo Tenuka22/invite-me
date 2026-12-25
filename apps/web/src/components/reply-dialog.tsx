@@ -33,7 +33,7 @@ export function ReplyDialog({ eventId, party, onClose }: { eventId: string; part
 const CHOICE =
   "flex min-h-14 w-full items-center gap-3 rounded-sm px-1 text-left text-body font-bold outline-none transition-colors duration-(--duration-fast) hover:bg-sunken focus-visible:outline-2 focus-visible:outline-focus-ring disabled:opacity-60";
 const COUNT =
-  "grid h-12 min-w-12 place-items-center rounded-md border border-border-strong bg-surface px-3 text-body font-bold tabular-nums transition-[background-color,transform] duration-(--duration-fast) hover:bg-sunken active:scale-[0.94] disabled:opacity-60 aria-pressed:border-text aria-pressed:bg-text aria-pressed:text-background";
+  "grid h-12 min-w-12 place-items-center rounded-md key key-paper px-3 text-body font-bold tabular-nums disabled:opacity-60 aria-pressed:[--key:var(--young)] aria-pressed:text-betel";
 
 /** The four answers. One tap saves; an answer the guest gave online is only replaced after asking. */
 export function ReplyChoices({ eventId, party, onSaved }: { eventId: string; party: PartyView; onSaved: (party: PartyView) => void }) {
@@ -45,11 +45,16 @@ export function ReplyChoices({ eventId, party, onSaved }: { eventId: string; par
     orpc.parties.recordReply.mutationOptions({
       // One at a time for each guest, in the order tapped, so the last tap is the one that stays.
       scope: { id: `reply-${party.id}` },
-      onMutate: async ({ status, headCount }) => ({ undo: await patchGuest(queryClient, eventId, party.id, answered(status, headCount)) }),
-      onSuccess: async (next) => {
+      // `party` shows the new answer as soon as it is patched, so the old one is kept here.
+      onMutate: async ({ status, headCount }) => ({ before: party, undo: await patchGuest(queryClient, eventId, party.id, answered(status, headCount)) }),
+      onSuccess: async (next, _input, { before }) => {
         setReplacing(null);
         await keepGuests(queryClient, eventId, [next]);
-        toast.success(next.rsvp === "pending" ? "Answer cleared" : "Answer recorded", { description: `${next.displayName}: ${answerText(next)}` });
+        toast.success(next.rsvp === "pending" ? "Answer cleared" : "Answer recorded", {
+          description: `${next.displayName}: ${answerText(next)}`,
+          // An answer the guest gave is theirs; only what a host recorded can be put back.
+          action: before.rsvpBy === "guest" ? undefined : { label: "Undo", onClick: () => record.mutate({ id: before.id, status: before.rsvp, headCount: before.rsvp === "yes" ? before.confirmedSeats : undefined }) },
+        });
         onSaved(next);
       },
       onError: (error, input, context) => {

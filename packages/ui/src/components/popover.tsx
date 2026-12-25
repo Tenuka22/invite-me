@@ -12,7 +12,7 @@ export function PopoverContent({ title, className, align = "end", children }: { 
       <BasePopover.Positioner align={align} sideOffset={8} className="z-50 outline-none">
         <BasePopover.Popup
           className={cn(
-            "w-[min(calc(100vw-2rem),22rem)] origin-(--transform-origin) rounded-lg border border-border bg-surface-raised p-4 text-text shadow-overlay outline-none",
+            "w-[min(calc(100vw-2rem),22rem)] origin-(--transform-origin) rounded-lg bg-surface-raised p-4 text-text shadow-overlay outline-none",
             "transition-[transform,opacity] duration-(--duration-fast) ease-(--ease-out) data-[starting-style]:scale-95 data-[starting-style]:opacity-0 data-[ending-style]:scale-95 data-[ending-style]:opacity-0",
             className,
           )}

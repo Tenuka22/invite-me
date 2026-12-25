@@ -29,13 +29,13 @@ export function SegmentedControl({
         if (picked) onValueChange(picked);
       }}
       aria-label={ariaLabel}
-      className={cn("inline-flex w-full gap-1 rounded-md bg-sunken p-1", className)}
+      className={cn("inline-flex w-full well gap-1 rounded-md bg-sunken p-1", className)}
     >
       {options.map((o) => (
         <Toggle
           key={o.value}
           value={o.value}
-          className="inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-sm px-3 font-medium text-text-muted transition-colors duration-(--duration-fast) outline-none hover:text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring data-pressed:bg-text data-pressed:text-background"
+          className="inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-sm px-3 font-medium text-text-muted transition-[color,background-color,box-shadow] duration-(--duration-fast) outline-none hover:text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring data-pressed:bg-surface data-pressed:font-semibold data-pressed:text-text data-pressed:shadow-rest"
         >
           {o.icon}
           {o.label}
@@ -76,17 +76,17 @@ export function FilterChips({
           key={o.value}
           value={o.value}
           className={cn(
-            "group inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-md border border-border-strong bg-surface px-4 font-medium text-text outline-none transition-colors duration-(--duration-fast)",
+            "group inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-full border border-border bg-surface px-4 font-medium text-text outline-none transition-colors duration-(--duration-fast)",
             "hover:bg-sunken focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring",
-            "data-pressed:border-primary data-pressed:bg-primary-soft data-pressed:text-primary",
+            "data-pressed:border-primary data-pressed:bg-primary data-pressed:text-primary-foreground",
             "disabled:cursor-not-allowed disabled:opacity-50",
-            density === "compact" ? "h-9 text-label" : "min-h-11 text-body",
+            density === "compact" ? "h-9 text-label" : "min-h-11 text-label",
           )}
         >
           <Check className="hidden size-4 group-data-pressed:inline" strokeWidth={1.75} aria-hidden />
           {o.icon}
           {o.label}
-          {o.count !== undefined ? <span className="text-text-muted tabular-nums group-data-pressed:text-primary">{o.count}</span> : null}
+          {o.count !== undefined ? <span className="text-text-muted tabular-nums group-data-pressed:text-primary-foreground">{o.count}</span> : null}
         </Toggle>
       ))}
     </BaseToggleGroup>

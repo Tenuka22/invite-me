@@ -27,7 +27,7 @@ export const Route = createRootRouteWithContext<RouterAppContext>()({
         { name: "viewport", content: "width=device-width, initial-scale=1" },
         { title: SITE_NAME },
         { name: "description", content: HOME_DESCRIPTION },
-        { name: "theme-color", content: "#12392a" },
+        { name: "theme-color", content: "#eef1e6" },
         { property: "og:type", content: "website" },
         { property: "og:site_name", content: SITE_NAME },
         { property: "og:locale", content: "en_LK" },

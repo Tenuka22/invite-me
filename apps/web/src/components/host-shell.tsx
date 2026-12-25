@@ -24,8 +24,8 @@ function activeTab(pathname: string): Tab | null {
   return null;
 }
 
-type Shell = { openNew: () => void; setFlowOn: (on: boolean) => void; slot: HTMLElement | null };
-const ShellContext = createContext<Shell>({ openNew: () => {}, setFlowOn: () => {}, slot: null });
+type Shell = { openNew: () => void; setFlowOn: (on: boolean) => void; setFull: (on: boolean) => void; slot: HTMLElement | null };
+const ShellContext = createContext<Shell>({ openNew: () => {}, setFlowOn: () => {}, setFull: () => {}, slot: null });
 /** Opens the "New invitation" dialog from anywhere inside the shell. */
 export function useNewInvitation() {
   return useContext(ShellContext).openNew;
@@ -42,6 +42,15 @@ export function FlowBar({ children }: { children: ReactNode }) {
     return () => setFlowOn(false);
   }, [setFlowOn]);
   return slot ? createPortal(children, slot) : null;
+}
+
+/** Gives the page the whole window, without the app's own bars, for as long as it is mounted (the card editor). */
+export function useFullScreen() {
+  const { setFull } = useContext(ShellContext);
+  useLayoutEffect(() => {
+    setFull(true);
+    return () => setFull(false);
+  }, [setFull]);
 }
 
 /** The signed-in host's own face for the Profile tab; the plain icon stands in until the session is known. */
@@ -92,8 +101,9 @@ export function HostShell({ children, signedIn = true, bleed = false }: { childr
   const [newOpen, setNewOpen] = useState(false);
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [flowOn, setFlowOn] = useState(false);
+  const [full, setFull] = useState(false);
   const [slot, setSlot] = useState<HTMLElement | null>(null);
-  const shell = useMemo(() => ({ openNew: () => setNewOpen(true), setFlowOn, slot }), [slot]);
+  const shell = useMemo(() => ({ openNew: () => setNewOpen(true), setFlowOn, setFull, slot }), [slot]);
   const face = useHostFace(signedIn, 26);
   const account = useAccount({ enabled: signedIn }).data;
   const canCreate = account?.canCreate === true;
@@ -102,12 +112,12 @@ export function HostShell({ children, signedIn = true, bleed = false }: { childr
   useLayoutEffect(() => {
     const root = document.documentElement.style;
     root.setProperty("--bottom-bar-h", flowOn ? ACTION_BAR : "0px");
-    if (signedIn && !flowOn) root.setProperty("--tabbar-h", "var(--tabbar-on)");
+    if (signedIn && !flowOn && !full) root.setProperty("--tabbar-h", "var(--tabbar-on)");
     return () => {
       root.removeProperty("--bottom-bar-h");
       root.removeProperty("--tabbar-h");
     };
-  }, [flowOn, signedIn]);
+  }, [flowOn, full, signedIn]);
 
   const main = (
     <main
@@ -149,7 +159,7 @@ export function HostShell({ children, signedIn = true, bleed = false }: { childr
         <TooltipProvider>
           <div className="flex min-h-dvh flex-col">
             {SKIP}
-            <NavBar className="max-md:hidden">
+            {full ? null : <NavBar className="max-md:hidden">
               <NavBrand />
               <NavLink label="Home" icon={Home} active={active === "home"} render={<Link to="/" />} />
               <NavLink label="Invitations" icon={Mail} active={active === "invitations"} render={<Link to="/invitations" />} />
@@ -158,11 +168,11 @@ export function HostShell({ children, signedIn = true, bleed = false }: { childr
               <NavLink label="Profile" icon={User} leading={face} active={active === "profile"} render={<Link to="/profile" />} />
               <NavLink label="Search" icon={Search} aria-keyshortcuts="Control+K Meta+K" title="Search (Ctrl K)" render={<button type="button" onClick={() => setPaletteOpen(true)} />} />
               {canCreate ? <NavAction label="New" icon={Plus} onClick={() => setNewOpen(true)} /> : null}
-            </NavBar>
+            </NavBar>}
             {main}
           </div>
 
-          {flowOn ? null : (
+          {flowOn || full ? null : (
             <BottomNav>
               <BottomNavItem label="Home" icon={Home} active={active === "home"} render={<Link to="/" />} />
               <BottomNavItem label="Invites" icon={Mail} active={active === "invitations"} render={<Link to="/invitations" />} />

@@ -2,7 +2,7 @@ import { NumberField as BaseNumberField } from "@base-ui/react/number-field";
 import { cn } from "@invite-me/ui/lib/utils";
 import { Minus, Plus } from "lucide-react";
 
-const STEP = "grid size-12 shrink-0 place-items-center rounded-full border border-border-strong bg-surface-raised outline-none transition-colors duration-(--duration-fast) hover:bg-primary-soft disabled:opacity-40";
+const STEP = "grid size-12 shrink-0 place-items-center rounded-full key key-paper outline-none disabled:opacity-40";
 
 /** A stepper for small counts such as seats. 48px buttons either side of the number. */
 export function NumberField({ value, onValueChange, min = 1, max = 50, label, className }: { value: number; onValueChange: (value: number) => void; min?: number; max?: number; label: string; className?: string }) {

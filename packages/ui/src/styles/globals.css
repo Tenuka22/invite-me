@@ -1,8 +1,8 @@
 /*
- * invite-me design tokens: the single source. Direction "The sheaf" (see DESIGN.md).
+ * invite-me design tokens: the single source. Direction "Paper and betel" (see DESIGN.md).
  *
- * Betel ink on pale chunam, young-leaf and betel colour fields, one areca-red action per screen.
- * Headlines are Anek Latin, condensed and heavy; reading text is Manrope. A betel leaf is a seat.
+ * White paper on a pale chunam table, betel ink, one lacquer-red action per screen. Things people touch
+ * (keys, envelopes, leaves, cards) have light and depth; the rest is quiet. A betel leaf is a seat.
  * Tokens live on :root so every route, portal and popup reads them. Guest pages keep their own look:
  * presets/stage.css pins the few tokens their sheets inherit.
  * Dark mode is the .dark class, which only the host shell sets.
@@ -29,19 +29,19 @@
 
   /* Planes, lines, ink. Background is the page; surface a control or popup on it; sunken a track.
      Border separates; border-strong outlines a control at rest. Primary is the ink used for selection. */
-  --background: #f4f8e9;
-  --surface: #fbfdf5;
-  --surface-raised: #fbfdf5;
-  --sunken: #e6eed3;
-  --border: #c4d0b0;
-  --border-strong: #557062;
-  --text: #12392a;
-  --text-muted: #40604f;
-  --text-placeholder: #4f6b5b;
-  --primary: #12392a;
-  --primary-hover: #1f5240;
-  --primary-soft: #dcedc9;
-  --primary-foreground: #f4f8e9;
+  --background: #eef1e6;
+  --surface: #fcfdf9;
+  --surface-raised: #fcfdf9;
+  --sunken: #e3e8d8;
+  --border: #d3dac6;
+  --border-strong: #7a8c7f;
+  --text: #17362a;
+  --text-muted: #50655a;
+  --text-placeholder: #5d7166;
+  --primary: #17362a;
+  --primary-hover: #24503f;
+  --primary-soft: #e0ead0;
+  --primary-foreground: #fcfdf9;
   --ceremony: #b92d1d;
   --ceremony-text: #8f2417;
   --ceremony-soft: #f7ddd6;
@@ -55,7 +55,7 @@
 
   /* Colour fields and the leaf. Young and betel are full-bleed fields, areca is the main action,
      turmeric is "maybe", and leaf green is only ever a yes. */
-  --young: #cfe08a;
+  --young: #dbe7b4;
   --betel: #12392a;
   --areca: #b92d1d;
   --areca-hover: #9b2314;
@@ -65,8 +65,9 @@
   --leaf-edge: #cfe08a;
   --leaf-dry: #8c7d5b;
 
-  --overlay: rgb(18 57 42 / 0.55);
-  --shadow-tint: #000000;
+  --overlay: rgb(23 40 31 / 0.38);
+  --shade: 28 44 32;
+  --lit: rgb(255 255 255 / 0.9);
 
   /* Layout. The shell owns every fixed bar and publishes its height. */
   --header-h: 5rem;
@@ -136,7 +137,8 @@
   --danger-soft: #4a2018;
   --focus-ring: #cfe08a;
   --overlay: rgb(0 0 0 / 0.6);
-  --shadow-tint: #000000;
+  --shade: 0 0 0;
+  --lit: rgb(255 255 255 / 0.09);
 }
 
 /* ---------------------------------------------------------------- Tailwind theme */
@@ -215,21 +217,22 @@
   --font-weight-bold: 700;
   --font-weight-extrabold: 800;
 
-  /* Small corners, so the leaf stays the only soft shape. sm: kbd, segments. md: buttons, inputs, rows.
-     lg: menus, popovers. xl: dialogs, sheets. full: the nav pill, avatars, switches. */
+  /* sm: segments, kbd. md: buttons, inputs. lg: paper sheets, menus. xl: panels and bottom sheets. full: avatars, switches. */
   --radius-*: initial;
-  --radius-sm: 0.25rem;
-  --radius-md: 0.375rem;
-  --radius-lg: 0.625rem;
-  --radius-xl: 0.875rem;
+  --radius-sm: 0.5rem;
+  --radius-md: 0.75rem;
+  --radius-lg: 1rem;
+  --radius-xl: 1.5rem;
 
-  /* Elevation: the app is flat; only invitation cards have depth (see .paper). Overlay lifts menus, popovers,
-     toasts, the nav and the command palette; sheet lifts bottom sheets. */
+  /* Elevation: one light, up and to the left, the same one that lights .paper. rest: a sheet lying down. raised: a
+     sheet picked up. overlay: menus and panels. sheet: bottom sheets. */
   --shadow-*: initial;
   --inset-shadow-*: initial;
   --drop-shadow-*: initial;
-  --shadow-overlay: 0 12px 32px rgb(18 57 42 / 0.18);
-  --shadow-sheet: 0 -8px 28px rgb(18 57 42 / 0.18);
+  --shadow-rest: inset 1px 1px 0 var(--lit), 0.5px 1px 1px rgb(var(--shade) / 0.1), 1px 3px 8px -2px rgb(var(--shade) / 0.1);
+  --shadow-raised: inset 1px 1px 0 var(--lit), 1px 2px 3px rgb(var(--shade) / 0.12), 4px 12px 24px -8px rgb(var(--shade) / 0.24);
+  --shadow-overlay: 1px 2px 4px rgb(var(--shade) / 0.1), 8px 22px 48px -12px rgb(var(--shade) / 0.34);
+  --shadow-sheet: 0 -1px 2px rgb(var(--shade) / 0.06), 0 -14px 40px -8px rgb(var(--shade) / 0.24);
 
   /* Motion. State changes only. Out for entering, in-out for moving, sheet for drawers. */
   --ease-*: initial;
@@ -328,11 +331,11 @@
 
 /* Loading skeleton: a slow shimmer on the compositor, over the sunken plane. */
 @layer components {
-  /* The display face is heavy by default; an explicit font-* utility still wins (utilities layer). */
+  /* The display face is calm by default; an explicit font-* utility still wins (utilities layer). */
   .font-ceremony,
   .font-display {
-    font-weight: 800;
-    font-stretch: 78%;
+    font-weight: 650;
+    font-stretch: 96%;
   }
   .sk {
     position: relative;
@@ -399,6 +402,57 @@
   --text-muted: #fbe3dd;
   --border: #d9695b;
   --focus-ring: #ffffff;
+}
+
+/* ---------------------------------------------------------------- keys: the buttons people press
+   A key stands on its own edge. Pressing moves it down onto the page, so the edge and the shadow go. */
+@layer components {
+  .key {
+    --key-edge: color-mix(in oklab, var(--key) 74%, black);
+    --key-lit: rgb(255 255 255 / 0.28);
+    background: linear-gradient(168deg, color-mix(in oklab, var(--key) 91%, white), var(--key) 62%);
+    box-shadow:
+      inset 1px 1px 0 var(--key-lit),
+      0 2px 0 var(--key-edge),
+      1px 4px 5px rgb(var(--shade) / 0.2),
+      3px 9px 16px -6px rgb(var(--shade) / 0.3);
+    transition:
+      translate 90ms var(--ease-out),
+      box-shadow 90ms var(--ease-out),
+      filter 160ms var(--ease-out);
+  }
+  .key:hover {
+    filter: brightness(1.05);
+  }
+  .key:active:not(:disabled, [data-disabled]) {
+    translate: 0 2px;
+    box-shadow:
+      inset 1px 2px 4px rgb(0 0 0 / 0.24),
+      0 0 0 var(--key-edge),
+      0 1px 1px rgb(var(--shade) / 0.12);
+  }
+  .key-areca {
+    --key: var(--areca);
+  }
+  .key-ink {
+    --key: var(--betel);
+  }
+  .key-young {
+    --key: var(--young);
+    --key-edge: color-mix(in oklab, var(--young) 72%, var(--betel));
+    --key-lit: rgb(255 255 255 / 0.65);
+  }
+  .key-paper {
+    --key: var(--surface);
+    --key-edge: color-mix(in oklab, var(--surface) 78%, var(--border-strong));
+    --key-lit: var(--lit);
+  }
+  /* A well is pressed into the page: inputs and tracks. */
+  .well {
+    box-shadow:
+      inset 1px 1px 3px rgb(var(--shade) / 0.14),
+      inset -1px -1px 0 var(--lit);
+  }
 }
 
 /* ---------------------------------------------------------------- motion */

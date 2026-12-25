@@ -21,21 +21,22 @@ function Busy({ label, children, className }: { label: string; children: ReactNo
 }
 
 const TITLE = "h-[clamp(2.25rem,5vw,3.5rem)] max-w-full";
-const SECTION = "grid gap-5 border-t-[3px] border-border pt-5";
+const SECTION = "grid gap-5 border-t border-border pt-5";
 
 /** Stands in for `InvitationHeading`: poster, names, date and the actions. */
 function HeadingSkeleton({ actions = 2 }: { actions?: number }) {
   return (
-    <div className="grid border-y-[3px] border-border md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
-      <div className="grid place-items-center bg-sunken px-6 py-8 md:py-12">
-        <Skeleton className="aspect-[9/16] w-44 rounded-none md:w-56 xl:w-64" />
+    <div className="grid items-center gap-6 md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] md:gap-12">
+      <div className="grid place-items-center rounded-xl bg-sunken px-6 py-7 md:py-12">
+        <Skeleton className="aspect-[9/16] w-[min(42vw,11rem)] rounded-none md:w-60 xl:w-64" />
       </div>
-      <div className="grid content-center gap-6 py-8 md:pl-10 lg:pl-14">
-        <Skeleton className="h-[clamp(2.75rem,6vw,6rem)] w-full max-w-lg" />
-        <Skeleton className="h-20 w-full max-w-md" />
-        <div className="flex flex-wrap gap-2">
+      <div className="grid justify-items-center gap-5 md:justify-items-start">
+        <Skeleton className="h-4 w-24" />
+        <Skeleton className="h-12 w-72 max-w-full" />
+        <Skeleton className="h-11 w-56 max-w-full" />
+        <div className="flex flex-wrap gap-3">
           {Array.from({ length: actions }, (_, i) => (
-            <Skeleton key={i} className="h-11 w-32" />
+            <Skeleton key={i} className="h-11 w-28" />
           ))}
         </div>
       </div>
@@ -46,13 +47,12 @@ function HeadingSkeleton({ actions = 2 }: { actions?: number }) {
 /** Stands in for `ReplyCount`: the big number, the key and the sheaf. */
 export function ReplyCountSkeleton() {
   return (
-    <Busy label="Loading replies" className="grid items-center gap-6 md:grid-cols-[minmax(0,1fr)_minmax(0,34rem)] md:gap-12">
-      <div className="grid content-start gap-5">
-        <Skeleton className="h-[clamp(4.5rem,10vw,8.5rem)] w-44" />
-        <Skeleton className="h-7 w-72 max-w-full" />
-        <Skeleton className="h-11 w-48 rounded-full" />
+    <Busy label="Loading replies" className="grid items-center gap-6 md:grid-cols-[minmax(0,1fr)_minmax(0,24rem)] md:gap-10">
+      <div className="grid content-start gap-4 max-md:order-last max-md:justify-items-center">
+        <Skeleton className="h-14 w-56" />
+        <Skeleton className="h-6 w-64 max-w-full" />
       </div>
-      <Sheaf counts={{ coming: 0, maybe: 0, declined: 0, waiting: 40 }} label="" className="sheaf-loading mx-auto max-w-2xl" />
+      <Sheaf counts={{ coming: 0, maybe: 0, declined: 0, waiting: 40 }} label="" className="sheaf-loading mx-auto max-w-[19rem] md:max-w-none" />
     </Busy>
   );
 }
@@ -78,11 +78,11 @@ function FamilyRowsSkeleton({ rows = 5 }: { rows?: number }) {
 /** Stands in for `ReplyBoard`: the count on its field, then the families. */
 export function RepliesSkeleton() {
   return (
-    <div className="grid gap-8 md:gap-10">
-      <div className="bg-young px-5 py-8 md:px-10 md:py-10">
+    <div className="grid gap-5">
+      <div className="rounded-xl bg-surface px-5 py-7 shadow-rest md:px-10">
         <ReplyCountSkeleton />
       </div>
-      <div className="border-t-[3px] border-text pt-5 lg:max-w-[58%]">
+      <div className="rounded-xl bg-surface p-5 shadow-rest md:p-6 lg:max-w-[58%]">
         <Skeleton className="mb-3 h-7 w-28" />
         <FamilyRowsSkeleton />
       </div>
@@ -103,9 +103,9 @@ export function HomeSkeleton() {
 /** Stands in for the invitation tiles. */
 export function TilesSkeleton() {
   return (
-    <Busy label="Loading invitations" className="grid gap-x-10 gap-y-4 md:grid-cols-2 xl:grid-cols-3">
+    <Busy label="Loading invitations" className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
       {Array.from({ length: 3 }, (_, i) => (
-        <div key={i} className="grid grid-cols-[7rem_minmax(0,1fr)] gap-5 border-t-[3px] border-border pb-6 pt-5">
+        <div key={i} className="grid grid-cols-[6.5rem_minmax(0,1fr)] gap-5 rounded-xl bg-surface p-4 shadow-rest">
           <Skeleton className="aspect-[9/16] w-full rounded-none" />
           <div className="grid content-start gap-3">
             <Skeleton className="h-8 w-4/5" />
@@ -132,28 +132,17 @@ export function InvitationSkeleton() {
   );
 }
 
-/** Stands in for the guest list's rows, under the search and filters. */
+/** Stands in for the guest list: the sheaf, the add bar and the families. */
 export function GuestRowsSkeleton() {
   return (
-    <Busy label="Loading guests" className="grid gap-4">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <Skeleton className="h-12 w-full sm:w-80" />
-        <Skeleton className="h-11 w-36" />
+    <Busy label="Loading guests" className="grid grid-cols-[minmax(0,1fr)] gap-4">
+      <div className="rounded-xl bg-surface px-5 py-6 shadow-rest md:px-8">
+        <ReplyCountSkeleton />
       </div>
-      <div className="flex flex-wrap gap-2">
-        {["w-20", "w-28", "w-24", "w-32"].map((w) => (
-          <Skeleton key={w} className={cn("h-11", w)} />
-        ))}
-      </div>
-      <div className="grid divide-y divide-border border-t-[3px] border-text">
-        {Array.from({ length: 7 }, (_, i) => (
-          <div key={i} className="flex items-center gap-3 py-3.5 lg:px-4">
-            <Skeleton className="size-10 shrink-0 rounded-full" />
-            <Skeleton className={cn("h-5", i % 3 ? "w-44" : "w-32")} />
-            <Skeleton className="ml-auto h-5 w-20 lg:ml-[12%] lg:w-28" />
-            <Skeleton className="ml-auto hidden h-9 w-28 lg:block" />
-          </div>
-        ))}
+      <Skeleton className="h-36 rounded-xl" />
+      <Skeleton className="h-12" />
+      <div className="divide-y divide-border rounded-xl bg-surface px-4 shadow-rest">
+        <FamilyRowsSkeleton rows={6} />
       </div>
     </Busy>
   );
@@ -161,44 +150,35 @@ export function GuestRowsSkeleton() {
 
 function GuestsSkeleton() {
   return (
-    <div className="grid gap-10">
+    <div className="mx-auto grid w-full max-w-4xl gap-6">
       <div className="grid gap-3">
         <Skeleton className="my-3 h-5 w-36" />
         <Skeleton className={cn(TITLE, "w-44")} />
         <Skeleton className="h-6 w-40" />
       </div>
-      <Skeleton className="h-28 w-full md:h-36" />
       <GuestRowsSkeleton />
     </div>
   );
 }
 
-/** The card editor: the section rail, the fields and the live card. */
+/** The card editor: its bar, the card and the options. It covers the app's own bars, as the editor does. */
 export function EditorSkeleton() {
   return (
-    <Busy label="Loading card">
-      <Skeleton className="my-3 h-5 w-24" />
-      <Skeleton className={cn(TITLE, "w-80")} />
-      <Skeleton className="mb-8 mt-3 h-6 w-72 max-w-full" />
-      <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,20rem)] xl:grid-cols-[10rem_minmax(0,1fr)_minmax(0,24rem)]">
-        <div className="hidden gap-3 border-l border-border pl-5 xl:grid">
-          {["w-16", "w-24", "w-14", "w-16", "w-20", "w-28", "w-20"].map((w, i) => (
-            <Skeleton key={i} className={cn("my-1.5 h-5", w)} />
+    <Busy label="Loading card" className="fixed inset-0 z-(--z-overlay) flex flex-col bg-background">
+      <div className="flex shrink-0 items-center gap-3 px-3 py-2">
+        <Skeleton className="size-11 rounded-full" />
+        <Skeleton className="mr-auto h-5 w-32" />
+        <Skeleton className="h-11 w-20" />
+      </div>
+      <div className="flex min-h-0 flex-1 max-md:flex-col">
+        <div className="grid min-h-0 flex-1 place-items-center p-4 [container-type:size] md:p-8">
+          <Skeleton className="aspect-[9/16] w-[min(100cqw,56.25cqh)] rounded-none" />
+        </div>
+        <div className="grid shrink-0 content-start gap-3 bg-surface p-4 max-md:h-18 max-md:grid-cols-4 md:mb-4 md:mr-4 md:w-[25rem] md:rounded-xl md:shadow-rest">
+          {Array.from({ length: 9 }, (_, i) => (
+            <Skeleton key={i} className={cn("h-10", i > 3 && "max-md:hidden")} />
           ))}
         </div>
-        <div className="grid gap-12">
-          {[2, 3, 2].map((fields, i) => (
-            <div key={i} className={SECTION}>
-              <Skeleton className="h-8 w-40" />
-              <div className="grid gap-4 sm:grid-cols-2">
-                {Array.from({ length: fields }, (_, f) => (
-                  <Skeleton key={f} className={cn("h-12", fields === 3 && f === 0 && "sm:col-span-2")} />
-                ))}
-              </div>
-            </div>
-          ))}
-        </div>
-        <Skeleton className="hidden aspect-[9/16] w-full rounded-none lg:block" />
       </div>
     </Busy>
   );

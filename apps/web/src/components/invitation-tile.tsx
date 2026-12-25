@@ -132,12 +132,12 @@ export function InvitationTile({ invitation }: { invitation: ListedInvitation })
 
   const replies = guests.total === 0 ? "No guests yet" : `${guests.replied} of ${guests.total} replied`;
   return (
-    <li className="group relative grid grid-cols-[7rem_minmax(0,1fr)] gap-5 border-t-[3px] border-text pb-6 pt-5 has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-2 has-[a:focus-visible]:outline-focus-ring">
+    <li className="group relative grid grid-cols-[6.5rem_minmax(0,1fr)] gap-5 rounded-xl bg-surface p-4 shadow-rest transition-shadow duration-(--duration-base) hover:shadow-raised has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-2 has-[a:focus-visible]:outline-focus-ring">
       <div style={{ viewTransitionName: `card-${id}` }}>
-        <InvitationThumb card={card} size="sm" className="w-full transition-transform duration-(--duration-slow) ease-(--ease-out) group-hover:-rotate-2 group-hover:scale-[1.03]" />
+        <InvitationThumb card={card} size="sm" className="w-full" />
       </div>
       <div className="flex min-w-0 flex-col gap-1.5 pr-10">
-        <h2 className="font-ceremony text-display leading-none tracking-[-0.02em]">
+        <h2 className="font-ceremony text-title leading-snug">
           {/* The link covers the whole card; the menu sits above it. */}
           <Link to="/invitations/$id" params={{ id }} className="outline-none after:absolute after:inset-0">
             {title}
@@ -145,7 +145,7 @@ export function InvitationTile({ invitation }: { invitation: ListedInvitation })
         </h2>
         <p className="text-label text-text-muted">{invitationDate(card)}</p>
         {venue ? <p className="truncate text-label text-text-muted">{venue}</p> : null}
-        <p className="text-label font-bold">{daysLabel(card.date)}</p>
+        <p className="text-label font-semibold">{daysLabel(card.date)}</p>
         <div className="mt-auto flex flex-wrap items-center gap-x-3 gap-y-2 pt-2 text-label">
           <StatusBadge {...guests} />
           <span className="text-text-muted">{replies}</span>
@@ -154,7 +154,7 @@ export function InvitationTile({ invitation }: { invitation: ListedInvitation })
       </div>
       <Menu>
         <MenuTrigger
-          render={<Button variant="ghost" size="icon" aria-label={`More actions for ${title}`} disabled={duplicating} className="absolute right-0 top-3 z-(--z-sticky)" />}
+          render={<Button variant="ghost" size="icon" aria-label={`More actions for ${title}`} disabled={duplicating} className="absolute right-2 top-2 z-(--z-sticky)" />}
         >
           <MoreHorizontal className="size-5" strokeWidth={1.75} aria-hidden />
         </MenuTrigger>
@@ -247,7 +247,7 @@ export function InvitationList({ title }: { title: string }) {
   return (
     <div className="grid gap-8">
       <header className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
-        <h1 className="flex items-baseline gap-3 font-ceremony text-[clamp(2.5rem,5vw,4rem)] leading-[0.9] tracking-[-0.025em]">
+        <h1 className="flex items-baseline gap-3 font-ceremony text-display tracking-[-0.015em]">
           {title}
           {list.data ? <span className="text-heading text-text-muted tabular-nums">{counts.all}</span> : null}
         </h1>
@@ -297,7 +297,7 @@ export function InvitationList({ title }: { title: string }) {
           {shown.length === 0 ? (
             <EmptyState icon={MailOpen} title="No invitations match" description="Try a different name, or show all invitations." action={<Button variant="secondary" onClick={() => { setQuery(""); setFilter("all"); }}>Show all</Button>} />
           ) : (
-            <ul className="grid gap-x-10 gap-y-4 md:grid-cols-2 xl:grid-cols-3">
+            <ul className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
               {shown.map((inv) => (
                 <InvitationTile key={inv.id} invitation={inv} />
               ))}

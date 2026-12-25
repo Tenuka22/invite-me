@@ -33,13 +33,13 @@ export function EmptyState({
   return (
     <div
       className={cn(
-        "grid gap-3 rounded-lg border border-border bg-surface px-6 py-10",
+        "grid gap-3 rounded-xl bg-surface px-6 py-10 shadow-rest",
         align === "center" ? "justify-items-center text-center" : "justify-items-start text-left",
         className,
       )}
     >
       {art ?? (moonstone ? <Moonstone size={112} /> : Icon ? <Icon className="size-8 text-text-muted" strokeWidth={1.75} aria-hidden /> : null)}
-      <h2 className="font-ceremony text-display leading-none tracking-[-0.02em] text-text">{title}</h2>
+      <h2 className="font-ceremony text-heading tracking-[-0.01em] text-text">{title}</h2>
       {description ? <p className="max-w-[52ch] text-body text-text-muted">{description}</p> : null}
       {action || secondaryAction ? (
         <div className="mt-2 flex flex-wrap items-center gap-2">

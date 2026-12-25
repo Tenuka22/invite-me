@@ -170,14 +170,14 @@ export function HeroSheaf({ className }: { className?: string }) {
 
 /** More leaves than this are too small to read in a list row; the row states the seat count in words. */
 const SPRIG_MAX = 5;
-/** Top of the drawing for 1 to 5 leaves, so a short sprig stays centred in its row. */
-const SPRIG_TOP = [-272, -266, -254, -236, -218];
+/** What is drawn for 1 to 5 leaves, cut close, so a single leaf reads as well as a full sprig. */
+const SPRIG_BOX = ["-75 -222 150 142", "-112 -220 224 142", "-165 -222 330 168", "-205 -222 410 190", "-216 -222 432 212"];
 
 /** One family as a small sprig: a leaf per seat. Decorative, always beside the family's name and status. */
 export function Sprig({ counts, className }: { counts: LeafCounts; className?: string }) {
   const states = (["coming", "maybe", "waiting", "declined"] as const).flatMap((s) => Array.from({ length: counts[s] }, () => s)).slice(0, SPRIG_MAX);
   return (
-    <svg viewBox={`-216 ${SPRIG_TOP[states.length - 1] ?? 0} 432 218`} aria-hidden className={className}>
+    <svg viewBox={SPRIG_BOX[states.length - 1]} aria-hidden className={cn("h-11", className)}>
       {states.map((state, i) => (
         <g key={i} transform={`rotate(${(i - (states.length - 1) / 2) * 34}) translate(0 -130) scale(0.76)`}>
           <g key={state} className="leaf-pop" style={{ animationDelay: `${i * 60}ms` }}>

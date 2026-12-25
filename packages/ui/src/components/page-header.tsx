@@ -26,8 +26,8 @@ export function PageHeader({
       {breadcrumbs}
       <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-3">
         <div className="min-w-0">
-          <h1 className={cn("font-ceremony text-balance tracking-[-0.025em]", ceremony ? "text-[clamp(2.5rem,7vw,5.5rem)] leading-[0.9]" : "text-[clamp(2.5rem,5vw,4rem)] leading-[0.9]")}>{title}</h1>
-          {description ? <p className="mt-2 text-lead text-text-muted">{description}</p> : null}
+          <h1 className={cn("font-ceremony text-balance tracking-[-0.015em]", ceremony ? "text-display-lg" : "text-display")}>{title}</h1>
+          {description ? <p className="mt-1 text-body text-text-muted">{description}</p> : null}
         </div>
         {actions ? <div className="flex flex-wrap items-center gap-2">{actions}</div> : null}
       </div>

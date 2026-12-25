@@ -266,7 +266,7 @@ export function TagGame({ eventId, couple, title, parties }: { eventId: string; 
 /** Both sides' counts. The winner's half turns young leaf green once the round is over. */
 function Score({ couple, score, you, running, over }: { couple: Couple; score: TagScore; you: Side | null; running: [number, number] | null; over: boolean }) {
   return (
-    <dl className="grid grid-cols-2 border-t-[3px] border-text">
+    <dl className="grid grid-cols-2 border-t border-border">
       {SIDES.map((side) => (
         <div key={side} className={cn("grid content-start gap-1 px-2 py-2 sm:px-3", side === 2 && "justify-items-end text-right", over && score.winner === side && "bg-young")}>
           <dt className={cn("flex min-h-11 min-w-0 items-center gap-2 font-bold", side === 2 && "flex-row-reverse")}>

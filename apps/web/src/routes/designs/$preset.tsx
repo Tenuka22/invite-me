@@ -143,7 +143,7 @@ function DesignPage({ id, signedIn }: { id: PresetId; signedIn: boolean }) {
       <div className={cn("mx-auto grid w-full max-w-[92rem] gap-x-12 gap-y-8 px-(--gutter) pt-7 lg:grid-cols-[minmax(0,1fr)_auto_auto] lg:items-start", signedIn ? "pb-16 max-md:pb-[calc(6rem+env(safe-area-inset-bottom))]" : "pb-16")}>
         <div className="grid gap-4">
           <div className="grid gap-2">
-            <h1 className="text-balance font-ceremony text-[clamp(2.25rem,3.6vw,3.25rem)] leading-[0.92] tracking-[-0.015em]">{name}</h1>
+            <h1 className="text-balance font-ceremony text-[clamp(2rem,3.6vw,2.75rem)] leading-[1.08] tracking-[-0.015em]">{name}</h1>
             <p className="max-w-[46ch] text-pretty text-lead text-text-muted">{blurb}</p>
             <p className="text-body font-semibold">
               Designed by{" "}

@@ -4,8 +4,9 @@ import { Button } from "@invite-me/ui/components";
 import { GuestSkeleton } from "@/components/skeletons";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
-import { useCallback, useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
+import { EnvelopeScene } from "@/components/envelope";
 import { privateLinkHead } from "@/lib/seo";
 import { presetFor } from "@/presets";
 import type { GuestPartyView } from "@/presets/types";
@@ -65,10 +66,25 @@ function GuestLoader({ input }: { input: LinkInput }) {
   if (!invite.data) return <Unreachable message={invite.error?.message} busy={invite.isFetching} onRetry={() => void invite.refetch()} />;
   if (invite.data.state === "closed") return <Closed />;
 
-  return <Open input={input} party={invite.data.party} card={invite.data.card} />;
+  return <Sealed input={input} party={invite.data.party} card={invite.data.card} />;
 }
 
-function Open({ input, party, card }: { input: LinkInput; party: GuestPartyView & { rsvp: string }; card: CardData }) {
+type OpenProps = { input: LinkInput; party: GuestPartyView & { rsvp: string }; card: CardData };
+
+/** Their envelope first. Someone coming back with an answer given has opened it before, and goes straight in. */
+function Sealed(props: OpenProps) {
+  const [sealed] = useState(props.party.rsvp === "pending");
+  const [open, setOpen] = useState(!sealed);
+  const reveal = useCallback(() => setOpen(true), []);
+  return (
+    <>
+      {open ? <Open {...props} /> : null}
+      {sealed ? <EnvelopeScene card={props.card} name={props.party.displayName} locale={props.party.locale} onReveal={reveal} /> : null}
+    </>
+  );
+}
+
+function Open({ input, party, card }: OpenProps) {
   const recordOpen = useMutation(orpc.invite.recordOpen.mutationOptions());
   const counted = useRef(false);
   const queryClient = useQueryClient();

@@ -22,7 +22,7 @@ export function AddManyDialog({ eventId, open, onOpenChange }: { eventId: string
 }
 
 /** A pasted line says nothing about age, so none is saved. */
-function toParty({ displayName, seats }: ParsedGuest) {
+export function toParty({ displayName, seats }: Pick<ParsedGuest, "displayName" | "seats">) {
   const family = seats > 2 || isFamily(displayName);
   return {
     displayName,

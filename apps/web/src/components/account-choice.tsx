@@ -20,10 +20,10 @@ export function useChooseAccount() {
 
 const NONE: LeafCounts = { coming: 0, maybe: 0, declined: 0, waiting: 0 };
 
-const CHOICES: { type: AccountType; title: string; line: string; leaves: LeafCounts; field: string }[] = [
-  { type: "bride", title: "Bride", line: "One wedding, yours. Ask your groom to look after it with you.", leaves: { ...NONE, coming: 7 }, field: "bg-young" },
-  { type: "groom", title: "Groom", line: "One wedding, yours. Ask your bride to look after it with you.", leaves: { ...NONE, coming: 7 }, field: "bg-sunken" },
-  { type: "planner", title: "Event planner", line: "Many weddings. You run each one and invite its bride and groom.", leaves: { coming: 18, maybe: 5, declined: 3, waiting: 6 }, field: "bg-sunken" },
+const CHOICES: { type: AccountType; title: string; line: string; leaves: LeafCounts }[] = [
+  { type: "bride", title: "Bride", line: "One wedding, yours. Ask your groom to look after it with you.", leaves: { ...NONE, coming: 7 } },
+  { type: "groom", title: "Groom", line: "One wedding, yours. Ask your bride to look after it with you.", leaves: { ...NONE, coming: 7 } },
+  { type: "planner", title: "Event planner", line: "Many weddings. You run each one and invite its bride and groom.", leaves: { coming: 18, maybe: 5, declined: 3, waiting: 6 } },
 ];
 
 /** The three ways to use the app, as large tiles. The one picked turns betel green. */
@@ -42,8 +42,8 @@ export function AccountTiles({ value = null }: { value?: AccountType | null }) {
             disabled={choose.isPending}
             onClick={() => !on && choose.mutate({ type: choice.type })}
             className={cn(
-              "group grid content-between gap-6 p-6 text-left outline-offset-4 transition-transform duration-(--duration-fast) enabled:hover:-translate-y-1 md:p-8",
-              on ? "bg-text text-background" : choice.field,
+              "group grid content-between gap-6 rounded-xl p-6 shadow-rest text-left outline-offset-4 transition-transform duration-(--duration-fast) enabled:hover:-translate-y-1 md:p-8",
+              on ? "bg-betel" : "bg-surface",
             )}
           >
             <span className="flex items-start justify-between gap-3">
@@ -68,7 +68,7 @@ export function ChooseAccount() {
   return (
     <div className="grid gap-8">
       <header className="grid gap-3">
-        <h1 className="max-w-[18ch] text-balance font-ceremony text-[clamp(2.75rem,7vw,5.5rem)] leading-[0.88] tracking-[-0.025em]">Are you the bride or the groom?</h1>
+        <h1 className="max-w-[18ch] text-balance font-ceremony text-[clamp(2rem,3.6vw,2.75rem)] leading-[1.08] tracking-[-0.015em]">Are you the bride or the groom?</h1>
         <p className="max-w-[46ch] text-lead text-text-muted">Planning other people's weddings? Pick event planner. You can change this later in your profile.</p>
       </header>
       <AccountTiles />

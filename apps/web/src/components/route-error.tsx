@@ -19,7 +19,7 @@ export function RouteError({ error, reset }: { error: unknown; reset: () => void
       <div className="grid w-full max-w-md justify-items-center gap-6">
         <Leaf state="declined" className="w-32" />
         <div className="grid gap-3">
-          <h1 className="text-balance font-ceremony text-[clamp(2.5rem,7vw,4rem)] leading-[0.9] tracking-[-0.025em]">Something went wrong</h1>
+          <h1 className="text-balance font-ceremony text-[clamp(2rem,3.6vw,2.75rem)] leading-[1.08] tracking-[-0.015em]">Something went wrong</h1>
           <p role="alert" className="text-pretty text-body text-text-muted">
             {friendly(error)}
           </p>

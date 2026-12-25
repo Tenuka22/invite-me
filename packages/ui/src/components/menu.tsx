@@ -11,7 +11,7 @@ export function MenuContent({ className, align = "end", children }: { className?
       <BaseMenu.Positioner align={align} sideOffset={8} className="z-50 outline-none">
         <BaseMenu.Popup
           className={cn(
-            "min-w-52 origin-(--transform-origin) rounded-lg border border-border bg-surface-raised p-1.5 text-text shadow-overlay outline-none",
+            "min-w-52 origin-(--transform-origin) rounded-lg bg-surface-raised p-1.5 text-text shadow-overlay outline-none",
             "transition-[transform,opacity] duration-(--duration-fast) ease-(--ease-out) data-[starting-style]:scale-95 data-[starting-style]:opacity-0 data-[ending-style]:scale-95 data-[ending-style]:opacity-0",
             className,
           )}

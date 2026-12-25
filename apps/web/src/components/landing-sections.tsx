@@ -6,21 +6,22 @@ import { motion, useInView, useReducedMotion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 
 import { AuthorNote } from "@/components/author-note";
-import { HeroSheaf, Leaf, type LeafCounts, type LeafState, Sheaf, Sprig } from "@/components/betel";
+import { Leaf, type LeafCounts, type LeafState, Sheaf, Sprig } from "@/components/betel";
 import { DesignCarousel } from "@/components/design-carousel";
+import { Envelope } from "@/components/envelope";
 import { GitHubMark, REPO_URL } from "@/components/github-mark";
 import { OG_VERSION, QUESTIONS } from "@/lib/seo";
 import { PeopleGroup, PersonAvatar } from "@/components/person-avatar";
 import { type SizeId, SIZES } from "@/components/print-sheet";
 import { Tilt } from "@/components/tilt";
-import { NO_GUEST, SAMPLE_PARTY } from "@/presets/sample";
+import { NO_GUEST, SAMPLE_PARTY, sampleCard } from "@/presets/sample";
 import type { GuestPartyView } from "@/presets/types";
 
 /** One content column for every landing section. */
 const WRAP = "mx-auto w-full max-w-(--content-max) px-(--gutter)";
 const SECTION = `${WRAP} py-20 md:py-32`;
 const TITLE =
-  "max-w-[14ch] text-balance font-ceremony text-[clamp(2.75rem,6.4vw,5.5rem)] leading-[0.9] tracking-[-0.025em]";
+  "max-w-[18ch] text-balance font-ceremony text-[clamp(2.25rem,4.4vw,3.75rem)] leading-[1.04] tracking-[-0.02em]";
 const SPRING = { type: "spring", stiffness: 140, damping: 18 } as const;
 
 /** The one action of the page. */
@@ -29,47 +30,33 @@ function StartAction() {
     <Link
       to="/login"
       search={{ next: "/invitations/new" }}
-      className="inline-flex min-h-13 items-center rounded-md bg-areca px-7 text-body font-bold text-white no-underline transition-[background-color,transform] duration-(--duration-base) hover:bg-areca-hover active:scale-[0.96]"
+      className="inline-flex key key-areca min-h-13 items-center rounded-md px-7 text-body font-bold text-white no-underline"
     >
       Make your invitation
     </Link>
   );
 }
 
-/** One word, asked with a full sheaf of betel laid across it. */
+/** What it feels like to get one: a sealed envelope that opens. Press it to close or open it again. */
 export function HomeHero() {
+  const [open, setOpen] = useState(false);
+  useEffect(() => {
+    const timer = window.setTimeout(() => setOpen(true), 900);
+    return () => window.clearTimeout(timer);
+  }, []);
   return (
-    <section
-      aria-labelledby="hero-title"
-      className="relative isolate flex min-h-svh flex-col overflow-hidden bg-young"
-    >
-      <div className="flex flex-1 items-start px-(--gutter) pt-28 md:items-center md:px-[5vw] md:pt-20">
-        <h1
-          id="hero-title"
-          className="-ml-[0.04em] whitespace-nowrap font-ceremony text-[47vw] leading-[0.72] tracking-[-0.03em] md:text-[min(44vw,80svh)]"
-        >
-          <span className="sr-only">
-            Come. Online wedding invitations for Sri Lanka, with a private link for every family.
-          </span>
-          <span aria-hidden>
-            {[..."Come."].map((letter, i) => (
-              <span
-                key={i}
-                className="letter-rise origin-bottom"
-                style={{ animationDelay: `${i * 70}ms` }}
-              >
-                {letter}
-              </span>
-            ))}
-          </span>
-        </h1>
-      </div>
-      <HeroSheaf className="pointer-events-none absolute right-[-52vw] top-[calc(47vw+3.75rem)] w-[150vw] md:bottom-[-5vw] md:right-[-3vw] md:top-auto md:w-[min(54vw,104svh)]" />
-      <div className="relative grid justify-items-start gap-6 px-(--gutter) pb-8 md:px-[5vw] md:pb-12">
-        <p className="max-w-[31ch] text-pretty text-lead font-semibold md:text-title">
-          With Invite Me, every family gets a private link on WhatsApp, and you see who says yes.
-        </p>
-        <StartAction />
+    <section aria-labelledby="hero-title" className="overflow-hidden">
+      <div className={cn(WRAP, "grid items-center gap-x-16 gap-y-6 pb-16 pt-28 md:min-h-svh md:grid-cols-[5fr_6fr] md:pb-20")}>
+        <div className="grid justify-items-start gap-6">
+          <h1 id="hero-title" className="max-w-[13ch] text-balance font-ceremony text-[clamp(2.75rem,5.6vw,4.75rem)] leading-[1.02] tracking-[-0.025em]">
+            A wedding invitation for every family
+          </h1>
+          <p className="max-w-[38ch] text-pretty text-lead text-text-muted">Choose a card made in Sri Lanka, send each family their own link on WhatsApp, and watch who says yes.</p>
+          <StartAction />
+        </div>
+        <button type="button" aria-label={open ? "Close the sample envelope" : "Open the sample envelope"} onClick={() => setOpen((now) => !now)} className="mx-auto w-full max-w-[34rem] cursor-pointer rounded-xl pb-10 pt-[50vw] outline-offset-4 md:pt-68">
+          <Envelope card={sampleCard("traditional-golden-caller")} name="Silva family" open={open} />
+        </button>
       </div>
     </section>
   );
@@ -119,7 +106,7 @@ export function Betel() {
           </div>
         </div>
         <ul
-          className="grid border-t-[3px] border-text sm:grid-cols-2 lg:grid-cols-4"
+          className="grid border-t border-border sm:grid-cols-2 lg:grid-cols-4"
           onPointerLeave={() => setOnly(null)}
         >
           {STATES.map((s) => (
@@ -242,7 +229,7 @@ export function ReplyDemo() {
               value={seats("coming")}
               duration={0.6}
               startOnView={false}
-              className="min-w-[0.55em] font-ceremony text-[clamp(8rem,17vw,15rem)] leading-[0.72] tracking-[-0.05em]"
+              className="min-w-[0.55em] font-ceremony text-[clamp(5rem,9vw,8rem)] leading-[0.85] tracking-[-0.04em]"
             />
             <p className="grid text-lead">
               <span className="font-ceremony text-heading leading-tight">
@@ -258,7 +245,7 @@ export function ReplyDemo() {
           </div>
         </div>
         <div>
-          <ul ref={list} className="grid border-y-[3px] border-text lg:grid-cols-5">
+          <ul ref={list} className="grid border-y border-border lg:grid-cols-5">
             {DEMO.map((family, i) => {
               const state = answers[i]!;
               return (
@@ -278,7 +265,7 @@ export function ReplyDemo() {
                     {/* Each family holds its own sprig: a leaf for every seat. */}
                     <Sprig
                       counts={{ ...NO_LEAVES, [state]: family.seats }}
-                      className="order-3 w-full lg:order-none lg:w-[92%]"
+                      className="order-3 h-auto w-full lg:order-none lg:w-[92%]"
                     />
                     <span
                       aria-hidden
@@ -385,7 +372,7 @@ export function PrintSection() {
   const desk = useRef<HTMLDivElement>(null);
   const seen = useInView(desk, { once: true, amount: 0.35 });
   return (
-    <section aria-labelledby="print-title" className="overflow-x-clip bg-areca">
+    <section aria-labelledby="print-title" className="overflow-x-clip bg-sunken">
       <div className={cn(SECTION, "grid items-center gap-14 lg:grid-cols-[5fr_7fr] lg:gap-16")}>
         <div className="grid gap-8">
           <h2 id="print-title" className={TITLE}>
@@ -472,7 +459,7 @@ export function StartBand() {
         </div>
         <h2
           id="start-title"
-          className={cn(TITLE, "text-[clamp(3.5rem,11vw,10rem)] leading-[0.84]")}
+          className={cn(TITLE, "text-[clamp(2.75rem,6vw,5rem)] leading-[1.02]")}
         >
           Who will you ask first?
         </h2>
@@ -493,7 +480,7 @@ export function Questions() {
         <h2 id="questions-title" className={TITLE}>
           Before you send the first one.
         </h2>
-        <div className="border-t-[3px] border-text">
+        <div className="border-t border-border">
           {QUESTIONS.map(({ q, a }) => (
             <details key={q} className="group border-b border-border">
               <summary className="flex min-h-16 cursor-pointer list-none items-center justify-between gap-4 text-lead font-bold">
@@ -531,7 +518,7 @@ export function SiteFooter() {
       >
         <AuthorNote />
         <nav aria-label="Pages">
-          <ul className="border-t-[3px] border-text text-lead font-bold">
+          <ul className="border-t border-border text-lead font-bold">
             {FOOTER_PAGES.map((page) => (
               <li key={page.label} className="border-b border-border">
                 <Link

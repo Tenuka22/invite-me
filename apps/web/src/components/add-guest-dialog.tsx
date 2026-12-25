@@ -39,8 +39,11 @@ export function AddGuestDialog({
   open,
   onOpenChange,
   returnFocus,
+  name,
 }: {
   eventId: string;
+  /** A name already typed elsewhere. */
+  name?: string;
   open: boolean;
   onOpenChange: (open: boolean) => void;
   returnFocus: RefObject<HTMLElement | null>;
@@ -53,7 +56,7 @@ export function AddGuestDialog({
   }
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <AddGuestContent key={session} eventId={eventId} returnFocus={returnFocus} />
+      <AddGuestContent key={session} eventId={eventId} name={name} returnFocus={returnFocus} />
     </Dialog>
   );
 }
@@ -67,7 +70,7 @@ export function EditGuestDialog({ eventId, party, onClose }: { eventId: string; 
   );
 }
 
-function AddGuestContent({ eventId, returnFocus }: { eventId: string; returnFocus: RefObject<HTMLElement | null> }) {
+function AddGuestContent({ eventId, name, returnFocus }: { eventId: string; name?: string; returnFocus: RefObject<HTMLElement | null> }) {
   const [created, setCreated] = useState<PartyView | null>(null);
   /** The last guest added. The next one is often from the same circle, so it starts with the same answers. */
   const [last, setLast] = useState<PartyView>();
@@ -85,14 +88,14 @@ function AddGuestContent({ eventId, returnFocus }: { eventId: string; returnFocu
       />
     );
   }
-  return <GuestForm eventId={eventId} like={last} onSaved={setCreated} returnFocus={returnFocus} />;
+  return <GuestForm eventId={eventId} name={last ? undefined : name} like={last} onSaved={setCreated} returnFocus={returnFocus} />;
 }
 
 /** The guest's details: empty for a new guest, filled in when `party` is being edited. Only the name is needed. */
-function GuestForm({ eventId, party, like, onSaved, returnFocus }: { eventId: string; party?: PartyView; like?: PartyView; onSaved: (party: PartyView) => void; returnFocus?: RefObject<HTMLElement | null> }) {
+function GuestForm({ eventId, party, name, like, onSaved, returnFocus }: { eventId: string; party?: PartyView; name?: string; like?: PartyView; onSaved: (party: PartyView) => void; returnFocus?: RefObject<HTMLElement | null> }) {
   const queryClient = useQueryClient();
   const start = party ?? like;
-  const [displayName, setDisplayName] = useState(party?.displayName ?? "");
+  const [displayName, setDisplayName] = useState(party?.displayName ?? name ?? "");
   const [invitedAs, setInvitedAs] = useState<InvitedAs>(party?.invitedAs ?? "single");
   const [people, setPeople] = useState<PersonDraft[]>(() => draftPeople(party));
   const [groupSize, setGroupSize] = useState(party?.invitedAs === "group" ? party.seats : 3);

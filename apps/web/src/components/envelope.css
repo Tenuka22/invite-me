@@ -1,0 +1,115 @@
+/* An envelope of heavy paper, lit from the top left like every other paper in the app. --t is its width. */
+.envelope {
+  --env: #f6f1e4;
+  --lining: var(--young);
+  container-type: inline-size;
+  position: relative;
+  aspect-ratio: 7 / 5;
+  width: 100%;
+  perspective: 1400px;
+}
+.envelope-back,
+.envelope-front,
+.envelope-slot,
+.envelope-flap,
+.envelope-flap > svg {
+  position: absolute;
+  inset: 0;
+}
+.envelope-back {
+  border-radius: 2cqw;
+  background: color-mix(in oklab, var(--lining) 86%, black);
+  box-shadow:
+    1px 2px 3px rgb(var(--shade) / 0.2),
+    5px 12px 22px -4px rgb(var(--shade) / 0.24),
+    14px 34px 56px -14px rgb(var(--shade) / 0.34);
+}
+/* The card stands in the envelope: cut off at its lower edge, free to rise above the top. */
+.envelope-slot {
+  clip-path: inset(-300% -20% 2.5% -20%);
+}
+.envelope-card {
+  position: absolute;
+  left: 18%;
+  width: 64%;
+  top: 7%;
+  transition: translate 900ms cubic-bezier(0.3, 0.9, 0.3, 1) 560ms;
+}
+.envelope-front {
+  z-index: 3;
+  overflow: visible;
+  filter: drop-shadow(0 -1px 1.5px rgb(var(--shade) / 0.22));
+}
+.envelope-flap {
+  z-index: 4;
+  height: 62%;
+  transform-origin: 50% 0;
+  transform-style: preserve-3d;
+  filter: drop-shadow(1px 3px 3px rgb(var(--shade) / 0.28));
+  transition:
+    transform 700ms cubic-bezier(0.45, 0.05, 0.3, 1),
+    z-index 0s 350ms;
+}
+.envelope-flap > svg {
+  width: 100%;
+  height: 100%;
+  backface-visibility: hidden;
+}
+.envelope-flap > .envelope-inside {
+  transform: rotateX(180deg);
+}
+.envelope-seal {
+  position: absolute;
+  z-index: 5;
+  left: 50%;
+  top: 55%;
+  width: 15%;
+  translate: -50% -50%;
+  transition:
+    scale 220ms var(--ease-out),
+    opacity 220ms var(--ease-out);
+}
+.envelope[data-open] .envelope-flap {
+  transform: rotateX(180deg);
+  z-index: 1;
+  filter: none;
+}
+.envelope[data-open] .envelope-slot {
+  z-index: 2;
+}
+.envelope[data-open] .envelope-card {
+  translate: 0 -46%;
+}
+.envelope[data-open] .envelope-seal {
+  scale: 1.25;
+  opacity: 0;
+}
+.wax {
+  display: grid;
+  aspect-ratio: 1;
+  place-items: center;
+  border-radius: 48% 52% 50% 50% / 52% 48% 52% 48%;
+  color: color-mix(in oklab, var(--areca) 62%, black);
+  background: radial-gradient(circle at 34% 28%, color-mix(in oklab, var(--areca) 74%, white), var(--areca) 46%, color-mix(in oklab, var(--areca) 78%, black));
+  box-shadow:
+    inset 1.5px 1.5px 2px rgb(255 255 255 / 0.35),
+    inset -2px -3px 5px rgb(0 0 0 / 0.28),
+    1px 2px 3px rgb(var(--shade) / 0.4);
+}
+.wax > * {
+  filter: drop-shadow(0.6px 0.8px 0 rgb(255 255 255 / 0.3));
+}
+
+/* The whole screen before an invitation: one envelope on a quiet table. */
+.envelope-scene {
+  transition: opacity 420ms var(--ease-out);
+}
+.envelope-scene[data-leaving] {
+  opacity: 0;
+}
+.envelope-scene .envelope {
+  transition: scale 600ms var(--ease-out);
+}
+.envelope-scene button:active .envelope {
+  scale: 0.985;
+}

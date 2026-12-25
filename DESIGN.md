@@ -1,29 +1,32 @@
 ---
-name: Invite Me, "The sheaf" (v8)
-description: Betel ink on pale chunam, young-leaf and betel colour fields, one areca-red action per screen. Condensed heavy headlines, ruled lists, and a betel leaf for every seat.
+name: Invite Me, "Paper and betel" (v9)
+description: White paper on a pale chunam table, lit from the top left. Keys that press in, envelopes that open, and a betel leaf for every seat. Everything else is quiet.
 source-of-truth: packages/ui/src/styles/globals.css
 colors:
-  background: "#F4F8E9"
-  text: "#12392A"
-  young: "#CFE08A"
+  background: "#EEF1E6"
+  surface: "#FCFDF9"
+  text: "#17362A"
+  young: "#DBE7B4"
   betel: "#12392A"
   areca: "#B92D1D"
   turmeric: "#E3A21A"
   leaf: "#2E7D3A"
   leaf-dry: "#8C7D5B"
 typography:
-  display: "Anek Latin 800, width 78%"
+  display: "Anek Latin 650, width 96%"
   reading: "Manrope 400-800"
-rounded: { sm: "4px", md: "6px (buttons, inputs)", lg: "10px (menus)", xl: "14px (dialogs)", full: "nav pill, avatars, switches" }
+rounded: { sm: "8px", md: "12px (keys, inputs)", lg: "16px (menus)", xl: "24px (sheets of paper, panels)", full: "nav, avatars, switches" }
 ---
 
-# Invite Me design system: "The sheaf"
+# Invite Me design system: "Paper and betel"
 
 ## Idea
 
-In Sri Lanka, close family are traditionally invited to a wedding with a sheaf of betel leaves. Invite Me does the same job by link, so **one leaf is one seat**, and the sheaf fills as families answer.
+The invitation is the star, so the app around it is a clean table. Only things people touch look real: the card, its envelope, the keys and the leaves.
 
 ## The leaf
+
+In Sri Lanka, close family are traditionally invited to a wedding with a sheaf of betel leaves, so **one leaf is one seat**. In the guest list the sprig is the family's answer and the button that changes it; in the add bar, tapping a leaf sets the seats.
 
 The artwork is `paan` from [IconOven](https://iconoven.com/icons) (MIT). Do not redraw it. It lives in `apps/web/src/components/betel.tsx`.
 
@@ -38,24 +41,35 @@ The artwork is `paan` from [IconOven](https://iconoven.com/icons) (MIT). Do not 
 - `Leaf` is one answer, `Sprig` one family, `Sheaf` the whole list. Above 100 seats the sheaf shows one leaf per family.
 - `ReplyCount` is the only reply count in the app. If a family comes with fewer people than invited, the empty seats count as "can't come".
 
+## Light and material
+
+One light, up and to the left. Never add a shadow of your own; use these.
+
+| Material | Class | For |
+|---|---|---|
+| Card | `.paper` | Invitations only. Never cropped, rounded or outlined. |
+| Sheet of paper | `rounded-xl bg-surface shadow-rest` | A group of content. Never one inside another. |
+| Key | `.key` with `key-areca`, `key-ink`, `key-young`, `key-paper` | Buttons (use `Button`). A press moves it down onto the page. |
+| Well | `.well` | Inputs and tracks, pressed into the page. |
+| Envelope | `Envelope`, `EnvelopeScene` | Sending, previewing and receiving. Lined in the design's own colour. |
+
 ## Colour
 
-- **Areca** is the screen's one main action. On the landing page it is also the field behind the print section.
+- **Areca** is the screen's one main action, and the wax seal.
+- **Young leaf** is a friendly second action, such as Send.
 - **Leaf green** means yes. The focus ring is its only other use.
-- **Young leaf** and **betel** are full-bleed fields and keep their colour in dark mode.
 - Status is never colour alone.
 
 ## Type
 
-Headlines use `font-ceremony` with a leading of 0.84 to 0.95. Put the `leading-*` class after the `text-*` size, or `cn()` drops it. Everything else is Manrope. No all-caps labels.
+Headings use `font-ceremony` at the fixed sizes `text-title` to `text-display-lg`; only public pages go larger. Everything else is Manrope. No all-caps labels.
 
-## Layout
+## Options
 
-- Lists and sections sit on rules: 3px ink above a section, hairlines between rows. No cards around list items.
-- Wide screens split 7 to 5 and align left. From 1536px every `rem` grows with the window, so a large monitor shows the same page larger, not wider gaps.
-- The gallery and the landing carousel stand cards on a colour from the design itself (`fieldFor` in `presets/thumbs.ts`).
-- Invitation posters are never cropped, rounded or outlined.
-- The app itself is flat; the invitation is the one object with depth. Every poster and preview uses `.paper`: a visible cut edge, light from the top left, a shadow in three parts. `paper-sm` and `paper-md` lower it for small cards. Hovering picks the card up. Never add another shadow to it.
+- `Dialog` is a bottom sheet on phones and a side panel on wide screens; `sm` and `xl` stand in the middle there.
+- `LiveSheet` leaves the page above it in view. The card editor uses it so the card never disappears.
+- Groups of options live in `components/card-groups.tsx`. Show the plain label and its value now; open the controls on a tap.
+- Undo before asking. Ask first only for what cannot be put back.
 
 ## People
 
@@ -66,7 +80,8 @@ Headlines use `font-ceremony` with a leading of 0.84 to 0.95. Put the `leading-*
 
 | Moment | What moves |
 |---|---|
-| Landing | The word rises, the sheaf opens, leans to the pointer and folds on scroll |
+| Envelope | The flap lifts, the card rises, and the page takes over |
+| Keys | Down 2px on a press |
 | A reply changes | Its leaves pop and the count runs |
 | Page change | The poster and the active tab glide to their new place |
 | Cards and papers | Dealt or spread once when reached |

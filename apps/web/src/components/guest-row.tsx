@@ -1,16 +1,17 @@
 import type { PartyView } from "@invite-me/api/invites/store";
-import { Button, ListRow, Menu, MenuContent, MenuItem, MenuSeparator, MenuTrigger, TableCell, TableRow, buttonStyles } from "@invite-me/ui/components";
-import { ClipboardCheck, Copy, Link2, MoreHorizontal, Pencil, Printer, QrCode, Send, Share2, Trash2, Unlink } from "lucide-react";
+import { Button, Menu, MenuContent, MenuItem, MenuSeparator, MenuTrigger, buttonStyles } from "@invite-me/ui/components";
+import { cn } from "@invite-me/ui/lib/utils";
+import { ClipboardCheck, Copy, Link2, Link2Off, MoreHorizontal, Pencil, Printer, QrCode, Send, Share2, Trash2, Unlink } from "lucide-react";
 
-import { AgeAvatar } from "@/components/age-figure";
-import { PersonFigure } from "@/components/guest-people";
-import { canNativeShare } from "@/components/guest-share";
-import { StatusButton } from "@/components/guest-status";
+import { Sprig } from "@/components/betel";
+import { partyLeaves } from "@/lib/party-leaves";
+import { STATUS, guestStatus } from "@/components/guest-status";
 import { type Couple, RELATION_LABELS, seatCount, whoseGuest } from "@/lib/guest-labels";
 
 export type GuestActions = {
   copy: (party: PartyView) => void;
-  share: (party: PartyView) => void;
+  /** The phone's share sheet, or WhatsApp. */
+  send: (party: PartyView) => void;
   whatsapp: (party: PartyView) => void;
   showLink: (party: PartyView) => void;
   print: (party: PartyView) => void;
@@ -44,11 +45,6 @@ function activityLine(party: PartyView) {
   if (recorded) return opened ? `Recorded for them, ${opened}` : "Answer recorded for them";
   if (opened) return opened[0]!.toUpperCase() + opened.slice(1);
   return party.shared ? "Not opened yet" : "Link not sent yet";
-}
-
-function Avatar({ party, className }: { party: PartyView; className: string }) {
-  if (party.invitedAs === "single" && party.members[0]?.age === "child") return <PersonFigure age="child" gender={party.gender} name={party.displayName} className={className} />;
-  return <AgeAvatar group={party.ageGroup ?? "adult"} name={party.displayName} gender={party.gender} couple={party.invitedAs === "couple"} className={className} />;
 }
 
 /** Everything but the one primary action. A guest whose link is off can't be sent anything, so sharing is left out. */
@@ -121,86 +117,52 @@ function facts(party: PartyView, couple: Couple | null) {
   return [party.seatLabel, party.relation ? RELATION_LABELS[party.relation] : null, whoseGuest(party.side, couple), party.rules ? `Note: ${party.rules}` : null].filter(Boolean).join(", ");
 }
 
-/** Phones and tablets: one row per family. A tap on the answer records it; the button on the right sends their link. */
+/**
+ * One family. Its sprig, a leaf for every seat, is the answer and the button that changes it. Sending is the one
+ * action that stands out, and only until the link has gone.
+ */
 export function GuestRow({ party, actions, couple }: RowProps) {
-  const send = canNativeShare() ? actions.share : actions.whatsapp;
-  const seats = party.rsvp === "yes" && party.seats > 1 ? `${party.confirmedSeats} of ${party.seats} coming` : seatCount(party.seats);
+  const status = guestStatus(party);
+  const seats = party.rsvp === "yes" && party.seats > 1 ? `${party.confirmedSeats} of ${party.seats} coming` : status === "revoked" ? STATUS.revoked.label : `${STATUS[status].label}, ${seatCount(party.seats)}`;
   const rest = facts(party, couple);
+  const waiting = status === "not-shared";
   return (
-    <li>
-      <ListRow
-        className="px-0 hover:bg-transparent"
-        leading={<Avatar party={party} className="size-12" />}
-        title={party.displayName}
-        meta={
-          <>
-            {rest ? `${seats}, ${rest}` : seats}
-            <span className="block">{activityLine(party)}</span>
-          </>
-        }
-        status={<StatusButton party={party} onClick={() => actions.answer(party)} />}
-        primaryAction={
-          party.revoked ? null : party.offline ? (
-            <Button variant="secondary" size="icon" aria-label={`Record ${party.displayName}'s answer`} onClick={() => actions.answer(party)}>
-              <ClipboardCheck className="size-5" strokeWidth={1.75} aria-hidden />
-            </Button>
-          ) : (
-            <Button variant="secondary" size="icon" aria-label={`Send ${party.displayName} their link`} onClick={() => send(party)}>
-              <Send className="size-5" strokeWidth={1.75} aria-hidden />
-            </Button>
-          )
-        }
-        menuItems={<MoreItems party={party} actions={actions} />}
-      />
+    <li className="flex items-center gap-1 py-1.5 pr-2 md:gap-2 md:pr-4">
+      <button
+        type="button"
+        aria-haspopup="dialog"
+        disabled={party.revoked}
+        onClick={() => actions.answer(party)}
+        aria-label={`${party.displayName}: ${seats}. Record their answer`}
+        className="group grid min-w-0 flex-1 grid-cols-[4.5rem_minmax(0,1fr)] items-center gap-x-2 rounded-md py-2 pl-2 text-left transition-colors duration-(--duration-fast) enabled:hover:bg-sunken md:grid-cols-[6rem_minmax(0,1fr)_minmax(0,14rem)] md:gap-x-4 md:pl-3"
+      >
+        <span className="transition-transform duration-(--duration-base) ease-(--ease-out) group-enabled:group-hover:-rotate-3 group-active:scale-90">
+          {party.revoked ? <Link2Off className="mx-auto size-5 text-text-muted" strokeWidth={1.75} aria-hidden /> : <Sprig counts={partyLeaves(party)} className="w-full text-border-strong" />}
+        </span>
+        <span className="grid min-w-0">
+          <span className={cn("break-words text-body font-semibold leading-snug", party.revoked && "text-text-muted")}>{party.displayName}</span>
+          <span className="text-label text-text-muted">{seats}</span>
+          {rest ? <span className="truncate text-label text-text-muted">{rest}</span> : null}
+        </span>
+        <span className="text-label text-text-muted max-md:hidden">{waiting ? null : activityLine(party)}</span>
+      </button>
+      {party.revoked || party.offline ? null : waiting ? (
+        <Button variant="accent" className="px-4" icon={<Send className="size-4" strokeWidth={2} aria-hidden />} aria-label={`Send ${party.displayName} their invitation`} onClick={() => actions.send(party)}>
+          Send
+        </Button>
+      ) : party.rsvp === "pending" ? (
+        <Button variant="ghost" size="icon" aria-label={`Send ${party.displayName} a reminder`} title="Send again" onClick={() => actions.send(party)}>
+          <Send className="size-5" strokeWidth={1.75} aria-hidden />
+        </Button>
+      ) : null}
+      <Menu>
+        <MenuTrigger className={buttonStyles({ variant: "ghost", size: "icon" })} aria-label={`More actions for ${party.displayName}`}>
+          <MoreHorizontal className="size-5" strokeWidth={1.75} aria-hidden />
+        </MenuTrigger>
+        <MenuContent>
+          <MoreItems party={party} actions={actions} />
+        </MenuContent>
+      </Menu>
     </li>
-  );
-}
-
-/** Desktop: the same family as a dense table row. Copy link is the primary action at a desk. */
-export function GuestTableRow({ party, actions, couple }: RowProps) {
-  const rest = facts(party, couple);
-  return (
-    <TableRow>
-      <TableCell>
-        <span className="flex items-center gap-3">
-          <Avatar party={party} className="size-9 shrink-0" />
-          <span className="grid min-w-0">
-            <span className="font-ceremony text-title leading-tight">{party.displayName}</span>
-            {rest ? (
-              <span className="max-w-[32ch] truncate text-label text-text-muted" title={rest}>
-                {rest}
-              </span>
-            ) : null}
-          </span>
-        </span>
-      </TableCell>
-      <TableCell className="py-1">
-        <StatusButton party={party} onClick={() => actions.answer(party)} className="-ml-1 pl-1" />
-      </TableCell>
-      <TableCell numeric>{party.seats}</TableCell>
-      <TableCell numeric>{party.rsvp === "yes" ? party.confirmedSeats : "—"}</TableCell>
-      <TableCell className="text-label text-text-muted">{activityLine(party)}</TableCell>
-      <TableCell className="text-right">
-        <span className="inline-flex items-center gap-1">
-          {party.revoked ? null : party.offline ? (
-            <Button variant="secondary" size="compact" icon={<ClipboardCheck className="size-4" strokeWidth={1.75} aria-hidden />} onClick={() => actions.answer(party)}>
-              Record answer
-            </Button>
-          ) : (
-            <Button variant="secondary" size="compact" icon={<Copy className="size-4" strokeWidth={1.75} aria-hidden />} onClick={() => actions.copy(party)}>
-              Copy link
-            </Button>
-          )}
-          <Menu>
-            <MenuTrigger className={buttonStyles({ variant: "ghost", size: "icon" })} aria-label={`More actions for ${party.displayName}`}>
-              <MoreHorizontal className="size-5" strokeWidth={1.75} aria-hidden />
-            </MenuTrigger>
-            <MenuContent>
-              <MoreItems party={party} actions={actions} />
-            </MenuContent>
-          </Menu>
-        </span>
-      </TableCell>
-    </TableRow>
   );
 }
