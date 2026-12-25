@@ -6,7 +6,7 @@ import { CheckCircle2, Copy, MailOpen, MoreHorizontal, Pencil, Plus, Printer, Se
 import { useMemo, useState } from "react";
 
 import { Sheaf } from "@/components/betel";
-import { invitationDate, invitationTitle } from "@/components/invitation-card";
+import { invitationTitle, shortDate } from "@/components/invitation-card";
 import { InvitationThumb } from "@/components/invitation-thumb";
 import { useNewInvitation } from "@/components/host-shell";
 import { TilesSkeleton } from "@/components/skeletons";
@@ -83,6 +83,7 @@ export function StatusBadge({ total, replied }: ListedInvitation["guests"]) {
 
 
 export function InvitationTile({ invitation }: { invitation: ListedInvitation }) {
+  const navigate = useNavigate();
   const { id, card, role, guests } = invitation;
   const queryClient = useQueryClient();
   const [confirmDelete, setConfirmDelete] = useState(false);
@@ -143,7 +144,7 @@ export function InvitationTile({ invitation }: { invitation: ListedInvitation })
             {title}
           </Link>
         </h2>
-        <p className="text-label text-text-muted">{invitationDate(card)}</p>
+        <p className="text-label text-text-muted">{shortDate(card)}</p>
         {venue ? <p className="truncate text-label text-text-muted">{venue}</p> : null}
         <p className="text-label font-semibold">{daysLabel(card.date)}</p>
         <div className="mt-auto flex flex-wrap items-center gap-x-3 gap-y-2 pt-2 text-label">
@@ -159,11 +160,11 @@ export function InvitationTile({ invitation }: { invitation: ListedInvitation })
           <MoreHorizontal className="size-5" strokeWidth={1.75} aria-hidden />
         </MenuTrigger>
         <MenuContent>
-          <MenuItem render={<Link to="/invitations/$id/edit" params={{ id }} />}>
+          <MenuItem onClick={() => void navigate({ to: "/invitations/$id/edit", params: { id } })}>
             <Pencil className="size-5" strokeWidth={1.75} aria-hidden />
             Edit card
           </MenuItem>
-          <MenuItem render={<Link to="/invitations/$id/print" params={{ id }} />}>
+          <MenuItem onClick={() => void navigate({ to: "/invitations/$id/print", params: { id } })}>
             <Printer className="size-5" strokeWidth={1.75} aria-hidden />
             Print or PDF
           </MenuItem>

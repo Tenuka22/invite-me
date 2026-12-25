@@ -157,7 +157,8 @@ export function HostShell({ children, signedIn = true, bleed = false }: { childr
     <ShellContext.Provider value={shell}>
       <MotionConfig reducedMotion="user">
         <TooltipProvider>
-          <div className="flex min-h-dvh flex-col">
+          {/* Phones have the tab bar instead of the pill, so nothing covers the top. */}
+          <div className="flex min-h-dvh flex-col max-md:[--header-h:0.5rem]">
             {SKIP}
             {full ? null : <NavBar className="max-md:hidden">
               <NavBrand />

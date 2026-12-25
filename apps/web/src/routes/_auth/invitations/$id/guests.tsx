@@ -34,7 +34,7 @@ function GuestsPage() {
         description={invitation.data ? invitationTitle(invitation.data.card) : undefined}
         actions={
           <>
-            <Link to="/invitations/$id/arrangements" params={{ id }} className={buttonStyles({ variant: "ghost" })}>
+            <Link to="/invitations/$id/arrangements" params={{ id }} className={buttonStyles({ variant: "ghost", className: "max-md:-ml-5" })}>
               <ClipboardList className="size-5" strokeWidth={1.75} aria-hidden /> Arrangements
             </Link>
             <Button ref={addGuestButton} variant="ghost" icon={<Users className="size-5" strokeWidth={1.75} aria-hidden />} onClick={() => setAddingMany(true)}>

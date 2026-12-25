@@ -16,8 +16,13 @@ export function titleCase(text: string) {
 }
 
 export function invitationDate(card: Card) {
+  return `${titleCase(cardDateParts(card.date).weekday)}, ${shortDate(card)}`;
+}
+
+/** The day without its weekday, for narrow places. */
+export function shortDate(card: Card) {
   const d = cardDateParts(card.date);
-  return `${titleCase(d.weekday)}, ${d.day} ${titleCase(d.month)} ${d.year}`;
+  return `${d.day} ${titleCase(d.month)} ${d.year}`;
 }
 
 /** The viewport the artwork is laid out in, in CSS px. Every size of the card is this, scaled. */

@@ -1,48 +1,116 @@
-import { AlertDialog as BaseAlertDialog } from "@base-ui/react/alert-dialog";
-import { Drawer } from "@base-ui/react/drawer";
+import { BottomSheet } from "@invite-me/ui/beui/bottom-sheet";
+import { Drawer } from "@invite-me/ui/beui/drawer";
+import { MorphingModal } from "@invite-me/ui/beui/morphing-modal";
+import { useKeyboardHeight } from "@invite-me/ui/lib/hooks/use-keyboard-height";
 import { WIDE, useMediaQuery } from "@invite-me/ui/lib/hooks/use-media-query";
 import { cn } from "@invite-me/ui/lib/utils";
 import { X } from "lucide-react";
-import type { ComponentProps, ReactNode, RefObject } from "react";
+import { type MouseEvent, type ReactElement, type ReactNode, type RefObject, cloneElement, createContext, useContext, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 
 import { Button } from "./button";
 
-/** Open state for `DialogContent`. It can be swiped away: down on a phone, to the right on a wide screen. */
-export function Dialog(props: Omit<ComponentProps<typeof Drawer.Root>, "swipeDirection" | "snapPoints">) {
-  const wide = useMediaQuery(WIDE);
-  return <Drawer.Root {...props} swipeDirection={wide ? "right" : "down"} />;
+const DialogContext = createContext<{ open: boolean; setOpen: (open: boolean) => void; opener: Element | null }>({ open: false, setOpen: () => {}, opener: null });
+
+/** How long a closed dialog keeps what it showed, so it can slide away with its content. */
+const LEAVE_MS = 500;
+
+/** What has the focus, or the button of the menu it is in: a menu is gone by the time the dialog closes. */
+function openerNow() {
+  const active = document.activeElement;
+  const button = active?.closest("[role=menu]")?.getAttribute("aria-labelledby");
+  return button ? document.getElementById(button) : active;
 }
-export const DialogTrigger = Drawer.Trigger;
-export const DialogClose = Drawer.Close;
 
-const BACKDROP =
-  "fixed inset-0 z-50 bg-overlay transition-opacity duration-(--duration-slow) ease-(--ease-out) data-[starting-style]:opacity-0 data-[ending-style]:opacity-0";
+type DialogProps = { open?: boolean; onOpenChange?: (open: boolean) => void; children: ReactNode };
 
-const WIDTH = { sm: "28rem", md: "28rem", lg: "36rem", xl: "60rem" } as const;
+/** Open state for `DialogContent` and `AlertDialogContent`. Leave out `open` when a `DialogTrigger` opens it. */
+export function Dialog({ open: controlled, onOpenChange, children }: DialogProps) {
+  const [own, setOwn] = useState(false);
+  const open = controlled ?? own;
+  const [wasOpen, setWasOpen] = useState(open);
+  const [leaving, setLeaving] = useState(false);
+  // Read before the content mounts, since a field in it may take the focus at once.
+  const [opener, setOpener] = useState<Element | null>(null);
+  if (open !== wasOpen) {
+    setWasOpen(open);
+    setLeaving(!open);
+    if (open) setOpener(openerNow());
+  }
+  // Callers often drop the content in the same render that closes the dialog.
+  const shown = useRef(children);
+  useLayoutEffect(() => {
+    if (open) shown.current = children;
+  });
+  useEffect(() => {
+    if (!leaving) return;
+    const timer = setTimeout(() => setLeaving(false), LEAVE_MS);
+    return () => clearTimeout(timer);
+  }, [leaving]);
+  const setOpen = (next: boolean) => {
+    setOwn(next);
+    onOpenChange?.(next);
+  };
+  return <DialogContext value={{ open, setOpen, opener }}>{leaving ? shown.current : children}</DialogContext>;
+}
 
-const MOVE = "transition-[transform,opacity,scale] duration-(--duration-sheet) ease-sheet data-swiping:select-none data-swiping:duration-0";
-/** Phones: a bottom sheet that follows the finger. */
-const BOTTOM =
-  "max-md:max-h-[92dvh] max-md:w-full max-md:self-end max-md:rounded-t-xl max-md:shadow-sheet max-md:[transform:translateY(var(--drawer-swipe-movement-y,0px))] " +
-  "max-md:data-starting-style:[transform:translateY(100%)] max-md:data-ending-style:[transform:translateY(100%)]";
-/** Wide screens: a panel at the right edge, beside what it changes. */
-const SIDE =
-  "md:my-3 md:mr-3 md:ml-auto md:w-[min(100%-1.5rem,var(--dialog-w))] md:rounded-xl md:shadow-overlay md:[transform:translateX(var(--drawer-swipe-movement-x,0px))] " +
-  "md:data-starting-style:[transform:translateX(calc(100%+1rem))] md:data-ending-style:[transform:translateX(calc(100%+1rem))]";
-/** Wide screens: short questions and full-width pickers stand in the middle. */
-const MIDDLE =
-  "md:m-auto md:max-h-[min(90dvh,52rem)] md:w-[min(100%-2rem,var(--dialog-w))] md:rounded-xl md:shadow-overlay md:data-starting-style:scale-[0.97] md:data-starting-style:opacity-0 md:data-ending-style:scale-[0.97] md:data-ending-style:opacity-0";
+type Pressable = ReactElement<{ onClick?: (event: MouseEvent<HTMLElement>) => void; children?: ReactNode }>;
 
-/** Options, a form or a question: a bottom sheet on phones and a side panel on wide screens (`sm` and `xl` stand in the middle there). */
+/** `render` is the button; pressing it opens or closes the dialog around it. */
+function Toggler({ render, to, children }: { render: Pressable; to: boolean; children: ReactNode }) {
+  const { setOpen } = useContext(DialogContext);
+  return cloneElement(
+    render,
+    {
+      onClick: (event) => {
+        render.props.onClick?.(event);
+        if (!event.defaultPrevented) setOpen(to);
+      },
+    },
+    children,
+  );
+}
+export const DialogTrigger = (props: { render: Pressable; children: ReactNode }) => <Toggler {...props} to />;
+export const DialogClose = (props: { render: Pressable; children: ReactNode }) => <Toggler {...props} to={false} />;
+
+/** Overlays leave the page, so nothing around them can clip or move them. */
+function Portal({ children }: { children: ReactNode }) {
+  const [ready, setReady] = useState(false);
+  useEffect(() => setReady(true), []);
+  return ready ? createPortal(children, document.body) : null;
+}
+
+/** Sends focus back to what opened the dialog, or to `target` when that is gone. */
+function useFinalFocus(open: boolean, opener: Element | null, target?: RefObject<HTMLElement | null>) {
+  const was = useRef(open);
+  useEffect(() => {
+    const closed = was.current && !open;
+    was.current = open;
+    if (!closed) return;
+    const frame = requestAnimationFrame(() => {
+      const active = document.activeElement;
+      if (active && active !== document.body && !active.closest("[inert]")) return;
+      const back = opener instanceof HTMLElement && opener !== document.body && opener.isConnected ? opener : target?.current;
+      back?.focus({ preventScroll: true });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [open, opener, target]);
+}
+
+const WIDTH = { sm: "md:max-w-[28rem]", md: "md:w-[28rem]", lg: "md:w-[34rem]", xl: "md:max-w-[60rem]" } as const;
+const TITLE = "font-ceremony text-heading tracking-[-0.01em]";
+
+/**
+ * Options, a form or a question. Phones get a bottom sheet that follows the finger; wide screens a panel at the right
+ * edge, beside what it changes (`sm` and `xl` stand in the middle there).
+ */
 export function DialogContent({
   title,
   description,
   footer,
   size = "md",
-  hideTitle,
+  mustAnswer,
   finalFocus,
-  className,
-  backdropClassName,
   children,
 }: {
   title: string;
@@ -50,52 +118,77 @@ export function DialogContent({
   /** Sticky footer: the actions. */
   footer?: ReactNode;
   size?: keyof typeof WIDTH;
-  /** Keep the title for screen readers only (for example a full preview). */
-  hideTitle?: boolean;
+  /** One of the actions has to be picked: no close button, and Escape, a swipe or a press outside do nothing. */
+  mustAnswer?: boolean;
   /** Where focus returns on close, for a dialog opened without a trigger. */
   finalFocus?: RefObject<HTMLElement | null>;
-  className?: string;
-  /** A lighter backdrop, for a panel whose effect has to stay visible behind it. */
-  backdropClassName?: string;
   children: ReactNode;
 }) {
+  const { open, setOpen: change, opener } = useContext(DialogContext);
+  const setOpen = (next: boolean) => {
+    if (next || !mustAnswer) change(next);
+  };
+  const wide = useMediaQuery(WIDE);
+  useKeyboardHeight(open && !wide);
+  useFinalFocus(open, opener, finalFocus);
+
+  const close = mustAnswer ? null : (
+    <Button variant="ghost" size="icon" aria-label="Close" className="absolute right-3 top-3 rounded-full text-text-muted md:top-5" onClick={() => setOpen(false)}>
+      <X className="size-5" aria-hidden />
+    </Button>
+  );
+  const actions = footer ? (
+    <div className="flex shrink-0 flex-wrap items-center justify-end gap-3 border-t border-border px-5 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3 md:px-6 md:pb-5">{footer}</div>
+  ) : null;
+
+  if (!wide) {
+    return (
+      <BottomSheet
+        open={open}
+        onOpenChange={setOpen}
+        snapPoints={["auto"]}
+        title={title}
+        description={description}
+        footer={
+          <>
+            {actions}
+            {close}
+          </>
+        }
+      >
+        {children}
+      </BottomSheet>
+    );
+  }
+
+  const body = (
+    <>
+      <div className="shrink-0 px-6 pb-3 pt-6">
+        <h2 className={cn("pr-11", TITLE)}>{title}</h2>
+        {description ? <p className="mt-1 text-label text-text-muted">{description}</p> : null}
+      </div>
+      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-6 pb-6 pt-2 [mask-image:linear-gradient(to_bottom,transparent,black_0.5rem)]">{children}</div>
+      {actions}
+      {close}
+    </>
+  );
   return (
-    <Drawer.Portal>
-      <Drawer.Backdrop className={cn(BACKDROP, backdropClassName)} />
-      <Drawer.Viewport className="fixed inset-0 z-50 flex overflow-hidden">
-        <Drawer.Popup
-          className={cn("relative flex min-h-0 flex-col overflow-hidden bg-surface-raised text-text outline-none", MOVE, BOTTOM, size === "sm" || size === "xl" ? MIDDLE : SIDE, className)}
-          style={{ ["--dialog-w" as string]: WIDTH[size] }}
-          finalFocus={finalFocus}
-        >
-          <div aria-hidden className="mx-auto mt-2.5 h-1 w-9 shrink-0 rounded-full bg-border-strong/60 md:hidden" />
-          <div className={cn("shrink-0 px-5 pt-3 md:px-6 md:pt-6", hideTitle && "sr-only")}>
-            <Drawer.Title className="pr-11 font-ceremony text-heading tracking-[-0.01em]">{title}</Drawer.Title>
-            {description ? <Drawer.Description className="mt-1 text-label text-text-muted">{description}</Drawer.Description> : null}
-          </div>
-          <Drawer.Content className={cn("min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 py-5 md:px-6", !footer && "pb-[max(1.25rem,env(safe-area-inset-bottom))]")}>{children}</Drawer.Content>
-          {footer ? (
-            <div className="flex shrink-0 flex-wrap items-center justify-end gap-3 border-t border-border px-5 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3 md:px-6 md:pb-5">{footer}</div>
-          ) : null}
-          <Drawer.Close render={<Button variant="ghost" size="icon" aria-label="Close" className="absolute right-3 top-3 rounded-full text-text-muted md:top-5" />}>
-            <X className="size-5" aria-hidden />
-          </Drawer.Close>
-        </Drawer.Popup>
-      </Drawer.Viewport>
-    </Drawer.Portal>
+    <Portal>
+      {size === "sm" || size === "xl" ? (
+        <MorphingModal viewId={open ? "dialog" : null} onClose={() => setOpen(false)} placement="center" ariaLabel={title} className={cn("bg-surface-raised text-text", WIDTH[size])} bodyClassName="p-0">
+          <div className="relative flex max-h-[min(90dvh,52rem)] flex-col">{body}</div>
+        </MorphingModal>
+      ) : (
+        <Drawer open={open} onOpenChange={setOpen} ariaLabel={title} className={cn("text-text", WIDTH[size])}>
+          {body}
+        </Drawer>
+      )}
+    </Portal>
   );
 }
 
-/** A yes or no question: a bottom sheet on phones, in the middle of a wide screen. */
-const POPUP =
-  "fixed z-50 flex flex-col overflow-hidden bg-surface-raised text-text shadow-overlay outline-none " +
-  "transition-[transform,translate,scale,opacity] duration-(--duration-slow) ease-(--ease-out) " +
-  "inset-x-0 bottom-0 max-h-[92dvh] rounded-t-xl max-md:data-[starting-style]:translate-y-full max-md:data-[ending-style]:translate-y-full " +
-  "md:inset-auto md:left-1/2 md:top-1/2 md:w-[min(100%-2rem,28rem)] md:-translate-x-1/2 md:-translate-y-1/2 md:rounded-xl " +
-  "md:data-[starting-style]:scale-[0.97] md:data-[starting-style]:opacity-0 md:data-[ending-style]:scale-[0.97] md:data-[ending-style]:opacity-0";
-
-export const AlertDialog = BaseAlertDialog.Root;
-export const AlertDialogTrigger = BaseAlertDialog.Trigger;
+export const AlertDialog = Dialog;
+export const AlertDialogTrigger = DialogTrigger;
 
 /** Confirmation for irreversible actions only. Prefer an Undo toast for anything that can be undone. */
 export function AlertDialogContent({
@@ -111,21 +204,23 @@ export function AlertDialogContent({
   onConfirm: () => void;
   loading?: boolean;
 }) {
+  const { open, setOpen, opener } = useContext(DialogContext);
+  const wide = useMediaQuery(WIDE);
+  useFinalFocus(open, opener);
   return (
-    <BaseAlertDialog.Portal>
-      <BaseAlertDialog.Backdrop className={BACKDROP} />
-      <BaseAlertDialog.Popup className={POPUP}>
-        <div className="grid gap-2 px-5 pt-5 md:px-6">
-          <BaseAlertDialog.Title className="font-ceremony text-heading tracking-[-0.01em]">{title}</BaseAlertDialog.Title>
-          <BaseAlertDialog.Description className="text-text-muted">{description}</BaseAlertDialog.Description>
-        </div>
-        <div className="flex flex-wrap items-center justify-end gap-2 px-5 pb-[max(1rem,env(safe-area-inset-bottom))] pt-5 md:px-6 md:pb-5">
-          <BaseAlertDialog.Close render={<Button variant="secondary" />}>Keep it</BaseAlertDialog.Close>
+    <Portal>
+      <MorphingModal viewId={open ? "question" : null} onClose={() => setOpen(false)} placement={wide ? "center" : "bottom"} className="max-w-[28rem] bg-surface-raised text-text">
+        <h2 className={TITLE}>{title}</h2>
+        <p className="mt-2 text-text-muted">{description}</p>
+        <div className="mt-6 flex flex-wrap items-center justify-end gap-2">
+          <Button variant="secondary" onClick={() => setOpen(false)}>
+            Keep it
+          </Button>
           <Button variant="danger" loading={loading} onClick={onConfirm}>
             {confirmLabel}
           </Button>
         </div>
-      </BaseAlertDialog.Popup>
-    </BaseAlertDialog.Portal>
+      </MorphingModal>
+    </Portal>
   );
 }

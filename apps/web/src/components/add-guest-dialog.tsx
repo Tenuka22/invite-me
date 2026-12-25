@@ -1,36 +1,56 @@
-import type { InvitedAs, Relation, Side } from "@invite-me/api/invites/party";
+import { isFamily, parseGuests } from "@invite-me/api/invites/parse-guests";
+import { type InvitedAs, MAX_GROUP_SEATS, type Relation, type Side } from "@invite-me/api/invites/party";
 import type { PartyView } from "@invite-me/api/invites/store";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { Check, Copy, Share2, UserPlus } from "lucide-react";
+import { Copy, Share2, UserPlus } from "lucide-react";
 import { type FormEvent, type RefObject, useState } from "react";
 
-import { AgeAvatar } from "@/components/age-figure";
+import { AgeAvatar, GENDER_LABELS } from "@/components/age-figure";
 import { type PersonDraft, PeopleFields, PersonFigure, draftPeople, savedPeople } from "@/components/guest-people";
 import { canNativeShare, guestLink, useGuestShare, whatsappUrl } from "@/components/guest-share";
-import { InviteFields, SideField } from "@/components/invite-fields";
+import { InviteFields, SideField, useShownSide } from "@/components/invite-fields";
 import { ReplyChoices } from "@/components/reply-dialog";
 import { toast } from "@invite-me/ui/components/toast";
-import { Button, Checkbox, Collapsible, Dialog, DialogClose, DialogContent, Field, FilterChips, Input, SegmentedControl, buttonStyles } from "@invite-me/ui/components";
+import { BouncyAccordion } from "@invite-me/ui/beui/bouncy-accordion";
+import { Button, Checkbox, Dialog, DialogClose, DialogContent, Field, FilterChips, Input, NumberField, SegmentedControl, buttonStyles } from "@invite-me/ui/components";
 import { keepGuests } from "@/lib/guest-writes";
 import { useVillageGate } from "@/components/village-gate";
-import { type Language, NOT_SAID, RELATION_OPTIONS, answerText } from "@/lib/guest-labels";
+import { LANGUAGES, type Language, MEMBER_AGE_LABELS, RELATION_LABELS, RELATION_OPTIONS, answerText, peopleCount, useCouple, whoseGuest } from "@/lib/guest-labels";
 import { orpc } from "@/utils/orpc";
 
 const WHO_OPTIONS = [
   { value: "single", label: "One person" },
   { value: "couple", label: "Couple" },
-  { value: "group", label: "Family or group" },
+  { value: "group", label: "Family" },
 ] as const;
 
 type FieldErrors = Partial<Record<"name" | "group" | "label" | "note", string>>;
 
+/** What a name says about who it is: "Silva family" is a family of four until told otherwise, "Kasun & Dilini" a couple. */
+function readName(name: string): { kind: InvitedAs; seats: number } {
+  const read = parseGuests(name)[0];
+  if (!read) return { kind: "single", seats: 4 };
+  if (isFamily(read.displayName) || read.seats > 2) return { kind: "group", seats: read.seats > 1 ? read.seats : 4 };
+  return { kind: read.seats === 2 ? "couple" : "single", seats: 4 };
+}
+
 /** Server messages name the field they are about; show them next to it. */
 function fieldErrors(message: string): FieldErrors {
   if (/group|people/i.test(message)) return { group: message };
-  if (/label/i.test(message)) return { label: message };
+  if (/label|table/i.test(message)) return { label: message };
   if (/rules|note/i.test(message)) return { note: message };
   if (/name/i.test(message)) return { name: message };
   return {};
+}
+
+/** One row of the "more" list: what it is about, and what it says so far. */
+function Row({ title, says }: { title: string; says: string }) {
+  return (
+    <span className="flex items-baseline justify-between gap-4">
+      <span className="shrink-0">{title}</span>
+      <span className="min-w-0 truncate text-label font-normal text-text-muted">{says}</span>
+    </span>
+  );
 }
 
 /** Add a guest: a dialog (a sheet on phones). Each opening mounts a fresh form, so no field or success state carries over. */
@@ -96,9 +116,13 @@ function GuestForm({ eventId, party, name, like, onSaved, returnFocus }: { event
   const queryClient = useQueryClient();
   const start = party ?? like;
   const [displayName, setDisplayName] = useState(party?.displayName ?? name ?? "");
-  const [invitedAs, setInvitedAs] = useState<InvitedAs>(party?.invitedAs ?? "single");
+  /** Follows the name until the host picks. */
+  const [pickedAs, setPickedAs] = useState<InvitedAs | null>(party?.invitedAs ?? null);
+  const named = readName(displayName);
+  const invitedAs = pickedAs ?? named.kind;
   const [people, setPeople] = useState<PersonDraft[]>(() => draftPeople(party));
-  const [groupSize, setGroupSize] = useState(party?.invitedAs === "group" ? party.seats : 3);
+  const [pickedSize, setPickedSize] = useState<number | null>(party?.invitedAs === "group" ? party.seats : null);
+  const groupSize = Math.min(pickedSize ?? named.seats, MAX_GROUP_SEATS);
   const [married, setMarried] = useState(party?.married ?? false);
   const [relation, setRelation] = useState<Relation | null>(start?.relation ?? null);
   const [side, setSide] = useState<Side | null | undefined>(start?.side);
@@ -107,18 +131,30 @@ function GuestForm({ eventId, party, name, like, onSaved, returnFocus }: { event
   const [seatLabel, setSeatLabel] = useState(party?.seatLabel ?? "");
   const [rules, setRules] = useState(party?.rules ?? "");
   const [errors, setErrors] = useState<FieldErrors>({});
+  const [section, setSection] = useState<string | null>(null);
+  const couple = useCouple(eventId);
+  const shownSide = useShownSide(eventId, side);
 
   // Adding more people than there are seats adds the seats.
   const seats = invitedAs === "single" ? 1 : invitedAs === "couple" ? 2 : Math.max(groupSize, people.length);
   const { members, ageGroup, gender } = savedPeople(people, invitedAs, displayName, seats, party);
 
+  const known = members.filter((m) => m.name || m.age || m.gender).length;
+  const peopleSay =
+    invitedAs === "single"
+      ? [members[0]?.age ? MEMBER_AGE_LABELS[members[0].age] : null, gender ? GENDER_LABELS[gender] : null].filter(Boolean).join(", ")
+      : [known > 0 ? peopleCount(known) : null, married ? "married" : null].filter(Boolean).join(", ");
+
   async function saved(next: PartyView) {
-    toast.success(party ? "Guest saved" : "Guest added");
+    if (party) toast.success("Guest saved");
     onSaved(next);
     await keepGuests(queryClient, eventId, [next]);
   }
   function failed(error: Error) {
-    setErrors(fieldErrors(error.message));
+    const found = fieldErrors(error.message);
+    setErrors(found);
+    // A field that needs fixing has to be in sight.
+    if (found.label || found.note) setSection("table");
     toast.error(party ? "Couldn't save the guest" : "Couldn't add the guest", { description: error.message });
   }
   const village = useVillageGate(eventId);
@@ -135,7 +171,8 @@ function GuestForm({ eventId, party, name, like, onSaved, returnFocus }: { event
     }
     setErrors({});
     const details = {
-      displayName: displayName.trim(),
+      // "Silva family 5" is the Silva family with five seats.
+      displayName: (!party && parseGuests(displayName)[0]?.displayName) || displayName.trim(),
       invitedAs,
       ageGroup,
       gender,
@@ -159,7 +196,7 @@ function GuestForm({ eventId, party, name, like, onSaved, returnFocus }: { event
       finalFocus={returnFocus}
       size="lg"
       title={party ? "Edit guest" : "Add a guest"}
-      description={party ? "Their private link and reply stay the same." : "Only the name is needed. The rest helps with seating and food, and can wait."}
+      description={party ? "Their private link and reply stay the same." : "Only the name is needed."}
       footer={
         <>
           <DialogClose render={<Button variant="secondary" />}>Cancel</DialogClose>
@@ -191,10 +228,15 @@ function GuestForm({ eventId, party, name, like, onSaved, returnFocus }: { event
           </Field>
         </div>
 
-        <div className="grid gap-2">
-          <p className="text-label font-medium">Who are you inviting?</p>
-          <SegmentedControl aria-label="Who are you inviting" value={invitedAs} onValueChange={(v) => setInvitedAs(v as InvitedAs)} options={WHO_OPTIONS} />
-          {invitedAs === "single" ? null : <Checkbox checked={married} onCheckedChange={setMarried} label={invitedAs === "couple" ? "They are married" : "A married couple heads this family"} />}
+        <div className="grid gap-4">
+          <SegmentedControl aria-label="Who are you inviting" value={invitedAs} onValueChange={(v) => setPickedAs(v as InvitedAs)} options={WHO_OPTIONS} />
+          {invitedAs === "group" ? (
+            <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+              <span className="font-medium">Seats</span>
+              <NumberField label="Seats" value={seats} onValueChange={setPickedSize} min={Math.max(1, people.length)} max={MAX_GROUP_SEATS} />
+              {errors.group ? <p className="w-full text-label font-medium text-danger">{errors.group}</p> : null}
+            </div>
+          ) : null}
           {party && party.confirmedSeats > seats ? (
             <p className="text-label font-medium">
               They said {party.confirmedSeats} are coming. Saving lowers that to {seats}, so tell them.
@@ -202,28 +244,61 @@ function GuestForm({ eventId, party, name, like, onSaved, returnFocus }: { event
           ) : null}
         </div>
 
-        <PeopleFields drafts={people} onChange={setPeople} invitedAs={invitedAs} displayName={displayName} seats={seats} onSeatsChange={setGroupSize} error={errors.group} />
-
-        <div className="grid gap-6 border-t border-border pt-5">
-          <div className="grid gap-2">
-            <p className="text-label font-medium">How do you know them?</p>
-            <FilterChips aria-label="How do you know them" value={relation ?? NOT_SAID} onValueChange={(v) => setRelation(v === NOT_SAID ? null : (v as Relation))} options={RELATION_OPTIONS} />
-          </div>
-          <SideField eventId={eventId} value={side} onChange={setSide} />
-        </div>
-
-        <div className="grid gap-6 border-t border-border pt-5">
-          <InviteFields offline={offline} onOfflineChange={setOffline} locale={locale} onLocaleChange={setLocale} />
-        </div>
-
-        <Collapsible label="Table and note" defaultOpen={Boolean(party?.seatLabel || party?.rules)} className="border-t border-border pt-3 [&>div]:-mx-1 [&>div]:px-1 [&>div]:pb-1">
-          <Field label="Table" optional error={errors.label}>
-            <Input placeholder="e.g. Table 4" maxLength={60} value={seatLabel} onChange={(e) => setSeatLabel(e.target.value)} />
-          </Field>
-          <Field label="Note for this guest" optional description="Shown on their invitation." error={errors.note}>
-            <Input placeholder="e.g. No whites" maxLength={400} value={rules} onChange={(e) => setRules(e.target.value)} />
-          </Field>
-        </Collapsible>
+        <section aria-labelledby="more-about" className="grid gap-3">
+          <h3 id="more-about" className="text-label font-medium text-text-muted">
+            If you like
+          </h3>
+          <BouncyAccordion
+            value={section}
+            onValueChange={setSection}
+            classNames={{ description: "text-body leading-normal text-text" }}
+            items={[
+              {
+                id: "people",
+                title: <Row title={invitedAs === "single" ? "Age and gender" : "Who they are"} says={peopleSay} />,
+                description: (
+                  <div className="grid gap-3">
+                    <PeopleFields drafts={people} onChange={setPeople} invitedAs={invitedAs} displayName={displayName} seats={seats} />
+                    {invitedAs === "single" ? null : <Checkbox checked={married} onCheckedChange={setMarried} label={invitedAs === "couple" ? "They are married" : "A married couple heads this family"} />}
+                  </div>
+                ),
+              },
+              {
+                id: "relation",
+                title: <Row title="How you know them" says={[relation ? RELATION_LABELS[relation] : null, whoseGuest(shownSide, couple)].filter(Boolean).join(", ")} />,
+                description: (
+                  <div className="grid gap-5">
+                    <FilterChips optional aria-label="How do you know them" value={relation ?? ""} onValueChange={(v) => setRelation((v as Relation) || null)} options={RELATION_OPTIONS} />
+                    <SideField eventId={eventId} value={side} onChange={setSide} />
+                  </div>
+                ),
+              },
+              {
+                id: "invite",
+                title: <Row title="Their invitation" says={`${offline ? "In person" : "With a link"}, ${LANGUAGES.find((l) => l.value === locale)!.label}`} />,
+                description: (
+                  <div className="grid gap-5">
+                    <InviteFields offline={offline} onOfflineChange={setOffline} locale={locale} onLocaleChange={setLocale} />
+                  </div>
+                ),
+              },
+              {
+                id: "table",
+                title: <Row title="Table and note" says={[seatLabel.trim(), rules.trim()].filter(Boolean).join(", ")} />,
+                description: (
+                  <div className="grid gap-4">
+                    <Field label="Table" error={errors.label}>
+                      <Input placeholder="e.g. Table 4" maxLength={60} value={seatLabel} onChange={(e) => setSeatLabel(e.target.value)} />
+                    </Field>
+                    <Field label="Note for this guest" description="Shown on their invitation." error={errors.note}>
+                      <Input placeholder="e.g. No whites" maxLength={400} value={rules} onChange={(e) => setRules(e.target.value)} />
+                    </Field>
+                  </div>
+                ),
+              },
+            ]}
+          />
+        </section>
       </form>
       {village.dialog}
     </DialogContent>
@@ -236,7 +311,8 @@ function Added({ eventId, party, onChange, onAddAnother, returnFocus }: { eventI
   return (
     <DialogContent
       finalFocus={returnFocus}
-      title="Guest added"
+      size="lg"
+      title={`${party.displayName} ${party.seats > 1 ? "are" : "is"} on the list`}
       footer={
         <>
           <DialogClose render={<Button variant="secondary" />}>Done</DialogClose>
@@ -247,10 +323,6 @@ function Added({ eventId, party, onChange, onAddAnother, returnFocus }: { eventI
       }
     >
       <div className="grid gap-4">
-        <p className="flex items-center gap-2 font-medium text-success">
-          <Check className="size-5 shrink-0" aria-hidden />
-          <span className="min-w-0">{party.offline ? `${party.displayName} is on your list, invited in person.` : `${party.displayName} now has a private link.`}</span>
-        </p>
         {party.offline ? (
           <section aria-labelledby="have-answered" className="grid gap-2">
             <h3 id="have-answered" className="text-label font-medium">
@@ -260,20 +332,20 @@ function Added({ eventId, party, onChange, onAddAnother, returnFocus }: { eventI
           </section>
         ) : (
           <>
-            <p className="break-all rounded-md border border-border bg-surface-raised px-4 py-3 text-label text-text-muted">{link}</p>
+            <p className="text-text-muted">Send them their private link now, or later from the guest list.</p>
             <div className="flex flex-wrap gap-2">
-              <Button variant="secondary" icon={<Copy className="size-5" aria-hidden />} onClick={() => copy(party)}>
-                Copy link
-              </Button>
               {canNativeShare() ? (
-                <Button variant="secondary" icon={<Share2 className="size-5" aria-hidden />} onClick={() => share(party)}>
+                <Button variant="accent" icon={<Share2 className="size-5" aria-hidden />} onClick={() => share(party)}>
                   Share
                 </Button>
               ) : (
-                <a href={whatsappUrl(party, link)} target="_blank" rel="noopener" className={buttonStyles({ variant: "secondary" })}>
+                <a href={whatsappUrl(party, link)} target="_blank" rel="noopener" className={buttonStyles({ variant: "accent" })}>
                   <Share2 className="size-5" aria-hidden /> Share on WhatsApp
                 </a>
               )}
+              <Button variant="secondary" icon={<Copy className="size-5" aria-hidden />} onClick={() => copy(party)}>
+                Copy link
+              </Button>
             </div>
           </>
         )}

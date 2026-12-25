@@ -105,4 +105,7 @@ This summary is not legal advice. The licence text in [LICENSE](LICENSE) is what
 The artwork in some designs has its own licence. Each design's `CREDITS.md`, in
 [apps/web/src/presets/](apps/web/src/presets/), names its sources.
 
+The components in [packages/ui/src/beui/](packages/ui/src/beui/) come from [beUI](https://beui.dev) by
+Saurabh Chauhan, under the [MIT licence](packages/ui/src/beui/LICENSE).
+
 Copyright (C) 2026 [Tenuka (Tenu22)](https://github.com/Tenuka22)

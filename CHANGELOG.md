@@ -70,6 +70,10 @@ entries are grouped by the period they describe. The format follows
 
 ### Changed
 
+- Adding or editing a guest asks for the name, who it is and the seats. Age, how you know them, the card and the table fold away until you want them. "Silva family" or "Kasun & Dilini" sets the kind of guest for you.
+- Dialogs, menus, lists, switches and the seat stepper are new. Hold the stepper to count quickly.
+- Fixed: dragging with the mouse inside a side panel pulled the whole panel across the screen; opening a card in the editor could save it and ask two people which version to keep; admin counted guests who had not answered as replies.
+
 - Home and each invitation show replies and families together on one sheet, and the first family can be typed right there.
 - Fixed: on the Field design, the ribbon ended in a raw cut edge and could blink out while the card was loading.
 - A new look for the app: quiet paper, buttons that press in, and betel leaves for every family's answer. The invitation cards are the same.

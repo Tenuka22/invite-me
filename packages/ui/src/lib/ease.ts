@@ -53,3 +53,16 @@ export const SPRING_GLIDE = {
   damping: 50,
   mass: 0.5,
 } as const;
+
+export const SPRING_BOUNCE = {
+  type: "spring",
+  stiffness: 480,
+  damping: 24,
+  mass: 0.7,
+} as const;
+
+export const SPRING_MORPH = {
+  type: "spring",
+  duration: 0.5,
+  bounce: 0.22,
+} as const;

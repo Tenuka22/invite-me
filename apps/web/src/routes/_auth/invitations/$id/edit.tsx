@@ -71,7 +71,8 @@ function Editor({ id, initial, rev, onReload }: { id: string; initial: Card; rev
   const draft = history.now;
   /** Raised by undo and redo, so fields that keep their own text start again from the card. */
   const [jumps, setJumps] = useState(0);
-  const [savedKey, setSavedKey] = useState(() => JSON.stringify(cardSchema.safeParse(initial).data ?? initial));
+  // Counting the draft as saved, contact name filled in or not, so opening a card never saves it.
+  const [savedKey, setSavedKey] = useState(() => JSON.stringify(cardSchema.safeParse(draft).data ?? draft));
   const [failedKey, setFailedKey] = useState<string | null>(null);
 
   /** The version this draft started from. The server refuses a save over a newer one. */
@@ -210,9 +211,10 @@ function Editor({ id, initial, rev, onReload }: { id: string; initial: Card; rev
     <div className="fixed inset-0 flex flex-col bg-background">
       <Dialog open={conflict} onOpenChange={() => undefined}>
         <DialogContent
-          title="Your partner changed this card"
-          description="It was saved somewhere else while you were editing. Which version do you want to keep?"
+          title="This card changed somewhere else"
+          description="Someone saved it while you were editing. Which one do you want to keep?"
           size="sm"
+          mustAnswer
           footer={
             <>
               <Button

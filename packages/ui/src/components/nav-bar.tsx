@@ -45,7 +45,7 @@ export function NavLink({ icon: Icon, leading, label, active = false, tone = "de
         "inline-flex h-10 min-w-10 shrink-0 select-none items-center justify-center gap-2 rounded-full px-3 font-label text-label font-semibold no-underline",
         "transition-colors duration-(--duration-fast) ease-(--ease-out) active:scale-[0.98] sm:px-4",
         tone === "primary"
-          ? "key key-ink text-[#fcfdf9]"
+          ? "key key-ink text-[#fcfdf9] dark:text-[#12392a]"
           : active
             ? "bg-primary-soft text-text [view-transition-name:nav-active]"
             : "text-text hover:bg-sunken",
@@ -118,7 +118,7 @@ export function BottomNavAction({ icon: Icon, label, onClick }: { icon: LucideIc
       type="button"
       aria-label={label}
       onClick={onClick}
-      className="grid size-12 shrink-0 place-items-center rounded-full key key-ink text-[#fcfdf9]"
+      className="grid size-12 shrink-0 place-items-center rounded-full key key-ink text-[#fcfdf9] dark:text-[#12392a]"
     >
       <Icon className="size-6" strokeWidth={2.25} aria-hidden />
     </button>

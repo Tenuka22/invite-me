@@ -1,8 +1,10 @@
 import { ToggleGroup as BaseToggleGroup } from "@base-ui/react/toggle-group";
 import { Toggle } from "@base-ui/react/toggle";
 import { cn } from "@invite-me/ui/lib/utils";
+import { SPRING_LAYOUT } from "@invite-me/ui/lib/ease";
 import { Check } from "lucide-react";
-import type { ReactNode } from "react";
+import { motion, useReducedMotion } from "motion/react";
+import { type ReactNode, useId } from "react";
 
 export type SegmentOption = { value: string; label: string; icon?: ReactNode; count?: number };
 
@@ -20,6 +22,8 @@ export function SegmentedControl({
   "aria-label": string;
   className?: string;
 }) {
+  const id = useId();
+  const reduce = useReducedMotion();
   return (
     <BaseToggleGroup
       value={[value]}
@@ -35,8 +39,10 @@ export function SegmentedControl({
         <Toggle
           key={o.value}
           value={o.value}
-          className="inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-sm px-3 font-medium text-text-muted transition-[color,background-color,box-shadow] duration-(--duration-fast) outline-none hover:text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring data-pressed:bg-surface data-pressed:font-semibold data-pressed:text-text data-pressed:shadow-rest"
+          className="relative isolate inline-flex min-h-11 flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-sm px-2 text-label font-semibold text-text-muted transition-colors duration-(--duration-base) outline-none hover:text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring data-pressed:text-text"
         >
+          {/* beUI's gliding pill: one shape that moves to the option you pick. */}
+          {o.value === value ? <motion.span layoutId={id} transition={reduce ? { duration: 0 } : SPRING_LAYOUT} style={{ borderRadius: 8 }} className="absolute inset-0 -z-10 bg-surface shadow-rest" /> : null}
           {o.icon}
           {o.label}
         </Toggle>
@@ -46,7 +52,7 @@ export function SegmentedControl({
 }
 
 /**
- * Filter chips: any number may be on, or none. Chips wrap onto new lines and never scroll or truncate.
+ * Filter chips: one is on. With `optional` none has to be, and pressing the chosen one clears it. Chips wrap onto new lines and never scroll or truncate.
  * `density="compact"` makes 36px chips for dense desktop toolbars.
  */
 export function FilterChips({
@@ -55,19 +61,23 @@ export function FilterChips({
   options,
   "aria-label": ariaLabel,
   density = "default",
+  optional,
   className,
 }: {
+  /** Empty when nothing is chosen. */
   value: string;
   onValueChange: (value: string) => void;
   options: readonly SegmentOption[];
   "aria-label": string;
   density?: "default" | "compact";
+  /** Lets the choice be cleared, which gives an empty string. */
+  optional?: boolean;
   className?: string;
 }) {
   return (
     <BaseToggleGroup
       value={[value]}
-      onValueChange={(next) => onValueChange(next[0] ?? options[0]!.value)}
+      onValueChange={(next) => onValueChange(next[0] ?? (optional ? "" : options[0]!.value))}
       aria-label={ariaLabel}
       className={cn("flex flex-wrap gap-2", className)}
     >

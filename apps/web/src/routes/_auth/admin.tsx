@@ -39,9 +39,9 @@ function AdminPage() {
   const { totals } = overview.data;
 
   return (
-    <div className="grid gap-8">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-8">
       <PageHeader title="Admin" description="Everyone using Invite Me and every wedding on it." className="mb-0" />
-      <dl className="grid grid-cols-2 gap-px bg-border md:grid-cols-4">
+      <dl className="grid grid-cols-2 gap-3 md:grid-cols-4">
         {(
           [
             ["People", totals.users],
@@ -50,14 +50,14 @@ function AdminPage() {
             ["Replies", totals.replies],
           ] as const
         ).map(([label, value]) => (
-          <div key={label} className="flex flex-col-reverse gap-1 rounded-lg bg-surface shadow-rest p-6">
+          <div key={label} className="flex flex-col-reverse gap-1 rounded-lg bg-surface p-4 shadow-rest md:p-6">
             <dt className="text-body font-bold">{label}</dt>
             <dd className="font-ceremony text-display tabular-nums">{value}</dd>
           </div>
         ))}
       </dl>
       <SearchField label="Find a person or wedding" value={query} onValueChange={setQuery} placeholder="Name or email" />
-      <div className="grid items-start gap-10 xl:grid-cols-2">
+      <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-10 xl:grid-cols-2">
         <section aria-labelledby="admin-people" className="border-t border-border pt-5">
           <h2 id="admin-people" className="font-ceremony text-heading">People</h2>
           <ul className="mt-2 divide-y divide-border">

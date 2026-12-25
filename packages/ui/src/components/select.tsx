@@ -1,12 +1,9 @@
-import { Select as BaseSelect } from "@base-ui/react/select";
+import { Select as BeSelect, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@invite-me/ui/beui/select";
 import { cn } from "@invite-me/ui/lib/utils";
-import { Check, ChevronDown } from "lucide-react";
-
-import { CONTROL } from "./field";
 
 export type SelectOption = { value: string; label: string; description?: string };
 
-/** A single-choice list. `options` is the full list so the trigger can show the chosen label. */
+/** A single-choice list. */
 export function Select({
   value,
   onValueChange,
@@ -22,35 +19,21 @@ export function Select({
   "aria-label"?: string;
   className?: string;
 }) {
-  const items = options.map((o) => ({ value: o.value, label: o.label }));
   return (
-    <BaseSelect.Root value={value} onValueChange={(v) => v != null && onValueChange(v as string)} items={items}>
-      <BaseSelect.Trigger aria-label={ariaLabel} className={cn(CONTROL, "flex items-center justify-between gap-2 text-left data-[popup-open]:border-focus-ring", className)}>
-        <BaseSelect.Value placeholder={placeholder} />
-        <BaseSelect.Icon>
-          <ChevronDown className="size-5 text-text-muted" aria-hidden />
-        </BaseSelect.Icon>
-      </BaseSelect.Trigger>
-      <BaseSelect.Portal>
-        <BaseSelect.Positioner sideOffset={6} className="z-50 outline-none">
-          <BaseSelect.Popup className="max-h-(--available-height) min-w-(--anchor-width) origin-(--transform-origin) overflow-y-auto rounded-lg bg-surface-raised p-1.5 text-text shadow-overlay outline-none transition-[transform,opacity] duration-(--duration-fast) data-[starting-style]:scale-95 data-[starting-style]:opacity-0 data-[ending-style]:opacity-0">
-            <BaseSelect.List>
-              {options.map((o) => (
-                <BaseSelect.Item key={o.value} value={o.value} className="flex min-h-11 cursor-pointer items-center gap-3 rounded-md px-3 outline-none data-[highlighted]:bg-primary-soft">
-                  <BaseSelect.ItemIndicator className="w-5">
-                    <Check className="size-5 text-primary" aria-hidden />
-                  </BaseSelect.ItemIndicator>
-                  <span className="grid">
-                    <BaseSelect.ItemText>{o.label}</BaseSelect.ItemText>
-                    {o.description ? <span className="text-label text-text-muted">{o.description}</span> : null}
-                  </span>
-                </BaseSelect.Item>
-              ))}
-            </BaseSelect.List>
-          </BaseSelect.Popup>
-        </BaseSelect.Positioner>
-      </BaseSelect.Portal>
-    </BaseSelect.Root>
+    <BeSelect value={value ?? ""} onValueChange={onValueChange} className={cn("min-w-0", className)}>
+      <SelectTrigger aria-label={ariaLabel} className="h-12 border-border-strong bg-surface text-body hover:border-text-muted">
+        <SelectValue placeholder={placeholder} />
+      </SelectTrigger>
+      <SelectContent className="min-w-44">
+        {options.map((o) => (
+          <SelectItem key={o.value} value={o.value} label={o.label} className="min-h-11 cursor-pointer text-body">
+            <span className="grid min-w-0">
+              <span className="truncate">{o.label}</span>
+              {o.description ? <span className="text-label text-text-muted">{o.description}</span> : null}
+            </span>
+          </SelectItem>
+        ))}
+      </SelectContent>
+    </BeSelect>
   );
 }
-

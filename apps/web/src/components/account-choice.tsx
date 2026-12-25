@@ -43,7 +43,7 @@ export function AccountTiles({ value = null }: { value?: AccountType | null }) {
             onClick={() => !on && choose.mutate({ type: choice.type })}
             className={cn(
               "group grid content-between gap-6 rounded-xl p-6 shadow-rest text-left outline-offset-4 transition-transform duration-(--duration-fast) enabled:hover:-translate-y-1 md:p-8",
-              on ? "bg-betel" : "bg-surface",
+              on ? "bg-betel dark:outline-2 dark:outline-young" : "bg-surface",
             )}
           >
             <span className="flex items-start justify-between gap-3">

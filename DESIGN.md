@@ -66,7 +66,9 @@ Headings use `font-ceremony` at the fixed sizes `text-title` to `text-display-lg
 
 ## Options
 
-- `Dialog` is a bottom sheet on phones and a side panel on wide screens; `sm` and `xl` stand in the middle there.
+- `Dialog`, `Menu`, `Select`, `Checkbox`, `Switch` and `NumberField` are [beUI](https://beui.dev) components from `packages/ui/src/beui`, wearing our tokens. Add another the same way: copy the source, use the token names in `globals.css`, and reach it through `components/`.
+- `Dialog` is a bottom sheet on phones and a side panel on wide screens; `sm` and `xl` stand in the middle there. A mouse never drags it.
+- A long form asks for what it needs and folds the rest into `BouncyAccordion` rows that show their value. See `add-guest-dialog.tsx`.
 - `LiveSheet` leaves the page above it in view. The card editor uses it so the card never disappears.
 - Groups of options live in `components/card-groups.tsx`. Show the plain label and its value now; open the controls on a tap.
 - Undo before asking. Ask first only for what cannot be put back.

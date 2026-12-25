@@ -85,7 +85,7 @@ function AddMany({ eventId, onDone }: { eventId: string; onDone: () => void }) {
               {ready.length} {ready.length === 1 ? "guest" : "guests"}, {seats} {seats === 1 ? "seat" : "seats"}
               {problems > 0 ? `. ${problems} to fix` : ""}
             </p>
-            <ul className="max-h-64 divide-y divide-border overflow-y-auto border-y border-border">
+            <ul className="max-h-64 divide-y divide-border overflow-y-auto border-t border-border">
               {guests.map((g, i) => (
                 <li key={i} className="flex items-baseline justify-between gap-4 py-2.5">
                   <span className={g.onList ? "min-w-0 break-words text-text-muted" : "min-w-0 break-words font-medium"}>{g.displayName}</span>

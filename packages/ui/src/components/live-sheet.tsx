@@ -1,26 +1,9 @@
 import { Drawer } from "@base-ui/react/drawer";
+import { useKeyboardHeight } from "@invite-me/ui/lib/hooks/use-keyboard-height";
 import { X } from "lucide-react";
-import { type ReactNode, useEffect } from "react";
+import type { ReactNode } from "react";
 
 import { Button } from "./button";
-
-/** Keeps `--kb`, the height the on-screen keyboard covers, on the document while `on`. */
-function useKeyboardHeight(on: boolean) {
-  useEffect(() => {
-    const view = window.visualViewport;
-    if (!on || !view) return;
-    const root = document.documentElement.style;
-    const measure = () => root.setProperty("--kb", `${Math.max(0, Math.round(window.innerHeight - view.height - view.offsetTop))}px`);
-    measure();
-    view.addEventListener("resize", measure);
-    view.addEventListener("scroll", measure);
-    return () => {
-      view.removeEventListener("resize", measure);
-      view.removeEventListener("scroll", measure);
-      root.removeProperty("--kb");
-    };
-  }, [on]);
-}
 
 /** The height of a `LiveSheet`, for the page to keep what it edits above it. */
 export const LIVE_SHEET_HEIGHT = "calc((100dvh - var(--kb, 0px)) * 0.54)";

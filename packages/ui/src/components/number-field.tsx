@@ -1,22 +1,48 @@
-import { NumberField as BaseNumberField } from "@base-ui/react/number-field";
-import { cn } from "@invite-me/ui/lib/utils";
-import { Minus, Plus } from "lucide-react";
+import { AdaptiveStepper, AdaptiveStepperDecrement, AdaptiveStepperIncrement, AdaptiveStepperValue } from "@invite-me/ui/beui/adaptive-stepper";
+import { useEffect, useRef } from "react";
 
-const STEP = "grid size-12 shrink-0 place-items-center rounded-full key key-paper outline-none disabled:opacity-40";
+/** Holding a button this long starts it repeating, so 30 seats is one long press. */
+const HOLD_MS = 400;
+const REPEAT_MS = 80;
 
-/** A stepper for small counts such as seats. 48px buttons either side of the number. */
+/** A stepper for small counts such as seats. The buttons split off from the number, and close up at either end. */
 export function NumberField({ value, onValueChange, min = 1, max = 50, label, className }: { value: number; onValueChange: (value: number) => void; min?: number; max?: number; label: string; className?: string }) {
+  const now = useRef(value);
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const repeated = useRef(false);
+  useEffect(() => {
+    now.current = value;
+  }, [value]);
+  const stop = () => clearTimeout(timer.current);
+  useEffect(() => stop, []);
+
+  const hold = (by: 1 | -1) => ({
+    onPointerDown: () => {
+      repeated.current = false;
+      stop();
+      const step = () => {
+        const next = now.current + by;
+        if (next < min || next > max) return;
+        repeated.current = true;
+        now.current = next;
+        onValueChange(next);
+        timer.current = setTimeout(step, REPEAT_MS);
+      };
+      timer.current = setTimeout(step, HOLD_MS);
+    },
+    onPointerUp: stop,
+    onPointerLeave: stop,
+    onPointerCancel: stop,
+    // The click that ends a long press has already counted.
+    onClick: (event: { preventDefault: () => void; detail: number }) => {
+      if (event.detail > 0 && repeated.current) event.preventDefault();
+    },
+  });
   return (
-    <BaseNumberField.Root value={value} onValueChange={(v) => v != null && onValueChange(v)} min={min} max={max} step={1} smallStep={1} className={cn("grid gap-1.5", className)}>
-      <BaseNumberField.Group className="flex items-center gap-2">
-        <BaseNumberField.Decrement aria-label={`Fewer: ${label}`} className={STEP}>
-          <Minus className="size-5" aria-hidden />
-        </BaseNumberField.Decrement>
-        <BaseNumberField.Input aria-label={label} className="h-12 w-20 rounded-md border border-border-strong bg-surface-raised text-center text-body font-semibold tabular-nums outline-none focus-visible:border-focus-ring" />
-        <BaseNumberField.Increment aria-label={`More: ${label}`} className={STEP}>
-          <Plus className="size-5" aria-hidden />
-        </BaseNumberField.Increment>
-      </BaseNumberField.Group>
-    </BaseNumberField.Root>
+    <AdaptiveStepper value={value} onValueChange={onValueChange} min={min} max={max} aria-label={label} className={className}>
+      <AdaptiveStepperDecrement aria-label={`Fewer: ${label}`} {...hold(-1)} />
+      <AdaptiveStepperValue />
+      <AdaptiveStepperIncrement aria-label={`More: ${label}`} {...hold(1)} />
+    </AdaptiveStepper>
   );
 }

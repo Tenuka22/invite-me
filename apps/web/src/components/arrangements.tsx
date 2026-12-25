@@ -145,7 +145,7 @@ function Gathering({ data }: { data: Data }) {
                 const unsure = i >= sure.length;
                 return (
                   <span key={i} style={wait} className={unsure ? "rounded-full border-2 border-dashed border-turmeric" : "rounded-full border-2 border-transparent"}>
-                    {key === "unknown" ? <Leaf state={unsure ? "maybe" : "waiting"} className="size-8" /> : <PersonFigure age={face.age} gender={face.gender} name="" className="size-8 [&>span]:delay-(--wait)" />}
+                    {key === "unknown" ? <Leaf state={unsure ? "maybe" : "coming"} className="size-8" /> : <PersonFigure age={face.age} gender={face.gender} name="" className="size-8 [&>span]:delay-(--wait)" />}
                   </span>
                 );
               })}

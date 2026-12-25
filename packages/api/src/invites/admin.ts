@@ -1,4 +1,4 @@
-import { count, desc, eq, sql } from "drizzle-orm";
+import { count, desc, eq, ne, sql } from "drizzle-orm";
 
 import type { Database } from "@invite-me/db";
 import { user } from "@invite-me/db/schema/auth";
@@ -19,7 +19,7 @@ export async function adminOverview(db: Database) {
       .innerJoin(user, eq(user.id, client.userId))
       .orderBy(desc(event.createdAt)),
     db
-      .select({ eventId: party.eventId, families: count(), replied: sql<number>`count(${party.rsvp})` })
+      .select({ eventId: party.eventId, families: count(), replied: sql<number>`sum(${ne(party.rsvp, "pending")})` })
       .from(party)
       .groupBy(party.eventId),
   ]);

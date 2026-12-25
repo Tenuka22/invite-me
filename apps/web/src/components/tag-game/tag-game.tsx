@@ -109,7 +109,7 @@ export function TagGame({ eventId, couple, title, parties }: { eventId: string; 
 
   if (champion) {
     return (
-      <section aria-labelledby="planner-wins" className="grid justify-items-center gap-6 bg-young px-6 py-12 text-center md:py-20">
+      <section aria-labelledby="planner-wins" className="grid justify-items-center gap-6 rounded-xl bg-young px-6 py-12 text-center md:py-20">
         <PersonAvatar name={champion} size={160} />
         <h1 id="planner-wins" className={cn(HEADLINE, "[animation:letter-rise_700ms_var(--ease-out)_backwards]")}>
           {champion} wins

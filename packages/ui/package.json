@@ -7,6 +7,8 @@
   "exports": {
     "./globals.css": "./src/styles/globals.css",
     "./lib/*": "./src/lib/*.ts",
+    "./beui/lib/*": "./src/beui/lib/*.ts",
+    "./beui/*": "./src/beui/*.tsx",
     "./components": "./src/components/index.ts",
     "./components/*": "./src/components/*.tsx",
     "./postcss.config": "./postcss.config.mjs"

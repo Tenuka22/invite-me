@@ -180,6 +180,16 @@
   --color-danger-soft: var(--danger-soft);
   --color-focus-ring: var(--focus-ring);
   --color-overlay: var(--overlay);
+
+  /* The names beUI's components (src/beui) use, pointed at the roles above. */
+  --color-foreground: var(--text);
+  --color-card: var(--sunken);
+  --color-card-foreground: var(--text);
+  --color-muted: var(--sunken);
+  --color-muted-foreground: var(--text-muted);
+  --color-accent: var(--primary-soft);
+  --color-destructive: var(--danger);
+  --color-ring: var(--focus-ring);
 }
 
 @theme {
@@ -436,6 +446,10 @@
   }
   .key-ink {
     --key: var(--betel);
+  }
+  /* Ink would sink into the dark table, so there the key is a young leaf. */
+  .dark .key-ink {
+    --key: var(--primary);
   }
   .key-young {
     --key: var(--young);

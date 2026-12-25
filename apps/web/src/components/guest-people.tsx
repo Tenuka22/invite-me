@@ -1,9 +1,7 @@
-import { Toggle } from "@base-ui/react/toggle";
-import { ToggleGroup } from "@base-ui/react/toggle-group";
 import { coupleNames } from "@invite-me/api/invites/parse-guests";
 import { type AgeGroup, GENDERS, type Gender, type InvitedAs, MAX_GROUP_SEATS, MEMBER_AGES, type Member, type MemberAge } from "@invite-me/api/invites/party";
 import type { PartyView } from "@invite-me/api/invites/store";
-import { Button, Input, NumberField, RadioGroup, Select } from "@invite-me/ui/components";
+import { Button, FilterChips, Input, RadioGroup, Select } from "@invite-me/ui/components";
 import { cn } from "@invite-me/ui/lib/utils";
 import { X } from "lucide-react";
 
@@ -86,23 +84,14 @@ export function PersonFigure({ age, gender, name, className }: { age: MemberAge 
   );
 }
 
-function GenderToggle({ value, onChange, label, className }: { value: Gender | null; onChange: (gender: Gender | null) => void; label: string; className?: string }) {
-  return (
-    <ToggleGroup value={value ? [value] : []} onValueChange={(next) => onChange((next[0] as Gender | undefined) ?? null)} aria-label={label} className={cn("inline-flex gap-1 rounded-md bg-sunken p-1", className)}>
-      {GENDERS.map((gender) => (
-        <Toggle
-          key={gender}
-          value={gender}
-          className="inline-flex min-h-11 flex-1 items-center justify-center rounded-sm px-3 text-label font-medium text-text-muted outline-none transition-colors duration-(--duration-fast) hover:text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring data-pressed:bg-text data-pressed:text-background"
-        >
-          {GENDER_LABELS[gender]}
-        </Toggle>
-      ))}
-    </ToggleGroup>
-  );
+const GENDER_OPTIONS = GENDERS.map((value) => ({ value, label: GENDER_LABELS[value] }));
+
+/** Female or male, or neither: pressing the chosen one clears it. */
+function GenderChips({ value, onChange, label }: { value: Gender | null; onChange: (gender: Gender | null) => void; label: string }) {
+  return <FilterChips optional aria-label={label} value={value ?? ""} onValueChange={(v) => onChange((v as Gender) || null)} options={GENDER_OPTIONS} />;
 }
 
-const AGE_OPTIONS = [{ value: NOT_SAID, label: "Age" }, ...MEMBER_AGES.map((value) => ({ value, label: MEMBER_AGE_LABELS[value] }))];
+const AGE_OPTIONS = [{ value: NOT_SAID, label: "Not said" }, ...MEMBER_AGES.map((value) => ({ value, label: MEMBER_AGE_LABELS[value] }))];
 
 /** One tap adds a person with an age and, mostly, a gender. */
 const QUICK: { label: string; add: string; age: MemberAge; gender: Gender | null }[] = [
@@ -121,42 +110,38 @@ export function PeopleFields({
   invitedAs,
   displayName,
   seats,
-  onSeatsChange,
-  error,
 }: {
   drafts: readonly PersonDraft[];
-  onChange: (drafts: PersonDraft[]) => void;
+  /** Takes the change, not the result, so two quick taps both count. */
+  onChange: (change: (drafts: PersonDraft[]) => PersonDraft[]) => void;
   invitedAs: InvitedAs;
   displayName: string;
   seats: number;
-  onSeatsChange: (seats: number) => void;
-  error?: string;
 }) {
   const people = shownPeople(drafts, invitedAs, displayName);
 
   function change(index: number, patch: Partial<PersonDraft>) {
-    const next = [...drafts];
-    while (next.length <= index) next.push(blank());
-    next[index] = { ...next[index]!, ...patch };
-    onChange(next);
+    onChange((drafts) => {
+      const next = [...drafts];
+      while (next.length <= index) next.push(blank());
+      next[index] = { ...next[index]!, ...patch };
+      return next;
+    });
   }
 
   if (invitedAs === "single") {
     const person = people[0]!;
     return (
       <div className="grid gap-3">
-        <p className="text-label font-medium" id="age-label">
-          Age and gender
-        </p>
         <RadioGroup
-          aria-labelledby="age-label"
+          aria-label="Age"
           value={person.age ?? ""}
           onValueChange={(age) => change(0, { age: age as MemberAge })}
           tiles
           className="grid-cols-5 [&>label]:px-1"
           options={MEMBER_AGES.map((age) => ({ value: age, label: MEMBER_AGE_LABELS[age], leading: <PersonFigure age={age} gender={person.gender} name={displayName} className="size-11 bg-transparent" /> }))}
         />
-        <GenderToggle label="Gender" value={person.gender} onChange={(gender) => change(0, { gender })} className="flex w-full" />
+        <GenderChips label="Gender" value={person.gender} onChange={(gender) => change(0, { gender })} />
         {person.guessed ? <p className="text-label text-text-muted">{GENDER_LABELS[person.gender!]} is a guess from the name. Tap to change it.</p> : null}
       </div>
     );
@@ -167,12 +152,7 @@ export function PeopleFields({
     <div className="grid grid-cols-[minmax(0,1fr)] gap-3">
       {invitedAs === "group" ? (
         <>
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-            <NumberField label="Seats" value={seats} onValueChange={onSeatsChange} min={Math.max(1, people.length)} max={MAX_GROUP_SEATS} />
-            <span className="text-label text-text-muted">seats</span>
-            {error ? <p className="w-full text-label font-medium text-danger">{error}</p> : null}
-          </div>
-          <p className="mt-2 text-label font-medium" id="add-people">
+          <p className="text-label font-medium" id="add-people">
             Who is in it? Tap once for each person.
           </p>
           <div role="group" aria-labelledby="add-people" className="grid grid-cols-3 gap-2 sm:grid-cols-6">
@@ -182,10 +162,10 @@ export function PeopleFields({
                 type="button"
                 aria-label={q.add}
                 disabled={people.length >= MAX_GROUP_SEATS}
-                onClick={() => onChange([...drafts, blank({ name: "", age: q.age, gender: q.gender ?? undefined })])}
-                className="flex min-h-12 items-end justify-center gap-1.5 overflow-hidden rounded-md border border-border-strong bg-surface px-1.5 text-label font-semibold transition-[background-color,transform] duration-(--duration-fast) hover:bg-sunken active:scale-[0.96] disabled:opacity-50 sm:flex-col sm:items-center sm:gap-0 sm:pt-1.5"
+                onClick={() => onChange((drafts) => (drafts.length < MAX_GROUP_SEATS ? [...drafts, blank({ name: "", age: q.age, gender: q.gender ?? undefined })] : drafts))}
+                className="flex min-h-12 items-end justify-center gap-1 overflow-hidden rounded-md border border-border-strong bg-surface px-1.5 text-label font-semibold transition-[background-color,transform] duration-(--duration-fast) hover:bg-sunken active:scale-[0.96] disabled:opacity-50 sm:flex-col sm:items-center sm:gap-0 sm:pt-1.5"
               >
-                <PersonFigure age={q.age} gender={q.gender} name="" className="size-10 rounded-none bg-transparent" />
+                <PersonFigure age={q.age} gender={q.gender} name="" className="size-9 rounded-none bg-transparent sm:size-10" />
                 <span className="self-center sm:pb-2">{q.label}</span>
               </button>
             ))}
@@ -202,7 +182,7 @@ export function PeopleFields({
           {people.map((person, i) => {
             const who = person.name.trim() || `Person ${i + 1}`;
             return (
-              <li key={person.key} className="grid grid-cols-[2.75rem_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 py-3 sm:grid-cols-[2.75rem_minmax(0,1fr)_7rem_auto_auto]">
+              <li key={person.key} className="grid grid-cols-[2.75rem_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 py-3">
                 <PersonFigure age={person.age} gender={person.gender} name={person.name} className="size-11" />
                 <Input
                   aria-label={`Name of person ${i + 1}`}
@@ -210,16 +190,16 @@ export function PeopleFields({
                   autoComplete="off"
                   maxLength={80}
                   density="compact"
-                  className={invitedAs === "couple" ? "max-sm:col-span-2" : undefined}
+                  className={invitedAs === "couple" ? "col-span-2" : undefined}
                   value={person.name}
                   onChange={(e) => change(i, { name: e.target.value })}
                 />
-                <div className="col-span-2 col-start-2 row-start-2 grid grid-cols-[minmax(0,1fr)_auto] gap-2 sm:contents">
-                  <Select aria-label={`Age of ${who}`} value={person.age ?? NOT_SAID} onValueChange={(age) => change(i, { age: age === NOT_SAID ? null : (age as MemberAge) })} options={AGE_OPTIONS} className="px-3 text-label" />
-                  <GenderToggle label={`Gender of ${who}`} value={person.gender} onChange={(gender) => change(i, { gender })} />
+                <div className="col-span-3 row-start-2 grid sm:col-span-2 sm:col-start-2 grid-cols-[minmax(0,1fr)_auto] items-center gap-2">
+                  <Select aria-label={`Age of ${who}`} value={person.age} placeholder="Age" onValueChange={(age) => change(i, { age: age === NOT_SAID ? null : (age as MemberAge) })} options={AGE_OPTIONS} />
+                  <GenderChips label={`Gender of ${who}`} value={person.gender} onChange={(gender) => change(i, { gender })} />
                 </div>
                 {invitedAs === "group" ? (
-                  <Button variant="ghost" size="icon" aria-label={`Remove ${who}`} className="col-start-3 row-start-1 sm:col-start-5" onClick={() => onChange(drafts.filter((d) => d.key !== person.key))}>
+                  <Button variant="ghost" size="icon" aria-label={`Remove ${who}`} className="col-start-3 row-start-1" onClick={() => onChange((drafts) => drafts.filter((d) => d.key !== person.key))}>
                     <X className="size-5" strokeWidth={1.75} aria-hidden />
                   </Button>
                 ) : null}

@@ -19,7 +19,7 @@ export type Language = (typeof LANGUAGES)[number]["value"];
 /** A choice nobody has made yet, for controls that always show one option as picked. */
 export const NOT_SAID = "none";
 
-export const RELATION_OPTIONS = [{ value: NOT_SAID, label: "Not said" }, ...RELATIONS.map((value) => ({ value, label: RELATION_LABELS[value] }))];
+export const RELATION_OPTIONS = RELATIONS.map((value) => ({ value, label: RELATION_LABELS[value] }));
 
 /** The couple's names, in their order on the card. */
 export type Couple = readonly [string, string];
@@ -30,7 +30,7 @@ export function useCouple(eventId: string): Couple | null {
 }
 
 export function sideOptions(couple: Couple) {
-  return [{ value: NOT_SAID, label: "Not said" }, ...couple.map((name, i) => ({ value: String(i + 1), label: `${name}'s` }))];
+  return couple.map((name, i) => ({ value: String(i + 1), label: `${name}'s` }));
 }
 
 export function toSide(value: string): Side | null {

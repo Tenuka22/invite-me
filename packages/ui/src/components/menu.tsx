@@ -1,42 +1,30 @@
-import { Menu as BaseMenu } from "@base-ui/react/menu";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@invite-me/ui/beui/dropdown-menu";
 import { cn } from "@invite-me/ui/lib/utils";
-import type { ComponentProps } from "react";
+import { type ComponentProps, type ReactElement, type ReactNode, cloneElement } from "react";
 
-export const Menu = BaseMenu.Root;
-export const MenuTrigger = BaseMenu.Trigger;
+export const Menu = DropdownMenu;
 
-export function MenuContent({ className, align = "end", children }: { className?: string; align?: "start" | "center" | "end"; children: React.ReactNode }) {
+/** The button that opens the menu: a plain one, or the element in `render`. */
+export function MenuTrigger({ render = <button type="button" />, children, ...props }: ComponentProps<"button"> & { render?: ReactElement<ComponentProps<"button">> }) {
+  return <DropdownMenuTrigger>{cloneElement(render, props, children) as ComponentProps<typeof DropdownMenuTrigger>["children"]}</DropdownMenuTrigger>;
+}
+
+export function MenuContent({ className, align = "end", children }: { className?: string; align?: "start" | "center" | "end"; children: ReactNode }) {
   return (
-    <BaseMenu.Portal>
-      <BaseMenu.Positioner align={align} sideOffset={8} className="z-50 outline-none">
-        <BaseMenu.Popup
-          className={cn(
-            "min-w-52 origin-(--transform-origin) rounded-lg bg-surface-raised p-1.5 text-text shadow-overlay outline-none",
-            "transition-[transform,opacity] duration-(--duration-fast) ease-(--ease-out) data-[starting-style]:scale-95 data-[starting-style]:opacity-0 data-[ending-style]:scale-95 data-[ending-style]:opacity-0",
-            className,
-          )}
-        >
-          {children}
-        </BaseMenu.Popup>
-      </BaseMenu.Positioner>
-    </BaseMenu.Portal>
+    <DropdownMenuContent align={align} sideOffset={8} className={cn("min-w-56", className)}>
+      {children}
+    </DropdownMenuContent>
   );
 }
 
-export function MenuItem({ className, danger, ...props }: ComponentProps<typeof BaseMenu.Item> & { danger?: boolean }) {
+export function MenuItem({ onClick, danger, disabled, className, children }: { onClick?: () => void; danger?: boolean; disabled?: boolean; className?: string; children: ReactNode }) {
   return (
-    <BaseMenu.Item
-      {...props}
-      className={cn(
-        "flex min-h-11 cursor-pointer select-none items-center gap-3 rounded-md px-3 text-body outline-none",
-        "data-[highlighted]:bg-primary-soft data-[disabled]:opacity-50",
-        danger && "text-danger",
-        className as string,
-      )}
-    />
+    <DropdownMenuItem onSelect={onClick} disabled={disabled} tone={danger ? "destructive" : "default"} className={cn("min-h-11 cursor-pointer gap-3 text-body", className)}>
+      {children}
+    </DropdownMenuItem>
   );
 }
 
 export function MenuSeparator() {
-  return <BaseMenu.Separator className="my-1.5 h-px bg-border" />;
+  return <DropdownMenuSeparator />;
 }

@@ -6,8 +6,8 @@ type Section = { heading: string; paragraphs?: readonly string[]; bullets?: read
 /** Plain, readable legal copy in the same type and colours as the rest of the site. */
 export function LegalArticle({ title, intro, updated, sections }: { title: string; intro: string; updated: string; sections: readonly Section[] }) {
   return (
-    <article className="bg-betel">
-      <div className="mx-auto w-full max-w-(--content-max) px-(--gutter) pt-6 pb-16 md:pb-24">
+    <article className="mx-auto max-w-4xl rounded-xl bg-surface shadow-rest">
+      <div className="px-5 pb-12 pt-6 md:px-12 md:pb-20 md:pt-10">
         <Link to="/" className="inline-flex items-center gap-2 font-label font-bold no-underline hover:underline">
           <ArrowLeft className="size-4" aria-hidden /> Back home
         </Link>
