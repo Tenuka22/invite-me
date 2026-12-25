@@ -1,6 +1,5 @@
 import { Button } from "@invite-me/ui/components";
 import { useQuery } from "@tanstack/react-query";
-import { HeartHandshake, UserPlus } from "lucide-react";
 
 import { PersonAvatar } from "@/components/person-avatar";
 import { useAccount } from "@/lib/account";
@@ -23,26 +22,24 @@ export function TogetherPanel({ eventId, onInvite }: { eventId: string; onInvite
       : "Everyone here sees the card, the guests and every reply.";
 
   return (
-    <section aria-labelledby="together" className="flex flex-wrap items-center gap-x-8 gap-y-5 rounded-xl bg-surface p-5 shadow-rest md:px-6">
-      <HeartHandshake className="size-6 shrink-0 text-text-muted max-md:hidden" strokeWidth={1.75} aria-hidden />
-      <div className="min-w-0 flex-1 basis-72">
-        <h2 id="together" className="font-ceremony text-title">
+    <section aria-labelledby="together" className="flex flex-wrap items-center gap-x-4 gap-y-3 border-t border-border py-5">
+      <div className="min-w-0 flex-1 basis-56">
+        <h2 id="together" className="text-body font-semibold">
           Manage it together
         </h2>
         <p className="mt-0.5 text-label text-text-muted">{line}</p>
       </div>
-      <ul className="flex flex-wrap gap-x-5 gap-y-2">
+      <ul className="order-first flex -space-x-2">
         {people.data.map((p) => (
-          <li key={p.userId} className="flex items-center gap-2">
-            <PersonAvatar name={p.name || p.email} size={36} />
-            <span className="grid text-label font-bold">
-              {p.you ? "You" : p.name || p.email}
-              <span className="font-medium text-text-muted">{places.get(p.userId) ?? (p.role === "owner" ? "Owner" : "Partner")}</span>
+          <li key={p.userId} title={`${p.you ? "You" : p.name || p.email}, ${places.get(p.userId) ?? (p.role === "owner" ? "Owner" : "Partner")}`}>
+            <PersonAvatar name={p.name || p.email} size={40} />
+            <span className="sr-only">
+              {p.you ? "You" : p.name || p.email}, {places.get(p.userId) ?? (p.role === "owner" ? "Owner" : "Partner")}
             </span>
           </li>
         ))}
       </ul>
-      <Button variant="secondary" icon={<UserPlus className="size-5" strokeWidth={1.75} aria-hidden />} onClick={onInvite}>
+      <Button variant="secondary" onClick={onInvite}>
         {!owner ? "See who's in" : free > 0 ? "Invite bride or groom" : "Manage access"}
       </Button>
     </section>

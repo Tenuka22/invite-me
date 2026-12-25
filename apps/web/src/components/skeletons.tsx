@@ -27,8 +27,8 @@ const SECTION = "grid gap-5 border-t border-border pt-5";
 function HeadingSkeleton({ actions = 2 }: { actions?: number }) {
   return (
     <div className="grid items-center gap-6 md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] md:gap-12">
-      <div className="grid place-items-center rounded-xl bg-sunken px-6 py-7 md:py-12">
-        <Skeleton className="aspect-[9/16] w-[min(42vw,11rem)] rounded-none md:w-60 xl:w-64" />
+      <div className="grid place-items-center rounded-xl bg-sunken px-6 py-7 md:py-9">
+        <Skeleton className="aspect-[9/16] w-[min(42vw,11rem)] rounded-none md:w-48 xl:w-52" />
       </div>
       <div className="grid justify-items-center gap-5 md:justify-items-start">
         <Skeleton className="h-4 w-24" />
@@ -78,11 +78,13 @@ function FamilyRowsSkeleton({ rows = 5 }: { rows?: number }) {
 /** Stands in for `ReplyBoard`: the count on its field, then the families. */
 export function RepliesSkeleton() {
   return (
-    <div className="grid gap-5">
-      <div className="rounded-xl bg-surface px-5 py-7 shadow-rest md:px-10">
-        <ReplyCountSkeleton />
-      </div>
-      <div className="rounded-xl bg-surface p-5 shadow-rest md:p-6 lg:max-w-[58%]">
+    <div className="grid rounded-xl bg-surface shadow-rest lg:grid-cols-[5fr_7fr]">
+      <Busy label="Loading replies" className="grid content-start gap-6 border-border px-5 py-7 max-lg:border-b md:px-8 lg:border-r">
+        <Sheaf counts={{ coming: 0, maybe: 0, declined: 0, waiting: 24 }} label="" className="sheaf-loading mx-auto max-w-[19rem]" />
+        <Skeleton className="h-14 w-56" />
+        <Skeleton className="h-6 w-64 max-w-full" />
+      </Busy>
+      <div className="px-5 py-6 md:px-8">
         <Skeleton className="mb-3 h-7 w-28" />
         <FamilyRowsSkeleton />
       </div>

@@ -70,6 +70,8 @@ entries are grouped by the period they describe. The format follows
 
 ### Changed
 
+- Home and each invitation show replies and families together on one sheet, and the first family can be typed right there.
+- Fixed: on the Field design, the ribbon ended in a raw cut edge and could blink out while the card was loading.
 - A new look for the app: quiet paper, buttons that press in, and betel leaves for every family's answer. The invitation cards are the same.
 - The card stays in view while you edit it. Options are grouped by name and open in a sheet on phones and at the side on a computer.
 - A new invitation starts with a date about six months away. It used to start in the past.

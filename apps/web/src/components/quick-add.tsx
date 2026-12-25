@@ -22,7 +22,7 @@ const FAMILY_SEATS = 4;
  * Add a family without leaving the list: type a name, tap a leaf for the last seat, press Add. The seats follow
  * the name until a leaf is tapped ("Kasun & Dilini" is two, "Silva family 5" is five).
  */
-export function QuickAdd({ eventId, onSend, onMore }: { eventId: string; onSend: (party: PartyView) => void; /** Opens the full form with the name typed so far. */ onMore: (name: string) => void }) {
+export function QuickAdd({ eventId, onSend, onMore, bare = false }: { /** On a sheet that is already there. */ bare?: boolean; eventId: string; onSend: (party: PartyView) => void; /** Opens the full form with the name typed so far. */ onMore: (name: string) => void }) {
   const queryClient = useQueryClient();
   const [text, setText] = useState("");
   const [picked, setPicked] = useState<number | null>(null);
@@ -58,7 +58,7 @@ export function QuickAdd({ eventId, onSend, onMore }: { eventId: string; onSend:
   }
 
   return (
-    <section aria-label="Add a family" className="rounded-xl bg-surface p-4 shadow-rest md:p-5">
+    <section aria-label="Add a family" className={bare ? "w-full" : "rounded-xl bg-surface p-4 shadow-rest md:p-5"}>
       <form onSubmit={onSubmit} className="grid gap-4">
         <div className="flex gap-3">
           <Input ref={input} aria-label="Family or guest name" placeholder="Silva family" autoComplete="off" enterKeyHint="done" maxLength={90} value={text} onValueChange={(v) => { setText(v); if (added) setAdded(null); }} className="min-w-0 flex-1" />

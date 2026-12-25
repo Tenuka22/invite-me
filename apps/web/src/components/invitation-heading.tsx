@@ -15,8 +15,8 @@ export function InvitationHeading({ card, as: Title, poster, actions }: { card: 
   const venue = venueLine(card);
   return (
     <header className="grid items-center gap-6 md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] md:gap-12">
-      <div className="grid place-items-center rounded-xl px-6 py-7 shadow-rest md:py-12" style={{ background: `linear-gradient(160deg, color-mix(in oklab, ${fieldFor(card.preset, card.look)} 90%, white), ${fieldFor(card.preset, card.look)} 70%)` }}>
-        {poster(<InvitationThumb card={card} size="md" className="w-[min(42vw,11rem)] md:w-60 xl:w-64" />)}
+      <div className="grid place-items-center rounded-xl px-6 py-7 shadow-rest md:py-9" style={{ background: `linear-gradient(160deg, color-mix(in oklab, ${fieldFor(card.preset, card.look)} 90%, white), ${fieldFor(card.preset, card.look)} 70%)` }}>
+        {poster(<InvitationThumb card={card} size="md" className="w-[min(42vw,11rem)] md:w-48 xl:w-52" />)}
       </div>
       <div className="grid min-w-0 justify-items-center gap-5 text-center md:justify-items-start md:text-left">
         <div className="grid gap-2">

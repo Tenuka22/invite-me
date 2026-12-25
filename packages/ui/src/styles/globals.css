@@ -220,9 +220,9 @@
   /* sm: segments, kbd. md: buttons, inputs. lg: paper sheets, menus. xl: panels and bottom sheets. full: avatars, switches. */
   --radius-*: initial;
   --radius-sm: 0.5rem;
-  --radius-md: 0.75rem;
+  --radius-md: 0.625rem;
   --radius-lg: 1rem;
-  --radius-xl: 1.5rem;
+  --radius-xl: 1.125rem;
 
   /* Elevation: one light, up and to the left, the same one that lights .paper. rest: a sheet lying down. raised: a
      sheet picked up. overlay: menus and panels. sheet: bottom sheets. */
@@ -442,10 +442,20 @@
     --key-edge: color-mix(in oklab, var(--young) 72%, var(--betel));
     --key-lit: rgb(255 255 255 / 0.65);
   }
+  /* The quiet key: outlined paper that lies flat, so it reads on a white sheet and on the table alike. */
   .key-paper {
     --key: var(--surface);
-    --key-edge: color-mix(in oklab, var(--surface) 78%, var(--border-strong));
+    --key-edge: color-mix(in oklab, var(--surface) 55%, var(--border-strong));
     --key-lit: var(--lit);
+  }
+  .key-paper:not(:active) {
+    box-shadow:
+      inset 0 0 0 1px color-mix(in oklab, var(--surface) 62%, var(--border-strong)),
+      0 1.5px 0 var(--key-edge);
+  }
+  .key-paper:hover {
+    filter: none;
+    --key: color-mix(in oklab, var(--surface) 60%, var(--sunken));
   }
   /* A well is pressed into the page: inputs and tracks. */
   .well {

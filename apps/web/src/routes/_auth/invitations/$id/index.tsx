@@ -14,6 +14,7 @@ import { InvitationSkeleton } from "@/components/skeletons";
 import { invitationTitle } from "@/components/invitation-card";
 import { PartnerDialog } from "@/components/partner-dialog";
 import { PrintDialog } from "@/components/print-dialog";
+import { TagEntry } from "@/components/tag-game/tag-entry";
 import { TogetherPanel } from "@/components/together-panel";
 import { useAccount } from "@/lib/account";
 import { toast } from "@invite-me/ui/components/toast";
@@ -173,10 +174,13 @@ function InvitationPage() {
       />
 
       <div className="mt-4">
-        <ReplyBoard eventId={id} onSend={(party) => void share.send(party)} primary />
+        <ReplyBoard eventId={id} onSend={(party) => void share.send(party)} />
       </div>
 
-      <TogetherPanel eventId={id} onInvite={() => setSharing(true)} />
+      <div className="grid gap-x-12 md:has-[>:nth-child(2)]:grid-cols-2">
+        <TogetherPanel eventId={id} onInvite={() => setSharing(true)} />
+        <TagEntry eventId={id} />
+      </div>
 
       <GuestPreview eventId={id} card={card} open={previewing} onOpenChange={setPreviewing} />
 

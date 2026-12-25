@@ -37,7 +37,7 @@ const KEY: { state: LeafState; label: string }[] = [
  * reply count in the app, so no two screens can disagree. The sheaf stands next to the number from
  * tablets up, and only answers somebody gave are listed. `empty` stands in until there is a guest.
  */
-export function ReplyCount({ eventId, empty, only }: { eventId: string; empty: ReactNode; /** Picks out the leaves of one answer. */ only?: LeafState | null }) {
+export function ReplyCount({ eventId, empty, only, stacked = false }: { eventId: string; empty: ReactNode; /** Picks out the leaves of one answer. */ only?: LeafState | null; /** The sheaf above the count at every size, for a narrow column. */ stacked?: boolean }) {
   const list = useParties(eventId);
   if (list.isError && !list.data) return <RepliesError onRetry={() => void list.refetch()} />;
   if (!list.data) return <ReplyCountSkeleton />;
@@ -49,8 +49,8 @@ export function ReplyCount({ eventId, empty, only }: { eventId: string; empty: R
   const perFamily = total > SEAT_LEAVES_MAX;
   const words = `${seats.coming} of ${total} seats coming, ${seats.maybe} maybe, ${seats.declined} can't come, ${seats.waiting} no reply`;
   return (
-    <div className="grid items-center gap-6 md:grid-cols-[minmax(0,1fr)_minmax(0,24rem)] md:gap-10">
-      <div className="grid content-start gap-4 max-md:order-last max-md:justify-items-center max-md:text-center">
+    <div className={cn("grid items-center gap-6", !stacked && "md:grid-cols-[minmax(0,1fr)_minmax(0,24rem)] md:gap-10")}>
+      <div className={cn("grid content-start gap-4", stacked ? "order-last justify-items-start" : "max-md:order-last max-md:justify-items-center max-md:text-center")}>
         <p className="flex items-baseline gap-2.5">
           <AnimatedNumber value={seats.coming} className="font-ceremony text-[3.5rem] leading-none tracking-[-0.03em]" />
           <span className="text-lead text-text-muted">
@@ -60,7 +60,7 @@ export function ReplyCount({ eventId, empty, only }: { eventId: string; empty: R
         {seats.coming === total ? (
           <p className="text-body">Everyone you invited is coming.</p>
         ) : (
-          <ul className="flex flex-wrap gap-x-5 gap-y-1 text-label font-semibold max-md:justify-center">
+          <ul className={cn("flex flex-wrap gap-x-5 gap-y-1 text-label font-semibold", !stacked && "max-md:justify-center")}>
             {KEY.filter((k) => seats[k.state] > 0).map((k) => (
               <li key={k.state} className="inline-flex items-center gap-1.5">
                 <Leaf state={k.state} className="h-6 w-5 text-border-strong" />
@@ -71,7 +71,7 @@ export function ReplyCount({ eventId, empty, only }: { eventId: string; empty: R
         )}
         {perFamily ? <p className="text-label text-text-muted">One leaf for each family</p> : null}
       </div>
-      <Sheaf counts={perFamily ? familyLeaves(parties) : seats} only={only} label={words} className="mx-auto max-w-[19rem] text-border-strong md:max-w-none" />
+      <Sheaf counts={perFamily ? familyLeaves(parties) : seats} only={only} label={words} className={cn("mx-auto max-w-[19rem] text-border-strong", !stacked && "md:max-w-none")} />
     </div>
   );
 }
@@ -87,20 +87,6 @@ function RepliesError({ onRetry }: { onRetry: () => void }) {
         </Button>
       }
     />
-  );
-}
-
-/** Before the first guest: an empty sheaf and what will fill it. */
-export function NoReplies({ children }: { children?: ReactNode }) {
-  return (
-    <div className="grid items-center gap-8 md:grid-cols-[7fr_5fr]">
-      <Sheaf counts={{ ...NONE, waiting: 14 }} label="An empty sheaf of betel leaves" className="mx-auto max-w-md" />
-      <div className="grid justify-items-start gap-3">
-        <h3 className="font-ceremony text-display leading-none">No guests yet</h3>
-        <p className="max-w-[40ch] text-body text-text-muted">Add your first family. Every seat you offer becomes a leaf, and it turns green when they say yes.</p>
-        {children}
-      </div>
-    </div>
   );
 }
 

@@ -48,7 +48,7 @@ One light, up and to the left. Never add a shadow of your own; use these.
 | Material | Class | For |
 |---|---|---|
 | Card | `.paper` | Invitations only. Never cropped, rounded or outlined. |
-| Sheet of paper | `rounded-xl bg-surface shadow-rest` | A group of content. Never one inside another. |
+| Sheet of paper | `rounded-xl bg-surface shadow-rest` | A group of content. Never one inside another. One per topic: side notes sit on the table as plain ruled lines. |
 | Key | `.key` with `key-areca`, `key-ink`, `key-young`, `key-paper` | Buttons (use `Button`). A press moves it down onto the page. |
 | Well | `.well` | Inputs and tracks, pressed into the page. |
 | Envelope | `Envelope`, `EnvelopeScene` | Sending, previewing and receiving. Lined in the design's own colour. |

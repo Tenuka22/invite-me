@@ -14,6 +14,7 @@ import { ChooseAccount } from "@/components/account-choice";
 import { PartnerDialog } from "@/components/partner-dialog";
 import { ReplyBoard } from "@/components/reply-board";
 import { HomeSkeleton } from "@/components/skeletons";
+import { TagEntry } from "@/components/tag-game/tag-entry";
 import { TogetherPanel } from "@/components/together-panel";
 import { useAccount } from "@/lib/account";
 import { sampleCard } from "@/presets/sample";
@@ -105,7 +106,10 @@ function NextUp({ invitation: { id, card } }: { invitation: Invitation }) {
         }
       />
       <ReplyBoard eventId={id} />
-      <TogetherPanel eventId={id} onInvite={() => setSharing(true)} />
+      <div className="grid gap-x-12 md:has-[>:nth-child(2)]:grid-cols-2">
+        <TogetherPanel eventId={id} onInvite={() => setSharing(true)} />
+        <TagEntry eventId={id} />
+      </div>
       <PartnerDialog eventId={id} title={invitationTitle(card)} open={sharing} onOpenChange={setSharing} />
     </section>
   );
