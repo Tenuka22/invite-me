@@ -182,6 +182,8 @@ function Art({ design, words, buttons, mode, openedAt, thumb = false }: ArtProps
   const [box, setBox] = useState<{ w: number; h: number } | null>(null);
   const frame = useRef<Frame | null>(null);
   const [built, setBuilt] = useState(0);
+  /** When the card was first ready to draw. An opening asked for before then starts from here, not part way through. */
+  const readyAt = useRef(0);
 
   useLayoutEffect(() => {
     const el = host.current!;
@@ -231,6 +233,7 @@ function Art({ design, words, buttons, mode, openedAt, thumb = false }: ArtProps
       if (!alive) return;
       squeeze(el);
       frame.current = next;
+      readyAt.current ||= performance.now();
       setBuilt((n) => n + 1);
     })();
     return () => {
@@ -247,8 +250,9 @@ function Art({ design, words, buttons, mode, openedAt, thumb = false }: ArtProps
     // People who turn on "reduce motion" get the finished card straight after the tap.
     if (reducedMotion()) return draw(1e4, true);
     let raf = 0;
+    const start = Math.max(openedAt, readyAt.current);
     const loop = (now: number) => {
-      draw((now - openedAt) / 1000 + OPEN, false);
+      draw((now - start) / 1000 + OPEN, false);
       raf = requestAnimationFrame(loop);
     };
     raf = requestAnimationFrame(loop);
@@ -303,6 +307,10 @@ export function SethunGuestPage({ design, ...props }: GuestPageProps & { design:
   const words = useMemo(() => wordsFor(card, party, lite), [card, party, lite]);
   const mode = lite || print ? "still" : "play";
   const [openedAt, setOpenedAt] = useState<number | null>(null);
+  // The catalogue's live preview opens the card itself, as if tapped, so the opening plays where people browse designs.
+  useEffect(() => {
+    if (props.autoplay && !lite && !print) setOpenedAt(performance.now());
+  }, [props.autoplay, lite, print]);
   const [live, setLive] = useState(false);
   const article = useRef<HTMLElement>(null);
 

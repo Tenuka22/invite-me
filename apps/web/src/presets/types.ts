@@ -32,6 +32,11 @@ export type GuestPageProps = {
   lite?: boolean;
   /** Printed copy: no buttons, and an empty "Invited" line when no guest is chosen. */
   print?: boolean;
+  /**
+   * Plays the opening without waiting for the guest's tap. The design catalogue asks for it, so a design whose card
+   * opens on a tap is seen moving there. Designs that always play their opening ignore it.
+   */
+  autoplay?: boolean;
   /** The last reply's error message (for example a rate limit), shown in the RSVP sheet. */
   answerError?: string | null;
   /**

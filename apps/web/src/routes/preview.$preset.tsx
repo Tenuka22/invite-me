@@ -71,6 +71,7 @@ function Preview() {
   // A card sent by its owner is the truth: no guest means no guest, not a sample one. Only a page
   // that nothing has spoken to (the design catalogue) borrows the sample so the card looks alive.
   const party = fromParent ? (guest ?? NO_GUEST) : SAMPLE_PARTY;
-  // The parent asks for a play once it has uncovered this page. Starting afresh lets the opening be seen from its first frame.
-  return <GuestPage key={plays} card={card} party={party} answer={answer} lite={lite} print={print} onAnswer={(s) => setAnswer(s)} />;
+  // The parent asks for a play once it has uncovered this page. Starting afresh lets the opening be seen from its first frame,
+  // and designs that open on a tap open by themselves.
+  return <GuestPage key={plays} card={card} party={party} answer={answer} lite={lite} print={print} autoplay={plays > 0} onAnswer={(s) => setAnswer(s)} />;
 }
