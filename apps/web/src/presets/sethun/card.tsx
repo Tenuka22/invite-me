@@ -94,6 +94,11 @@ export type Design = {
   liveAt: number;
   /** Faces loaded from elsewhere, like General Sans from Fontshare. */
   stylesheets?: readonly string[];
+  /**
+   * The card's main picture for a layout. Where a window is a different shape from the card, it fills the space
+   * around it, blurred, so the card reads as part of one scene instead of sitting between dark bars.
+   */
+  backdrop: (wide: boolean) => string;
 };
 
 /**
@@ -201,9 +206,26 @@ function Art({ design, words, buttons, mode, openedAt, thumb = false }: ArtProps
 
   // The cards switch to the computer layout from 900 px wide; a smaller landscape box takes it too, scaled down.
   const wide = !thumb && box !== null && (box.w >= 900 || box.w / box.h >= 5 / 4);
+  // A thumbnail draws its canvases at the pixels it is shown at (up to twice), so it is sharp on a high-density screen
+  // without paying for full-size canvases in a grid of cards.
+  const thumbDs =
+    thumb && box
+      ? Math.min(
+          2,
+          Math.max(
+            0.5,
+            Math.ceil(Math.min(box.w / 375, box.h / 812) * window.devicePixelRatio * 4) / 4,
+          ),
+        )
+      : 1;
   const layout = useMemo<Layout>(
-    () => ({ wide, VW: wide ? 1440 : 375, VH: wide ? 900 : 812, DS: thumb ? 1 : wide ? 2 : 3 }),
-    [wide, thumb],
+    () => ({
+      wide,
+      VW: wide ? 1440 : 375,
+      VH: wide ? 900 : 812,
+      DS: thumb ? thumbDs : wide ? 2 : 3,
+    }),
+    [wide, thumb, thumbDs],
   );
   const measured = box !== null;
   const wordsKey = JSON.stringify(words);
@@ -259,17 +281,23 @@ function Art({ design, words, buttons, mode, openedAt, thumb = false }: ArtProps
     return () => cancelAnimationFrame(raf);
   }, [built, mode, openedAt]);
 
-  // Fit the stage inside its box. A thumbnail, or a box within a few pixels of the card's own shape (a real phone),
-  // is covered instead, a pixel past each edge: a fit that misses by a fraction of a pixel leaves a hairline of the
-  // colour behind along the sides.
+  // Fit the whole card inside its box; the card's own picture, blurred, fills any space left around it. A box within a
+  // few pixels of the card's shape (a real phone) is covered instead, a pixel past each edge: a fit that misses by a
+  // fraction of a pixel leaves a hairline along the sides.
   const fit = box ? Math.min(box.w / layout.VW, box.h / layout.VH) : 0;
   const near = box !== null && box.w - layout.VW * fit < 6 && box.h - layout.VH * fit < 6;
-  const z = box ? (thumb || near ? Math.max((box.w + 2) / layout.VW, (box.h + 2) / layout.VH) : fit) : 0;
+  const z = box ? (near ? Math.max((box.w + 2) / layout.VW, (box.h + 2) / layout.VH) : fit) : 0;
   return (
     <div ref={host} className="sx-box">
       {design.stylesheets?.map((href) => (
         <link key={href} rel="stylesheet" href={href} precedence="default" />
       ))}
+      {box && !near ? (
+        <div
+          className="sx-backdrop"
+          style={{ backgroundImage: `url(${design.backdrop(layout.wide)})` }}
+        />
+      ) : null}
       <div
         ref={root}
         className={`sx-card sx-${design.id} ${layout.wide ? "is-wide" : "is-phone"}`}
@@ -379,12 +407,15 @@ const NO_BUTTONS: Buttons = {
   info: { type: "button", disabled: true, tabIndex: -1 },
 };
 
-/** The closed cover at poster size, standing still: the names and the date. */
+/**
+ * The finished card at poster size, standing still, without its buttons: the same picture a guest gets once the
+ * card is open, as the other designs' posters show their card.
+ */
 export function SethunThumb({ card, design }: { card: Card; design: Design }) {
   const words = useMemo(() => wordsFor(card, NOBODY, true), [card]);
   return (
     <div className="sx sx-thumb" aria-hidden>
-      <Art design={design} words={words} buttons={NO_BUTTONS} mode="cover" openedAt={null} thumb />
+      <Art design={design} words={words} buttons={NO_BUTTONS} mode="still" openedAt={null} thumb />
     </div>
   );
 }

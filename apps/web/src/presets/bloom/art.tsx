@@ -203,6 +203,7 @@ export const BLOOM: Design = {
   build: buildBloom,
   // The "i" button comes in at 4.45 s of the story and takes 0.55 s; the card's clock starts at OPEN.
   liveAt: 6.1,
+  backdrop: (wide) => (wide ? bwideGarden : bloomGarden),
 };
 
 export function BloomGuestPage(props: GuestPageProps) {

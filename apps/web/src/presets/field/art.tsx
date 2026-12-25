@@ -739,6 +739,7 @@ export const FIELD: Design = {
   // The "i" button comes in at 5.85 s and takes 0.55 s.
   liveAt: 6.4,
   stylesheets: [GENERAL_SANS],
+  backdrop: (wide) => (wide ? wideBg : fieldBg),
 };
 
 export function FieldGuestPage(props: GuestPageProps) {

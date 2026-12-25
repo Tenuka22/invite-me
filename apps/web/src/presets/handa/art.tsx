@@ -533,6 +533,7 @@ export const HANDA: Design = {
   // The last button is in at 4.55 + 0.6 s of card time since the tap; `liveAt` is the same moment in code seconds.
   liveAt: 4.55 + 0.6 + OPEN,
   stylesheets: [GENERAL_SANS],
+  backdrop: (wide) => (wide ? bgWide : bg),
 };
 
 export function HandaGuestPage(props: GuestPageProps) {

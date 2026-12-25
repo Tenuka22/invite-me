@@ -79,7 +79,17 @@
   box-shadow: inset 0 0 0 9px #0008;
 }
 
-/* Paper has nobody to press the buttons. */
-.sx[data-print] .sx-card button {
+/* Paper has nobody to press the buttons, and a poster shows the card, not its controls. */
+.sx[data-print] .sx-card button,
+.sx-thumb .sx-card button {
   visibility: hidden;
+}
+
+/* Around a card whose window is another shape: its own picture, blurred and a little darker, out to the edges. */
+.sx-backdrop {
+  position: absolute;
+  inset: -48px;
+  background-position: center;
+  background-size: cover;
+  filter: blur(28px) brightness(0.8) saturate(1.1);
 }

@@ -119,6 +119,7 @@ export const KITE: Design = {
   id: "kite",
   liveAt: 6.95,
   stylesheets: [GENERAL_SANS],
+  backdrop: (wide) => (wide ? kwideBg : kiteBg),
 
   render({ layout, words, buttons }) {
     const wide = layout.wide;
