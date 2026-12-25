@@ -37,6 +37,34 @@ const GENERAL = `"General Sans", sans-serif`;
 
 type Buttons = Parameters<Design["render"]>[0]["buttons"];
 
+/**
+ * The photo's place in the stage. One uniform scale covers the box and centres the picture, so the photo layers and
+ * everything placed on the photo (couple, moon, horizon text, names) move together and never stretch.
+ */
+type Photo = {
+  k: number;
+  ox: number;
+  oy: number;
+  box: { left: number; top: number; width: number; height: number };
+  x: (v: number) => number;
+  y: (v: number) => number;
+};
+function photo({ wide, VW, VH }: Layout): Photo {
+  const DW = wide ? 1440 : 375;
+  const DH = wide ? 900 : 812;
+  const k = Math.max(VW / DW, VH / DH);
+  const ox = (VW - DW * k) / 2;
+  const oy = (VH - DH * k) / 2;
+  return {
+    k,
+    ox,
+    oy,
+    box: { left: ox, top: oy, width: DW * k, height: DH * k },
+    x: (v) => ox + v * k,
+    y: (v) => oy + v * k,
+  };
+}
+
 /** The card's markup for one layout. Only the blocks of that layout are rendered, as the demo hides the others. */
 function render({
   layout,
@@ -47,7 +75,9 @@ function render({
   words: Words;
   buttons: Buttons;
 }): ReactNode {
-  const { wide } = layout;
+  const { wide, VW, VH } = layout;
+  const P = photo(layout);
+  const dx = (VW - (wide ? 1440 : 375)) / 2;
   const moon = moonOn(words.iso);
   const full = Math.round(moon.f * 100);
   const say =
@@ -78,7 +108,7 @@ function render({
 
   return (
     <>
-      <img className="abs f" src={wide ? bgWide : bg} alt="" aria-hidden />
+      <img className="abs" src={wide ? bgWide : bg} alt="" aria-hidden style={P.box} />
       <div
         className="abs f"
         style={{ background: "linear-gradient(#061226a0,#06122600 30%)" }}
@@ -87,15 +117,26 @@ function render({
       <canvas className="abs f" data-el="SK" aria-hidden />
       <div className="abs" data-el="ha" aria-hidden />
       <canvas className="abs f" data-el="MN" aria-hidden />
-      <img className="abs f" src={wide ? frontWide : front} alt="" aria-hidden />
-      <img className="abs f glint" data-el="gl" src={wide ? glintWide : glint} alt="" aria-hidden />
+      <img className="abs" src={wide ? frontWide : front} alt="" aria-hidden style={P.box} />
+      <img
+        className="abs glint"
+        data-el="gl"
+        src={wide ? glintWide : glint}
+        alt=""
+        aria-hidden
+        style={P.box}
+      />
       <img
         className="abs"
         data-el="cp"
         src={couple}
         alt=""
         aria-hidden
-        style={wide ? { left: 48, top: 604, width: 400 } : { left: 62, top: 447, width: 240 }}
+        style={
+          wide
+            ? { left: P.x(48), top: P.y(604), width: 400 * P.k }
+            : { left: P.x(62), top: P.y(447), width: 240 * P.k }
+        }
       />
       <div
         className="abs f"
@@ -155,12 +196,12 @@ function render({
         {words.request} {words.occasion}
       </div>
 
-      <div className="abs say" data-in="3.2" style={{ top: wide ? 430 : 398 }}>
+      <div className="abs say" data-in="3.2" style={{ top: P.y(wide ? 430 : 398) }}>
         {say}
       </div>
 
       {wide ? (
-        <div className="abs date" data-in="4" style={{ left: 640, top: 640 }}>
+        <div className="abs date" data-in="4" style={{ left: 640 + dx, top: VH - 260 }}>
           {words.weekday}
           <br />
           {words.day} {words.month} {words.year}
@@ -169,7 +210,7 @@ function render({
         <div
           className="abs date"
           data-in="4"
-          style={{ left: 0, right: 0, top: 632, textAlign: "center" }}
+          style={{ left: 0, right: 0, top: VH - 180, textAlign: "center" }}
         >
           {dateLine}
         </div>
@@ -181,8 +222,8 @@ function render({
         data-fit
         style={
           wide
-            ? { left: 642, top: 768, width: 190, height: 86 }
-            : { left: 22, top: 672, width: 150, height: 84 }
+            ? { left: 642 + dx, top: VH - 132, width: 190, height: 86 }
+            : { left: 22, top: VH - 140, width: 150, height: 84 }
         }
       >
         <b>{words.time}</b>
@@ -205,8 +246,8 @@ function render({
         data-fit
         style={
           wide
-            ? { left: 842, top: 768, width: 540, height: 86 }
-            : { right: 22, top: 672, width: 175, height: 84, textAlign: "right" }
+            ? { left: 842 + dx, top: VH - 132, width: VW - 374 - 842 - dx - 16, height: 86 }
+            : { right: 22, top: VH - 140, width: 175, height: 62, textAlign: "right" }
         }
       >
         {venue}
@@ -229,7 +270,7 @@ function render({
       <button {...buttons.info} className="i" data-in="4.55" data-pop="1">
         i
       </button>
-      <div className="abs cover-date" data-el="cd" style={{ top: wide ? 430 : 420 }}>
+      <div className="abs cover-date" data-el="cd" style={{ top: P.y(wide ? 430 : 420) }}>
         {dateLine}
       </div>
       <div className="sx-grain" style={{ backgroundImage: `url(${grain})` }} aria-hidden />
@@ -244,8 +285,9 @@ async function build({ root, el, layout, words }: BuildContext): Promise<Frame> 
   const CH = VH * DS;
   const [N1, N2] = words.names;
   const moon = moonOn(words.iso);
-  const MX = wide ? 690 : 187.5;
-  const MY = wide ? 236 : 252;
+  const P = photo(layout);
+  const MX = P.x(wide ? 690 : 187.5);
+  const MY = wide ? P.y(236) : Math.max(P.y(252), 0.3 * VH);
   const R = wide ? 158 : 122;
   const AS = wide ? 84 : 62;
   const w = (t: string, s = 100) => ink(t, F(s));
@@ -261,7 +303,11 @@ async function build({ root, el, layout, words }: BuildContext): Promise<Frame> 
     const lap = R * 0.46;
     const a = w(N1);
     const b = w(N2);
-    const s = Math.min(236, (100 * (MX - R + lap - 56)) / a.w, (100 * (1384 - MX - R + lap)) / b.w);
+    const s = Math.min(
+      236,
+      (100 * (MX - R + lap - 56)) / a.w,
+      (100 * (VW - 56 - MX - R + lap)) / b.w,
+    );
     const A = w(N1, s);
     const B = w(N2, s);
     const y = MY + w("n", s).u * 0.62;
@@ -273,7 +319,7 @@ async function build({ root, el, layout, words }: BuildContext): Promise<Frame> 
     // A name fits the width and stays clear of the moon, the & and the line above and below it.
     const fitn = (t: string, lim: number) => {
       const k = w(t);
-      return Math.min(136, 33100 / k.w, (100 * lim) / (k.u + k.d));
+      return Math.min(136, (100 * (VW - 44)) / k.w, (100 * lim) / (k.u + k.d));
     };
     const s1 = fitn(N1, 122);
     const s2 = fitn(N2, 109);
@@ -281,12 +327,12 @@ async function build({ root, el, layout, words }: BuildContext): Promise<Frame> 
     const B = w(N2, s2);
     const y1 = Math.min(MY - R * 0.36, MY - 31 - A.d);
     const y2 = Math.max(
-      Math.min(MY + R * 0.42 + ink("S", `500 ${s2}px ${FACE}`).u * 0.86, 392 - B.d),
+      Math.min(MY + R * 0.42 + ink("S", `500 ${s2}px ${FACE}`).u * 0.86, P.y(392) - B.d),
       MY + 31 + B.u,
     );
     N = [
-      { t: N1, s: s1, x: 22 + (331 - A.w) / 2 + A.l, y: y1 },
-      { t: N2, s: s2, x: 22 + (331 - B.w) / 2 + B.l, y: y2 },
+      { t: N1, s: s1, x: (VW - A.w) / 2 + A.l, y: y1 },
+      { t: N2, s: s2, x: (VW - B.w) / 2 + B.l, y: y2 },
     ];
   }
   const ak = ink("&", `italic 500 ${AS}px ${FACE}`);
@@ -492,7 +538,7 @@ async function build({ root, el, layout, words }: BuildContext): Promise<Frame> 
         for (const L of [q, z]) {
           L.setTransform(1, 0, 0, 1, 0, 0);
           L.globalCompositeOperation = "destination-in";
-          const yb = lerp(wide ? 430 : 420, 20, show) * DS;
+          const yb = lerp(P.y(wide ? 430 : 420), P.y(20), show) * DS;
           const gr = L.createLinearGradient(0, yb, 0, yb + 90 * DS);
           gr.addColorStop(0, "#0000");
           gr.addColorStop(1, "#000");
@@ -533,7 +579,6 @@ export const HANDA: Design = {
   // The last button is in at 4.55 + 0.6 s of card time since the tap; `liveAt` is the same moment in code seconds.
   liveAt: 4.55 + 0.6 + OPEN,
   stylesheets: [GENERAL_SANS],
-  backdrop: (wide) => (wide ? bgWide : bg),
 };
 
 export function HandaGuestPage(props: GuestPageProps) {

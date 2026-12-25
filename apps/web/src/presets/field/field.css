@@ -36,8 +36,8 @@
   position: absolute;
   left: -10%;
   right: -10%;
-  top: -300px;
-  height: 303px;
+  top: -3000px;
+  bottom: 0;
   background: #a4c9e4;
 }
 .sx-field.is-wide [data-el="scene"]::before {
@@ -126,4 +126,31 @@
 }
 .sx-field.is-wide .cd {
   font-size: 21px;
+}
+
+/* A tablet-shaped box: the computer scene is scaled down, so its words and buttons are set larger. */
+.sx-field.is-tall .m {
+  font-size: 30px;
+}
+.sx-field.is-tall .d {
+  font-size: 66px;
+}
+.sx-field.is-tall .btn {
+  left: 48px;
+  right: 182px;
+  bottom: 30px;
+  width: auto;
+  height: 104px;
+  border-radius: 52px;
+  font-size: 34px;
+}
+.sx-field.is-tall .i {
+  right: 48px;
+  bottom: 30px;
+  width: 104px;
+  height: 104px;
+  font-size: 36px;
+}
+.sx-field.is-tall .cd {
+  font-size: 40px;
 }

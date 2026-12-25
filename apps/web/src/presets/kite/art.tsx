@@ -119,13 +119,24 @@ export const KITE: Design = {
   id: "kite",
   liveAt: 6.95,
   stylesheets: [GENERAL_SANS],
-  backdrop: (wide) => (wide ? kwideBg : kiteBg),
 
   render({ layout, words, buttons }) {
     const wide = layout.wide;
-    const bg = wide ? kwideBg : kiteBg;
-    const fg = wide ? kwideFg : kiteFg;
-    const sky = wide ? kwideSky : kiteSky;
+    const sky = layout.wide || layout.VW > 420 ? kwideSky : kiteSky;
+    // A box much wider than the phone design takes the landscape photo, which covers it without zooming in far.
+    const landscape = wide || layout.VW > 420;
+    const bg = landscape ? kwideBg : kiteBg;
+    const fg = landscape ? kwideFg : kiteFg;
+    // The photos cover the stage, keeping their shape, with their ground on the bottom edge. The plain sky above them
+    // follows their top edge, so no seam shows while the scene slides up.
+    const [pw, ph] = landscape ? [1440, 900] : [375, 812];
+    const k = Math.max(layout.VW / pw, layout.VH / ph);
+    const photo = {
+      left: (layout.VW - pw * k) / 2,
+      top: layout.VH - ph * k,
+      width: pw * k,
+      height: ph * k,
+    };
     const [first, second] = words.hosts;
     const phoneRequest = words.request || words.occasion;
 
@@ -135,16 +146,16 @@ export const KITE: Design = {
           <div
             className="abs sky"
             data-el="sky"
-            style={{ backgroundImage: `url(${sky})`, backgroundSize: "100% 100%" }}
+            style={{
+              backgroundImage: `url(${sky})`,
+              backgroundSize: "100% 100%",
+              left: photo.left,
+              width: photo.width,
+              right: "auto",
+              top: photo.top - 1000,
+            }}
           />
-          <img
-            className="abs f"
-            data-el="bg"
-            src={bg}
-            alt=""
-            aria-hidden
-            style={{ transformOrigin: "30% 58%" }}
-          />
+          <img className="abs f" data-el="bg" src={bg} alt="" aria-hidden style={photo} />
           <div className="abs f top-wash" data-el="top" />
         </div>
         <svg className="abs f" data-el="a1" aria-hidden />
@@ -159,7 +170,7 @@ export const KITE: Design = {
             src={fg}
             alt=""
             aria-hidden
-            style={{ transformOrigin: "50% 100%" }}
+            style={{ ...photo, transformOrigin: "50% 100%" }}
           />
           <div className="abs f dk2" data-el="dk2" />
         </div>
@@ -247,6 +258,12 @@ export const KITE: Design = {
 
   async build({ root, el, layout, words }) {
     const { wide, VW, VH, DS } = layout;
+    const DW = wide ? 1440 : 375;
+    const DH = wide ? 900 : 812;
+    const ox = Math.floor((VW - DW) / 2);
+    const oy = VH - DH;
+    root.style.setProperty("--ox", `${ox}px`);
+    root.style.setProperty("--oy", `${oy}px`);
     const Z = wide ? 1.7 : 1;
     const [N1, N2] = words.names;
 
@@ -258,6 +275,7 @@ export const KITE: Design = {
     const CN = el<SVGSVGElement>("cn");
     const cp = el<HTMLImageElement>("cp");
     const kt = el<HTMLImageElement>("kt");
+    const bg = el<HTMLImageElement>("bg");
     const fg = el<HTMLImageElement>("fg");
     const dk = el("dk");
     const dk2 = el("dk2");
@@ -273,7 +291,7 @@ export const KITE: Design = {
     for (const s of [A1, A2, CN]) s.setAttribute("viewBox", `0 0 ${VW} ${VH}`);
 
     await fontsReady([`20px ${FACE}`, '600 20px "General Sans"', '500 20px "General Sans"']);
-    await loaded([el<HTMLImageElement>("bg"), fg, cp, kt]);
+    await loaded([bg, fg, cp, kt]);
 
     // Place the names and the kite's flight points for this layout. Phone and computer use different numbers.
     let ax = 0;
@@ -295,22 +313,22 @@ export const KITE: Design = {
       const k2 = ink(N2, `${s2}px ${FACE}`);
       const y1 = 236;
       const y2 = 368;
-      A1.replaceChildren(nameText(N1, 22 + k1.l, y1, s1));
-      A2.replaceChildren(nameText(N2, 22 + k2.l, y2, s2));
+      A1.replaceChildren(nameText(N1, 22 + ox + k1.l, y1, s1));
+      A2.replaceChildren(nameText(N2, 22 + ox + k2.l, y2, s2));
       B = [
-        [22, 331],
-        [22, 331],
+        [22 + ox, 331],
+        [22 + ox, 331],
       ];
-      ax = 196;
+      ax = 196 + ox;
       ay = y1 - 34;
       u = 1.12;
       c = 0.168;
-      CX = 6 - 315 * c;
-      CY = 404 - 573 * c;
+      CX = 6 - 315 * c + ox;
+      CY = 404 - 573 * c + oy;
       KW = 170;
-      KX = 226 + 170 * 0.503;
+      KX = 226 + 170 * 0.503 + ox;
       KY = 14 + 170 * 0.43;
-      K0 = [196, 404, 1.42];
+      K0 = [196 + ox, 404 + oy, 1.42];
     } else {
       const gap = 214;
       const s = Math.min(
@@ -319,7 +337,7 @@ export const KITE: Design = {
       );
       const k1 = ink(N1, `${s}px ${FACE}`);
       const k2 = ink(N2, `${s}px ${FACE}`);
-      const x0 = (1440 - k1.w - k2.w - gap) / 2;
+      const x0 = (VW - k1.w - k2.w - gap) / 2;
       const y = 366;
       A1.replaceChildren(nameText(N1, x0 + k1.l, y, s));
       A2.replaceChildren(nameText(N2, x0 + k1.w + gap + k2.l, y, s));
@@ -331,15 +349,18 @@ export const KITE: Design = {
       ay = y - 178;
       u = 1.72;
       c = 0.262;
-      CX = 86 - 315 * c;
-      CY = 452 - 573 * c;
+      CX = 86 - 315 * c + ox;
+      CY = 452 - 573 * c + oy;
       KW = 236;
-      KX = 1262;
+      KX = 1262 + ox;
       KY = 122;
-      K0 = [720, 430, 1.24];
+      K0 = [720 + ox, 430 + oy, 1.24];
     }
 
     const hand: [number, number] = [CX + 1322 * c, CY + 516 * c];
+    const ax0 = ax - ox;
+    // The string's lower points move down with the card's extra height, ramping in toward the hand.
+    const lift = (y: number) => y + oy * cl((y - ay) / (hand[1] - oy - ay));
     cp.style.left = `${CX}px`;
     cp.style.top = `${CY}px`;
     cp.style.width = `${1728 * c}px`;
@@ -373,7 +394,7 @@ export const KITE: Design = {
     ];
     // Long first name: the "&" ends up close to the kite, so the string takes a short way there instead of looping back.
     const near = (x: number, y: number, f: number): Pt => {
-      const k = cl((ax - 580) / 180);
+      const k = cl((ax0 - 580) / 180);
       return [
         lerp(x, amp[0]![0] + (KX - 50 - amp[0]![0]) * f, k),
         lerp(y, amp[0]![1] + (KY + 66 - amp[0]![1]) * f, k),
@@ -389,12 +410,12 @@ export const KITE: Design = {
             near(ax + 300, ay + 6, 0.5),
             near(ax + 222, ay + 28, 0.25),
             ...amp,
-            [Math.max(ax + 186, hand[0] + 110), ay + 214, 1.8],
-            [Math.max(ax + 130, hand[0] + 88), ay + 238, 1.4],
-            [Math.max(ax + 20, hand[0] + 46), ay + 226 + 8 * cl((400 - ax) / 100), 1.4],
+            [Math.max(ax + 186, hand[0] + 110), lift(ay + 214), 1.8],
+            [Math.max(ax + 130, hand[0] + 88), lift(ay + 238), 1.4],
+            [Math.max(ax + 20, hand[0] + 46), lift(ay + 226 + 8 * cl((400 - ax0) / 100)), 1.4],
             [
               Math.max((hand[0] + ax) / 2, hand[0] + 18),
-              hand[1] + 24 - 14 * cl((400 - ax) / 100),
+              hand[1] + 24 - 14 * cl((400 - ax0) / 100),
               1.4,
             ],
             [hand[0], hand[1], 1.4],
@@ -402,34 +423,34 @@ export const KITE: Design = {
         : [
             [KX + dx, KY + dy, 0.7],
             [KX + 30 + dx * 0.7, KY + 60 + dy * 0.7, 0.8],
-            [348 + dx * 0.25, ay + 20 + dy * 0.2, 0.9],
+            [348 + ox + dx * 0.25, ay + 20 + dy * 0.2, 0.9],
             ...amp,
-            [331, ay + 146, 1.2],
-            [326, ay + 176, 0.9],
-            [290, ay + 196, 0.9],
-            [232, ay + 201, 0.9],
+            [331 + ox, lift(ay + 146), 1.2],
+            [326 + ox, lift(ay + 176), 0.9],
+            [290 + ox, lift(ay + 196), 0.9],
+            [232 + ox, lift(ay + 201), 0.9],
             [hand[0], hand[1], 0.9],
           ];
     // The ribbon's lower run from the kite's hand to the bottom of the card. It is drawn once the names are in.
     const D: Pt[] = wide
       ? [
           [hand[0], hand[1], 1.4],
-          [384, 520, 1.4],
-          [402, 610, 1.4],
-          [446, 690, 1.4],
-          [540, 722, 1.4],
-          [600, 752, 1.4],
-          [612, 802, 1.6],
+          [384 + ox, 520 + oy, 1.4],
+          [402 + ox, 610 + oy, 1.4],
+          [446 + ox, 690 + oy, 1.4],
+          [540 + ox, 722 + oy, 1.4],
+          [600 + ox, 752 + oy, 1.4],
+          [612 + ox, 802 + oy, 1.6],
         ]
       : [
           [hand[0], hand[1], 0.9],
-          [193, 424, 0.9],
-          [200, 480, 0.9],
-          [208, 545, 0.9],
-          [202, 610, 0.9],
-          [208, 670, 0.9],
-          [199, 712, 0.9],
-          [205, 743, 1],
+          [193 + ox, 424 + oy, 0.9],
+          [200 + ox, 480 + oy, 0.9],
+          [208 + ox, 545 + oy, 0.9],
+          [202 + ox, 610 + oy, 0.9],
+          [208 + ox, 670 + oy, 0.9],
+          [199 + ox, 712 + oy, 0.9],
+          [205 + ox, 743 + oy, 1],
         ];
     const kn = D[D.length - 1]!;
 
@@ -469,15 +490,15 @@ export const KITE: Design = {
       const a = ink(N1, `${s}px ${FACE}`);
       const b = ink(N2, `${s}px ${FACE}`);
       if (wide) {
-        K0[0] = 720 + (a.w - b.w) / 2 - 6;
+        K0[0] = 720 + ox + (a.w - b.w) / 2 - 6;
         CN.replaceChildren(
-          nameText(N1, (1440 - a.w - b.w - 300) / 2 + a.l, 470, s),
-          nameText(N2, (1440 + a.w - b.w + 300) / 2 + b.l, 470, s),
+          nameText(N1, (VW - a.w - b.w - 300) / 2 + a.l, 470, s),
+          nameText(N2, (VW + a.w - b.w + 300) / 2 + b.l, 470, s),
         );
       } else {
         CN.replaceChildren(
-          nameText(N1, 187.5 - a.w / 2 + a.l, 186, s),
-          nameText(N2, 187.5 - b.w / 2 + b.l, 668, s),
+          nameText(N1, VW / 2 - a.w / 2 + a.l, 186, s),
+          nameText(N2, VW / 2 - b.w / 2 + b.l, 668 + oy, s),
         );
       }
     }

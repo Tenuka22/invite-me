@@ -84,12 +84,3 @@
 .sx-thumb .sx-card button {
   visibility: hidden;
 }
-
-/* Around a card whose window is another shape: its own picture, blurred and a little darker, out to the edges. */
-.sx-backdrop {
-  position: absolute;
-  inset: -48px;
-  background-position: center;
-  background-size: cover;
-  filter: blur(28px) brightness(0.8) saturate(1.1);
-}

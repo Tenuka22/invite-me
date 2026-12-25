@@ -26,12 +26,21 @@ export const OPEN = 1.1;
 
 export type Layout = {
   wide: boolean;
-  /** The stage's own width and height, in card pixels. */
+  /**
+   * The stage's own width and height, in card pixels. It has the shape of its box and is never smaller than the
+   * design (`DESIGN`): one of the two is the design's size and the other is that or larger.
+   */
   VW: number;
   VH: number;
   /** Canvas pixels per card pixel. */
   DS: number;
 };
+
+/** A computer stage this high has a tablet-shaped box: it carries `is-tall`, and a design may set its words larger. */
+export const TALL = 1200;
+
+/** The sizes Sethun drew the cards at. Positions in a card are worked out from these and grow with the stage. */
+export const DESIGN = { phone: { w: 375, h: 812 }, wide: { w: 1440, h: 900 } } as const;
 
 /** Everything a card says, from the host's data, in the card's case. Blank when the host left it out. */
 export type Words = {
@@ -94,11 +103,8 @@ export type Design = {
   liveAt: number;
   /** Faces loaded from elsewhere, like General Sans from Fontshare. */
   stylesheets?: readonly string[];
-  /**
-   * The card's main picture for a layout. Where a window is a different shape from the card, it fills the space
-   * around it, blurred, so the card reads as part of one scene instead of sitting between dark bars.
-   */
-  backdrop: (wide: boolean) => string;
+  /** The box shape (width over height) from which the computer layout is used; 1.1 when left out. */
+  wideFrom?: number;
 };
 
 /**
@@ -204,28 +210,22 @@ function Art({ design, words, buttons, mode, openedAt, thumb = false }: ArtProps
     return () => ro.disconnect();
   }, []);
 
-  // The cards switch to the computer layout from 900 px wide; a smaller landscape box takes it too, scaled down.
-  const wide = !thumb && box !== null && (box.w >= 900 || box.w / box.h >= 5 / 4);
+  // The computer layout is for landscape boxes; anything squarer or taller takes the phone layout, however large.
+  const wide = !thumb && box !== null && box.w / box.h >= (design.wideFrom ?? 1.1);
+  const design0 = wide ? DESIGN.wide : DESIGN.phone;
+  // The stage takes the box's shape and only grows past the design's size, so it fills the box with nothing cut off.
+  const aspect = box && box.h > 0 ? box.w / box.h : design0.w / design0.h;
+  const VW = Math.max(design0.w, Math.round(design0.h * aspect));
+  const VH = Math.max(design0.h, Math.round(design0.w / aspect));
   // A thumbnail draws its canvases at the pixels it is shown at (up to twice), so it is sharp on a high-density screen
   // without paying for full-size canvases in a grid of cards.
   const thumbDs =
     thumb && box
-      ? Math.min(
-          2,
-          Math.max(
-            0.5,
-            Math.ceil(Math.min(box.w / 375, box.h / 812) * window.devicePixelRatio * 4) / 4,
-          ),
-        )
+      ? Math.min(2, Math.max(0.5, Math.ceil((box.w / VW) * window.devicePixelRatio * 4) / 4))
       : 1;
   const layout = useMemo<Layout>(
-    () => ({
-      wide,
-      VW: wide ? 1440 : 375,
-      VH: wide ? 900 : 812,
-      DS: thumb ? thumbDs : wide ? 2 : 3,
-    }),
-    [wide, thumb, thumbDs],
+    () => ({ wide, VW, VH, DS: thumb ? thumbDs : wide ? 2 : 3 }),
+    [wide, VW, VH, thumb, thumbDs],
   );
   const measured = box !== null;
   const wordsKey = JSON.stringify(words);
@@ -281,26 +281,17 @@ function Art({ design, words, buttons, mode, openedAt, thumb = false }: ArtProps
     return () => cancelAnimationFrame(raf);
   }, [built, mode, openedAt]);
 
-  // Fit the whole card inside its box; the card's own picture, blurred, fills any space left around it. A box within a
-  // few pixels of the card's shape (a real phone) is covered instead, a pixel past each edge: a fit that misses by a
-  // fraction of a pixel leaves a hairline along the sides.
-  const fit = box ? Math.min(box.w / layout.VW, box.h / layout.VH) : 0;
-  const near = box !== null && box.w - layout.VW * fit < 6 && box.h - layout.VH * fit < 6;
-  const z = box ? (near ? Math.max((box.w + 2) / layout.VW, (box.h + 2) / layout.VH) : fit) : 0;
+  // The stage has the box's shape, to within a pixel of rounding; the larger of the two scales covers that pixel, so no
+  // hairline shows along a side.
+  const z = box ? Math.max(box.w / layout.VW, box.h / layout.VH) : 0;
   return (
     <div ref={host} className="sx-box">
       {design.stylesheets?.map((href) => (
         <link key={href} rel="stylesheet" href={href} precedence="default" />
       ))}
-      {box && !near ? (
-        <div
-          className="sx-backdrop"
-          style={{ backgroundImage: `url(${design.backdrop(layout.wide)})` }}
-        />
-      ) : null}
       <div
         ref={root}
-        className={`sx-card sx-${design.id} ${layout.wide ? "is-wide" : "is-phone"}`}
+        className={`sx-card sx-${design.id} ${layout.wide ? "is-wide" : "is-phone"}${layout.wide && layout.VH >= TALL ? " is-tall" : ""}`}
         style={{
           width: layout.VW,
           height: layout.VH,

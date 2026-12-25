@@ -1,6 +1,6 @@
 import { Fragment, type ReactNode } from "react";
 
-import { type Design, GENERAL_SANS, OPEN, SethunGuestPage, type Words } from "../sethun/card";
+import { type Design, GENERAL_SANS, OPEN, SethunGuestPage, TALL, type Words } from "../sethun/card";
 import {
   cl,
   loaded,
@@ -38,6 +38,26 @@ import "./field.css";
 
 /** Luxurious Script, for the names. Canvas font strings need the family quoted. */
 const LUX = '"Field Lux"';
+
+/**
+ * The card is drawn for a 375x812 phone or a 1440x900 desktop. Any box is filled by the photo layers at one scale
+ * `k` that covers its width. Extra height is sky above the photo, pinned to the bottom, or else the photo is cropped
+ * evenly around the names and the ribbon. The tree, ribbon, names and couple register with the photo, so they use the
+ * same `k` and `oy`. At the design sizes `k` is 1 and `oy` is 0.
+ */
+function sceneOf({ wide, VW, VH }: { wide: boolean; VW: number; VH: number }) {
+  const DW = wide ? 1440 : 375;
+  const DH = wide ? 900 : 812;
+  const k = VW / DW;
+  const H = DH * k;
+  // A tablet-shaped box takes the computer scene with large text under it, so the scene is raised to make room.
+  const tall = wide && VH >= TALL;
+  const oy =
+    H <= VH
+      ? VH - H - (tall ? 300 : 0)
+      : Math.max(VH - H, Math.min(0, VH / 2 - (wide ? 440 : 350) * k));
+  return { DW, DH, k, oy, tall };
+}
 
 /** Lines with a break between each, leaving out the blank ones. */
 function lines(parts: ReactNode[]) {
@@ -90,10 +110,20 @@ function guestLines(words: Words) {
   ];
 }
 
-function Hosts({ words, wide }: { words: Words; wide: boolean }) {
+function Hosts({
+  words,
+  wide,
+  VW,
+  tall,
+}: {
+  words: Words;
+  wide: boolean;
+  VW: number;
+  tall: boolean;
+}) {
   const { hosts, connector } = words;
   const top = wide ? 34 : 26;
-  const height = wide ? 24 : 34;
+  const height = tall ? 44 : wide ? 24 : 34;
   if (hosts.length === 1)
     return (
       <div
@@ -103,7 +133,7 @@ function Hosts({ words, wide }: { words: Words; wide: boolean }) {
         style={{
           left: wide ? 48 : 22,
           top,
-          width: wide ? 1344 : 331,
+          width: wide ? VW - 96 : VW - 44,
           height,
           textAlign: "center",
           whiteSpace: "nowrap",
@@ -130,7 +160,7 @@ function Hosts({ words, wide }: { words: Words; wide: boolean }) {
           data-in="3.4"
           data-fit
           style={{
-            left: wide ? 620 : 154,
+            left: VW / 2 - (wide ? 100 : 33.5),
             top,
             width: wide ? 200 : 67,
             height,
@@ -160,30 +190,47 @@ function Hosts({ words, wide }: { words: Words; wide: boolean }) {
   );
 }
 
-function render({ layout: { wide }, words, buttons }: Parameters<Design["render"]>[0]) {
+function render({ layout: { wide, VW, VH }, words, buttons }: Parameters<Design["render"]>[0]) {
   const request = words.hosts.length
     ? words.request
     : words.request.charAt(0).toUpperCase() + words.request.slice(1);
   const events = words.events.slice(0, 2);
+  const { DH, k, oy, tall } = sceneOf({ wide, VW, VH });
+  // The photo layers: full width, at the scene's scale, with any sky or crop above.
+  const fade = oy > 0 ? "linear-gradient(#0000, #000 140px)" : undefined;
+  const photo = {
+    left: 0,
+    top: oy,
+    width: VW,
+    height: DH * k,
+    maskImage: fade,
+    WebkitMaskImage: fade,
+  };
+  // Things pinned to the bottom keep their distance from it. Extra width shifts the phone's details to the right
+  // margin and centres the desktop's time and venue.
+  const down = VH - DH;
+  const shift = wide ? (VW - 1440) / 2 : VW - 375;
   return (
     <>
       <div className="abs f" data-el="scene" aria-hidden>
         <img
-          className="abs f"
+          className="abs"
           data-el="bg"
           src={wide ? wideBg : fieldBg}
           alt=""
           draggable={false}
+          style={photo}
         />
         <svg className="abs f" data-el="A1" />
         <svg className="abs f" data-el="A2" />
         <canvas className="abs f" data-el="R1" />
         <img
-          className="abs f"
+          className="abs"
           data-el="tree"
           src={wide ? wideTree : fieldTree}
           alt=""
           draggable={false}
+          style={photo}
         />
         <canvas className="abs" data-el="cp" />
         <canvas
@@ -192,33 +239,89 @@ function render({ layout: { wide }, words, buttons }: Parameters<Design["render"
           style={{ filter: "drop-shadow(0 5px 4px #3a160070)" }}
         />
         <img
-          className="abs f"
+          className="abs"
           data-el="lv"
           src={wide ? wideLeaves : fieldLeaves}
           alt=""
           draggable={false}
+          style={photo}
         />
         <img
-          className="abs f fd-fg"
+          className="abs fd-fg"
           data-el="fg"
           src={wide ? wideFg : fieldFg}
           alt=""
           draggable={false}
+          style={photo}
         />
         <canvas className="abs f" data-el="PT" />
         <div
           className="abs f"
           data-el="dk"
           style={{
-            background: wide
-              ? "linear-gradient(#0000 72%,#2a1504b8 84%,#1c0d02ee 100%)"
-              : "linear-gradient(#0000 70%,#2a1504c4 82%,#1c0d02f0 100%)",
+            background: tall
+              ? `linear-gradient(#0000 ${VH - 520}px,#2a1504b8 ${VH - 400}px,#1c0d02 ${VH - 305}px)`
+              : wide
+                ? "linear-gradient(#0000 72%,#2a1504b8 84%,#1c0d02ee 100%)"
+                : "linear-gradient(#0000 70%,#2a1504c4 82%,#1c0d02f0 100%)",
           }}
         />
       </div>
 
-      <Hosts words={words} wide={wide} />
-      {wide ? (
+      <Hosts words={words} wide={wide} VW={VW} tall={tall} />
+      {tall ? (
+        <>
+          <div
+            className="abs m n"
+            data-in="3.7"
+            data-fit
+            style={{ left: 48, top: 108, width: VW - 96, height: 84, textAlign: "center" }}
+          >
+            {request} {words.occasion}
+          </div>
+          <div
+            className="abs d l"
+            data-in="5.2"
+            data-fit
+            style={{ left: 48, top: VH - 390, width: VW - 96, height: 72, whiteSpace: "nowrap" }}
+          >
+            {words.dateLine}
+          </div>
+          <div
+            className="abs m l"
+            data-in="5.4"
+            data-fit
+            style={{ left: 48, top: VH - 290, width: 600, height: 150, whiteSpace: "nowrap" }}
+          >
+            {lines([
+              words.time,
+              ...events.map((e, i) => (
+                <span key={i} className="n">
+                  {[e.label, e.time].filter(Boolean).join(" at ")}
+                </span>
+              )),
+            ])}
+          </div>
+          <div
+            className="abs m l"
+            data-in="5.5"
+            data-fit
+            style={{
+              right: 48,
+              top: VH - 290,
+              width: VW - 720,
+              height: 150,
+              textAlign: "right",
+              whiteSpace: "nowrap",
+            }}
+          >
+            {lines([
+              <Venue key="venue" words={words} offset={6} />,
+              ...guestLines(words).map((l) => l && <span className="n">{l}</span>),
+            ])}
+          </div>
+        </>
+      ) : wide ? (
         <>
           <div
             className="abs m n"
@@ -227,7 +330,7 @@ function render({ layout: { wide }, words, buttons }: Parameters<Design["render"
             style={{
               left: 48,
               top: 64,
-              width: 1344,
+              width: VW - 96,
               height: 24,
               textAlign: "center",
               whiteSpace: "nowrap",
@@ -239,7 +342,7 @@ function render({ layout: { wide }, words, buttons }: Parameters<Design["render"
             className="abs d l"
             data-in="5.2"
             data-fit
-            style={{ left: 48, top: 783, width: 400, height: 86, whiteSpace: "nowrap" }}
+            style={{ left: 48, top: 783 + down, width: 400, height: 86, whiteSpace: "nowrap" }}
           >
             {words.weekday}
             <br />
@@ -249,7 +352,13 @@ function render({ layout: { wide }, words, buttons }: Parameters<Design["render"
             className="abs m l"
             data-in="5.4"
             data-fit
-            style={{ left: 462, top: 790, width: 236, height: 100, whiteSpace: "nowrap" }}
+            style={{
+              left: 462 + shift,
+              top: 790 + down,
+              width: 236,
+              height: 100,
+              whiteSpace: "nowrap",
+            }}
           >
             {lines([
               words.time,
@@ -264,7 +373,13 @@ function render({ layout: { wide }, words, buttons }: Parameters<Design["render"
             className="abs m l"
             data-in="5.5"
             data-fit
-            style={{ left: 712, top: 790, width: 360, height: 100, whiteSpace: "nowrap" }}
+            style={{
+              left: 712 + shift,
+              top: 790 + down,
+              width: 360,
+              height: 100,
+              whiteSpace: "nowrap",
+            }}
           >
             {lines([
               <Venue key="venue" words={words} offset={4} />,
@@ -281,7 +396,7 @@ function render({ layout: { wide }, words, buttons }: Parameters<Design["render"
             style={{
               left: 12,
               top: 76,
-              width: 351,
+              width: VW - 24,
               height: 34,
               textAlign: "center",
               whiteSpace: "nowrap",
@@ -293,7 +408,7 @@ function render({ layout: { wide }, words, buttons }: Parameters<Design["render"
             className="abs d l"
             data-in="5.2"
             data-fit
-            style={{ left: 22, top: 636, width: 172, height: 92, whiteSpace: "nowrap" }}
+            style={{ left: 22, top: 636 + down, width: 172, height: 92, whiteSpace: "nowrap" }}
           >
             {words.weekday}
             <br />
@@ -305,7 +420,13 @@ function render({ layout: { wide }, words, buttons }: Parameters<Design["render"
             className="abs m l"
             data-in="5.4"
             data-fit
-            style={{ left: 200, top: 639, width: 167, height: 96, whiteSpace: "nowrap" }}
+            style={{
+              left: 200 + shift,
+              top: 639 + down,
+              width: 167,
+              height: 96,
+              whiteSpace: "nowrap",
+            }}
           >
             {lines([
               words.time,
@@ -326,7 +447,7 @@ function render({ layout: { wide }, words, buttons }: Parameters<Design["render"
 
       <div className="abs f" data-el="cov" aria-hidden>
         <svg className="abs f" data-el="CN" />
-        <div className="abs cd" style={{ top: wide ? 800 : 690 }}>
+        <div className="abs cd" style={{ top: (wide ? 800 : 690) + down }}>
           {words.dateLine}
         </div>
       </div>
@@ -380,6 +501,9 @@ function wipe(el: Element & ElementCSSInlineStyle, x0: number, w: number, p: num
 
 async function build({ root, el, layout, words }: Parameters<Design["build"]>[0]) {
   const { wide: WIDE, VW, VH, DS } = layout;
+  const { DH, k, oy } = sceneOf(layout);
+  // The cover and the bow sit in the middle of any extra height.
+  const dyC = (VH - DH) / 2;
   const [N1, N2] = words.names;
   const scene = el("scene");
   const [bg, tree, lv, fg] = (["bg", "tree", "lv", "fg"] as const).map((n) =>
@@ -397,7 +521,10 @@ async function build({ root, el, layout, words }: Parameters<Design["build"]>[0]
     c.width = VW * DS;
     c.height = VH * DS;
   }
-  for (const s of [A1!, A2!, CN!]) s.setAttribute("viewBox", `0 0 ${VW} ${VH}`);
+  // The names and the ribbon are drawn in design units; this maps them onto the photo.
+  for (const s of [A1!, A2!]) s.setAttribute("viewBox", `0 ${-oy / k} ${VW / k} ${VH / k}`);
+  CN!.setAttribute("viewBox", `0 0 ${VW} ${VH}`);
+  const camera = (g: CanvasRenderingContext2D) => g.setTransform(k * DS, 0, 0, k * DS, 0, oy * DS);
 
   await Promise.all([
     fontsReady([
@@ -527,22 +654,24 @@ async function build({ root, el, layout, words }: Parameters<Design["build"]>[0]
 
   // The couple is on a canvas, so the veil can move in the wind.
   const [cx, cy, cw, ch] = CP;
+  const cwS = cw * k;
+  const chS = ch * k;
   const cg = cp!.getContext("2d")!;
-  const CW = Math.round(cw * DS);
-  const CH = Math.round(ch * DS);
+  const CW = Math.round(cwS * DS);
+  const CH = Math.round(chS * DS);
   cp!.width = CW;
   cp!.height = CH;
-  cp!.style.cssText = `left:${cx}px;top:${cy}px;width:${cw}px;height:${ch}px;transform-origin:45% 100%`;
+  cp!.style.cssText = `left:${cx * k}px;top:${cy * k + oy}px;width:${cwS}px;height:${chS}px;transform-origin:45% 100%`;
   const drawCouple = (t: number, a: number) => {
     cg.clearRect(0, 0, CW, CH);
     const vx = Math.round(CW * 0.235);
-    const k = cim.width / CW;
-    cg.drawImage(cim, vx * k, 0, cim.width - vx * k, cim.height, vx, 0, CW - vx, CH);
+    const ik = cim.width / CW;
+    cg.drawImage(cim, vx * ik, 0, cim.width - vx * ik, cim.height, vx, 0, CW - vx, CH);
     for (let x = 0; x < vx; x++) {
       const e = 1 - x / vx;
       const dy =
         a * CH * 0.011 * e ** 1.3 * (Math.sin(t * 3.1 + e * 5) + 0.45 * Math.sin(t * 5.3 + e * 9));
-      cg.drawImage(cim, x * k, 0, k, cim.height, x, dy, 1, CH);
+      cg.drawImage(cim, x * ik, 0, ik, cim.height, x, dy, 1, CH);
     }
   };
 
@@ -554,7 +683,7 @@ async function build({ root, el, layout, words }: Parameters<Design["build"]>[0]
     const b = ink(N2, at(s));
     const c = ink("&", at(s * 0.62));
     const mx = VW / 2;
-    const yb = WIDE ? 196 : 206;
+    const yb = (WIDE ? 196 : 206) + dyC;
     const L = s * 0.86;
     CN!.replaceChildren(
       GR(
@@ -564,7 +693,7 @@ async function build({ root, el, layout, words }: Parameters<Design["build"]>[0]
       ),
     );
   }
-  const BY = WIDE ? 560 : 486;
+  const BY = (WIDE ? 560 : 486) + dyC;
   const BZ = WIDE ? 1.7 : 1;
   const bow = (p: number) => {
     const g = paint(BW!, DS);
@@ -669,16 +798,18 @@ async function build({ root, el, layout, words }: Parameters<Design["build"]>[0]
     const r = sg(t, OPEN + 0.55, OPEN + 2.5);
     const e = 1 - oc(r);
     cp!.style.opacity = String(cl(r * 5));
-    cp!.style.transform = `translate(${-e * cw * 0.32}px,${e * ch * 0.42 - Math.abs(Math.sin(r * Math.PI * 5)) * ch * 0.018 * (1 - r)}px) scale(${1 + e * 0.55}) rotate(${Math.sin(r * Math.PI * 5) * 0.7 * (1 - r)}deg)`;
+    cp!.style.transform = `translate(${-e * cwS * 0.32}px,${e * chS * 0.42 - Math.abs(Math.sin(r * Math.PI * 5)) * chS * 0.018 * (1 - r)}px) scale(${1 + e * 0.55}) rotate(${Math.sin(r * Math.PI * 5) * 0.7 * (1 - r)}deg)`;
     drawCouple(still ? 0 : t, still ? 0 : 1);
-    wipe(A1!, B1[0], o1, io(sg(t, 2.1, 3.3)));
-    wipe(A2!, B2[0], o2, io(sg(t, 2.6, 3.9)));
+    wipe(A1!, B1[0] * k, o1 * k, io(sg(t, 2.1, 3.3)));
+    wipe(A2!, B2[0] * k, o2 * k, io(sg(t, 2.6, 3.9)));
     const pt = io(sg(t, 3.3, 4.3));
     const pa = sg(t, 4.2, 5.4);
     const wd = still ? 0 : 1;
     const a = paint(R1!, DS);
+    camera(a);
     if (pa > 0) ribbon(a, P, COL, 1 - io(pa), 1);
     const q = paint(R2!, DS);
+    camera(q);
     if (pt > 0) {
       const n = tail.length - 1;
       const z = WIDE ? 1.8 : 1;
@@ -710,16 +841,20 @@ async function build({ root, el, layout, words }: Parameters<Design["build"]>[0]
     const l = paint(PT!, DS);
     if (!still)
       for (const o of LEAVES) {
-        const k = (t - o.d) / 4.2;
-        if (k <= 0 || k >= 1) continue;
+        const p = (t - o.d) / 4.2;
+        if (p <= 0 || p >= 1) continue;
         l.save();
-        l.translate((o.x - k * 0.34) * VW + Math.sin(t * 2 + o.r) * 7, (o.y + k * 0.42) * VH);
+        // Leaves fall from the tree, which sits at the scene's scale.
+        l.translate(
+          (o.x - p * 0.34) * VW + Math.sin(t * 2 + o.r) * 7,
+          (o.y + p * 0.42) * DH * k + oy,
+        );
         l.rotate(t * 1.6 + o.r);
         l.scale(
           o.s * (WIDE ? 1.5 : 1),
           o.s * (WIDE ? 1.5 : 1) * (0.35 + 0.65 * Math.abs(Math.cos(t * 2.3 + o.r))),
         );
-        l.globalAlpha = Math.min(1, k * 8, (1 - k) * 5);
+        l.globalAlpha = Math.min(1, p * 8, (1 - p) * 5);
         l.fillStyle = o.r % 2 > 1 ? "#d9560f" : "#f08a24";
         l.beginPath();
         l.moveTo(-4, 0);
@@ -738,8 +873,9 @@ export const FIELD: Design = {
   build,
   // The "i" button comes in at 5.85 s and takes 0.55 s.
   liveAt: 6.4,
+  // The phone composition cannot fit a box as wide as a tablet; the computer scene with a sky above it can.
+  wideFrom: 0.68,
   stylesheets: [GENERAL_SANS],
-  backdrop: (wide) => (wide ? wideBg : fieldBg),
 };
 
 export function FieldGuestPage(props: GuestPageProps) {

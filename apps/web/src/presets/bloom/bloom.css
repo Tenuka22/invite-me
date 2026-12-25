@@ -77,8 +77,6 @@
 }
 
 .sx-bloom .btn {
-  left: 22px;
-  right: 82px;
   bottom: 18px;
   height: 56px;
   border-radius: 4px;
@@ -92,7 +90,6 @@
   place-items: center;
 }
 .sx-bloom .i {
-  right: 18px;
   bottom: 18px;
   width: 56px;
   height: 56px;
@@ -108,28 +105,19 @@
   place-items: center;
 }
 .sx-bloom.is-wide .btn {
-  left: 56px;
-  right: auto;
-  width: 260px;
   bottom: 174px;
 }
 .sx-bloom.is-wide .i {
-  left: 328px;
-  right: auto;
   bottom: 174px;
 }
 
 .sx-bloom .cover {
-  left: 22px;
-  top: 26px;
   font:
     700 16px/1.4 "Bloom Hanken",
     var(--si),
     sans-serif;
 }
 .sx-bloom.is-wide .cover {
-  left: 56px;
-  top: 40px;
   font-size: 22px;
 }
 .sx-bloom .cover span {

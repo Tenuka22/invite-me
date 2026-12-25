@@ -81,58 +81,58 @@
 
 /* Boxes for the texts that come in. Each has a set width and height, so long data steps down (`data-fit`). */
 .sx-kite .hosts {
-  left: 22px;
+  left: calc(22px + var(--ox, 0px));
   top: 26px;
   width: 331px;
   height: 52px;
 }
 .sx-kite .request {
-  left: 22px;
+  left: calc(22px + var(--ox, 0px));
   top: 84px;
   width: 230px;
   height: 52px;
   text-wrap: balance;
 }
 .sx-kite .date {
-  left: 219px;
-  top: 516px;
+  left: calc(219px + var(--ox, 0px));
+  top: calc(516px + var(--oy, 0px));
   width: 150px;
   height: 86px;
 }
 .sx-kite .details {
-  left: 220px;
-  top: 611px;
+  left: calc(220px + var(--ox, 0px));
+  top: calc(611px + var(--oy, 0px));
   width: 145px;
   height: 104px;
   white-space: nowrap;
 }
 .sx-kite.is-wide .hosts {
-  left: 56px;
+  left: calc(56px + var(--ox, 0px));
   top: 40px;
   width: 230px;
   height: 72px;
 }
 .sx-kite.is-wide .request {
-  left: 300px;
+  left: calc(300px + var(--ox, 0px));
   top: 40px;
   width: 380px;
   height: 72px;
 }
 .sx-kite.is-wide .date {
-  left: 868px;
-  top: 650px;
+  left: calc(868px + var(--ox, 0px));
+  top: calc(650px + var(--oy, 0px));
   width: 420px;
   height: 102px;
 }
 .sx-kite.is-wide .details-a {
-  left: 870px;
-  top: 776px;
+  left: calc(870px + var(--ox, 0px));
+  top: calc(776px + var(--oy, 0px));
   width: 250px;
   height: 96px;
 }
 .sx-kite.is-wide .details-b {
-  left: 1130px;
-  top: 776px;
+  left: calc(1130px + var(--ox, 0px));
+  top: calc(776px + var(--oy, 0px));
   width: 260px;
   height: 72px;
 }
@@ -141,14 +141,14 @@
 .sx-kite .cover-date {
   left: 0;
   right: 0;
-  top: 712px;
+  top: calc(712px + var(--oy, 0px));
   text-align: center;
   font:
     600 16px "General Sans",
     sans-serif;
 }
 .sx-kite.is-wide .cover-date {
-  top: 792px;
+  top: calc(792px + var(--oy, 0px));
   font-size: 21px;
 }
 
@@ -163,15 +163,15 @@
     sans-serif;
 }
 .sx-kite .btn {
-  left: 22px;
-  right: 82px;
+  left: calc(22px + var(--ox, 0px));
+  right: calc(82px + var(--ox, 0px));
   bottom: 18px;
   height: 56px;
   background: #f8c63a;
   color: #2a1206;
 }
 .sx-kite .i {
-  right: 18px;
+  right: calc(18px + var(--ox, 0px));
   bottom: 18px;
   width: 56px;
   height: 56px;
@@ -179,13 +179,13 @@
   color: #a51d12;
 }
 .sx-kite.is-wide .btn {
-  left: 468px;
+  left: calc(468px + var(--ox, 0px));
   right: auto;
   width: 260px;
   bottom: 40px;
 }
 .sx-kite.is-wide .i {
-  left: 740px;
+  left: calc(740px + var(--ox, 0px));
   right: auto;
   bottom: 40px;
 }

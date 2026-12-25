@@ -125,6 +125,13 @@ export async function buildBloom({ root, el, layout, words }: BuildContext): Pro
   const K = DS / D;
   const CW = VW * DS,
     CH = VH * DS;
+  // The design's own size, in demo units. Extra width centres the text and widens the cover; extra height grows
+  // the cover downward, leaving the names at the top.
+  const DW = wide ? 1440 : 375;
+  const DH = wide ? 900 : 812;
+  const half = ((VW - DW) * D) / 2;
+  const grow = (VW - DW) * D;
+  const drop = (VH - DH) * D;
   const [N1, N2] = words.names;
 
   const garden = el<HTMLImageElement>("garden");
@@ -157,7 +164,9 @@ export async function buildBloom({ root, el, layout, words }: BuildContext): Pro
   const inn = [...root.querySelectorAll<HTMLElement>("[data-in]")];
 
   // names area in demo canvas pixels: left, width, last baseline, top, biggest letter
-  const BX = wide ? { x: 112, w: 1700, y: 1010, t: 236 } : { x: 66, w: 993, y: 0, t: 0 };
+  const BX = wide
+    ? { x: 112 + half, w: 1700, y: 1010, t: 236 }
+    : { x: 66 + half, w: 993, y: 0, t: 0 };
   const DUST = Array.from({ length: wide ? 44 : 26 }, (_, i) => ({
     x: (i * 0.618) % 1,
     y: (i * 0.383) % 1,
@@ -278,7 +287,7 @@ export async function buildBloom({ root, el, layout, words }: BuildContext): Pro
       if (top0 - a.u >= (wide ? 262 : 276)) break;
     }
   const END = [name(N1, top0, BX.w, cap), name(N2, y2, BX.w, cap)];
-  const RX = wide ? 1700 : 1040;
+  const RX = (wide ? 1700 : 1040) + half;
 
   // The "&" that is written across the names, drawn into an off-screen layer and wiped in.
   const OFF = document.createElement("canvas");
@@ -344,7 +353,9 @@ export async function buildBloom({ root, el, layout, words }: BuildContext): Pro
   // Closed cover: the two names cross at the letter they share, like a crossword.
   const ST: Glyph[][] = [];
   let bigAmp: { s: number; x: number; y: number } | null = null;
-  const box = wide ? { x: 260, w: 2360, y: 96, h: 1360 } : { x: 66, w: 993, y: 300, h: 1590 };
+  const box = wide
+    ? { x: 260, w: 2360 + grow, y: 96, h: 1360 + drop }
+    : { x: 66, w: 993 + grow, y: 300, h: 1590 + drop };
   const gp = 0.15;
   const L2 = letters(N2);
   const zc = document.createElement("canvas").getContext("2d")!;
