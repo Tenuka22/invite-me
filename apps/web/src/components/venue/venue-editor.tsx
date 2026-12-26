@@ -17,22 +17,25 @@ import {
   tableBox,
   thingBox,
 } from "@invite-me/api/invites/hall";
-import { Button, Input, NumberField } from "@invite-me/ui/components";
+import { Button, Dialog, DialogContent, Input, NumberField } from "@invite-me/ui/components";
+import { WIDE, useMediaQuery } from "@invite-me/ui/lib/hooks/use-media-query";
 import { cn } from "@invite-me/ui/lib/utils";
 import {
   ArrowLeft,
   Building2,
   ChevronRight,
+  Layers,
   LogIn,
   type LucideIcon,
   Maximize,
+  MoreHorizontal,
   Plus,
   RotateCw,
   Route as PathIcon,
   Ruler,
   Trash2,
 } from "lucide-react";
-import { type KeyboardEvent, type ReactNode, useMemo, useRef, useState } from "react";
+import { type KeyboardEvent, type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 
 import { BuildingStack } from "@/components/building-stack";
 import { feet, thingName } from "@/components/hall-drawing";
@@ -80,6 +83,8 @@ export default function VenueEditor({
   );
   const [apart, setApart] = useState(false);
   const [selected, setSelected] = useState<Picked | null>(null);
+  const wide = useMediaQuery(WIDE);
+  const [more, setMore] = useState(false);
   const [drawing, setDrawing] = useState(false);
   const [drawn, setDrawn] = useState<number | null>(null);
   const handle = useRef<VenueHandle>(null);
@@ -97,6 +102,8 @@ export default function VenueEditor({
     }),
     [insideId, floor?.id, all, selected, drawing],
   );
+  // What was chosen in it is what one wants to see next.
+  useEffect(() => setMore(false), [insideId, floorId, all, selected?.id, drawing]);
   const wrong = useMemo(() => clashes(venue.blocks), [venue]);
 
   const enter = (buildingId: string, to?: string) => {
@@ -278,6 +285,249 @@ export default function VenueEditor({
       ? `${floor.name} of ${inside.name} from above.`
       : `The venue: ${buildings.map((b) => b.name).join(", ")}, and ${many(hall.paths?.length ?? 0, "path")}.`;
 
+  const panel =
+    inside && floor && !item ? (
+      <div className="grid gap-5">
+        <BuildingStack
+          hall={hall}
+          building={inside}
+          here={floor.id}
+          all={all}
+          onOpen={(id) => enter(inside.id, id)}
+          onAdd={() => addFloor(inside)}
+          onNewBuilding={addBuilding}
+          onAll={() => setApart(!all)}
+        />
+        <p className="text-label text-text-muted">
+          Press a table or anything else, then drag it to its place.
+        </p>
+        {all ? null : (
+          <Button
+            icon={<Ruler className="size-5" strokeWidth={1.75} aria-hidden />}
+            onClick={() => onPlan(floor.id)}
+          >
+            Draw on the plan of {floor.name}
+          </Button>
+        )}
+      </div>
+    ) : inside && floor && item ? (
+      <div className="grid gap-4">
+        <Heading title={floor.name}>{inside.name}</Heading>
+        <div className="grid gap-1 rounded-lg bg-young p-3 text-betel">
+          <p className="font-semibold">{item.name}</p>
+          <p className="text-label">
+            Drag it, or use the arrow keys. Press Plan to change its size.
+          </p>
+        </div>
+        <Button
+          icon={<Ruler className="size-5" strokeWidth={1.75} aria-hidden />}
+          onClick={() => onPlan(floor.id)}
+        >
+          Open the plan of this floor
+        </Button>
+        <p className="text-label text-text-muted">
+          Walls, new tables and everything else you add are on the plan. A garden floor has no
+          walls.
+        </p>
+      </div>
+    ) : building ? (
+      <div className="grid gap-4">
+        <Back onClick={() => setSelected(null)} />
+        <NameField
+          key={building.id}
+          value={building.name}
+          onSave={(name) => editBuilding(building.id, { name }, `It is ${name} now.`)}
+        />
+        {wrong.has(building.id) ? (
+          <p className="text-label font-semibold text-danger">
+            It stands in another building. Move it apart.
+          </p>
+        ) : null}
+        <Button
+          icon={<LogIn className="size-5" strokeWidth={1.75} aria-hidden />}
+          onClick={() => enter(building.id)}
+        >
+          Go inside
+        </Button>
+        <Button
+          variant="secondary"
+          icon={<RotateCw className="size-5" strokeWidth={1.75} aria-hidden />}
+          onClick={() => turn(building.id)}
+        >
+          Turn it
+        </Button>
+        <Button
+          variant="secondary"
+          disabled={floorsIn(hall, building.id).length >= MAX_FLOORS}
+          icon={<Plus className="size-5" strokeWidth={1.75} aria-hidden />}
+          onClick={() => addFloor(building)}
+        >
+          Add a floor
+        </Button>
+        {buildings.length > 1 ? (
+          <Button
+            variant="secondary"
+            icon={<Trash2 className="size-5" strokeWidth={1.75} aria-hidden />}
+            onClick={() => removeBuilding(building)}
+          >
+            Remove this building
+          </Button>
+        ) : null}
+        <p className="text-label text-text-muted">
+          Drag it to move it, or use the arrow keys. One step is {STEP_FEET} feet.
+        </p>
+      </div>
+    ) : path ? (
+      <div className="grid gap-4">
+        <Back onClick={() => setSelected(null)} />
+        <Heading title="Path">{feet(Math.round(lengthOf(path.points)))} feet long</Heading>
+        <div className="flex items-center justify-between gap-3">
+          <span className="text-label font-semibold">
+            Width <span className="block font-normal text-text-muted">feet</span>
+          </span>
+          <NumberField
+            label="Width in feet"
+            value={feet(path.width)}
+            step={STEP_FEET}
+            min={STEP_FEET}
+            max={6 * STEP_FEET}
+            onValueChange={(next) =>
+              editPaths(
+                (paths) =>
+                  paths.map((p) =>
+                    p.id === path.id
+                      ? { ...p, width: Math.max(1, Math.round(next / STEP_FEET)) }
+                      : p,
+                  ),
+                "Changed the path.",
+                `path:${path.id}`,
+              )
+            }
+          />
+        </div>
+        <Button
+          variant="secondary"
+          icon={<Trash2 className="size-5" strokeWidth={1.75} aria-hidden />}
+          onClick={() => removePath(path.id)}
+        >
+          Remove the path
+        </Button>
+      </div>
+    ) : (
+      <div className="grid gap-5">
+        <Heading title="The venue">
+          Press a building to move it. Press it twice to go inside.
+        </Heading>
+        <section className="grid gap-2">
+          <h3 className="text-label font-semibold">Buildings</h3>
+          <ul>
+            {buildings.map((b) => (
+              <Pick
+                key={b.id}
+                icon={Building2}
+                title={b.name}
+                onClick={() => setSelected({ kind: "block", id: b.id })}
+              >
+                {wrong.has(b.id)
+                  ? "Stands in another building"
+                  : `${many(floorsIn(hall, b.id).length, "floor")}, ${many(hall.tables.filter((t) => floorsIn(hall, b.id).some((f) => f.id === t.floor)).length, "table")}`}
+              </Pick>
+            ))}
+          </ul>
+          <Button
+            variant="secondary"
+            disabled={buildings.length >= MAX_BUILDINGS}
+            icon={<Plus className="size-5" strokeWidth={1.75} aria-hidden />}
+            onClick={addBuilding}
+          >
+            Add a building
+          </Button>
+        </section>
+        <section className="grid gap-2">
+          <h3 className="text-label font-semibold">Paths</h3>
+          <ul>
+            {(hall.paths ?? []).map((p, i) => (
+              <Pick
+                key={p.id}
+                icon={PathIcon}
+                title={`Path ${i + 1}`}
+                onClick={() => setSelected({ kind: "path", id: p.id })}
+              >
+                {feet(Math.round(lengthOf(p.points)))} feet long
+              </Pick>
+            ))}
+          </ul>
+          <Button
+            variant="secondary"
+            disabled={drawing || (hall.paths?.length ?? 0) >= MAX_PATHS}
+            icon={<PathIcon className="size-5" strokeWidth={1.75} aria-hidden />}
+            onClick={() => {
+              setSelected(null);
+              setDrawing(true);
+            }}
+          >
+            Draw a path
+          </Button>
+        </section>
+      </div>
+    );
+  /** On a phone the model has the screen. What one does most is under it; the rest opens over it. */
+  const moreButton = (label: string, icon: ReactNode) => (
+    <Button
+      variant="secondary"
+      size="lg"
+      className="flex-1 px-3"
+      icon={icon}
+      onClick={() => setMore(true)}
+    >
+      {label}
+    </Button>
+  );
+  const dots = <MoreHorizontal className="size-5" strokeWidth={1.75} aria-hidden />;
+  const quick =
+    inside && floor && item ? (
+      <>
+        <p className="min-w-0 flex-1 px-1">
+          <span className="block truncate font-semibold">{item.name}</span>
+          <span className="block truncate text-label text-text-muted">Drag it to its place</span>
+        </p>
+        <Button variant="secondary" size="lg" onClick={() => setSelected(null)}>
+          Let go
+        </Button>
+      </>
+    ) : inside && floor ? (
+      <>
+        {moreButton("This building", <Layers className="size-5" strokeWidth={1.75} aria-hidden />)}
+        <Button
+          size="lg"
+          className="flex-1 px-3"
+          icon={<Ruler className="size-5" strokeWidth={1.75} aria-hidden />}
+          onClick={() => onPlan(floor.id)}
+        >
+          Draw on it
+        </Button>
+      </>
+    ) : building ? (
+      <>
+        {moreButton(building.name, dots)}
+        <Button
+          size="lg"
+          className="flex-1 px-3"
+          icon={<LogIn className="size-5" strokeWidth={1.75} aria-hidden />}
+          onClick={() => enter(building.id)}
+        >
+          Go inside
+        </Button>
+      </>
+    ) : path ? (
+      moreButton(`Path, ${feet(Math.round(lengthOf(path.points)))} feet long`, dots)
+    ) : (
+      moreButton(
+        "Buildings and paths",
+        <Building2 className="size-5" strokeWidth={1.75} aria-hidden />,
+      )
+    );
+
   return (
     <div
       className="pointer-events-auto relative flex min-h-0 flex-1 max-md:flex-col md:gap-3 md:p-4"
@@ -312,13 +562,15 @@ export default function VenueEditor({
           }}
         />
         {inside ? (
-          <div className="pointer-events-none absolute inset-x-3 top-3 flex flex-wrap items-center gap-2 *:pointer-events-auto">
+          <div className="pointer-events-none absolute inset-x-3 top-3 flex items-center gap-2 *:pointer-events-auto max-sm:inset-x-2 max-sm:top-2">
             <Button
               variant="secondary"
+              aria-label="Whole venue"
+              className="shrink-0 max-sm:px-3"
               icon={<ArrowLeft className="size-5" strokeWidth={1.75} aria-hidden />}
               onClick={leave}
             >
-              Whole venue
+              <span className="max-sm:hidden">Whole venue</span>
             </Button>
             <nav
               aria-label="Floors"
@@ -376,196 +628,27 @@ export default function VenueEditor({
         ) : null}
       </div>
 
-      <aside
-        aria-label="The venue"
-        className="max-h-[44dvh] w-full shrink-0 self-start overflow-y-auto border-border bg-surface p-4 shadow-rest [scrollbar-width:thin] max-md:border-t md:max-h-full md:w-80 md:rounded-xl md:border"
-      >
-        {inside && floor && !item ? (
-          <div className="grid gap-5">
-            <BuildingStack
-              hall={hall}
-              building={inside}
-              here={floor.id}
-              all={all}
-              onOpen={(id) => enter(inside.id, id)}
-              onAdd={() => addFloor(inside)}
-              onNewBuilding={addBuilding}
-              onAll={() => setApart(!all)}
-            />
-            <p className="text-label text-text-muted">
-              Press a table or anything else, then drag it to its place.
-            </p>
-            {all ? null : (
-              <Button
-                icon={<Ruler className="size-5" strokeWidth={1.75} aria-hidden />}
-                onClick={() => onPlan(floor.id)}
-              >
-                Draw on the plan of {floor.name}
-              </Button>
-            )}
+      {wide ? (
+        <aside
+          aria-label="The venue"
+          className="max-h-full w-80 shrink-0 self-start overflow-y-auto rounded-xl border border-border bg-surface p-4 shadow-rest [scrollbar-width:thin]"
+        >
+          {panel}
+        </aside>
+      ) : (
+        <>
+          <div className="flex shrink-0 items-center gap-2 border-t border-border bg-surface p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+            {quick}
           </div>
-        ) : inside && floor && item ? (
-          <div className="grid gap-4">
-            <Heading title={floor.name}>{inside.name}</Heading>
-            <div className="grid gap-1 rounded-lg bg-young p-3 text-betel">
-              <p className="font-semibold">{item.name}</p>
-              <p className="text-label">
-                Drag it, or use the arrow keys. Press Plan to change its size.
-              </p>
-            </div>
-            <Button
-              icon={<Ruler className="size-5" strokeWidth={1.75} aria-hidden />}
-              onClick={() => onPlan(floor.id)}
-            >
-              Open the plan of this floor
-            </Button>
-            <p className="text-label text-text-muted">
-              Walls, new tables and everything else you add are on the plan. A garden floor has no
-              walls.
-            </p>
-          </div>
-        ) : building ? (
-          <div className="grid gap-4">
-            <Back onClick={() => setSelected(null)} />
-            <NameField
-              key={building.id}
-              value={building.name}
-              onSave={(name) => editBuilding(building.id, { name }, `It is ${name} now.`)}
-            />
-            {wrong.has(building.id) ? (
-              <p className="text-label font-semibold text-danger">
-                It stands in another building. Move it apart.
-              </p>
+          <Dialog open={more} onOpenChange={setMore}>
+            {more ? (
+              <DialogContent title={inside ? "This building" : "The venue"}>
+                <div className="pb-4">{panel}</div>
+              </DialogContent>
             ) : null}
-            <Button
-              icon={<LogIn className="size-5" strokeWidth={1.75} aria-hidden />}
-              onClick={() => enter(building.id)}
-            >
-              Go inside
-            </Button>
-            <Button
-              variant="secondary"
-              icon={<RotateCw className="size-5" strokeWidth={1.75} aria-hidden />}
-              onClick={() => turn(building.id)}
-            >
-              Turn it
-            </Button>
-            <Button
-              variant="secondary"
-              disabled={floorsIn(hall, building.id).length >= MAX_FLOORS}
-              icon={<Plus className="size-5" strokeWidth={1.75} aria-hidden />}
-              onClick={() => addFloor(building)}
-            >
-              Add a floor
-            </Button>
-            {buildings.length > 1 ? (
-              <Button
-                variant="secondary"
-                icon={<Trash2 className="size-5" strokeWidth={1.75} aria-hidden />}
-                onClick={() => removeBuilding(building)}
-              >
-                Remove this building
-              </Button>
-            ) : null}
-            <p className="text-label text-text-muted">
-              Drag it to move it, or use the arrow keys. One step is {STEP_FEET} feet.
-            </p>
-          </div>
-        ) : path ? (
-          <div className="grid gap-4">
-            <Back onClick={() => setSelected(null)} />
-            <Heading title="Path">{feet(Math.round(lengthOf(path.points)))} feet long</Heading>
-            <div className="flex items-center justify-between gap-3">
-              <span className="text-label font-semibold">
-                Width <span className="block font-normal text-text-muted">feet</span>
-              </span>
-              <NumberField
-                label="Width in feet"
-                value={feet(path.width)}
-                step={STEP_FEET}
-                min={STEP_FEET}
-                max={6 * STEP_FEET}
-                onValueChange={(next) =>
-                  editPaths(
-                    (paths) =>
-                      paths.map((p) =>
-                        p.id === path.id
-                          ? { ...p, width: Math.max(1, Math.round(next / STEP_FEET)) }
-                          : p,
-                      ),
-                    "Changed the path.",
-                    `path:${path.id}`,
-                  )
-                }
-              />
-            </div>
-            <Button
-              variant="secondary"
-              icon={<Trash2 className="size-5" strokeWidth={1.75} aria-hidden />}
-              onClick={() => removePath(path.id)}
-            >
-              Remove the path
-            </Button>
-          </div>
-        ) : (
-          <div className="grid gap-5">
-            <Heading title="The venue">
-              Press a building to move it. Press it twice to go inside.
-            </Heading>
-            <section className="grid gap-2">
-              <h3 className="text-label font-semibold">Buildings</h3>
-              <ul>
-                {buildings.map((b) => (
-                  <Pick
-                    key={b.id}
-                    icon={Building2}
-                    title={b.name}
-                    onClick={() => setSelected({ kind: "block", id: b.id })}
-                  >
-                    {wrong.has(b.id)
-                      ? "Stands in another building"
-                      : `${many(floorsIn(hall, b.id).length, "floor")}, ${many(hall.tables.filter((t) => floorsIn(hall, b.id).some((f) => f.id === t.floor)).length, "table")}`}
-                  </Pick>
-                ))}
-              </ul>
-              <Button
-                variant="secondary"
-                disabled={buildings.length >= MAX_BUILDINGS}
-                icon={<Plus className="size-5" strokeWidth={1.75} aria-hidden />}
-                onClick={addBuilding}
-              >
-                Add a building
-              </Button>
-            </section>
-            <section className="grid gap-2">
-              <h3 className="text-label font-semibold">Paths</h3>
-              <ul>
-                {(hall.paths ?? []).map((p, i) => (
-                  <Pick
-                    key={p.id}
-                    icon={PathIcon}
-                    title={`Path ${i + 1}`}
-                    onClick={() => setSelected({ kind: "path", id: p.id })}
-                  >
-                    {feet(Math.round(lengthOf(p.points)))} feet long
-                  </Pick>
-                ))}
-              </ul>
-              <Button
-                variant="secondary"
-                disabled={drawing || (hall.paths?.length ?? 0) >= MAX_PATHS}
-                icon={<PathIcon className="size-5" strokeWidth={1.75} aria-hidden />}
-                onClick={() => {
-                  setSelected(null);
-                  setDrawing(true);
-                }}
-              >
-                Draw a path
-              </Button>
-            </section>
-          </div>
-        )}
-      </aside>
+          </Dialog>
+        </>
+      )}
     </div>
   );
 }

@@ -139,6 +139,7 @@ export class CampusView {
   private drawn: Array<Point> = [];
   private pointer: Point | null = null;
   private framed = false;
+  private looked = false;
 
   constructor(
     private readonly host: HTMLElement,
@@ -212,6 +213,7 @@ export class CampusView {
     this.controls.minDistance = 6;
     this.controls.maxDistance = 900;
     this.controls.addEventListener("change", this.draw);
+    this.controls.addEventListener("start", this.moved);
     canvas.addEventListener("pointerdown", this.onDown);
     canvas.addEventListener("pointermove", this.onMovePointer);
     canvas.addEventListener("pointerup", this.onUp);
@@ -258,6 +260,7 @@ export class CampusView {
   /** Looks at everything, or at the open building. */
   fit(slowly = true) {
     if (this.host.clientWidth === 0) return;
+    this.looked = false;
     const rects = this.focus();
     const all = boundsOf(rects);
     const u = this.unit;
@@ -832,6 +835,10 @@ export class CampusView {
     this.draw();
   }
 
+  private readonly moved = () => {
+    this.looked = true;
+  };
+
   private resize() {
     const { clientWidth: w, clientHeight: h } = this.host;
     if (w === 0 || h === 0) return;
@@ -840,7 +847,8 @@ export class CampusView {
     this.renderer.domElement.style.height = "100%";
     this.camera.aspect = w / h;
     this.camera.updateProjectionMatrix();
-    if (!this.framed) this.fit(false);
+    // A phone that is turned shows it all again, unless one has looked for oneself.
+    if (!this.framed || !this.looked) this.fit(false);
     this.draw();
   }
 
