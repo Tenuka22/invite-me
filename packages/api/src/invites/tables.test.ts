@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, test } from "bun:test";
 import type { Database } from "@invite-me/db";
 import { event, party as partyTable } from "@invite-me/db/schema/invites";
 
-import { type Box, type Floor, type Hall, type Part, type PlacedHall, type Thing, boundsOf, boxesOn, buildingsOf, doorSide, doorSpot, floorTitle, floorsIn, freeSpot, isWhole, lineUp, overlaps, parseHall, placeHall, placeOf, tableBox, tableSize, tablesFor, wallsOf, wayTo } from "./hall";
+import { type Box, type Floor, type Hall, type Part, type PlacedHall, type Thing, boundsOf, boxesOn, buildingsOf, doorSide, doorSpot, floorTitle, floorsIn, freeSpot, holds, isWhole, lineUp, overlaps, parseHall, placeHall, placeOf, tableBox, tableSize, tablesFor, wallsOf, wayTo } from "./hall";
 import { autoSeat, claimFirstTable, freeSeats, type Seatable, type Table } from "./seating";
 import { createInvitation, createPartiesFor, ensureClient, resolveGuest } from "./store";
 import { getHall, saveHall, seatParties } from "./tables";
@@ -364,12 +364,12 @@ describe("a venue of several buildings", () => {
     expect(floorTitle(placed, garden)).toBe("Garden, Lawn");
   });
 
-  test("building on to the left leaves the building where it stands on the ground", () => {
+  test("building on to the left leaves the building where it stands, and the floor knows how far it reaches out", () => {
     const wider = venue({ floors: [...FLOORS, { ...garden, parts: [...garden.parts, { id: "h", x: -3, y: 2, w: 3, h: 4 }] }] });
     const placed = placeHall(wider);
     expect(boundsOf(placed.floors[1]!)).toMatchObject({ x: 0, y: 0, w: 13 });
-    // Turned a quarter to the right, left on the plan is up on the ground.
-    expect(placed.buildings![1]).toMatchObject({ x: 20, y: 1, turn: 1 });
+    expect(placed.buildings).toEqual(venue().buildings);
+    expect(placed.floors[1]!.at).toEqual({ x: -3, y: 0 });
     expect(placed.tables[1]).toMatchObject({ x: 5, y: 2 });
   });
 
@@ -383,5 +383,41 @@ describe("a venue of several buildings", () => {
   test("a guest is told the building only when there is more than one", () => {
     expect(placeOf(venue(), "Table 2")).toMatchObject({ building: "Garden", floors: 1, floor: { id: "lawn" } });
     expect(placeOf({ floors: FLOORS, tables: venue().tables.slice(0, 1) }, "Table 1")!.building).toBeNull();
+  });
+});
+
+describe("floors on top of each other", () => {
+  const upper = (at?: { x: number; y: number }): Floor => ({ id: "up", name: "Floor 2", ...(at && { at }), parts: [{ id: "u", x: 0, y: 0, w: 12, h: 12 }], surface: "wood", things: [] });
+  /** Where a floor's walls are in its building, whatever its own corner is. */
+  const inBuilding = ({ at = { x: 0, y: 0 }, ...floor }: Floor) => {
+    const { x, y, w, h } = boundsOf(floor);
+    return { x: x + at.x, y: y + at.y, w, h };
+  };
+  const extendLeft = (hall: PlacedHall, id: string, by: number): Hall => ({
+    ...hall,
+    floors: hall.floors.map((f) => (f.id === id ? { ...f, parts: [...f.parts, { id: crypto.randomUUID(), x: -by, y: 2, w: by, h: 4 }] } : f)),
+  });
+
+  test("extending one of them to the left or upwards moves none of them, however often", () => {
+    let hall = placeHall({ floors: [...FLOORS, upper()], tables: [] });
+    hall = placeHall(extendLeft(hall, "main", 4));
+    expect(hall.floors.map(inBuilding)).toEqual([{ x: -4, y: 0, w: 16, h: 12 }, { x: 0, y: 0, w: 12, h: 12 }]);
+    hall = placeHall(extendLeft(hall, "up", 2));
+    hall = placeHall(extendLeft(hall, "main", 3));
+    expect(hall.floors.map(inBuilding)).toEqual([{ x: -7, y: 0, w: 19, h: 12 }, { x: -2, y: 0, w: 14, h: 12 }]);
+    // On its own plan every floor still starts at nought.
+    for (const floor of hall.floors) expect(boundsOf(floor)).toMatchObject({ x: 0, y: 0 });
+    expect(parseHall(JSON.stringify(hall))).toEqual(hall as Hall);
+  });
+
+  test("a room can't be made smaller than what stands in it needs", () => {
+    const hall = placeHall({ floors: FLOORS, tables: Array.from({ length: 8 }, (_, i) => table(`Table ${i + 1}`, 10)) });
+    const room = hall.floors[0]!.parts[0]!;
+    const sized = (w: number, h: number): Hall => ({ ...hall, floors: [{ ...hall.floors[0]!, parts: [{ ...room, w, h }] }] });
+    expect(holds(sized(room.w - 1, room.h), "main")).toBe(true);
+    // Deep enough for the tables, but the stage is wider than that.
+    expect(holds(sized(4, 30), "main")).toBe(false);
+    expect(holds(sized(6, 6), "main")).toBe(false);
+    expect(holds(sized(room.w + 3, room.h), "main")).toBe(true);
   });
 });

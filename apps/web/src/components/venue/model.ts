@@ -7,12 +7,13 @@ import {
   type ThingKind,
   boundsOf,
   buildingsOf,
+  cornerOf,
   doorSide,
   floorsIn,
   tableBox,
 } from "@invite-me/api/invites/hall";
 
-import type { Block, Campus, Door, Item, Space } from "./layout";
+import type { Block, Campus, Door, Item, Point, Space } from "./layout";
 
 /** One step of the grid, in metres. */
 export const STEP = STEP_FEET * 0.3048;
@@ -53,10 +54,17 @@ export const venueOf = (hall: PlacedHall, nameOf: (thing: Thing) => string): Cam
     site: { x: building.x, y: building.y, turn: building.turn },
     levels: floorsIn(hall, building.id).map((floor, level) => {
       const tables = hall.tables.filter((t) => t.floor === floor.id);
+      // The building's floors are drawn from its one corner.
+      const at = cornerOf(floor);
+      const inBuilding = <T extends Point>(spot: T): T => ({
+        ...spot,
+        x: spot.x + at.x,
+        y: spot.y + at.y,
+      });
       const space: Space = {
         id: floor.id,
         name: floor.name,
-        rects: floor.parts.map((p) => ({ x: p.x, y: p.y, w: p.w, d: p.h })),
+        rects: floor.parts.map((p) => inBuilding({ x: p.x, y: p.y, w: p.w, d: p.h })),
         surface: SURFACE[floor.surface],
         fixed: true,
       };
@@ -66,7 +74,9 @@ export const venueOf = (hall: PlacedHall, nameOf: (thing: Thing) => string): Cam
         level,
         open: floor.surface === "grass",
         spaces: [space],
-        doors: floor.things.filter((t) => t.kind === "entrance").map((t) => doorway(floor, t)),
+        doors: floor.things
+          .filter((t) => t.kind === "entrance")
+          .map((t) => inBuilding(doorway(floor, t))),
         items: [
           ...floor.things.flatMap((t): Item[] =>
             t.kind === "entrance"
@@ -101,7 +111,7 @@ export const venueOf = (hall: PlacedHall, nameOf: (thing: Thing) => string): Cam
               turn: t.shape === "long" && t.turned ? 1 : 0,
             };
           }),
-        ],
+        ].map(inBuilding),
       };
     }),
   })),
@@ -112,7 +122,9 @@ export const besideAll = (hall: PlacedHall): Pick<Building, "x" | "y" | "turn"> 
   const right = buildingsOf(hall).flatMap((b) =>
     floorsIn(hall, b.id).map((f) => {
       const all = boundsOf(f);
-      return b.x + (b.turn === 0 ? all.w : b.turn === 2 ? 0 : b.turn === 1 ? 0 : all.h);
+      const at = cornerOf(f);
+      // Its right end on the ground, whichever way the building is turned.
+      return b.x + [at.x + all.w, -at.y, -at.x, at.y + all.h][b.turn]!;
     }),
   );
   return { x: Math.max(...right) + 6, y: 0, turn: 0 };

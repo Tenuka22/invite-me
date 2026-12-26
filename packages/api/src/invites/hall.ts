@@ -56,12 +56,14 @@ export const floorSchema = z.object({
   things: z.array(thingSchema).max(MAX_THINGS),
   /** The building it is in. Halls saved before there were several have none, and stand in the first. */
   building: z.string().min(1).max(60).optional(),
+  /** Where this floor's corner is in its building, so floors stay on top of each other when one of them is extended. Left out at the corner itself. */
+  at: z.object({ x: z.number().int().min(-1000).max(1000), y: z.number().int().min(-1000).max(1000) }).optional(),
 });
 export type Floor = z.infer<typeof floorSchema>;
 
 const onGround = z.number().min(-1000).max(1000).multipleOf(0.5);
 
-/** A building of the venue. Its floors share one corner, which lies here on the ground, turned this many quarters to the right. */
+/** A building of the venue. Its corner lies here on the ground, turned this many quarters to the right. */
 const buildingSchema = z.object({ id: z.string().min(1).max(60), name: z.string().trim().min(1).max(BUILDING_NAME_MAX), x: z.number().int().min(-1000).max(1000), y: z.number().int().min(-1000).max(1000), turn: z.union([z.literal(0), z.literal(1), z.literal(2), z.literal(3)]) });
 export type Building = z.infer<typeof buildingSchema>;
 
@@ -426,25 +428,19 @@ function roomFor(floor: Floor, count: number): Floor {
   return settleThings({ ...floor, parts: [{ ...part, w, h }], things: floor.things.map(middle) });
 }
 
-/** A room extended to the left or upwards starts at nought again, with everything in it moved along. */
+/** Where a floor's corner is in its building. */
+export const cornerOf = ({ at }: Pick<Floor, "at">): Spot => at ?? { x: 0, y: 0 };
+
+/** A room extended to the left or upwards starts at nought again, with everything in it moved along. Its corner in the building moves the other way, so nothing really moves. */
 function fromCorner(hall: Hall): Hall {
   const moved = new Map(hall.floors.map((floor) => [floor.id, boundsOf(floor)]).filter((entry): entry is [string, Box] => (entry[1] as Box).x !== 0 || (entry[1] as Box).y !== 0));
   if (moved.size === 0) return hall;
   const along = <T extends Spot>(thing: T, by: Spot): T => ({ ...thing, x: thing.x - by.x, y: thing.y - by.y });
   return {
     ...hall,
-    // The building stays where it stands: its corner moves by as much as the plan did.
-    ...(hall.buildings && {
-      buildings: hall.buildings.map((building) => {
-        const by = moved.get(floorsIn(hall, building.id)[0]?.id ?? "");
-        if (!by) return building;
-        const [x, y] = ([[by.x, by.y], [-by.y, by.x], [-by.x, -by.y], [by.y, -by.x]] as const)[building.turn];
-        return { ...building, x: building.x + x, y: building.y + y };
-      }),
-    }),
     floors: hall.floors.map((floor) => {
       const by = moved.get(floor.id);
-      return by ? { ...floor, parts: floor.parts.map((part) => along(part, by)), things: floor.things.map((thing) => along(thing, by)) } : floor;
+      return by ? { ...floor, at: { x: cornerOf(floor).x + by.x, y: cornerOf(floor).y + by.y }, parts: floor.parts.map((part) => along(part, by)), things: floor.things.map((thing) => along(thing, by)) } : floor;
     }),
     tables: hall.tables.map((table) => {
       const by = table.floor === undefined ? undefined : moved.get(table.floor);
@@ -494,6 +490,20 @@ export function placeHall(given: Hall, last?: string): PlacedHall {
     return room;
   });
   return { ...hall, floors, tables: hall.tables.map((table) => tables.get(table.id)!) };
+}
+
+/**
+ * Whether a floor holds everything on it as it is given. In too small a room `placeHall` pushes the far wall out and squeezes what is too
+ * wide, so this is asked before a wall moves in.
+ */
+export function holds(hall: Hall, floorId: string): boolean {
+  const floor = hall.floors.find((f) => f.id === floorId)!;
+  const held = placeHall({ floors: [floor], tables: hall.tables.filter((table) => table.floor === floorId) }).floors[0]!;
+  const [asked, got] = [boundsOf(floor), boundsOf(held)];
+  if (asked.w !== got.w || asked.h !== got.h) return false;
+  // A door turns when it goes to another wall; nothing else changes its size.
+  if (held.things.some((thing, i) => Math.max(thing.w, thing.h) !== Math.max(floor.things[i]!.w, floor.things[i]!.h) || Math.min(thing.w, thing.h) !== Math.min(floor.things[i]!.w, floor.things[i]!.h))) return false;
+  return held.things.every((thing, i) => held.things.every((other, j) => j <= i || !overlaps(thing, other)));
 }
 
 /** What stands on a floor, but for one thing: what the rest has to stay clear of. */

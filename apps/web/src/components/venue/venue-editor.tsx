@@ -22,7 +22,6 @@ import {
   ArrowLeft,
   Building2,
   ChevronRight,
-  Layers,
   LogIn,
   type LucideIcon,
   Maximize,
@@ -34,6 +33,7 @@ import {
 } from "lucide-react";
 import { type KeyboardEvent, type ReactNode, useMemo, useRef, useState } from "react";
 
+import { BuildingStack } from "@/components/building-stack";
 import { feet, thingName } from "@/components/hall-drawing";
 
 import { VenueCanvas, type VenueHandle } from "./canvas";
@@ -176,6 +176,7 @@ export default function VenueEditor({
       id: crypto.randomUUID(),
       name: `Floor ${own.length + 1}`,
       building: building.id,
+      at: under.at,
       parts: under.parts.map((p) => ({ ...p, id: crypto.randomUUID() })),
       surface: under.surface === "grass" ? "tiles" : under.surface,
       things: [
@@ -418,42 +419,38 @@ export default function VenueEditor({
         aria-label="The venue"
         className="max-h-[44dvh] w-full shrink-0 self-start overflow-y-auto border-border bg-surface p-4 shadow-rest [scrollbar-width:thin] max-md:border-t md:max-h-full md:w-80 md:rounded-xl md:border"
       >
-        {inside && all && !item ? (
-          <div className="grid gap-4">
-            <Heading title={inside.name}>
-              {many(floors.length, "floor")}, the lowest at the bottom.
-            </Heading>
-            <ul>
-              {[...floors].reverse().map((f) => (
-                <Pick
-                  key={f.id}
-                  icon={Layers}
-                  title={f.name}
-                  onClick={() => enter(inside.id, f.id)}
-                >
-                  {many(hall.tables.filter((t) => t.floor === f.id).length, "table")}
-                </Pick>
-              ))}
-            </ul>
+        {inside && floor && !item ? (
+          <div className="grid gap-5">
+            <BuildingStack
+              hall={hall}
+              building={inside}
+              here={floor.id}
+              all={all}
+              onOpen={(id) => enter(inside.id, id)}
+              onAdd={() => addFloor(inside)}
+              onAll={() => setApart(!all)}
+            />
             <p className="text-label text-text-muted">
               Press a table or anything else, then drag it to its place.
             </p>
+            {all ? null : (
+              <Button
+                icon={<Ruler className="size-5" strokeWidth={1.75} aria-hidden />}
+                onClick={() => onPlan(floor.id)}
+              >
+                Draw on the plan of {floor.name}
+              </Button>
+            )}
           </div>
-        ) : inside && floor ? (
+        ) : inside && floor && item ? (
           <div className="grid gap-4">
             <Heading title={floor.name}>{inside.name}</Heading>
-            {item ? (
-              <div className="grid gap-1 rounded-lg bg-young p-3 text-betel">
-                <p className="font-semibold">{item.name}</p>
-                <p className="text-label">
-                  Drag it, or use the arrow keys. Press Plan to change its size.
-                </p>
-              </div>
-            ) : (
-              <p className="text-label text-text-muted">
-                Press a table or anything else, then drag it to its place.
+            <div className="grid gap-1 rounded-lg bg-young p-3 text-betel">
+              <p className="font-semibold">{item.name}</p>
+              <p className="text-label">
+                Drag it, or use the arrow keys. Press Plan to change its size.
               </p>
-            )}
+            </div>
             <Button
               icon={<Ruler className="size-5" strokeWidth={1.75} aria-hidden />}
               onClick={() => onPlan(floor.id)}

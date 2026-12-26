@@ -1,8 +1,9 @@
-import { type Box, FLOOR_NAME_MAX, type Floor, type Hall, MAX_FLOORS, MAX_PARTS, MAX_ROOM_DEPTH, MAX_ROOM_WIDTH, MAX_THINGS, MIN_PART, type Part, type PlacedHall, type PlacedTable, STEP_FEET, SURFACES, THINGS, THING_LABEL_MAX, THING_SIZE, type Side, type Thing, type ThingKind, boundsOf, boxesOn, buildingOf, buildingsOf, doorSpot, floorTitle, floorsIn, freeSpot, isWhole, lineUp, nextLabel, placeHall, tableBox, tableSize, tablesFor, thingBox } from "@invite-me/api/invites/hall";
+import { type Box, FLOOR_NAME_MAX, type Floor, type Hall, MAX_FLOORS, MAX_PARTS, MAX_ROOM_DEPTH, MAX_ROOM_WIDTH, MAX_THINGS, MIN_PART, type Part, type PlacedHall, type PlacedTable, STEP_FEET, SURFACES, THINGS, THING_LABEL_MAX, THING_SIZE, type Side, type Thing, type ThingKind, boundsOf, boxesOn, buildingOf, buildingsOf, doorSpot, floorTitle, floorsIn, freeSpot, holds, isWhole, lineUp, nextLabel, placeHall, tableBox, tableSize, tablesFor, thingBox } from "@invite-me/api/invites/hall";
 import { MAX_TABLES, MAX_TABLE_SEATS, MIN_TABLE_SEATS, TABLE_SHAPES, type Table } from "@invite-me/api/invites/seating";
 import type { PartyView } from "@invite-me/api/invites/store";
 import { Button, Dialog, DialogContent, Input, NumberField, SegmentedControl, Select, buttonStyles } from "@invite-me/ui/components";
 import { WIDE, useMediaQuery } from "@invite-me/ui/lib/hooks/use-media-query";
+import { toast } from "@invite-me/ui/components/toast";
 import { cn } from "@invite-me/ui/lib/utils";
 import { useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
@@ -19,6 +20,8 @@ import type { useHallChanges } from "@/lib/use-tables";
 import { orpc } from "@/utils/orpc";
 
 /** Only fetched when somebody looks at the venue in 3D. */
+import { BuildingStack, FloorOutline, neighbourOf, partsOn, sameWalls } from "@/components/building-stack";
+
 const VenueEditor = lazy(() => import("@/components/venue/venue-editor"));
 
 const SHAPE_LABELS: Record<Table["shape"], string> = { round: "Round", square: "Square", long: "Long" };
@@ -249,9 +252,8 @@ export function HallEditor({ eventId, hall: saved, parties, wedding, changes: { 
     save({ ...next, floors: next.floors.map((f) => (f.id === floor.id ? made.floor : f)), tables: next.tables.map((t) => placed.get(t.id) ?? t) }, "Lined the tables up.");
     setSelected(null);
   };
-  /** Changes the walls. What stood on a section that moved goes with it. */
-  const reshape = (parts: Part[], said: string, tag?: string) => {
-    const next = now();
+  /** The hall with other walls round this floor. What stood on a section that moved goes with it. */
+  const reshaped = (next: PlacedHall, parts: Part[]): Hall => {
     /** What stands against a wall that was pulled stays against it. */
     const withWall = (item: Thing): Thing => {
       for (const old of floor.parts) {
@@ -275,7 +277,14 @@ export function HallEditor({ eventId, hall: saved, parties, wedding, changes: { 
       const inside = (p: Box) => cx > p.x && cx < p.x + p.w && cy > p.y && cy < p.y + p.h;
       return inside(old) && !rest.some(inside) ? { ...item, x: item.x + shifted.x - old.x, y: item.y + shifted.y - old.y } : item;
     };
-    save({ ...next, floors: next.floors.map((f) => (f.id === floor.id ? { ...f, parts, things: f.things.map((t) => withWall(along(t, t))) } : f)), tables: next.tables.map((t) => (t.floor === floor.id ? along(t, tableBox(t)) : t)) }, said, { tag });
+    return { ...next, floors: next.floors.map((f) => (f.id === floor.id ? { ...f, parts, things: f.things.map((t) => withWall(along(t, t))) } : f)), tables: next.tables.map((t) => (t.floor === floor.id ? along(t, tableBox(t)) : t)) };
+  };
+  const reshape = (parts: Part[], said: string, tag?: string) => save(reshaped(now(), parts), said, { tag });
+  /** Whether these walls can stand, with everything in them. A room that only gets bigger always can. */
+  const fits = (parts: Part[]) => {
+    if (!canStand(parts)) return false;
+    const wanted = boundsOf({ parts });
+    return (wanted.w >= all.w && wanted.h >= all.h) || holds(reshaped(hall, parts), floor.id);
   };
   const extend = (from: Part, side: Side) => {
     const open = openWall(floor.parts, from, side);
@@ -290,13 +299,21 @@ export function HallEditor({ eventId, hall: saved, parties, wedding, changes: { 
     reshape(parts, `Extended the room ${SIDE_WORDS[side]}. Pull its walls to change it.`);
     setSelected(made.id);
   };
+  const tooSmall = () => void toast.info("What stands here needs this much room", { description: "Move or remove a table first, then pull the wall in." });
   const resizePart = (id: string, patch: Partial<Box>) => {
     const parts = floor.parts.map((p) => (p.id === id ? { ...p, ...patch } : p));
     if (!canStand(parts)) return;
+    if (!fits(parts)) return tooSmall();
     const { w, h } = parts.find((p) => p.id === id)!;
     reshape(parts, `${feet(w)} by ${feet(h)} feet.`, `part:${id}`);
   };
 
+  /** Gives this floor the walls of the one below or above, right over or under it. */
+  const copyWalls = (from: Floor) => {
+    const parts = partsOn(from, floor).map((p) => ({ ...p, id: crypto.randomUUID() }));
+    if (!fits(parts)) return tooSmall();
+    reshape(parts, `It has the same walls as ${from.name} now.`);
+  };
   const openFloor = (id: string) => {
     setFloorId(id);
     setSelected(null);
@@ -305,12 +322,14 @@ export function HallEditor({ eventId, hall: saved, parties, wedding, changes: { 
   const addFloor = () => {
     const next = now();
     const own = floorsIn(next, building.id);
+    // It goes on top, so it starts with the walls of what is the highest now.
+    const under = own.at(-1)!;
+    const its = boundsOf(under);
     const names = new Set(own.map((f) => f.name.toLowerCase()));
     let n = own.length + 1;
     while (names.has(`floor ${n}`)) n++;
     const id = crypto.randomUUID();
-    // Floors of one building mostly have the same walls, so it starts from these.
-    const made: Floor = { id, name: `Floor ${n}`, building: floor.building, parts: floor.parts.map((p) => ({ ...p, id: crypto.randomUUID() })), surface: floor.surface, things: [{ id: crypto.randomUUID(), kind: "entrance", x: Math.floor(all.w / 2) - 1, y: all.h - 1, w: 2, h: 1 }] };
+    const made: Floor = { id, name: `Floor ${n}`, building: under.building, at: under.at, parts: under.parts.map((p) => ({ ...p, id: crypto.randomUUID() })), surface: under.surface === "grass" ? "tiles" : under.surface, things: [{ id: crypto.randomUUID(), kind: "entrance", x: Math.floor(its.w / 2) - 1, y: its.h - 1, w: 2, h: 1 }] };
     save({ ...next, floors: [...next.floors, made] }, `Added ${made.name}.`);
     openFloor(id);
   };
@@ -361,6 +380,7 @@ export function HallEditor({ eventId, hall: saved, parties, wedding, changes: { 
     event.currentTarget.setPointerCapture(event.pointerId);
     clearTimeout(rest.current);
     over.current = "";
+    asked.current = { parts: "", fits: false };
     if (pointers.current.size === 2) {
       drop();
       const [a, b] = [...pointers.current.values()] as [Point, Point];
@@ -383,6 +403,13 @@ export function HallEditor({ eventId, hall: saved, parties, wedding, changes: { 
     gesture.current = press;
   };
 
+  /** Only worked out again when a wall is over another step of the grid. */
+  const asked = useRef({ parts: "", fits: false });
+  const canPull = (parts: Part[]) => {
+    const key = JSON.stringify(parts);
+    if (asked.current.parts !== key) asked.current = { parts: key, fits: fits(parts) };
+    return asked.current.fits;
+  };
   const shape = (next: Floor) => setDraft((was) => (JSON.stringify([was?.parts, was?.things]) === JSON.stringify([next.parts, next.things]) ? was : next));
 
   const pointerMove = (event: PointerEvent<HTMLDivElement>) => {
@@ -417,11 +444,11 @@ export function HallEditor({ eventId, hall: saved, parties, wedding, changes: { 
       const h = Math.max(MIN_PART, side === "bottom" ? old.h + y : side === "top" ? old.h - y : old.h);
       const next = { ...old, w, h, x: side === "left" ? old.x + old.w - w : old.x, y: side === "top" ? old.y + old.h - h : old.y };
       const parts = floor.parts.map((p) => (p === old ? next : p));
-      // A wall stops where the room would fall apart or get too big.
-      if (canStand(parts)) shape({ ...floor, parts });
+      // A wall stops where the room would fall apart, get too big, or no longer hold what stands in it.
+      if (canPull(parts)) shape({ ...floor, parts });
     } else if (g.moving === "part") {
       const parts = floor.parts.map((p) => (p.id === g.part ? { ...p, x: p.x + Math.round(by.x), y: p.y + Math.round(by.y) } : p));
-      if (canStand(parts)) shape({ ...floor, parts });
+      if (canPull(parts)) shape({ ...floor, parts });
     }
   };
 
@@ -538,7 +565,18 @@ export function HallEditor({ eventId, hall: saved, parties, wedding, changes: { 
   });
   const steady = useMemo(() => ({ add: (item: NewItem) => act.current.add(item), pull: (event: PointerEvent, item: NewItem) => act.current.pullNew(event, item) }), []);
   const palette = <Palette wedding={wedding} seats={like.seats} fullTables={hall.tables.length >= MAX_TABLES} fullFloor={floor.things.length >= MAX_THINGS} onAdd={steady.add} onPull={steady.pull} />;
+  const neighbour = neighbourOf(hall, building, floor);
   const floorPanel = (
+    <div className="grid gap-5">
+    <BuildingStack hall={hall} building={building} here={floor.id} onOpen={openFloor} onAdd={addFloor} />
+    {neighbour && !sameWalls(neighbour.floor, floor) ? (
+      <div className="grid gap-3">
+        <p className="text-label text-text-muted">The dotted line on the plan is {neighbour.floor.name}, {neighbour.where} this floor.</p>
+        <Button variant="secondary" onClick={() => copyWalls(neighbour.floor)}>
+          Same walls as {neighbour.floor.name}
+        </Button>
+      </div>
+    ) : null}
     <FloorPanel
       key={floor.id}
       floor={floor}
@@ -552,6 +590,7 @@ export function HallEditor({ eventId, hall: saved, parties, wedding, changes: { 
       onLineUp={lineTables}
       onRemove={floors.length > 1 ? removeFloor : undefined}
     />
+    </div>
   );
   const actions = (id: string, turn?: () => void) => (
     <div className="grid grid-cols-[repeat(auto-fit,minmax(6.5rem,1fr))] gap-2">
@@ -667,6 +706,7 @@ export function HallEditor({ eventId, hall: saved, parties, wedding, changes: { 
               style={{ left: (drawn.x - PAD) * view.k, top: (drawn.y - PAD) * view.k }}
             >
               <FloorDrawing floor={shown} tables={tables} taken={taken} count={view.k >= COUNT_FROM} measured onPress={(id) => setSelected(id === selected ? null : id)} editing={{ selected, lifted, tabStop }} />
+              {neighbour && !sameWalls(neighbour.floor, shown) ? <FloorOutline floor={neighbour.floor} on={shown} k={view.k} /> : null}
               {part ? <PartOutline part={shown.parts.find((p) => p.id === part.id)!} k={view.k} /> : null}
               {pullable.map((p) => (
                 <WallHandles key={p.id} parts={shown.parts} part={p} k={view.k} onExtend={floor.parts.length < MAX_PARTS && !draft ? (side) => extend(p, side) : undefined} />
