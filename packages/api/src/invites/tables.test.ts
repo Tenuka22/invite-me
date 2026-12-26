@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, test } from "bun:test";
 import type { Database } from "@invite-me/db";
 import { event, party as partyTable } from "@invite-me/db/schema/invites";
 
-import { type Box, type Floor, type Hall, type Part, type PlacedHall, type Thing, boundsOf, boxesOn, buildingsOf, doorSide, doorSpot, floorTitle, floorsIn, freeSpot, holds, isWhole, lineUp, overlaps, parseHall, placeHall, placeOf, tableBox, tableSize, tablesFor, wallsOf, wayTo } from "./hall";
+import { type Box, type Floor, type Hall, type Part, type PlacedHall, type Thing, addFloorOn, boundsOf, boxesOn, buildingsOf, doorSide, doorSpot, floorTitle, floorsIn, freeSpot, holds, isWhole, lineUp, overlaps, parseHall, placeHall, placeOf, tableBox, tableSize, tablesFor, wallsOf, wayTo } from "./hall";
 import { autoSeat, claimFirstTable, freeSeats, type Seatable, type Table } from "./seating";
 import { createInvitation, createPartiesFor, ensureClient, resolveGuest } from "./store";
 import { getHall, saveHall, seatParties } from "./tables";
@@ -408,6 +408,40 @@ describe("floors on top of each other", () => {
     // On its own plan every floor still starts at nought.
     for (const floor of hall.floors) expect(boundsOf(floor)).toMatchObject({ x: 0, y: 0 });
     expect(parseHall(JSON.stringify(hall))).toEqual(hall as Hall);
+  });
+
+  test("only the lowest floor has an entrance: a new floor has stairs, one right above the other", () => {
+    const start = placeHall({ floors: FLOORS, tables: [table("A", 8), table("B", 8)] });
+    const made = addFloorOn(start, "main");
+    const hall = placeHall(made.hall);
+    const [low, high] = hall.floors as [Floor, Floor];
+    const kinds = (floor: Floor) => floor.things.map((thing) => thing.kind).sort();
+    expect([kinds(low), kinds(high)]).toEqual([["entrance", "stage", "stairs"], ["stairs"]]);
+    const stairs = (floor: Floor) => {
+      const { x, y, w, h } = floor.things.find((thing) => thing.kind === "stairs")!;
+      const at = floor.at ?? { x: 0, y: 0 };
+      return { x: x + at.x, y: y + at.y, w, h };
+    };
+    expect(stairs(high)).toEqual(stairs(low));
+    // Nothing that stood there had to move.
+    expect(hall.tables).toEqual(start.tables);
+    // A third floor goes on with the same stairs.
+    const taller = placeHall(addFloorOn(hall, "main").hall);
+    expect(taller.floors.map(stairs)).toEqual([stairs(low), stairs(low), stairs(low)]);
+  });
+
+  test("an entrance saved upstairs becomes stairs once, and a guest there is led from them", () => {
+    const door: Thing = { id: "door", kind: "entrance", x: 5, y: 11, w: 2, h: 1 };
+    const hall = placeHall({ floors: [...FLOORS, { ...upper(), things: [door] }], tables: [{ ...table("Up", 8), floor: "up", x: 1, y: 1 }] });
+    expect(hall.floors.map((f) => f.things.filter((t) => t.kind === "stairs").length)).toEqual([1, 1]);
+    expect(hall.floors[1]!.things.some((t) => t.kind === "entrance")).toBe(false);
+    expect(placeHall(hall)).toEqual(hall);
+    const way = wayTo(placeOf(hall, "Up")!)!;
+    const { x, y, w, h } = hall.floors[1]!.things[0]!;
+    expect(overlaps({ x: way[0]!.x - 0.5, y: way[0]!.y - 0.5, w: 1, h: 1 }, { x: x - 0.1, y: y - 0.1, w: w + 0.2, h: h + 0.2 })).toBe(true);
+    // Taken away by the host, they stay away.
+    const without = { ...hall, floors: hall.floors.map((f) => ({ ...f, things: f.things.filter((t) => t.kind !== "stairs") })) };
+    expect(placeHall(without).floors.every((f) => f.things.every((t) => t.kind !== "stairs"))).toBe(true);
   });
 
   test("a room can't be made smaller than what stands in it needs", () => {

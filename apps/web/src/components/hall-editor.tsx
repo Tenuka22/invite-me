@@ -1,4 +1,4 @@
-import { type Box, FLOOR_NAME_MAX, type Floor, type Hall, MAX_FLOORS, MAX_PARTS, MAX_ROOM_DEPTH, MAX_ROOM_WIDTH, MAX_THINGS, MIN_PART, type Part, type PlacedHall, type PlacedTable, STEP_FEET, SURFACES, THINGS, THING_LABEL_MAX, THING_SIZE, type Side, type Thing, type ThingKind, boundsOf, boxesOn, buildingOf, buildingsOf, doorSpot, floorTitle, floorsIn, freeSpot, holds, isWhole, lineUp, nextLabel, placeHall, tableBox, tableSize, tablesFor, thingBox } from "@invite-me/api/invites/hall";
+import { type Box, FLOOR_NAME_MAX, type Floor, type Hall, MAX_FLOORS, MAX_PARTS, MAX_ROOM_DEPTH, MAX_ROOM_WIDTH, MAX_THINGS, MIN_PART, type Part, type PlacedHall, type PlacedTable, STEP_FEET, SURFACES, THINGS, THING_LABEL_MAX, THING_SIZE, type Side, type Thing, type ThingKind, addBuildingTo, addFloorOn, boundsOf, boxesOn, buildingOf, buildingsOf, doorSpot, floorTitle, floorsIn, freeSpot, holds, isWhole, lineUp, nextLabel, placeHall, tableBox, tableSize, tablesFor, thingBox } from "@invite-me/api/invites/hall";
 import { MAX_TABLES, MAX_TABLE_SEATS, MIN_TABLE_SEATS, TABLE_SHAPES, type Table } from "@invite-me/api/invites/seating";
 import type { PartyView } from "@invite-me/api/invites/store";
 import { Button, Dialog, DialogContent, Input, NumberField, SegmentedControl, Select, buttonStyles } from "@invite-me/ui/components";
@@ -321,22 +321,25 @@ export function HallEditor({ eventId, hall: saved, parties, wedding, changes: { 
   };
   const addFloor = () => {
     const next = now();
-    const own = floorsIn(next, building.id);
-    // It goes on top, so it starts with the walls of what is the highest now.
-    const under = own.at(-1)!;
-    const its = boundsOf(under);
-    const names = new Set(own.map((f) => f.name.toLowerCase()));
-    let n = own.length + 1;
-    while (names.has(`floor ${n}`)) n++;
-    const id = crypto.randomUUID();
-    const made: Floor = { id, name: `Floor ${n}`, building: under.building, at: under.at, parts: under.parts.map((p) => ({ ...p, id: crypto.randomUUID() })), surface: under.surface === "grass" ? "tiles" : under.surface, things: [{ id: crypto.randomUUID(), kind: "entrance", x: Math.floor(its.w / 2) - 1, y: its.h - 1, w: 2, h: 1 }] };
-    save({ ...next, floors: [...next.floors, made] }, `Added ${made.name}.`);
-    openFloor(id);
+    const { hall: taller, floor: made } = addFloorOn(next, building.id);
+    save(taller, `Added ${made.name}, with stairs up to it.`);
+    openFloor(made.id);
+  };
+  const addBuilding = () => {
+    const { hall: larger, building: made, floor: room } = addBuildingTo(now());
+    save(larger, `Added ${made.name}. See where it stands in Venue in 3D.`);
+    openFloor(room.id);
   };
   const removeFloor = () => {
     const next = now();
     const floors = next.floors.filter((f) => f.id !== floor.id);
     const to = floorsIn(next, building.id).find((f) => f.id !== floor.id)!;
+    // What is the lowest floor now needs a way in.
+    const lowest = floors.find((f) => buildingOf(next, f).id === building.id)!;
+    if (!lowest.things.some((t) => t.kind === "entrance")) {
+      const { x, y, w, h } = boundsOf(lowest);
+      floors[floors.indexOf(lowest)] = { ...lowest, things: [...lowest.things, { id: crypto.randomUUID(), kind: "entrance", x: x + Math.floor(w / 2) - 1, y: y + h - 1, w: 2, h: 1 }] };
+    }
     // Its tables keep their guests, and stand on another floor from now on.
     save({ ...next, floors, tables: next.tables.map((t) => (t.floor === floor.id ? { ...t, floor: to.id, x: undefined, y: undefined } : t)) }, `Removed ${floor.name}.${tables.length > 0 ? ` Its ${many(tables.length, "table")} went to ${to.name}.` : ""}`);
     openFloor(to.id);
@@ -564,11 +567,11 @@ export function HallEditor({ eventId, hall: saved, parties, wedding, changes: { 
     act.current = { add, pullNew };
   });
   const steady = useMemo(() => ({ add: (item: NewItem) => act.current.add(item), pull: (event: PointerEvent, item: NewItem) => act.current.pullNew(event, item) }), []);
-  const palette = <Palette wedding={wedding} seats={like.seats} fullTables={hall.tables.length >= MAX_TABLES} fullFloor={floor.things.length >= MAX_THINGS} onAdd={steady.add} onPull={steady.pull} />;
+  const palette = <Palette wedding={wedding} upstairs={floors[0]!.id !== floor.id} seats={like.seats} fullTables={hall.tables.length >= MAX_TABLES} fullFloor={floor.things.length >= MAX_THINGS} onAdd={steady.add} onPull={steady.pull} />;
   const neighbour = neighbourOf(hall, building, floor);
   const floorPanel = (
     <div className="grid gap-5">
-    <BuildingStack hall={hall} building={building} here={floor.id} onOpen={openFloor} onAdd={addFloor} />
+    <BuildingStack hall={hall} building={building} here={floor.id} onOpen={openFloor} onAdd={addFloor} onNewBuilding={addBuilding} />
     {neighbour && !sameWalls(neighbour.floor, floor) ? (
       <div className="grid gap-3">
         <p className="text-label text-text-muted">The dotted line on the plan is {neighbour.floor.name}, {neighbour.where} this floor.</p>
@@ -900,7 +903,7 @@ const PICK = "grid min-w-0 content-end justify-items-center gap-1.5 rounded-lg p
 const PARTY: readonly ThingKind[] = ["stage", "poruwa", "dance", "buffet", "bar", "cake", "music", "gifts", "photo"];
 
 /** Everything that can go on a floor. Press one to add it, or drag it to its place. */
-const Palette = memo(function Palette({ wedding, seats, fullTables, fullFloor, onAdd, onPull }: { wedding: boolean; seats: number; fullTables: boolean; fullFloor: boolean; onAdd: (item: NewItem) => void; onPull: (event: PointerEvent, item: NewItem) => void }) {
+const Palette = memo(function Palette({ wedding, upstairs, seats, fullTables, fullFloor, onAdd, onPull }: { wedding: boolean; /** Not the lowest floor, so nothing leads outside. */ upstairs: boolean; seats: number; fullTables: boolean; fullFloor: boolean; onAdd: (item: NewItem) => void; onPull: (event: PointerEvent, item: NewItem) => void }) {
   const things = (kinds: readonly ThingKind[]) => (
     <div className="grid grid-cols-3 gap-1">
       {kinds.map((kind) => (
@@ -931,7 +934,7 @@ const Palette = memo(function Palette({ wedding, seats, fullTables, fullFloor, o
       </section>
       <section className="grid gap-1">
         <h2 className="font-ceremony text-lead">The building</h2>
-        {things(THINGS.filter((kind) => !PARTY.includes(kind)))}
+        {things(THINGS.filter((kind) => !PARTY.includes(kind) && !(upstairs && kind === "entrance")))}
       </section>
     </div>
   );

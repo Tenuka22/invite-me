@@ -1,7 +1,6 @@
 import {
   BUILDING_NAME_MAX,
   type Building,
-  type Floor,
   type Hall,
   MAX_BUILDINGS,
   MAX_FLOORS,
@@ -9,6 +8,8 @@ import {
   type Path,
   type PlacedHall,
   STEP_FEET,
+  addBuildingTo,
+  addFloorOn,
   boundsOf,
   buildingsOf,
   floorsIn,
@@ -38,7 +39,7 @@ import { feet, thingName } from "@/components/hall-drawing";
 
 import { VenueCanvas, type VenueHandle } from "./canvas";
 import { type Point, clashes, lengthOf, toPlanStep, turned } from "./layout";
-import { STEP, besideAll, venueOf } from "./model";
+import { STEP, venueOf } from "./model";
 import type { Look, Picked } from "./view";
 
 const ARROWS: Record<string, Point> = {
@@ -123,28 +124,10 @@ export default function VenueEditor({
     onSave({ ...next, paths: change(next.paths ?? []) }, said, { tag });
   };
   const addBuilding = () => {
-    const next = now();
-    const names = new Set(buildingsOf(next).map((b) => b.name.toLowerCase()));
-    let n = buildingsOf(next).length + 1;
-    while (names.has(`building ${n}`)) n++;
-    const made: Building = { id: crypto.randomUUID(), name: `Building ${n}`, ...besideAll(next) };
-    const room: Floor = {
-      id: crypto.randomUUID(),
-      name: "Main floor",
-      building: made.id,
-      parts: [{ id: crypto.randomUUID(), x: 0, y: 0, w: 10, h: 8 }],
-      surface: "tiles",
-      things: [{ id: crypto.randomUUID(), kind: "entrance", x: 4, y: 7, w: 2, h: 1 }],
-    };
-    const first = buildingsOf(next)[0].id;
-    onSave(
-      {
-        ...next,
-        buildings: [...buildingsOf(next), made],
-        floors: [...next.floors.map((f) => (f.building ? f : { ...f, building: first })), room],
-      },
-      `Added ${made.name}.`,
-    );
+    const { hall: larger, building: made } = addBuildingTo(now());
+    onSave(larger, `Added ${made.name}.`);
+    // Seen from outside, so that it can be put in its place.
+    setInsideId(null);
     setSelected({ kind: "block", id: made.id });
   };
   const removeBuilding = (building: Building) => {
@@ -167,30 +150,8 @@ export default function VenueEditor({
     setSelected(null);
   };
   const addFloor = (building: Building) => {
-    const next = now();
-    const own = floorsIn(next, building.id);
-    const under = own.at(-1)!;
-    const all = boundsOf(under);
-    // Floors of one building mostly have the same walls, so it starts from these.
-    const made: Floor = {
-      id: crypto.randomUUID(),
-      name: `Floor ${own.length + 1}`,
-      building: building.id,
-      at: under.at,
-      parts: under.parts.map((p) => ({ ...p, id: crypto.randomUUID() })),
-      surface: under.surface === "grass" ? "tiles" : under.surface,
-      things: [
-        {
-          id: crypto.randomUUID(),
-          kind: "entrance",
-          x: Math.floor(all.w / 2) - 1,
-          y: all.h - 1,
-          w: 2,
-          h: 1,
-        },
-      ],
-    };
-    onSave({ ...next, floors: [...next.floors, made] }, `Added ${made.name} to ${building.name}.`);
+    const { hall: taller, floor: made } = addFloorOn(now(), building.id);
+    onSave(taller, `Added ${made.name} to ${building.name}, with stairs up to it.`);
     if (inside) {
       setApart(false);
       setSelected(null);
@@ -428,6 +389,7 @@ export default function VenueEditor({
               all={all}
               onOpen={(id) => enter(inside.id, id)}
               onAdd={() => addFloor(inside)}
+              onNewBuilding={addBuilding}
               onAll={() => setApart(!all)}
             />
             <p className="text-label text-text-muted">

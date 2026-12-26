@@ -437,13 +437,7 @@ export class CampusView {
             size: [r.w * u, SLAB, r.d * u],
           });
       if (!level.open)
-        this.wallPieces(
-          level,
-          base + SLAB,
-          here,
-          here || level.level === 0 || level === levels[0],
-          pieces,
-        );
+        this.wallPieces(level, base + SLAB, here, level.level === 0 || level === levels[0], pieces);
       // A garden has nothing over it, so what stands there is seen from outside too.
       if (here || level.open)
         for (const item of level.items) this.itemPieces(item, base + SLAB, pieces);

@@ -2,16 +2,18 @@ import {
   type Building,
   type Floor,
   type Part,
+  MAX_BUILDINGS,
   MAX_FLOORS,
   type PlacedHall,
   type Spot,
+  buildingsOf,
   cornerOf,
   floorsIn,
   wallsOf,
 } from "@invite-me/api/invites/hall";
 import { Button } from "@invite-me/ui/components";
 import { cn } from "@invite-me/ui/lib/utils";
-import { Layers, Plus } from "lucide-react";
+import { Building2, Layers, Plus } from "lucide-react";
 
 /** From one floor to the next in the picture. A name beside each one is as tall as a finger. */
 const STOREY = 46;
@@ -28,6 +30,7 @@ export function BuildingStack({
   here,
   onOpen,
   onAdd,
+  onNewBuilding,
   onAll,
   all = false,
 }: {
@@ -36,6 +39,7 @@ export function BuildingStack({
   /** The floor that is open. */ here: string;
   onOpen: (floorId: string) => void;
   onAdd: () => void;
+  onNewBuilding: () => void;
   /** Shows every floor at once, where that is possible. */ onAll?: () => void;
   all?: boolean;
 }) {
@@ -131,6 +135,14 @@ export function BuildingStack({
           ))}
         </ul>
       </div>
+      <Button
+        variant="secondary"
+        disabled={buildingsOf(hall).length >= MAX_BUILDINGS}
+        icon={<Building2 className="size-5" strokeWidth={1.75} aria-hidden />}
+        onClick={onNewBuilding}
+      >
+        New building
+      </Button>
       {onAll && floors.length > 1 ? (
         <Button
           variant="secondary"

@@ -128,6 +128,20 @@ const MODELS: Record<string, Model> = {
     Array.from({ length: 6 }, (_, i) =>
       box("slab", 0, 0, d / 2 - (d / 6) * (i + 0.5), w, 0.18 * (i + 1), d / 6),
     ),
+  /** The opening they come up through, with a rail round three sides. */
+  stairwell: (w, d) => [
+    box("dark", 0, 0, 0, w - 0.1, 0.02, d - 0.1),
+    ...Array.from({ length: 4 }, (_, i) =>
+      box("slab", 0, 0.02, d / 2 - 0.25 - i * 0.55, w - 0.3, 0.06 - i * 0.015, 0.32),
+    ),
+    box("metal", 0, 0.9, -d / 2 + 0.05, w, 0.06, 0.06),
+    ...[-1, 1].map((side) => box("metal", side * (w / 2 - 0.05), 0.9, 0, 0.06, 0.06, d)),
+    ...[-1, 1].flatMap((side) =>
+      [-1, 1].map((end) =>
+        box("metal", side * (w / 2 - 0.05), 0, end * (d / 2 - 0.05), 0.06, 0.9, 0.06),
+      ),
+    ),
+  ],
   box: () => [box("wood", 0, 0, 0, 0.6, 0.5, 0.6), box("cloth", 0, 0.5, 0, 0.1, 0.01, 0.6)],
   /** A dining table with its chairs. */
   round: (w, _d, many) => {

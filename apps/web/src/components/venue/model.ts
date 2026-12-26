@@ -1,11 +1,9 @@
 import {
-  type Building,
   type Floor,
   type PlacedHall,
   STEP_FEET,
   type Thing,
   type ThingKind,
-  boundsOf,
   buildingsOf,
   cornerOf,
   doorSide,
@@ -52,7 +50,9 @@ export const venueOf = (hall: PlacedHall, nameOf: (thing: Thing) => string): Cam
     id: building.id,
     name: building.name,
     site: { x: building.x, y: building.y, turn: building.turn },
-    levels: floorsIn(hall, building.id).map((floor, level) => {
+    levels: floorsIn(hall, building.id).map((floor, level, floors) => {
+      // The stairs end on the highest floor: there they are a way down.
+      const highest = floors.length > 1 && level === floors.length - 1;
       const tables = hall.tables.filter((t) => t.floor === floor.id);
       // The building's floors are drawn from its one corner.
       const at = cornerOf(floor);
@@ -87,7 +87,7 @@ export const venueOf = (hall: PlacedHall, nameOf: (thing: Thing) => string): Cam
                     name: nameOf(t),
                     // The small ones say what they are by their shape.
                     mark: t.w * t.h > 4 ? nameOf(t) : undefined,
-                    kind: MODEL[t.kind],
+                    kind: highest && t.kind === "stairs" ? "stairwell" : MODEL[t.kind],
                     x: t.x + t.w / 2,
                     y: t.y + t.h / 2,
                     w: t.w,
@@ -116,16 +116,3 @@ export const venueOf = (hall: PlacedHall, nameOf: (thing: Thing) => string): Cam
     }),
   })),
 });
-
-/** Beside everything else, with a gap to walk through. */
-export const besideAll = (hall: PlacedHall): Pick<Building, "x" | "y" | "turn"> => {
-  const right = buildingsOf(hall).flatMap((b) =>
-    floorsIn(hall, b.id).map((f) => {
-      const all = boundsOf(f);
-      const at = cornerOf(f);
-      // Its right end on the ground, whichever way the building is turned.
-      return b.x + [at.x + all.w, -at.y, -at.x, at.y + all.h][b.turn]!;
-    }),
-  );
-  return { x: Math.max(...right) + 6, y: 0, turn: 0 };
-};

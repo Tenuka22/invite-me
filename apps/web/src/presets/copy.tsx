@@ -50,6 +50,7 @@ export type Catalogue = {
   yourTable: string;
   seeTable: string;
   followLine: string;
+  followFromStairs: string;
   lookForName: string;
   mapOf: (place: string) => string;
   zoomIn: string;
@@ -131,6 +132,7 @@ const EN: Catalogue = {
   yourTable: "Your table",
   seeTable: "See where it is",
   followLine: "Follow the line from the entrance.",
+  followFromStairs: "Follow the line from the stairs.",
   lookForName: "Look for this name when you arrive.",
   mapOf: (place) => `Map showing ${place}`,
   zoomIn: "Zoom in",
@@ -210,6 +212,7 @@ const SI: Catalogue = {
   yourTable: "ඔබේ මේසය",
   seeTable: "පිහිටි තැන බලන්න",
   followLine: "පිවිසුමේ සිට ඉර දිගේ යන්න.",
+  followFromStairs: "පඩිපෙළේ සිට ඉර දිගේ යන්න.",
   lookForName: "පැමිණි විට මේ නම සොයන්න.",
   mapOf: (place) => `${place} දැක්වෙන සිතියම`,
   zoomIn: "විශාල කරන්න",

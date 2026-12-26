@@ -451,13 +451,102 @@ function fromCorner(hall: Hall): Hall {
 
 const hasSpot = (table: Table): table is PlacedTable => table.floor !== undefined && table.x !== undefined && table.y !== undefined;
 
+/* ---------------------------------------------------------------- floors on top of each other */
+
+const goesUp = (thing: Thing) => thing.kind === "stairs" || thing.kind === "lift";
+const moveBy = (box: Box, by: Spot): Box => ({ ...box, x: box.x + by.x, y: box.y + by.y });
+
+/**
+ * Joins a floor to the one under it with stairs: one above the other, near `wanted` on the upper floor, where both have room. A floor
+ * that has stairs or a lift already keeps them, and the other's go in line with them.
+ */
+function withStairs(hall: Hall, upperId: string, id: string, wanted: Spot): Hall {
+  const upper = hall.floors.find((floor) => floor.id === upperId)!;
+  const floors = floorsIn(hall, buildingOf(hall, upper).id);
+  const lower = floors[floors.indexOf(upper) - 1];
+  if (!lower) return hall;
+  /** From the lower floor's plan to the upper one's. */
+  const by = { x: cornerOf(lower).x - cornerOf(upper).x, y: cornerOf(lower).y - cornerOf(upper).y };
+  const back = { x: -by.x, y: -by.y };
+  const on = (floor: Floor) => [...floor.things.map(thingBox), ...hall.tables.filter((table): table is PlacedTable => table.floor === floor.id && hasSpot(table)).map(tableBox)];
+  const [above, below] = [upper.things.find(goesUp), lower.things.find(goesUp)];
+  if (above && below) return hall;
+  const size = above ?? below ?? THING_SIZE.stairs;
+  const near = { w: size.w, h: size.h, ...(above ? { x: above.x, y: above.y } : below ? { x: below.x + by.x, y: below.y + by.y } : wanted) };
+  /** What the lower floor has no floor under, as things in the way on the upper one. */
+  const outside: Box[] = [];
+  const under = cellsOf(lower);
+  const all = boundsOf(upper);
+  for (let y = all.y; y < all.y + all.h; y++) for (let x = all.x; x < all.x + all.w; x++) if (!isFloor(under, x - by.x, y - by.y)) outside.push({ x, y, w: 1, h: 1 });
+  const both = above || below ? null : freeSpot(upper, near, [...on(upper), ...on(lower).map((box) => moveBy(box, by)), ...outside]);
+  const up = above ?? both ?? freeSpot(upper, near, on(upper));
+  const down = below ?? (up && freeSpot(lower, moveBy({ ...near, x: up.x, y: up.y }, back), on(lower)));
+  const add = (floor: Floor, spot: Spot | null | undefined, thingId: string): Floor => (spot && floor.things.length < MAX_THINGS ? { ...floor, things: [...floor.things, { id: thingId, kind: "stairs", x: spot.x, y: spot.y, w: size.w, h: size.h }] } : floor);
+  return {
+    ...hall,
+    floors: hall.floors.map((floor) => (floor === upper && !above ? add(floor, up, id) : floor === lower && !below ? add(floor, down, `${id.slice(0, 54)}-below`) : floor)),
+  };
+}
+
+/** An entrance upstairs would open into the air. Only the lowest floor has them; the others are reached by stairs, which take its place. */
+function fromTheGround(given: Hall): Hall {
+  let hall = given;
+  for (const building of buildingsOf(given)) {
+    for (const { id, things } of floorsIn(given, building.id).slice(1)) {
+      const door = things.find((thing) => thing.kind === "entrance");
+      if (!door) continue;
+      hall = { ...hall, floors: hall.floors.map((floor) => (floor.id === id ? { ...floor, things: floor.things.filter((thing) => thing.kind !== "entrance") } : floor)) };
+      hall = withStairs(hall, id, door.id, door);
+    }
+  }
+  return hall;
+}
+
+/** The hall with one more floor on top of a building: the same walls as the highest one, and stairs up to it. */
+export function addFloorOn(hall: PlacedHall, buildingId: string): { hall: Hall; floor: Floor } {
+  const own = floorsIn(hall, buildingId);
+  const under = own.at(-1)!;
+  const names = new Set(own.map((floor) => floor.name.toLowerCase()));
+  let n = own.length + 1;
+  while (names.has(`floor ${n}`)) n++;
+  const floor: Floor = { id: crypto.randomUUID(), name: `Floor ${n}`, building: buildingId, at: under.at, parts: under.parts.map((part) => ({ ...part, id: crypto.randomUUID() })), surface: under.surface === "grass" ? "tiles" : under.surface, things: [] };
+  const all = boundsOf(under);
+  const corner = { x: all.x + all.w - THING_SIZE.stairs.w, y: all.y + all.h - THING_SIZE.stairs.h };
+  return { hall: withStairs({ ...hall, floors: [...hall.floors, floor] }, floor.id, crypto.randomUUID(), corner), floor };
+}
+
+/** Beside everything else, with a gap to walk through. */
+const besideAll = (hall: PlacedHall): Pick<Building, "x" | "y" | "turn"> => {
+  const right = buildingsOf(hall).flatMap((b) =>
+    floorsIn(hall, b.id).map((floor) => {
+      const all = boundsOf(floor);
+      const at = cornerOf(floor);
+      // Its right end on the ground, whichever way the building is turned.
+      return b.x + [at.x + all.w, -at.y, -at.x, at.y + all.h][b.turn]!;
+    }),
+  );
+  return { x: Math.max(...right) + 6, y: 0, turn: 0 };
+};
+
+/** The venue with one more building beside the others: one room with an entrance. */
+export function addBuildingTo(hall: PlacedHall): { hall: Hall; building: Building; floor: Floor } {
+  const own = buildingsOf(hall);
+  const names = new Set(own.map((building) => building.name.toLowerCase()));
+  let n = own.length + 1;
+  while (names.has(`building ${n}`)) n++;
+  const building: Building = { id: crypto.randomUUID(), name: `Building ${n}`, ...besideAll(hall) };
+  const floor: Floor = { id: crypto.randomUUID(), name: "Main floor", building: building.id, parts: [{ id: crypto.randomUUID(), x: 0, y: 0, w: 10, h: 8 }], surface: "tiles", things: [{ id: crypto.randomUUID(), kind: "entrance", x: 4, y: 7, w: 2, h: 1 }] };
+  // Floors saved while there was one building say from now on which one they are in.
+  return { hall: { ...hall, buildings: [...own, building], floors: [...hall.floors.map((f) => (f.building ? f : { ...f, building: own[0].id })), floor] }, building, floor };
+}
+
 /**
  * Gives every table a floor and a spot, inside the walls and clear of everything else. Those already standing well stay
  * where they are, and `last` is the one that steps aside when two are in each other's way. A floor with no room left
  * gets deeper. Before anything was placed, the room is made to fit.
  */
 export function placeHall(given: Hall, last?: string): PlacedHall {
-  const hall = fromCorner(given);
+  const hall = fromTheGround(fromCorner(given));
   const [first] = hall.floors as [Floor];
   if (hall.tables.length > 0 && !hall.tables.some(hasSpot)) {
     const made = lineUp(roomFor(first, hall.tables.length), hall.tables);
@@ -567,7 +656,7 @@ export function placeOf(hall: Hall, seatLabel: string): TablePlace | null {
   };
 }
 
-/** The shortest walk from an entrance to a table, round everything that stands in the way. Null when there is none. */
+/** The shortest walk to a table from an entrance, or from the stairs or the lift upstairs, round everything that stands in the way. Null when there is none. */
 export function wayTo({ id, floor, tables }: TablePlace): Spot[] | null {
   const cells = cellsOf(floor);
   const mine = tables.find((table) => table.id === id)!;
@@ -583,9 +672,11 @@ export function wayTo({ id, floor, tables }: TablePlace): Spot[] | null {
   const key = (p: Spot) => p.y * MAX_ROOM_WIDTH * 2 + p.x;
   const from = new Map<number, Spot | null>();
   const queue: Spot[] = [];
-  for (const door of floor.things) {
-    if (door.kind !== "entrance") continue;
-    const spot = { x: door.x + Math.floor((door.w - 1) / 2), y: door.y + Math.floor((door.h - 1) / 2) };
+  const doors = floor.things.filter((thing) => thing.kind === "entrance");
+  const starts = doors.map((door) => ({ x: door.x + Math.floor((door.w - 1) / 2), y: door.y + Math.floor((door.h - 1) / 2) }));
+  // Off the stairs on any side.
+  if (doors.length === 0) for (const { x, y, w, h } of floor.things.filter(goesUp)) for (let i = -1; i <= w; i++) for (let j = -1; j <= h; j++) if ((i === -1 || i === w) !== (j === -1 || j === h)) starts.push({ x: x + i, y: y + j });
+  for (const spot of starts) {
     if (!isOpen(spot.x, spot.y) || from.has(key(spot))) continue;
     from.set(key(spot), null);
     queue.push(spot);

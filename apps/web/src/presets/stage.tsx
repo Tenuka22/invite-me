@@ -297,7 +297,7 @@ export function GuestStage({
               <TableMap place={place} label={c.mapOf(seat)} />
             </Suspense>
           ) : null}
-          <p className="stage-muted text-center">{place?.floor.things.some((thing) => thing.kind === "entrance") ? c.followLine : c.lookForName}</p>
+          <p className="stage-muted text-center">{place?.floor.things.some((thing) => thing.kind === "entrance") ? c.followLine : place?.floor.things.some((thing) => thing.kind === "stairs") ? c.followFromStairs : c.lookForName}</p>
         </div>
       </Sheet>
 
