@@ -1,3 +1,46 @@
 @import "@invite-me/ui/globals.css";
 /* Preset-only face: Ceylon Block Print names. Host UI fonts come from packages/ui. */
 @import "@fontsource-variable/fraunces";
+
+/* The 3D model of the venue: paper walls, pencil shadows and betel green. */
+:root {
+  --model-wall: #fcfdf9;
+  --model-slab: #dfe3d3;
+  --model-floor: #ece9dc;
+  --model-glass: #b9ccc0;
+  --model-door: #8c7d5b;
+  --model-wood: #cdb287;
+  --model-metal: #b4bab2;
+  --model-cloth: #9fb77f;
+  --model-dark: #4a5a4f;
+  --model-roof: #5f7a69;
+  --model-busy: #dbe7b4;
+  --model-path: #d8d0b8;
+  --model-leaf: #7fa368;
+  --model-ground: #dfe7cd;
+  --model-grid: #b3bf9f;
+  --model-sky: #eef1e6;
+  --model-light: #ffffff;
+  --model-selected: var(--areca);
+  --model-clash: var(--turmeric);
+}
+
+/* A name floating over the 3D venue. */
+.campus-tag {
+  position: absolute;
+  max-width: 12rem;
+  padding: 0.25rem 0.75rem;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-size: 0.875rem;
+  white-space: nowrap;
+  will-change: transform;
+}
+.campus-tag strong {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-weight: 600;
+}

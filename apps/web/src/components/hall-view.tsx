@@ -1,4 +1,4 @@
-import { type PlacedHall, boundsOf } from "@invite-me/api/invites/hall";
+import { type PlacedHall, boundsOf, floorTitle } from "@invite-me/api/invites/hall";
 import { SegmentedControl, buttonStyles } from "@invite-me/ui/components";
 import { Link } from "@tanstack/react-router";
 import { PencilRuler } from "lucide-react";
@@ -43,7 +43,7 @@ export function HallView({ eventId, hall, seated, onOpen }: { eventId: string; h
             aria-label="Floor"
             value={floor.id}
             onValueChange={setFloorId}
-            options={hall.floors.map((f) => ({ value: f.id, label: f.name }))}
+            options={hall.floors.map((f) => ({ value: f.id, label: floorTitle(hall, f) }))}
             className="w-auto max-w-full overflow-x-auto"
           />
         ) : (
@@ -78,7 +78,7 @@ export function HallOnPaper({ hall, seated }: { hall: PlacedHall; seated: readon
         const all = boundsOf(floor);
         return (
         <section key={floor.id} aria-label={floor.name} className="grid break-inside-avoid gap-2">
-          {hall.floors.length > 1 ? <h2 className="font-ceremony text-title">{floor.name}</h2> : null}
+          {hall.floors.length > 1 ? <h2 className="font-ceremony text-title">{floorTitle(hall, floor)}</h2> : null}
           <svg viewBox={`${all.x - MEASURED} ${all.y - MEASURED} ${all.w + MEASURED + MARGIN} ${all.h + MEASURED + MARGIN}`} className="mx-auto block max-h-[215mm] w-full">
             <FloorDrawing floor={floor} tables={hall.tables.filter((t) => t.floor === floor.id)} taken={taken} count measured paper />
           </svg>

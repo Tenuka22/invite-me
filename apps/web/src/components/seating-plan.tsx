@@ -1,4 +1,4 @@
-import { type Hall, type PlacedTable, nextLabel, placeHall, tablesFor } from "@invite-me/api/invites/hall";
+import { type Hall, type PlacedTable, floorTitle, nextLabel, placeHall, tablesFor } from "@invite-me/api/invites/hall";
 import { DEFAULT_TABLE_SEATS, MAX_TABLES, MAX_TABLE_SEATS, MIN_TABLE_SEATS, TABLE_SHAPES, type Table as HallTable, autoSeat, labelKey, seatsTaken } from "@invite-me/api/invites/seating";
 import type { PartyView } from "@invite-me/api/invites/store";
 import { Button, Dialog, DialogClose, DialogContent, EmptyState, FilterChips, NumberField, SearchField, SegmentedControl, Table, TableBody, TableCell, TableHead, TableHeader, TableRow, type TableSort, buttonStyles } from "@invite-me/ui/components";
@@ -64,7 +64,7 @@ export function SeatingPlan({ eventId, hall, parties, changes: { change, undo, s
   const written = hall.tables.every((t) => t.floor !== undefined);
   const move = (moves: Move[], words: string) => void change({ hall: written ? undefined : placed, moves, said: words });
   /** `last` is the table that was touched. When it grew into another, it is the one that steps aside. */
-  const setTables = (next: HallTable[], words: string, { tag, last }: { tag?: string; last?: string } = {}) => void change({ hall: placeHall({ floors: placed.floors, tables: next }, last), said: words, tag });
+  const setTables = (next: HallTable[], words: string, { tag, last }: { tag?: string; last?: string } = {}) => void change({ hall: placeHall({ ...placed, tables: next }, last), said: words, tag });
   const seat = (party: PartyView, table: PlacedTable) => move([{ id: party.id, label: table.label }], `${party.displayName} at ${table.label}.`);
   const leave = (party: PartyView) => move([{ id: party.id, label: null }], `${party.displayName} has no table now.`);
   const newTable = (seats = like.seats) => ({ id: crypto.randomUUID(), label: nextLabel(tables), seats, shape: like.shape });
@@ -76,7 +76,7 @@ export function SeatingPlan({ eventId, hall, parties, changes: { change, undo, s
   /** A family too big for the usual table gets one its own size. */
   const seatAtNew = (party: PartyView) => {
     const table = newTable(Math.max(like.seats, seatsTaken(party)));
-    void change({ hall: placeHall({ floors: placed.floors, tables: [...tables, table] }), moves: [{ id: party.id, label: table.label }], said: `${party.displayName} at ${table.label}, a new table.` });
+    void change({ hall: placeHall({ ...placed, tables: [...tables, table] }), moves: [{ id: party.id, label: table.label }], said: `${party.displayName} at ${table.label}, a new table.` });
   };
 
   if (tables.length === 0) {
@@ -158,7 +158,7 @@ export function SeatingPlan({ eventId, hall, parties, changes: { change, undo, s
         )
       ) : (
         <>
-          <TablesList seated={searched} floors={placed.floors.length > 1 ? new Map(placed.floors.map((f) => [f.id, f.name])) : null} needle={needle} onOpen={setTableId} />
+          <TablesList seated={searched} floors={placed.floors.length > 1 ? new Map(placed.floors.map((f) => [f.id, floorTitle(placed, f)])) : null} needle={needle} onOpen={setTableId} />
           {needle ? null : (
             <Button variant="secondary" className="justify-self-start max-sm:w-full" disabled={tables.length >= MAX_TABLES} icon={<Plus className="size-5" strokeWidth={1.75} aria-hidden />} onClick={() => setTableId(addTable().id)}>
               Add a table

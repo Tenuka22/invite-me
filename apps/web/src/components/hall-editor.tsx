@@ -1,4 +1,4 @@
-import { type Box, FLOOR_NAME_MAX, type Floor, type Hall, MAX_FLOORS, MAX_PARTS, MAX_ROOM_DEPTH, MAX_ROOM_WIDTH, MAX_THINGS, MIN_PART, type Part, type PlacedHall, type PlacedTable, STEP_FEET, SURFACES, THINGS, THING_LABEL_MAX, THING_SIZE, type Side, type Thing, type ThingKind, boundsOf, boxesOn, doorSpot, freeSpot, isWhole, lineUp, nextLabel, placeHall, tableBox, tableSize, tablesFor, thingBox } from "@invite-me/api/invites/hall";
+import { type Box, FLOOR_NAME_MAX, type Floor, type Hall, MAX_FLOORS, MAX_PARTS, MAX_ROOM_DEPTH, MAX_ROOM_WIDTH, MAX_THINGS, MIN_PART, type Part, type PlacedHall, type PlacedTable, STEP_FEET, SURFACES, THINGS, THING_LABEL_MAX, THING_SIZE, type Side, type Thing, type ThingKind, boundsOf, boxesOn, buildingOf, buildingsOf, doorSpot, floorTitle, floorsIn, freeSpot, isWhole, lineUp, nextLabel, placeHall, tableBox, tableSize, tablesFor, thingBox } from "@invite-me/api/invites/hall";
 import { MAX_TABLES, MAX_TABLE_SEATS, MIN_TABLE_SEATS, TABLE_SHAPES, type Table } from "@invite-me/api/invites/seating";
 import type { PartyView } from "@invite-me/api/invites/store";
 import { Button, Dialog, DialogContent, Input, NumberField, SegmentedControl, Select, buttonStyles } from "@invite-me/ui/components";
@@ -7,7 +7,7 @@ import { cn } from "@invite-me/ui/lib/utils";
 import { useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { ArrowLeft, Copy, Maximize, Minus, Plus, RotateCw, Rows3, SlidersHorizontal, Trash2, Undo2, X } from "lucide-react";
-import { type CSSProperties, type KeyboardEvent, type PointerEvent, type ReactNode, memo, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { type CSSProperties, type KeyboardEvent, type PointerEvent, type ReactNode, Suspense, lazy, memo, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 
 import { COUNT_FROM } from "@/components/hall-view";
 import { FloorDrawing, type Lifted, MEASURED, SurfaceSwatch, THING_LABELS, TablePicture, ThingPicture, feet, placeAt, thingName } from "@/components/hall-drawing";
@@ -17,6 +17,9 @@ import { HOLD_MS, type Point, SLOP, carry } from "@/lib/carry";
 import { freeWords, seatingOf, usualTable } from "@/lib/hall-seats";
 import type { useHallChanges } from "@/lib/use-tables";
 import { orpc } from "@/utils/orpc";
+
+/** Only fetched when somebody looks at the venue in 3D. */
+const VenueEditor = lazy(() => import("@/components/venue/venue-editor"));
 
 const SHAPE_LABELS: Record<Table["shape"], string> = { round: "Round", square: "Square", long: "Long" };
 const SURFACE_LABELS: Record<Floor["surface"], string> = { wood: "Wood", carpet: "Carpet", tiles: "Tiles", grass: "Garden" };
@@ -73,6 +76,7 @@ export function HallEditor({ eventId, hall: saved, parties, wedding, changes: { 
   const like = useMemo(() => usualTable(hall.tables), [hall]);
   const missing = useMemo(() => tablesFor(hall.tables, parties, like).slice(hall.tables.length), [hall, parties, like]);
 
+  const [mode, setMode] = useState<"plan" | "venue">("plan");
   const [floorId, setFloorId] = useState(hall.floors[0]!.id);
   const [selected, setSelected] = useState<string | null>(null);
   const [active, setActive] = useState<string | null>(null);
@@ -82,6 +86,8 @@ export function HallEditor({ eventId, hall: saved, parties, wedding, changes: { 
   const [sheet, setSheet] = useState<"add" | "floor" | null>(null);
 
   const floor = hall.floors.find((f) => f.id === floorId) ?? hall.floors[0]!;
+  const building = buildingOf(hall, floor);
+  const floors = floorsIn(hall, building.id);
   const tables = hall.tables.filter((t) => t.floor === floor.id);
   const table = tables.find((t) => t.id === selected) ?? null;
   const thing = floor.things.find((t) => t.id === selected) ?? null;
@@ -183,7 +189,7 @@ export function HallEditor({ eventId, hall: saved, parties, wedding, changes: { 
     const there = gone ? (seated.find((s) => s.table.id === id)?.guests.length ?? 0) : 0;
     const name = gone?.label ?? thingName(floor.things.find((t) => t.id === id)!);
     save(
-      { floors: next.floors.map((f) => (f.id === floor.id ? { ...f, things: f.things.filter((t) => t.id !== id) } : f)), tables: next.tables.filter((t) => t.id !== id) },
+      { ...next, floors: next.floors.map((f) => (f.id === floor.id ? { ...f, things: f.things.filter((t) => t.id !== id) } : f)), tables: next.tables.filter((t) => t.id !== id) },
       `Removed ${name}.${there > 0 ? ` ${there === 1 ? "1 family needs" : `${there} families need`} a table again.` : ""}`,
     );
     setSelected(null);
@@ -240,7 +246,7 @@ export function HallEditor({ eventId, hall: saved, parties, wedding, changes: { 
     const next = now();
     const made = lineUp(next.floors.find((f) => f.id === floor.id)!, next.tables.filter((t) => t.floor === floor.id));
     const placed = new Map(made.tables.map((t) => [t.id, t]));
-    save({ floors: next.floors.map((f) => (f.id === floor.id ? made.floor : f)), tables: next.tables.map((t) => placed.get(t.id) ?? t) }, "Lined the tables up.");
+    save({ ...next, floors: next.floors.map((f) => (f.id === floor.id ? made.floor : f)), tables: next.tables.map((t) => placed.get(t.id) ?? t) }, "Lined the tables up.");
     setSelected(null);
   };
   /** Changes the walls. What stood on a section that moved goes with it. */
@@ -269,7 +275,7 @@ export function HallEditor({ eventId, hall: saved, parties, wedding, changes: { 
       const inside = (p: Box) => cx > p.x && cx < p.x + p.w && cy > p.y && cy < p.y + p.h;
       return inside(old) && !rest.some(inside) ? { ...item, x: item.x + shifted.x - old.x, y: item.y + shifted.y - old.y } : item;
     };
-    save({ floors: next.floors.map((f) => (f.id === floor.id ? { ...f, parts, things: f.things.map((t) => withWall(along(t, t))) } : f)), tables: next.tables.map((t) => (t.floor === floor.id ? along(t, tableBox(t)) : t)) }, said, { tag });
+    save({ ...next, floors: next.floors.map((f) => (f.id === floor.id ? { ...f, parts, things: f.things.map((t) => withWall(along(t, t))) } : f)), tables: next.tables.map((t) => (t.floor === floor.id ? along(t, tableBox(t)) : t)) }, said, { tag });
   };
   const extend = (from: Part, side: Side) => {
     const open = openWall(floor.parts, from, side);
@@ -298,21 +304,22 @@ export function HallEditor({ eventId, hall: saved, parties, wedding, changes: { 
   };
   const addFloor = () => {
     const next = now();
-    const names = new Set(next.floors.map((f) => f.name.toLowerCase()));
-    let n = next.floors.length + 1;
+    const own = floorsIn(next, building.id);
+    const names = new Set(own.map((f) => f.name.toLowerCase()));
+    let n = own.length + 1;
     while (names.has(`floor ${n}`)) n++;
     const id = crypto.randomUUID();
     // Floors of one building mostly have the same walls, so it starts from these.
-    const made: Floor = { id, name: `Floor ${n}`, parts: floor.parts.map((p) => ({ ...p, id: crypto.randomUUID() })), surface: floor.surface, things: [{ id: crypto.randomUUID(), kind: "entrance", x: Math.floor(all.w / 2) - 1, y: all.h - 1, w: 2, h: 1 }] };
+    const made: Floor = { id, name: `Floor ${n}`, building: floor.building, parts: floor.parts.map((p) => ({ ...p, id: crypto.randomUUID() })), surface: floor.surface, things: [{ id: crypto.randomUUID(), kind: "entrance", x: Math.floor(all.w / 2) - 1, y: all.h - 1, w: 2, h: 1 }] };
     save({ ...next, floors: [...next.floors, made] }, `Added ${made.name}.`);
     openFloor(id);
   };
   const removeFloor = () => {
     const next = now();
     const floors = next.floors.filter((f) => f.id !== floor.id);
-    const to = floors[0]!;
+    const to = floorsIn(next, building.id).find((f) => f.id !== floor.id)!;
     // Its tables keep their guests, and stand on another floor from now on.
-    save({ floors, tables: next.tables.map((t) => (t.floor === floor.id ? { ...t, floor: to.id, x: undefined, y: undefined } : t)) }, `Removed ${floor.name}.${tables.length > 0 ? ` Its ${many(tables.length, "table")} went to ${to.name}.` : ""}`);
+    save({ ...next, floors, tables: next.tables.map((t) => (t.floor === floor.id ? { ...t, floor: to.id, x: undefined, y: undefined } : t)) }, `Removed ${floor.name}.${tables.length > 0 ? ` Its ${many(tables.length, "table")} went to ${to.name}.` : ""}`);
     openFloor(to.id);
     setSheet(null);
   };
@@ -543,7 +550,7 @@ export function HallEditor({ eventId, hall: saved, parties, wedding, changes: { 
       onSize={floor.parts.length === 1 ? (patch) => resizePart(floor.parts[0]!.id, patch) : undefined}
       onSetOut={setOut}
       onLineUp={lineTables}
-      onRemove={hall.floors.length > 1 ? removeFloor : undefined}
+      onRemove={floors.length > 1 ? removeFloor : undefined}
     />
   );
   const actions = (id: string, turn?: () => void) => (
@@ -567,6 +574,7 @@ export function HallEditor({ eventId, hall: saved, parties, wedding, changes: { 
       table={table}
       tables={hall.tables}
       floors={hall.floors}
+      titleOf={(f) => floorTitle(hall, f)}
       guests={seated.find((s) => s.table.id === table.id)!.guests}
       free={table.seats - (taken.get(table.id) ?? 0)}
       onEdit={(patch, said, tag) => editTable(table.id, patch, said, tag)}
@@ -678,19 +686,39 @@ export function HallEditor({ eventId, hall: saved, parties, wedding, changes: { 
           <ArrowLeft className="size-5" strokeWidth={1.75} aria-hidden />
         </Link>
         <h1 className="font-ceremony text-title">Hall map</h1>
+        <SegmentedControl
+          aria-label="View"
+          value={mode}
+          onValueChange={(next) => {
+            setMode(next as "plan" | "venue");
+            setSelected(null);
+          }}
+          options={[
+            { value: "plan", label: "Plan" },
+            { value: "venue", label: "Venue in 3D" },
+          ]}
+          className="w-auto"
+        />
+        {mode === "plan" ? (
+          <>
+        {buildingsOf(hall).length > 1 ? (
+          <Select aria-label="Building" value={building.id} onValueChange={(id) => openFloor(floorsIn(hall, id)[0]!.id)} options={buildingsOf(hall).map((b) => ({ value: b.id, label: b.name }))} />
+        ) : null}
         <nav aria-label="Floors" className="flex min-w-0 items-center gap-1 overflow-x-auto rounded-full border border-border bg-surface p-1 [scrollbar-width:none] max-md:order-last max-md:w-full md:ml-3">
-          {hall.floors.map((f) => (
+          {floors.map((f) => (
             <button key={f.id} type="button" aria-current={f.id === floor.id ? "true" : undefined} onClick={() => openFloor(f.id)} className={cn("min-h-11 shrink-0 rounded-full px-4 text-label font-semibold transition-colors", f.id === floor.id ? "bg-young text-betel" : "text-text-muted hover:bg-sunken hover:text-text")}>
               {f.name}
             </button>
           ))}
-          {hall.floors.length < MAX_FLOORS ? (
+          {floors.length < MAX_FLOORS ? (
             <button type="button" onClick={addFloor} className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full px-3 text-label font-semibold text-text-muted hover:bg-sunken hover:text-text">
               <Plus className="size-4" strokeWidth={2} aria-hidden />
               Add floor
             </button>
           ) : null}
         </nav>
+          </>
+        ) : null}
         <div className="ml-auto flex items-center gap-2">
           <p role="status" className="line-clamp-1 max-w-80 text-label max-lg:sr-only">
             {said ?? "Changes save by themselves."}
@@ -704,7 +732,23 @@ export function HallEditor({ eventId, hall: saved, parties, wedding, changes: { 
         </div>
       </header>
 
-      <div className="relative flex min-h-0 flex-1 max-md:flex-col md:gap-3 md:p-4">
+      {mode === "venue" ? (
+        <Suspense fallback={<div role="status" aria-label="Loading the venue" className="min-h-0 flex-1 bg-sunken" />}>
+          <VenueEditor
+            hall={hall}
+            now={now}
+            onSave={save}
+            onUndo={() => void undo()}
+            floorId={floor.id}
+            onFloor={setFloorId}
+            onPlan={(id) => {
+              openFloor(id);
+              setMode("plan");
+            }}
+          />
+        </Suspense>
+      ) : null}
+      <div className={cn("relative flex min-h-0 flex-1 max-md:flex-col md:gap-3 md:p-4", mode === "venue" && "hidden")}>
         <aside aria-label="Add to the hall" className="w-72 shrink-0 self-start overflow-y-auto pointer-events-auto rounded-xl border border-border bg-surface p-4 shadow-rest max-h-full [scrollbar-width:thin] max-md:hidden">
           {palette}
         </aside>
@@ -936,7 +980,7 @@ function FloorPanel({ floor, tables, missing, waiting, people, onEdit, onSize, o
   );
 }
 
-function TablePanel({ table, tables, floors, guests, free, onEdit, onFloor, onAlike, children }: { table: PlacedTable; tables: readonly Table[]; floors: readonly Floor[]; guests: readonly PartyView[]; free: number; onEdit: (patch: Partial<Table>, said: string, tag?: string) => void; onFloor: (id: string) => void; /** Left out when every table already is. */ onAlike?: () => void; children: ReactNode }) {
+function TablePanel({ table, tables, floors, titleOf, guests, free, onEdit, onFloor, onAlike, children }: { table: PlacedTable; tables: readonly Table[]; floors: readonly Floor[]; titleOf: (floor: Floor) => string; guests: readonly PartyView[]; free: number; onEdit: (patch: Partial<Table>, said: string, tag?: string) => void; onFloor: (id: string) => void; /** Left out when every table already is. */ onAlike?: () => void; children: ReactNode }) {
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-4">
       <h2 className="flex min-h-11 items-center font-ceremony text-title">{table.label}</h2>
@@ -950,7 +994,7 @@ function TablePanel({ table, tables, floors, guests, free, onEdit, onFloor, onAl
       {floors.length > 1 ? (
         <div className="grid gap-1.5 text-label font-semibold">
           Floor
-          <Select aria-label="Floor" value={table.floor} onValueChange={(id) => id !== table.floor && onFloor(id)} options={floors.map((f) => ({ value: f.id, label: f.name }))} />
+          <Select aria-label="Floor" value={table.floor} onValueChange={(id) => id !== table.floor && onFloor(id)} options={floors.map((f) => ({ value: f.id, label: titleOf(f) }))} />
         </div>
       ) : null}
       {onAlike ? (

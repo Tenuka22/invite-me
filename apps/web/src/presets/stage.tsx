@@ -289,7 +289,7 @@ export function GuestStage({
               <p className="stage-seat-name" lang={langOf(seat)}>
                 {seat}
               </p>
-              <p className="stage-muted">{[place && place.floors > 1 ? place.floor.name : "", party.seats > 1 ? c.seats(party.seats) : ""].filter(Boolean).join(", ")}</p>
+              <p className="stage-muted">{[place?.building ?? "", place && place.floors > 1 ? place.floor.name : "", party.seats > 1 ? c.seats(party.seats) : ""].filter(Boolean).join(", ")}</p>
             </div>
           </header>
           {place && tableOpen && !lite ? (

@@ -12,7 +12,11 @@ export const MIN_PART = 2;
 export const MAX_PARTS = 8;
 export const MAX_ROOM_WIDTH = 40;
 export const MAX_ROOM_DEPTH = 60;
+/** In one building. */
 export const MAX_FLOORS = 6;
+export const MAX_BUILDINGS = 8;
+export const MAX_PATHS = 30;
+export const BUILDING_NAME_MAX = 40;
 export const MAX_THINGS = 40;
 export const FLOOR_NAME_MAX = 40;
 export const THING_LABEL_MAX = 40;
@@ -50,15 +54,44 @@ export const floorSchema = z.object({
   parts: z.array(partSchema).min(1).max(MAX_PARTS),
   surface: z.enum(SURFACES),
   things: z.array(thingSchema).max(MAX_THINGS),
+  /** The building it is in. Halls saved before there were several have none, and stand in the first. */
+  building: z.string().min(1).max(60).optional(),
 });
 export type Floor = z.infer<typeof floorSchema>;
 
-export const hallSchema = z.object({ floors: z.array(floorSchema).min(1).max(MAX_FLOORS), tables: z.array(tableSchema).max(MAX_TABLES) });
+const onGround = z.number().min(-1000).max(1000).multipleOf(0.5);
+
+/** A building of the venue. Its floors share one corner, which lies here on the ground, turned this many quarters to the right. */
+const buildingSchema = z.object({ id: z.string().min(1).max(60), name: z.string().trim().min(1).max(BUILDING_NAME_MAX), x: z.number().int().min(-1000).max(1000), y: z.number().int().min(-1000).max(1000), turn: z.union([z.literal(0), z.literal(1), z.literal(2), z.literal(3)]) });
+export type Building = z.infer<typeof buildingSchema>;
+
+/** A path on the ground: how wide, and its bends. */
+const pathSchema = z.object({ id: z.string().min(1).max(60), width: z.number().int().min(1).max(6), points: z.array(z.object({ x: onGround, y: onGround })).min(2).max(60) });
+export type Path = z.infer<typeof pathSchema>;
+
+export const hallSchema = z.object({
+  floors: z.array(floorSchema).min(1).max(MAX_FLOORS * MAX_BUILDINGS),
+  tables: z.array(tableSchema).max(MAX_TABLES),
+  /** Left out while the venue is one building. */
+  buildings: z.array(buildingSchema).min(1).max(MAX_BUILDINGS).optional(),
+  paths: z.array(pathSchema).max(MAX_PATHS).optional(),
+});
 export type Hall = z.infer<typeof hallSchema>;
 
 /** A table that has a spot: which floor it is on, and where. */
 export type PlacedTable = Table & { floor: string; x: number; y: number };
-export type PlacedHall = { floors: Floor[]; tables: PlacedTable[] };
+export type PlacedHall = Omit<Hall, "tables"> & { tables: PlacedTable[] };
+
+const ONLY_BUILDING: Building = { id: "main", name: "Main building", x: 0, y: 0, turn: 0 };
+/** The buildings of the venue. There is always one. */
+export const buildingsOf = ({ buildings }: Pick<Hall, "buildings">): readonly [Building, ...Building[]] => (buildings ?? [ONLY_BUILDING]) as [Building, ...Building[]];
+export const buildingOf = (hall: Pick<Hall, "buildings">, floor: Pick<Floor, "building">): Building => {
+  const all = buildingsOf(hall);
+  return all.find((b) => b.id === floor.building) ?? all[0];
+};
+export const floorsIn = (hall: Pick<Hall, "buildings" | "floors">, buildingId: string): Floor[] => hall.floors.filter((floor) => buildingOf(hall, floor).id === buildingId);
+/** What a floor is called where all of them are listed: with its building, when there are several. */
+export const floorTitle = (hall: Pick<Hall, "buildings">, floor: Pick<Floor, "building" | "name">): string => (buildingsOf(hall).length > 1 ? `${buildingOf(hall, floor).name}, ${floor.name}` : floor.name);
 
 export type Spot = { x: number; y: number };
 export type Box = Spot & { w: number; h: number };
@@ -100,10 +133,17 @@ export function parseHall(json: string | null): Hall {
 }
 
 /** Why a hall can't be saved, or null when it can. */
-export function hallProblem({ floors, tables }: Hall): string | null {
+export function hallProblem(hall: Hall): string | null {
+  const { floors, tables } = hall;
+  const buildings = buildingsOf(hall);
   const ids = new Set(floors.map((floor) => floor.id));
   if (ids.size !== floors.length) return "Each floor needs its own id.";
   if (tables.some((table) => table.floor !== undefined && !ids.has(table.floor))) return "A table is on a floor that isn't there.";
+  if (new Set(buildings.map((b) => b.id)).size !== buildings.length) return "Each building needs its own id.";
+  if (hall.buildings && floors.some((floor) => floor.building !== undefined && !buildings.some((b) => b.id === floor.building))) return "A floor is in a building that isn't there.";
+  if (buildings.some((b) => floorsIn(hall, b.id).length === 0)) return "Every building needs a floor.";
+  if (buildings.some((b) => floorsIn(hall, b.id).length > MAX_FLOORS)) return `A building has at most ${MAX_FLOORS} floors.`;
+  if (hall.paths && new Set(hall.paths.map((p) => p.id)).size !== hall.paths.length) return "Each path needs its own id.";
   if (floors.some((floor) => !isWhole(floor.parts))) return "Every part of a room has to touch the rest of it.";
   const things = floors.flatMap((floor) => floor.things.map((thing) => thing.id));
   if (new Set(things).size !== things.length) return "Each thing in the hall needs its own id.";
@@ -392,6 +432,16 @@ function fromCorner(hall: Hall): Hall {
   if (moved.size === 0) return hall;
   const along = <T extends Spot>(thing: T, by: Spot): T => ({ ...thing, x: thing.x - by.x, y: thing.y - by.y });
   return {
+    ...hall,
+    // The building stays where it stands: its corner moves by as much as the plan did.
+    ...(hall.buildings && {
+      buildings: hall.buildings.map((building) => {
+        const by = moved.get(floorsIn(hall, building.id)[0]?.id ?? "");
+        if (!by) return building;
+        const [x, y] = ([[by.x, by.y], [-by.y, by.x], [-by.x, -by.y], [by.y, -by.x]] as const)[building.turn];
+        return { ...building, x: building.x + x, y: building.y + y };
+      }),
+    }),
     floors: hall.floors.map((floor) => {
       const by = moved.get(floor.id);
       return by ? { ...floor, parts: floor.parts.map((part) => along(part, by)), things: floor.things.map((thing) => along(thing, by)) } : floor;
@@ -415,7 +465,7 @@ export function placeHall(given: Hall, last?: string): PlacedHall {
   const [first] = hall.floors as [Floor];
   if (hall.tables.length > 0 && !hall.tables.some(hasSpot)) {
     const made = lineUp(roomFor(first, hall.tables.length), hall.tables);
-    return { floors: [made.floor, ...hall.floors.slice(1)], tables: made.tables };
+    return { ...hall, floors: [made.floor, ...hall.floors.slice(1)], tables: made.tables };
   }
   const tables = new Map<string, PlacedTable>();
   const floors = hall.floors.map((floor) => {
@@ -443,7 +493,7 @@ export function placeHall(given: Hall, last?: string): PlacedHall {
     }
     return room;
   });
-  return { floors, tables: hall.tables.map((table) => tables.get(table.id)!) };
+  return { ...hall, floors, tables: hall.tables.map((table) => tables.get(table.id)!) };
 }
 
 /** What stands on a floor, but for one thing: what the rest has to stay clear of. */
@@ -485,7 +535,7 @@ export function tablesFor(tables: readonly Table[], parties: readonly Seatable[]
 /* ---------------------------------------------------------------- for a guest */
 
 /** What a guest gets to see: the floor their table is on, and which table is theirs. */
-export type TablePlace = { id: string; floor: Floor; /** How many floors the hall has. */ floors: number; tables: PlacedTable[] };
+export type TablePlace = { id: string; floor: Floor; /** The name of the building, when the venue has several. */ building: string | null; /** How many floors that building has. */ floors: number; tables: PlacedTable[] };
 
 /**
  * Where a guest sits, laid out just as the host's own map shows it, or null when the hall has no such table. Tables keep their number, but a name the
@@ -493,14 +543,16 @@ export type TablePlace = { id: string; floor: Floor; /** How many floors the hal
  */
 export function placeOf(hall: Hall, seatLabel: string): TablePlace | null {
   if (!hall.tables.some((table) => labelKey(table.label) === labelKey(seatLabel))) return null;
-  const { floors, tables } = placeHall(hall);
+  const placed = placeHall(hall);
+  const { floors, tables } = placed;
   const mine = tables.find((table) => labelKey(table.label) === labelKey(seatLabel))!;
   const floor = floors.find((f) => f.id === mine.floor)!;
   const here = tables.filter((table) => table.floor === floor.id);
   return {
     id: `${here.findIndex((table) => table === mine)}`,
     floor,
-    floors: floors.length,
+    building: buildingsOf(placed).length > 1 ? buildingOf(placed, floor).name : null,
+    floors: floorsIn(placed, buildingOf(placed, floor).id).length,
     tables: here.map((table, i) => ({ ...table, id: `${i}`, label: table === mine || /^table \d+$/i.test(table.label.trim()) ? table.label : "" })),
   };
 }

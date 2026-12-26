@@ -12,6 +12,7 @@ entries are grouped by the period they describe. The format follows
 - The Designs page has a world for each occasion: blossom, oil lamps and a butterfly for weddings, bunting and balloons you can pop for birthdays. Switching slides one out and the other in.
 - Birthday invitations, with four animated designs of their own: Jambu, Cheers (in four paper colours), Bow with a candle for every year, and Little Racer. A design is for weddings or for birthdays, never both.
 - Print a cover for each card, with the guest's name, or covers on their own.
+- See the venue in 3D from the hall map: up to eight buildings with their floors on one ground, the paths between them, and halls whose wings join under one line of roofs. Go inside any floor and drag the tables. A garden floor has no walls or roof. Guests are told which building their table is in.
 - A hall map with its own full-window editor: up to six floors, a square room you extend by pulling its walls or building on, as many entrances as the hall has, and stage, poruwa, dance floor, buffet, stairs and more to drag into place. Arrangements shows the finished map.
 - Make your tables in Arrangements, all at once, then seat families by dragging them, by pressing, or all in one go. Guests you add are given a table with room.
 - Print many cards at once: any guests you tick and up to 100 blank ones, two or four to a page if you like.

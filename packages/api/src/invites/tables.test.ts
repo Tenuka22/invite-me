@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, test } from "bun:test";
 import type { Database } from "@invite-me/db";
 import { event, party as partyTable } from "@invite-me/db/schema/invites";
 
-import { type Box, type Floor, type Hall, type Part, type PlacedHall, type Thing, boundsOf, boxesOn, doorSide, doorSpot, freeSpot, isWhole, lineUp, overlaps, parseHall, placeHall, placeOf, tableBox, tableSize, tablesFor, wallsOf, wayTo } from "./hall";
+import { type Box, type Floor, type Hall, type Part, type PlacedHall, type Thing, boundsOf, boxesOn, buildingsOf, doorSide, doorSpot, floorTitle, floorsIn, freeSpot, isWhole, lineUp, overlaps, parseHall, placeHall, placeOf, tableBox, tableSize, tablesFor, wallsOf, wayTo } from "./hall";
 import { autoSeat, claimFirstTable, freeSeats, type Seatable, type Table } from "./seating";
 import { createInvitation, createPartiesFor, ensureClient, resolveGuest } from "./store";
 import { getHall, saveHall, seatParties } from "./tables";
@@ -328,5 +328,60 @@ describe("first-fit claim for the add window", () => {
     const free = freeSeats(tables, [party("seated", 2, { seatLabel: "A" })]);
     expect(claimFirstTable(tables, free, 3)?.label).toBe("B");
     expect(claimFirstTable(tables, free, 3)).toBeNull();
+  });
+});
+
+describe("a venue of several buildings", () => {
+  const garden: Floor = { id: "lawn", name: "Lawn", building: "garden", parts: [{ id: "g", x: 0, y: 0, w: 10, h: 8 }], surface: "grass", things: [] };
+  const venue = (change: Partial<Hall> = {}): Hall => ({
+    floors: [...FLOORS, garden],
+    tables: [
+      { ...table("Table 1", 8), floor: "main", x: 2, y: 4 },
+      { ...table("Table 2", 8), floor: "lawn", x: 2, y: 2 },
+    ],
+    buildings: [
+      { id: "house", name: "Big house", x: 0, y: 0, turn: 0 },
+      { id: "garden", name: "Garden", x: 20, y: 4, turn: 1 },
+    ],
+    paths: [{ id: "p", width: 1, points: [{ x: 6, y: 12.5 }, { x: 20, y: 12 }] }],
+    ...change,
+  });
+
+  test("a hall saved before there were buildings opens as one, and its floors keep their plain names", () => {
+    const old = parseHall(JSON.stringify({ floors: FLOORS, tables: [] }));
+    expect(buildingsOf(old).length).toBe(1);
+    expect(floorsIn(old, buildingsOf(old)[0].id)).toEqual(FLOORS);
+    expect(floorTitle(old, FLOORS[0]!)).toBe("Main hall");
+  });
+
+  test("laying it out and saving it keep the buildings and the paths", async () => {
+    const placed = placeHall(venue());
+    expect([placed.buildings, placed.paths]).toEqual([venue().buildings, venue().paths]);
+    await saveHall(db, clientId, eventId, placed);
+    expect(await getHall(db, clientId, eventId)).toEqual(placed);
+    // A floor that names no building stands in the first.
+    expect(floorsIn(placed, "house").map((f) => f.id)).toEqual(["main"]);
+    expect(floorTitle(placed, garden)).toBe("Garden, Lawn");
+  });
+
+  test("building on to the left leaves the building where it stands on the ground", () => {
+    const wider = venue({ floors: [...FLOORS, { ...garden, parts: [...garden.parts, { id: "h", x: -3, y: 2, w: 3, h: 4 }] }] });
+    const placed = placeHall(wider);
+    expect(boundsOf(placed.floors[1]!)).toMatchObject({ x: 0, y: 0, w: 13 });
+    // Turned a quarter to the right, left on the plan is up on the ground.
+    expect(placed.buildings![1]).toMatchObject({ x: 20, y: 1, turn: 1 });
+    expect(placed.tables[1]).toMatchObject({ x: 5, y: 2 });
+  });
+
+  test("refuses a building without a floor, a floor in no building, and too many floors in one", async () => {
+    const refused = (hall: Hall) => expect(saveHall(db, clientId, eventId, hall)).rejects;
+    await refused(venue({ floors: FLOORS, tables: [] })).toThrow("Every building needs a floor");
+    await refused(venue({ floors: [...FLOORS, garden, { ...garden, id: "x", building: "nowhere" }] })).toThrow("isn't there");
+    await refused(venue({ floors: [...FLOORS, ...Array.from({ length: 7 }, (_, i) => ({ ...garden, id: `f${i}` }))], tables: [] })).toThrow("at most 6 floors");
+  });
+
+  test("a guest is told the building only when there is more than one", () => {
+    expect(placeOf(venue(), "Table 2")).toMatchObject({ building: "Garden", floors: 1, floor: { id: "lawn" } });
+    expect(placeOf({ floors: FLOORS, tables: venue().tables.slice(0, 1) }, "Table 1")!.building).toBeNull();
   });
 });
