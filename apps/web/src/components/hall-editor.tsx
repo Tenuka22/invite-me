@@ -25,7 +25,6 @@ import {
   boundsOf,
   boxesOn,
   buildingOf,
-  buildingsOf,
   doorSpot,
   floorTitle,
   floorsIn,
@@ -114,6 +113,7 @@ import { orpc } from "@/utils/orpc";
 
 /** Only fetched when somebody looks at the venue in 3D. */
 import {
+  BuildingMenu,
   BuildingStack,
   FloorOutline,
   neighbourOf,
@@ -1447,18 +1447,16 @@ export function HallEditor({
           className="w-auto"
         />
         {mode === "plan" ? (
-          <>
-            {buildingsOf(hall).length > 1 ? (
-              <Select
-                aria-label="Building"
-                value={building.id}
-                onValueChange={(id) => openFloor(floorsIn(hall, id)[0]!.id)}
-                options={buildingsOf(hall).map((b) => ({ value: b.id, label: b.name }))}
-              />
-            ) : null}
+          <div className="flex min-w-0 items-center gap-2 max-md:order-last max-md:w-full md:ml-3">
+            <BuildingMenu
+              hall={hall}
+              building={building}
+              onOpen={(b) => openFloor(floorsIn(hall, b.id)[0]!.id)}
+              onNew={addBuilding}
+            />
             <nav
               aria-label="Floors"
-              className="flex min-w-0 items-center gap-1 overflow-x-auto rounded-full border border-border bg-surface p-1 [scrollbar-width:none] max-md:order-last max-md:w-full md:ml-3"
+              className="flex min-w-0 items-center gap-1 overflow-x-auto rounded-full border border-border bg-surface p-1 [scrollbar-width:none] max-md:flex-1"
             >
               {floors.map((f) => (
                 <button
@@ -1487,7 +1485,7 @@ export function HallEditor({
                 </button>
               ) : null}
             </nav>
-          </>
+          </div>
         ) : null}
         <div className="ml-auto flex items-center gap-2">
           <p role="status" className="line-clamp-1 max-w-80 text-label max-lg:sr-only">
