@@ -29,14 +29,14 @@ type Overview = Awaited<ReturnType<AppRouterClient["account"]["overview"]>>;
 type Person = Overview["users"][number];
 type Wedding = Overview["weddings"][number];
 
-const TYPES: Record<AccountType, string> = { planner: "Planner", bride: "Bride", groom: "Groom" };
+const TYPES: Record<AccountType, string> = { planner: "Planner", personal: "Own celebration" };
 const TYPE_OPTIONS = (Object.keys(TYPES) as AccountType[]).map((value) => ({ value, label: TYPES[value] }));
 const WEEK = 7 * 86_400_000;
 const WEEKS = 12;
 const PAGE = 20;
 
 const day = (value: string | number) => new Date(value).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
-const couple = (w: Wedding) => w.names.map(titleCase).join(" & ");
+const couple = (w: Wedding) => w.names.filter(Boolean).map(titleCase).join(" & ");
 const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
 function AdminPage() {
@@ -68,7 +68,7 @@ function Admin({ data }: { data: Overview }) {
 
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-6 md:gap-8">
-      <PageHeader title="Admin" description="Everyone using Invite Me and every wedding on it. Guests' names and links are never shown here." className="mb-0" />
+      <PageHeader title="Admin" description="Everyone using Invite Me and every invitation on it. Guests' names and links are never shown here." className="mb-0" />
       <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
         <Growth data={data} />
         <Designs weddings={data.weddings} />
@@ -96,7 +96,7 @@ function Admin({ data }: { data: Overview }) {
         </section>
       ) : null}
 
-      <section aria-label="Everyone and every wedding" className="grid grid-cols-[minmax(0,1fr)] gap-4 rounded-xl bg-surface p-4 shadow-rest md:p-6">
+      <section aria-label="Everyone and every invitation" className="grid grid-cols-[minmax(0,1fr)] gap-4 rounded-xl bg-surface p-4 shadow-rest md:p-6">
         <SegmentedControl
           aria-label="List"
           className="sm:max-w-sm"
@@ -104,7 +104,7 @@ function Admin({ data }: { data: Overview }) {
           onValueChange={(v) => setView(v as View)}
           options={[
             { value: "people", label: `People ${data.users.length}` },
-            { value: "weddings", label: `Weddings ${data.weddings.length}` },
+            { value: "weddings", label: `Invitations ${data.weddings.length}` },
           ]}
         />
         {view === "people" ? <People data={data} onOpen={setPersonId} /> : <Weddings weddings={data.weddings} onOpen={setWeddingId} />}
@@ -118,7 +118,7 @@ function Admin({ data }: { data: Overview }) {
 
 const SERIES = {
   people: { label: "People", of: (data: Overview) => data.users },
-  weddings: { label: "Weddings", of: (data: Overview) => data.weddings },
+  weddings: { label: "Invitations", of: (data: Overview) => data.weddings },
 } as const;
 
 /** New people or weddings, week by week, with the total beside it. */
@@ -191,14 +191,14 @@ function Designs({ weddings }: { weddings: readonly Wedding[] }) {
         </p>
       </div>
       {top.length === 0 ? (
-        <p>No weddings yet.</p>
+        <p>No invitations yet.</p>
       ) : (
         <ol className="flex items-end gap-3">
           {top.map(([id, n], i) => (
             <li key={id} className="min-w-0 flex-1 text-label" style={{ maxWidth: `${8 - i * 0.9}rem` }}>
               <InvitationThumb card={sampleCard(id)} size="sm" className="w-full" />
               <span className="mt-2 block truncate font-semibold">{PRESETS[id].name}</span>
-              {plural(n, "wedding")}
+              {plural(n, "invitation")}
             </li>
           ))}
         </ol>
@@ -233,9 +233,9 @@ function People({ data, onOpen }: { data: Overview; onOpen: (id: string) => void
         placeholder="Name or email"
         sort={sort}
         onSort={(v) => setSort(v as PeopleSort)}
-        sorts={[{ value: "new", label: "Newest first" }, { value: "weddings", label: "Most weddings" }, { value: "name", label: "By name" }]}
+        sorts={[{ value: "new", label: "Newest first" }, { value: "weddings", label: "Most invitations" }, { value: "name", label: "By name" }]}
         onExport={() =>
-          downloadCsv("people.csv", [["Name", "Email", "Uses it as", "Weddings", "Joined"], ...rows.map((u) => [u.name, u.email, u.type ? TYPES[u.type] : "Not chosen", weddings.get(u.id) ?? 0, day(u.createdAt)])])
+          downloadCsv("people.csv", [["Name", "Email", "Uses it as", "Invitations", "Joined"], ...rows.map((u) => [u.name, u.email, u.type ? TYPES[u.type] : "Not chosen", weddings.get(u.id) ?? 0, day(u.createdAt)])])
         }
       />
       <FilterChips
@@ -275,13 +275,13 @@ function Weddings({ weddings, onOpen }: { weddings: readonly Wedding[]; onOpen: 
         placeholder="Names, owner or design"
         sort={sort}
         onSort={(v) => setSort(v as WeddingSort)}
-        sorts={[{ value: "date", label: "Next wedding first" }, { value: "new", label: "Newest first" }, { value: "guests", label: "Most guests" }]}
+        sorts={[{ value: "date", label: "Soonest first" }, { value: "new", label: "Newest first" }, { value: "guests", label: "Most guests" }]}
         onExport={() =>
-          downloadCsv("weddings.csv", [["Couple", "Date", "Design", "Owner", "Families", "Replied", "Seats", "Coming", "Made"], ...rows.map((w) => [couple(w), w.date, PRESETS[w.preset].name, w.owner, w.families, w.replied, w.seats, w.coming, day(w.createdAt)])])
+          downloadCsv("invitations.csv", [["For", "Date", "Design", "Owner", "Families", "Replied", "Seats", "Coming", "Made"], ...rows.map((w) => [couple(w), w.date, PRESETS[w.preset].name, w.owner, w.families, w.replied, w.seats, w.coming, day(w.createdAt)])])
         }
       />
       <FilterChips
-        aria-label="Show weddings"
+        aria-label="Show invitations"
         value={when}
         onValueChange={setWhen}
         options={[
@@ -290,7 +290,7 @@ function Weddings({ weddings, onOpen }: { weddings: readonly Wedding[]; onOpen: 
           { value: "past", label: "Past", count: over },
         ]}
       />
-      <Rows empty="No wedding matches" pages={pages} noun="weddings">
+      <Rows empty="No invitation matches" pages={pages} noun="invitations">
         {pages.rows.map((w) => (
           <RowButton key={w.id} onClick={() => onOpen(w.id)} leading={<InvitationThumb card={sampleCard(w.preset)} size="sm" className="w-9" />} title={couple(w)} line={`${day(w.date)}, by ${w.owner}`} right={w.families === 0 ? "No guests yet" : `${w.replied} of ${w.families} replied`} rightLine={daysLabel(w.date)} />
         ))}
@@ -398,7 +398,7 @@ function PersonDetails({ data, person, onWedding }: { data: Overview; person: Pe
         <SegmentedControl aria-label="Uses it as" value={setType.isPending ? setType.variables.type : (person.type ?? "")} onValueChange={(type) => setType.mutate({ userId: person.id, type: type as AccountType })} options={TYPE_OPTIONS} />
       </div>
       <div className="grid gap-1">
-        <h3 className="text-label font-semibold">{theirs.length === 0 ? "No weddings yet" : plural(theirs.length, "wedding")}</h3>
+        <h3 className="text-label font-semibold">{theirs.length === 0 ? "No invitations yet" : plural(theirs.length, "invitation")}</h3>
         <ul className="-mx-2">
           {theirs.map((w) => (
             <RowButton key={w.id} onClick={() => onWedding(w.id)} leading={<InvitationThumb card={sampleCard(w.preset)} size="sm" className="w-9" />} title={couple(w)} line={day(w.date)} right={w.ownerId === person.id ? "Owner" : "Partner"} rightLine={plural(w.families, "family", "families")} />

@@ -19,15 +19,15 @@ test("a whole family counts each person once, in the caterer's groups", () => {
 });
 
 test("when only some come, counts what is certain and leaves the rest unknown", () => {
-  const { people, coming, toFill } = arrange([yes(family(FOUR), 3)]);
+  const { people, coming, tables } = arrange([yes(family(FOUR), 3)]);
   expect(coming).toBe(3);
   expect(headline(people.coming)).toEqual({ women: 0, men: 0, adults: 1, teens: 0, children: 1, unknown: 1 });
-  expect(toFill[0]).toMatchObject({ untold: 3, unsureWho: true });
+  expect(tables[0]!.guests[0]).toMatchObject({ untold: 3 });
 
   // Whoever stays home, five grown women send grown women.
   const same = arrange([yes(family(Array.from({ length: 5 }, () => person("adult", "female"))), 3)]);
   expect(headline(same.people.coming).women).toBe(3);
-  expect(same.toFill).toEqual([]);
+  expect(same.tables[0]!.guests[0]).toMatchObject({ untold: 0 });
 
   // One of a couple is an adult, but not known to be the man or the woman.
   const one = arrange([yes(guest({ invitedAs: "couple", members: FOUR.slice(0, 2) }), 1)]);
@@ -47,16 +47,13 @@ test("the described people never outnumber the people coming, for any head count
 });
 
 test("seats without details stay unknown", () => {
-  const { people, toFill } = arrange([yes(family([person("adult", "female")], 4)), yes(family([], 2, { ageGroup: "adult" }))]);
+  const { people, tables } = arrange([yes(family([person("adult", "female")], 4)), yes(family([], 2, { ageGroup: "adult" }))]);
   expect(headline(people.coming)).toEqual({ women: 1, men: 0, adults: 0, teens: 0, children: 0, unknown: 5 });
-  expect(toFill.map((g) => [g.untold, g.unsureWho])).toEqual([
-    [3, false],
-    [2, false],
-  ]);
+  expect(tables[0]!.guests.map((g) => g.untold)).toEqual([3, 2]);
 });
 
 test("singles and couples from before the people list use their own age and gender", () => {
-  const { people, toFill } = arrange([
+  const { people, tables } = arrange([
     yes(guest({ ageGroup: "elder", gender: "female" })),
     yes(guest({ invitedAs: "couple", ageGroup: "forties", gender: "male" })),
     yes(guest({})),
@@ -65,7 +62,7 @@ test("singles and couples from before the people list use their own age and gend
   // The husband is known; nobody said the other person's gender.
   expect(people.coming.forties).toEqual({ female: 0, male: 1, unknown: 1 });
   expect(people.coming.unknown.unknown).toBe(1);
-  expect(toFill).toHaveLength(2);
+  expect(tables[0]!.guests.filter((g) => g.untold > 0)).toHaveLength(2);
 });
 
 test("answers the host recorded and guests invited in person count like any other", () => {
@@ -77,7 +74,7 @@ test("answers the host recorded and guests invited in person count like any othe
 
 test("guests who can't come and guests whose link is off are left out", () => {
   const result = arrange([{ ...yes(family(FOUR)), revoked: true }, { ...guest({}), revoked: true }, setRsvp(guest({ seatLabel: "Table 1" }), "no")]);
-  expect(result).toMatchObject({ coming: 0, maybe: 0, waiting: { guests: 0, seats: 0 }, sides: [], relations: [], tables: [], toFill: [] });
+  expect(result).toMatchObject({ coming: 0, maybe: 0, waiting: { guests: 0, seats: 0 }, sides: [], relations: [], tables: [] });
 });
 
 test("splits by side, relation and table, and every split adds up to the total", () => {

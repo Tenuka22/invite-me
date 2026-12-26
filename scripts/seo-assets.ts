@@ -5,7 +5,7 @@
  * Needs a built web app (`apps/web/dist`) and Chrome or Edge. `bun run seo-assets` does both steps; the
  * deploy runs it before publishing. Set `CHROME_PATH` if the browser isn't found.
  */
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, rmSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
@@ -52,7 +52,7 @@ const origin = `http://127.0.0.1:${server.port}`;
 const designs = await Promise.all(
   DESIGNS.map(async (id) => {
     const html = await (await fetch(`${origin}/designs/${id}`)).text();
-    const name = html.match(/<title>(.*?) wedding invitation design/)?.[1];
+    const name = html.match(/<title>(.*?) (?:wedding|birthday) invitation design/)?.[1];
     const blurb = html.match(/name="description" content="(.*?) Try it free/)?.[1];
     const maker = html.match(/name="author" content="(.*?)"/)?.[1];
     if (!name || !blurb || !maker) throw new Error(`Could not read the name of ${id} from its page`);
@@ -60,7 +60,9 @@ const designs = await Promise.all(
   }),
 );
 
-const stylesheet = readdirSync(join(DIST, "client/assets")).find((file) => /^index-.*\.css$/.test(file));
+// More than one page can have an `index` stylesheet; the app's own is the one that names its typeface.
+const assets = join(DIST, "client/assets");
+const stylesheet = readdirSync(assets).find((file) => /^index-.*\.css$/.test(file) && readFileSync(join(assets, file), "utf8").includes("Anek Latin"));
 if (!stylesheet) throw new Error("No built stylesheet. Run the web build first.");
 
 const LEAF = "M12 7.5c-1.75-2.75-7.75-3-7.75 2.5c0 3.75 2.75 5.75 5.25 7.75c1.25 1 2 2 2.5 3.5c.5-1.5 1.25-2.5 2.5-3.5c2.5-2 5.25-4 5.25-7.75c0-5.5-6-5.25-7.75-2.5";
@@ -83,7 +85,7 @@ function share(title: string, line: string, art: string, background: string, siz
 }
 
 const shares: Record<string, string> = {
-  home: share("Wedding invitations, one link per family.", "Send on WhatsApp. See who is coming.", phone("traditional-golden-caller", 630, 90, 0.56, -7) + phone("nelum", 950, 90, 0.56, 7) + phone("palace-doors", 780, 56, 0.62), "#cfe08a", 82),
+  home: share("Invitations, one link per family.", "Send on WhatsApp. See who is coming.", phone("traditional-golden-caller", 630, 90, 0.56, -7) + phone("nelum", 950, 90, 0.56, 7) + phone("palace-doors", 780, 56, 0.62), "#cfe08a", 82),
   designs: share(`${designs.length} designs. Try every one.`, "See each card exactly as your guests will.", phone("sanni-tiles", 610, 110, 0.48, -12) + phone("mayura-raathri", 1010, 110, 0.48, 12) + phone("poppy-press", 710, 80, 0.53, -5) + phone("ran-poruwa", 900, 80, 0.53, 5) + phone("beira-dusk", 800, 60, 0.6), "#cfe08a", 82),
   // Shown for private links, so it names nobody.
   invited: share("You're invited.", "Open your invitation and tell them if you're coming.", `<svg viewBox="-340 -340 680 400" style="position:absolute;left:660px;top:170px;width:500px">${fan}</svg>`, "#f4f8e9", 110),
@@ -184,7 +186,7 @@ await Bun.write(
   join(PUBLIC, "manifest.webmanifest"),
   `${JSON.stringify(
     {
-      name: "Invite Me — Wedding invitations",
+      name: "Invite Me — Invitations",
       short_name: "Invite Me",
       description: HOME_DESCRIPTION,
       start_url: "/",

@@ -1,0 +1,115 @@
+.tone-jambu {
+  --st-round: 999px;
+  --st-bg: #fbf3e4;
+  --st-ink: #5c1119;
+  --st-muted: #7d3a3c;
+  --st-accent: #9c1022;
+  --st-on-accent: #fff6e6;
+  --st-line: #e2cdb6;
+  --st-gold: #9c1022;
+  --st-gold-text: #9c1022;
+  --st-font: "Viaoda Libre", "Noto Serif Sinhala", Georgia, serif;
+  --st-body: Jost;
+  --st-map: sepia(0.35) saturate(0.9);
+}
+.by-jambu {
+  --by-text: Jost;
+  --em: 0.5;
+  --column: 268;
+  --name-max: 118;
+  --name-line: 0.92;
+  padding-top: calc(var(--u) * 92);
+}
+.by-jambu .by-words {
+  gap: calc(var(--u) * 8);
+  padding-bottom: calc(var(--u) * 84);
+}
+.by-jambu .by-name {
+  width: calc(var(--u) * 336);
+}
+.by-jambu .by-name,
+.by-jambu .by-line {
+  color: #9c1022;
+}
+.jb-paper {
+  position: absolute;
+  inset: 0;
+}
+.jb-fruit.is-hung {
+  transform-origin: 50% 0;
+}
+.jb-fruit > img {
+  filter: drop-shadow(0 calc(var(--u) * 3) calc(var(--u) * 3) rgb(90 20 10 / 0.22));
+}
+.jb-kiss.is-new {
+  transform: translate(-50%, -50%);
+}
+.by-jambu.by-still {
+  padding-top: calc(var(--u) * 150);
+}
+
+@container stage (min-aspect-ratio: 5/4) {
+  .by-jambu {
+    --big: 1.15;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-live] .jb-fruit {
+    animation: jb-drop 1.15s var(--in) both;
+  }
+  [data-live] .jb-fruit > img {
+    animation: jb-lie 5s calc(var(--in) + 1.4s) ease-in-out infinite;
+  }
+  [data-live] .jb-fruit.is-hung > img {
+    transform-origin: 50% 0;
+    animation: jb-swing 3.8s calc(var(--in) + 0.9s) ease-in-out infinite;
+  }
+  [data-live] .jb-kiss > img {
+    animation: jb-stamp 0.42s var(--in) cubic-bezier(0.2, 1.4, 0.5, 1) both;
+  }
+}
+/* It falls, bounces twice and lies still. */
+@keyframes jb-drop {
+  0% {
+    translate: 0 -120cqh;
+    rotate: calc(var(--turn) - 90deg);
+    animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.6);
+  }
+  52% {
+    translate: 0 0;
+    animation-timing-function: cubic-bezier(0.1, 0.5, 0.5, 1);
+  }
+  70% {
+    translate: 0 calc(var(--u) * -34);
+    rotate: calc(var(--turn) + 14deg);
+    animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.6);
+  }
+  86% {
+    translate: 0 0;
+  }
+  93% {
+    translate: 0 calc(var(--u) * -7);
+    rotate: calc(var(--turn) - 4deg);
+  }
+}
+@keyframes jb-swing {
+  0%,
+  100% {
+    rotate: 7deg;
+  }
+  50% {
+    rotate: -7deg;
+  }
+}
+@keyframes jb-lie {
+  50% {
+    rotate: 3.5deg;
+  }
+}
+@keyframes jb-stamp {
+  from {
+    scale: 1.7;
+    opacity: 0;
+  }
+}

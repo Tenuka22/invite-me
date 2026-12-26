@@ -1,4 +1,4 @@
-import { type Card, joinPlace } from "@invite-me/api/invites/card";
+import { type Card, honourees, joinPlace, occasionOf } from "@invite-me/api/invites/card";
 
 function icsEscape(text: string) {
   return text.replace(/([,;\\])/g, "\\$1").replace(/\n/g, "\\n");
@@ -15,11 +15,11 @@ export function downloadCalendar(card: Card, description: string) {
     "VERSION:2.0",
     "PRODID:-//InviteMe//EN",
     "BEGIN:VEVENT",
-    `UID:${day}-${card.name1}-${card.name2}@inviteme`.replace(/\s/g, ""),
+    `UID:${day}-${honourees(card).join("-")}@inviteme`.replace(/\s/g, ""),
     `DTSTAMP:${new Date().toISOString().replace(/[-:]/g, "").slice(0, 15)}Z`,
     `DTSTART;VALUE=DATE:${day}`,
     `DTEND;VALUE=DATE:${end}`,
-    `SUMMARY:${icsEscape(`${card.name1} & ${card.name2}`)}`,
+    `SUMMARY:${icsEscape(occasionOf(card) === "birthday" ? `${card.name1}'s birthday` : honourees(card).join(" & "))}`,
     `LOCATION:${icsEscape(placeLine(card))}`,
     `DESCRIPTION:${icsEscape(description)}`,
     "END:VEVENT",

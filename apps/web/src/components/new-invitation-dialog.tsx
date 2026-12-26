@@ -1,11 +1,13 @@
-import type { PresetId } from "@invite-me/api/invites/card";
+import { type PresetId, occasionOf, presetsFor } from "@invite-me/api/invites/card";
 import { cn } from "@invite-me/ui/lib/utils";
 import { useQuery } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { Check, Search } from "lucide-react";
-import { type KeyboardEvent, useMemo, useRef, useState } from "react";
+import { type KeyboardEvent, useEffect, useMemo, useRef, useState } from "react";
 
 import { GuidedStart } from "@/components/guided-start";
+import { OccasionSwitch } from "@/components/occasion-switch";
+import { useAccount } from "@/lib/account";
 import { InvitationThumb } from "@/components/invitation-thumb";
 import { CATALOGUE, popularDesignsQuery } from "@/lib/popular-designs";
 import { PRESETS } from "@/presets";
@@ -52,10 +54,17 @@ export function TemplatePicker({
   className?: string;
 }) {
   const [query, setQuery] = useState("");
+  // A second wedding needs a planner, so someone who has had theirs starts on birthdays.
+  const account = useAccount().data;
+  const weddings = account?.canWed !== false;
+  const occasion = occasionOf(value);
+  useEffect(() => {
+    if (!weddings && occasion === "wedding") onChange({ preset: presetsFor("birthday")[0] ?? value.preset, look: {} });
+  }, [weddings, occasion]);
   const { order } = useQuery(popularDesignsQuery).data ?? CATALOGUE;
   const cards = useMemo(() => order.map((id) => ({ id, card: sampleCard(id, id === value.preset ? value.look : {}) })), [order, value]);
   const terms = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
-  const visible = order.filter((id) => terms.every((term) => INDEX[id].includes(term)));
+  const visible = order.filter((id) => occasionOf({ preset: id }) === occasion && terms.every((term) => INDEX[id].includes(term)));
   const buttons = useRef(new Map<PresetId, HTMLButtonElement>());
   // The selected design takes the tab stop; with none visible, the first one does.
   const tabStop = visible.includes(value.preset) ? value.preset : visible[0];
@@ -93,6 +102,7 @@ export function TemplatePicker({
 
   return (
     <div className={cn("grid gap-6", className)}>
+      {weddings ? <OccasionSwitch value={occasion} onChange={(next) => onChange({ preset: presetsFor(next)[0] ?? value.preset, look: {} })} /> : null}
       <SearchField
         label="Find a design"
         value={query}

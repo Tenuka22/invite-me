@@ -1,13 +1,17 @@
-import type { PresetId } from "@invite-me/api/invites/card";
+import { type Occasion, type PresetId, OCCASIONS, occasionOf } from "@invite-me/api/invites/card";
 import { cn } from "@invite-me/ui/lib/utils";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
 import { Maximize2, Play, Shuffle } from "lucide-react";
-import { type CSSProperties, useState } from "react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { type CSSProperties, useMemo, useState } from "react";
+import { z } from "zod";
 
 import { CardStage } from "@/components/card-stage";
 import { DesignSwatches, colourOption } from "@/components/design-swatches";
 import { HostShell } from "@/components/host-shell";
+import { OccasionScenery } from "@/components/occasion-scenery";
+import { OccasionSwitch } from "@/components/occasion-switch";
 import { ActionBar, ActionLabel, actionStyles } from "@/components/action-bar";
 import { InvitationThumb } from "@/components/invitation-thumb";
 import { LAID_OVER } from "@/lib/layout";
@@ -22,10 +26,12 @@ import { fieldFor } from "@/presets/thumbs";
 
 /** Every design, open to everyone, the most chosen first. */
 export const Route = createFileRoute("/designs/")({
+  // Which celebration is being looked at, so a link to the birthday designs opens on them.
+  validateSearch: z.object({ occasion: z.enum(OCCASIONS).optional().catch(undefined) }),
   head: () =>
     pageHead({
-      title: "Wedding invitation designs for Sri Lanka · Invite Me",
-      description: "Try thirteen wedding invitation designs, from Kandyan jewellery to a lotus lake, exactly as your guests will see them. Free, with WhatsApp RSVP.",
+      title: "Wedding and birthday invitation designs for Sri Lanka · Invite Me",
+      description: "Try wedding and birthday invitation designs made in Sri Lanka, exactly as your guests will see them. Free, with WhatsApp RSVP.",
       path: "/designs",
       image: "designs",
       jsonLd: { "@context": "https://schema.org", "@graph": [breadcrumbs([{ name: "Home", path: "/" }, { name: "Designs", path: "/designs" }])] },
@@ -36,15 +42,45 @@ export const Route = createFileRoute("/designs/")({
   pendingComponent: PublicPageSkeleton,
 });
 
+const TITLES: Record<Occasion, string> = { wedding: "Wedding designs", birthday: "Birthday designs" };
+/** The new page comes from the side its tab is on, and the old one leaves by the other. */
+const SLIDE = {
+  enter: (from: number) => ({ x: `${from * 100}vw` }),
+  here: { x: "0vw" },
+  leave: (from: number) => ({ x: `${from * -100}vw` }),
+};
+
 function DesignsPage() {
   const { signedIn } = useVisitor(Route.useRouteContext());
-  const { data } = useSuspenseQuery(popularDesignsQuery);
-  const { order } = data;
   const navigate = useNavigate();
+  const still = useReducedMotion();
+  const occasion = Route.useSearch().occasion ?? "wedding";
+  const from = occasion === "birthday" ? 1 : -1;
+  return (
+    <HostShell signedIn={signedIn}>
+      <div className="relative">
+        <div className="absolute inset-x-0 top-2 z-30 flex justify-center">
+          <OccasionSwitch value={occasion} onChange={(next) => void navigate({ to: "/designs", search: next === "wedding" ? {} : { occasion: next }, replace: true, resetScroll: false, viewTransition: false })} />
+        </div>
+        <AnimatePresence initial={false} mode="popLayout" custom={from}>
+          <motion.div key={occasion} custom={from} variants={SLIDE} initial={still ? false : "enter"} animate="here" exit={still ? undefined : "leave"} transition={{ type: "spring", stiffness: 170, damping: 26 }} className="w-full">
+            <Designs occasion={occasion} />
+          </motion.div>
+        </AnimatePresence>
+      </div>
+    </HostShell>
+  );
+}
+
+/** One celebration's designs. It keeps its own place and colours, so it stays as it was while it slides away. */
+function Designs({ occasion }: { occasion: Occasion }) {
+  const { data } = useSuspenseQuery(popularDesignsQuery);
+  const navigate = useNavigate();
+  const order = useMemo(() => data.order.filter((preset) => occasionOf({ preset }) === occasion), [data.order, occasion]);
   const [at, setAt] = useState(0);
   /** The colours tried so far, so a design keeps them when you come back to it. */
   const [looks, setLooks] = useState<Partial<Record<PresetId, Look>>>({});
-  const id = order[at]!;
+  const id = order[at] ?? order[0]!;
   const look = looks[id] ?? {};
   const { name, blurb, maker } = PRESETS[id];
   const open = (preset: PresetId) => void navigate({ to: "/designs/$preset", params: { preset }, search: { look: looks[preset] ?? {} } });
@@ -60,14 +96,15 @@ function DesignsPage() {
   }
 
   return (
-    <HostShell signedIn={signedIn}>
+    <>
       <section
-        aria-labelledby="designs-title"
-        className="flood grid grid-cols-[minmax(0,1fr)] gap-6 pb-28 pt-3 transition-[--field] duration-700 md:pb-32 md:pt-5"
+        aria-labelledby={`designs-${occasion}`}
+        className="flood grid grid-cols-[minmax(0,1fr)] gap-6 pb-28 pt-[4.5rem] transition-[--field] duration-700 md:pb-32 md:pt-20"
         style={{ "--field": fieldFor(id, look) } as CSSProperties}
       >
-        <h1 id="designs-title" className="font-ceremony text-display leading-tight max-md:text-center">
-          Designs
+        <OccasionScenery occasion={occasion} />
+        <h1 id={`designs-${occasion}`} className="text-balance text-center font-ceremony text-display leading-tight [animation:letter-rise_600ms_250ms_var(--ease-out)_both]">
+          {TITLES[occasion]}
         </h1>
         <CardStage
           items={order.map((preset) => ({ id: preset, label: PRESETS[preset].name, card: sampleCard(preset, looks[preset]), transition: `design-${preset}` }))}
@@ -109,11 +146,11 @@ function DesignsPage() {
         </h2>
         <ul className="grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-4">
           {order.map((preset, i) => (
-            <DesignTile key={preset} id={preset} wide={WIDE.has(i)} look={looks[preset] ?? {}} onLook={(next) => setLooks((now) => ({ ...now, [preset]: next }))} />
+            <DesignTile key={preset} id={preset} wide={order.length > 5 ? WIDE.has(i) : i === 0} look={looks[preset] ?? {}} onLook={(next) => setLooks((now) => ({ ...now, [preset]: next }))} />
           ))}
         </ul>
       </section>
-    </HostShell>
+    </>
   );
 }
 

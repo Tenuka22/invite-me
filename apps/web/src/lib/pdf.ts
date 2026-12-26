@@ -1,4 +1,4 @@
-import type { Cut, PrintLayout } from "@/lib/print-layout";
+import type { Cut, PrintLayout, Slot } from "@/lib/print-layout";
 
 /** One card's artwork, already drawn. */
 export type PdfPicture = {
@@ -7,11 +7,11 @@ export type PdfPicture = {
   pixelH: number;
 };
 
-/** One sheet: its pictures, in the order of the layout's slots. */
-export type PdfPage = { pictures: PdfPicture[] };
+/** One page: its pictures, each with its place in millimetres from the top left. */
+export type PdfPage = { pictures: (PdfPicture & Slot)[] };
 
 /** Page geometry in millimetres, from `layoutFor`. `bleed` is how far the artwork goes past the cut line. */
-export type PdfLayout = Pick<PrintLayout, "pageW" | "pageH" | "artW" | "artH" | "inset" | "bleed" | "slots" | "cuts">;
+export type PdfLayout = Pick<PrintLayout, "pageW" | "pageH" | "artW" | "artH" | "inset" | "bleed" | "cuts">;
 
 const PT_PER_MM = 72 / 25.4;
 const pt = (mm: number) => (mm * PT_PER_MM).toFixed(3);
@@ -56,7 +56,7 @@ export function writePdf(pages: readonly PdfPage[], layout: PdfLayout): Blob {
     push("endobj\n");
   };
 
-  const { pageW, pageH, artW, artH, inset, bleed, slots } = layout;
+  const { pageW, pageH, artW, artH, inset, bleed } = layout;
   const box = (gap: number) => `[${pt(gap)} ${pt(gap)} ${pt(pageW - gap)} ${pt(pageH - gap)}]`;
   // Objects 1 and 2 are the catalogue and the page list. Each page then takes its page object, its
   // content stream and one picture object per card, numbered in that order.
@@ -73,11 +73,10 @@ export function writePdf(pages: readonly PdfPage[], layout: PdfLayout): Blob {
     const id = bases[i];
     const pictureId = (k: number) => id + 2 + k;
     const names = pictures.map((_, k) => `/P${k} ${pictureId(k)} 0 R`).join(" ");
-    const draws = pictures.map((_, k) => {
-      const { x, y } = slots[k];
-      // PDF counts y up from the bottom of the page; slots are measured down from the top.
-      return `q ${pt(artW)} 0 0 ${pt(artH)} ${pt(x)} ${pt(pageH - y - artH)} cm /P${k} Do Q`;
-    });
+    const draws = pictures.map(
+      // PDF counts y up from the bottom of the page; places are measured down from the top.
+      ({ x, y }, k) => `q ${pt(artW)} 0 0 ${pt(artH)} ${pt(x)} ${pt(pageH - y - artH)} cm /P${k} Do Q`,
+    );
     const content = [...draws, cutMarks(layout), cutLines(layout.cuts)].filter(Boolean).join("\n");
     object(
       id,

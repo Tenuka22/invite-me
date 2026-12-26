@@ -1,4 +1,4 @@
-import { type Card, cardSchema, DEFAULT_CARD } from "@invite-me/api/invites/card";
+import { type Card, cardSchema, defaultCard, honourees, occasionOf } from "@invite-me/api/invites/card";
 import { Button, Dialog, DialogContent, EmptyState, LIVE_SHEET_HEIGHT, LiveSheet, buttonStyles } from "@invite-me/ui/components";
 import { toast } from "@invite-me/ui/components/toast";
 import { WIDE, useMediaQuery } from "@invite-me/ui/lib/hooks/use-media-query";
@@ -194,11 +194,11 @@ function Editor({ id, initial, rev, onReload }: { id: string; initial: Card; rev
     await navigate({ to: "/invitations/$id", params: { id } });
   }
 
-  const names = [draft.name1, draft.name2].map((n) => n.trim()).filter(Boolean).join(" & ");
+  const names = honourees(draft).map((n) => n.trim()).filter(Boolean).join(" & ");
   const [previewOpen, setPreviewOpen] = useState(false);
   const wide = useMediaQuery(WIDE);
   // A new card still has the sample names, so the first thing to do is already open.
-  const [group, setGroup] = useState<GroupId | null>(() => (initial.name1 === DEFAULT_CARD.name1 && initial.name2 === DEFAULT_CARD.name2 ? "names" : null));
+  const [group, setGroup] = useState<GroupId | null>(() => (initial.name1 === defaultCard(initial.preset).name1 && initial.name2 === defaultCard(initial.preset).name2 ? "names" : null));
   const current = GROUPS.find((g) => g.id === group);
   /** The sheet keeps its content while it slides away. */
   const [last, setLast] = useState(current);
@@ -385,9 +385,10 @@ function SaveIndicator({ status, onRetry }: { status: Status; onRetry: () => voi
  */
 function withContactName(card: Card, name1: string, previous = name1): Card {
   const [first, ...rest] = card.rsvpContacts;
-  if (!first) return card;
+  // Whose birthday it is may be five years old, so the number to call never takes their name.
+  if (!first || occasionOf(card) === "birthday") return card;
   const current = first.name.trim().toUpperCase();
-  const follows = current === "" || current === DEFAULT_CARD.rsvpContacts[0]?.name.toUpperCase() || current === previous.trim().toUpperCase();
+  const follows = current === "" || current === defaultCard(card.preset).rsvpContacts[0]?.name.toUpperCase() || current === previous.trim().toUpperCase();
   if (!follows || first.name === name1) return card;
   return { ...card, rsvpContacts: [{ ...first, name: name1 }, ...rest] };
 }

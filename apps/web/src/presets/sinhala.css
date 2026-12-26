@@ -166,16 +166,10 @@ html:lang(si) .stage-sheet-body {
   font-size: 1.25rem;
 }
 
-.stage .stage-lang:lang(si) {
-  font-size: 1.25rem;
-}
-
-/* The language button, the other half of the pair with the info button. */
-.stage .stage-lang {
+/* The guest's table, the other half of the pair with the info button. */
+.stage .stage-table {
   grid-column: 1;
   justify-self: end;
-  font-family: var(--si), var(--st-body, "Hanken Grotesk"), system-ui, sans-serif;
-  font-size: 1rem;
 }
 html:lang(si) .stage-sheet {
   --font-sans: var(--si), "Poppins", ui-sans-serif, system-ui, sans-serif;

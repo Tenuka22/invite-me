@@ -15,16 +15,16 @@ beforeEach(() => {
   ({ db, addUser } = testDb());
 });
 
-const make = (user: string) => createForAccount(db, user, "beira-dusk", {});
+const make = (user: string, as?: 1 | 2) => createForAccount(db, user, "beira-dusk", {}, as);
 
-describe("a bride or groom", () => {
-  test("has one wedding, on their own side", async () => {
+describe("someone celebrating their own", () => {
+  test("has one wedding, in the role they took for it", async () => {
     const groom = addUser("Sameera");
     await expect(make(groom)).rejects.toThrow("how you'll use");
-    await setAccountType(db, groom, "groom");
-    const { id } = await make(groom);
+    await setAccountType(db, groom, "personal");
+    const { id } = await make(groom, 2);
     expect((await listPeople(db, groom, id))[0]?.side).toBe(2);
-    expect(await getAccount(db, groom)).toEqual({ type: "groom", canCreate: false });
+    expect(await getAccount(db, groom)).toEqual({ type: "personal", canCreate: true, canWed: false });
     await expect(make(groom)).rejects.toThrow("one wedding");
   });
 });
@@ -32,8 +32,8 @@ describe("a bride or groom", () => {
 describe("the places on a wedding", () => {
   test("are the bride, the groom and those who help them", async () => {
     const [owner, second, groom, other, extra] = ["Binuri", "Nethmi", "Sameera", "Kasun", "Extra"].map((name) => addUser(name)) as [string, string, string, string, string];
-    await setAccountType(db, owner, "bride");
-    const { id } = await make(owner);
+    await setAccountType(db, owner, "personal");
+    const { id } = await make(owner, 1);
     const join = async (user: string, side: 1 | 2 | "other") => acceptPartnerLink(db, user, id, secretOf((await createPartnerLink(db, owner, id, side)).path));
     await join(second, "other");
     await join(groom, 2);
@@ -48,12 +48,12 @@ describe("the places on a wedding", () => {
 });
 
 describe("a planner", () => {
-  test("has many weddings, and can't turn into a bride while holding them", async () => {
+  test("has many weddings, and can't stop being a planner while holding them", async () => {
     const planner = addUser("Planner");
     await setAccountType(db, planner, "planner");
     await make(planner);
     await make(planner);
-    await expect(setAccountType(db, planner, "bride")).rejects.toThrow("stays a planner");
+    await expect(setAccountType(db, planner, "personal")).rejects.toThrow("stays a planner");
   });
 
   test("asks the bride and groom at the same time, and each arrives as themselves", async () => {
@@ -69,8 +69,8 @@ describe("a planner", () => {
     const [owner, ...partners] = (await listPeople(db, planner, id)).map((p) => [p.name, p.role, p.side]);
     expect(owner).toEqual(["Planner", "owner", null]);
     expect(partners.sort()).toEqual([["Binuri", "partner", 1], ["Sameera", "partner", 2]]);
-    expect([await accountType(db, bride), await accountType(db, groom)]).toEqual(["bride", "groom"]);
-    expect((await getAccount(db, bride)).canCreate).toBe(false);
+    expect([await accountType(db, bride), await accountType(db, groom)]).toEqual(["personal", "personal"]);
+    expect((await getAccount(db, bride)).canWed).toBe(false);
   });
 
   test("wins the game of tag until the bride or groom adds a guest", async () => {

@@ -26,6 +26,14 @@ import { BloomGuestPage } from "./bloom/art";
 import { LOOK_OPTIONS as BLOOM_LOOK, PRESET_NAME as BLOOM_NAME } from "./bloom/config";
 import { HandaGuestPage } from "./handa/art";
 import { LOOK_OPTIONS as HANDA_LOOK, PRESET_NAME as HANDA_NAME } from "./handa/config";
+import { JambuGuestPage } from "./jambu/art";
+import { LOOK_OPTIONS as JAMBU_LOOK, PRESET_NAME as JAMBU_NAME } from "./jambu/config";
+import { CheersGuestPage } from "./cheers/art";
+import { LOOK_OPTIONS as CHEERS_LOOK, PRESET_NAME as CHEERS_NAME } from "./cheers/config";
+import { BowGuestPage } from "./bow/art";
+import { LOOK_OPTIONS as BOW_LOOK, PRESET_NAME as BOW_NAME } from "./bow/config";
+import { LittleRacerGuestPage } from "./little-racer/art";
+import { LOOK_OPTIONS as LITTLE_RACER_LOOK, PRESET_NAME as LITTLE_RACER_NAME } from "./little-racer/config";
 import { namesIn, SINHALA, TAMIL } from "./sethun/card";
 import { withLocale } from "./copy";
 import { AVISHKA, SETHUN, TENUKA } from "./makers";
@@ -119,6 +127,34 @@ export const PRESETS: Record<PresetId, Preset> = {
     lookOptions: BLOOM_LOOK,
     supports: namesIn(SINHALA),
     GuestPage: withLocale(BloomGuestPage),
+  },
+  jambu: {
+    name: JAMBU_NAME,
+    maker: TENUKA,
+    blurb: "Ripe red jambu drop round a cream card. Touch the paper to leave a lipstick kiss.",
+    lookOptions: JAMBU_LOOK,
+    GuestPage: withLocale(JambuGuestPage),
+  },
+  cheers: {
+    name: CHEERS_NAME,
+    maker: TENUKA,
+    blurb: "Hand-drawn friends raise a glass, a teacup and a king coconut, all in one ink. Tap for a toast.",
+    lookOptions: CHEERS_LOOK,
+    GuestPage: withLocale(CheersGuestPage),
+  },
+  bow: {
+    name: BOW_NAME,
+    maker: TENUKA,
+    blurb: "A frilled card tied with a satin bow, and a cake with one candle for every year. Tap to blow them out.",
+    lookOptions: BOW_LOOK,
+    GuestPage: withLocale(BowGuestPage),
+  },
+  "little-racer": {
+    name: LITTLE_RACER_NAME,
+    maker: TENUKA,
+    blurb: "One little old car drives in with a surfboard on its roof, pulling a balloon with the age. Tap for another lap.",
+    lookOptions: LITTLE_RACER_LOOK,
+    GuestPage: withLocale(LittleRacerGuestPage),
   },
   handa: {
     name: HANDA_NAME,

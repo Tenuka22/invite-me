@@ -442,6 +442,7 @@ function render({ layout: { wide, VW, VH }, words, buttons }: Parameters<Design[
       )}
 
       <button {...buttons.cta} className="abs btn" data-in="5.7" data-pop="" />
+      {buttons.table ? <button {...buttons.table} className="abs i table" data-in="5.85" data-pop="" /> : null}
       <button {...buttons.info} className="abs i" data-in="5.85" data-pop="">
         i
       </button>

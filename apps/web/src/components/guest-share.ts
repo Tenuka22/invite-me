@@ -13,7 +13,7 @@ type Greeted = Pick<PartyView, "displayName" | "locale">;
 
 /** The message sent with a link, in the language of that guest's card. */
 export function shareText(party: Greeted, link: string) {
-  if (party.locale === "si") return `ආදරණීය ${party.displayName}, අපගේ විවාහ මංගල්‍යයට ඔබට ආදරයෙන් ආරාධනා කරමු. ඔබගේ ආරාධනා පත: ${link}`;
+  if (party.locale === "si") return `ආදරණීය ${party.displayName}, ඔබට ආදරයෙන් ආරාධනා කරමු. ඔබගේ ආරාධනා පත: ${link}`;
   return `Dear ${party.displayName}, you are invited. Your private invitation: ${link}`;
 }
 

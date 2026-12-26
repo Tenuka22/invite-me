@@ -165,3 +165,19 @@
 .tone-handa {
   --st-body: "General Sans", sans-serif;
 }
+
+/* The guest's table, on the other side of the reply button, which moves over for it. */
+.sx-handa .table {
+  left: 18px;
+  right: auto;
+}
+.sx-handa:has(.table) .btn {
+  left: 84px;
+}
+.sx-handa.is-wide .table {
+  left: auto;
+  right: 386px;
+}
+.sx-handa.is-wide:has(.table) .btn {
+  left: auto;
+}

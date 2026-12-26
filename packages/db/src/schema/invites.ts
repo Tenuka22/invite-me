@@ -46,7 +46,7 @@ export const event = sqliteTable(
     groomLimit: integer("groom_limit").default(150).notNull(),
     /** Which of the couple the owner is: 1 for the card's first name, 2 for the second. Null until they say. */
     ownerSide: integer("owner_side"),
-    /** The floor plan: JSON `Table[]`, validated by `invites/tables`. Null until the host adds a table. */
+    /** The hall: JSON `Hall`, or `Table[]` in older plans; read by `parseHall` in `invites/hall`. Null until the host adds a table. */
     tables: text("tables"),
     createdAt: integer("created_at", { mode: "timestamp_ms" }).default(now).notNull(),
   },

@@ -1,0 +1,229 @@
+/* The birthday designs' shared frame (see kit.tsx). --u is one unit of a 390 x 756 screen. A design sets its colours,
+   faces, the size of its artwork and where its words begin in its own stylesheet. */
+.by {
+  --u: min(100cqw / 390, 100cqh / 756);
+  --su: var(--u);
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  padding-bottom: var(--bar-h, 5.5rem);
+  overflow: hidden;
+  isolation: isolate;
+  text-align: center;
+  line-height: 1.3;
+  color: var(--st-ink);
+  background: var(--st-bg);
+  font-family: var(--by-text), var(--si), Georgia, serif;
+}
+/* Without the floating buttons the card has their height too. */
+.is-lite .by {
+  --u: min(100cqw / 390, (100cqh + 5.5rem) / 756);
+  padding-bottom: 0;
+}
+/* The grain of the paper, very lightly. */
+.by::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  background: url("../poppy-press/art/paper.webp") 0 0 / 260px;
+  mix-blend-mode: soft-light;
+  opacity: 0.4;
+  pointer-events: none;
+}
+/* It ends where the floating buttons begin, so nothing hides behind them. */
+.by-around {
+  position: absolute;
+  inset: 0 0 var(--bar-h, 5.5rem);
+  z-index: 1;
+}
+.is-lite .by-around,
+.by-still .by-around {
+  bottom: 0;
+}
+.by-item {
+  position: absolute;
+  width: calc(var(--u) * var(--w) * var(--big, 1));
+  rotate: var(--turn);
+}
+.by-item > img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-width: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.by [data-tap] {
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* ---- Words ---- */
+.by-words {
+  position: relative;
+  z-index: 2;
+  flex: 1 1 0;
+  min-height: 0;
+  display: flex;
+  pointer-events: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: min(calc(var(--u) * var(--column, 300)), 92%);
+  margin-inline: auto;
+}
+.by-hosts,
+.by-line,
+.by-when {
+  --small: max(calc(var(--t-floor, 0px) / var(--fit, 1)), calc(var(--u) * 15));
+  --body: max(calc(var(--b-floor, 0px) / var(--fit, 1)), calc(var(--u) * 17));
+  flex: none;
+  width: 100%;
+  zoom: var(--fit, 1);
+  font-size: var(--body);
+}
+.by[data-age="elder"] :is(.by-hosts, .by-line, .by-when) {
+  --body: max(calc(var(--b-floor, 0px) * 1.12 / var(--fit, 1)), calc(var(--u) * 19));
+  --small: var(--body);
+}
+.by p {
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+.by-host {
+  font-size: calc(var(--body) * 1.12);
+  line-height: 1.2;
+}
+.by-name {
+  container-type: size;
+  flex: 1 1 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: calc(var(--u) * var(--name-min, 64));
+  max-height: calc(var(--u) * var(--name-max, 120));
+  font-family: var(--st-font);
+  line-height: var(--name-line, 1);
+}
+.by-name > span {
+  display: block;
+  flex: none;
+  max-width: 100%;
+  overflow-wrap: normal;
+  text-wrap: balance;
+  font-size: min(70cqh, 100cqw / (var(--len) * var(--em, 0.6)));
+}
+.by-line {
+  font-family: var(--st-font);
+}
+.by-line p {
+  font-size: calc(var(--body) * 1.6);
+  line-height: 1.15;
+}
+.by-words a {
+  pointer-events: auto;
+}
+.by-middle {
+  position: relative;
+  flex: none;
+}
+.by-soft,
+.by-invited {
+  font-size: var(--small);
+}
+.by-date,
+.by-venue {
+  font-size: calc(var(--body) * 1.12);
+  line-height: 1.25;
+}
+.by-unit {
+  white-space: nowrap;
+}
+.by-venue a {
+  text-decoration: underline;
+  text-decoration-color: var(--st-gold);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 0.2em;
+}
+.by-venue a:focus-visible {
+  outline: 3px solid var(--st-gold);
+  outline-offset: 3px;
+}
+.by .invited {
+  justify-content: center;
+  margin-top: 0.3em;
+}
+.by .invited-label {
+  letter-spacing: 0;
+  text-transform: none;
+  color: inherit;
+}
+.stage:lang(si) .stage-art .by p {
+  line-height: 1.3;
+}
+
+.by-hosts > *,
+.by-words > .by-name,
+.by-line > *,
+.by-when > * {
+  animation:
+    sc-show 800ms var(--in, 0s) ease-out both,
+    sc-rise 800ms var(--in, 0s) cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+/* ---- Short phones: the words take the card's width, so they need fewer lines ---- */
+@container stage (max-height: 42rem) and (max-aspect-ratio: 5/4) {
+  .stage:not(.is-lite) .by {
+    --name-min: 52;
+  }
+  .stage:not(.is-lite) .by .by-words {
+    width: min(calc(var(--u) * var(--column, 300) * 1.28), 92%);
+  }
+  .stage:not(.is-lite) .by :is(.by-hosts, .by-when) p {
+    line-height: 1.18;
+  }
+  .stage:not(.is-lite) .by .invited {
+    margin-top: 0.1em;
+  }
+  .stage:not(.is-lite) .by .invited-label {
+    display: none;
+  }
+}
+
+/* ---- Wide screens: the same column in the middle, larger, with more paper either side ---- */
+@container stage (min-aspect-ratio: 5/4) {
+  .by.by {
+    --u: min(100cqh / 600, 100cqw / 844);
+  }
+}
+
+/* Too much to say for one screen: the card scrolls. */
+.stage[data-scroll] .by {
+  --u: min(100cqw / 390, 1.15px);
+  padding-bottom: 0;
+}
+.stage[data-scroll] .by-around {
+  bottom: 0;
+}
+.stage[data-scroll] .by-words {
+  flex: none;
+}
+.stage[data-scroll] .by-words > .by-name {
+  flex: none;
+  height: calc(var(--u) * var(--name-max, 120));
+}
+
+/* ---- The poster: a still picture of the card, sized by its width ---- */
+.by.by-still {
+  --u: calc(100cqw / 390);
+}
+.by-still * {
+  animation: none !important;
+}
+.by.by-still .by-date {
+  font-size: max(12px, calc(var(--u) * 30));
+  line-height: 1.15;
+}

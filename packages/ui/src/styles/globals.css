@@ -373,6 +373,16 @@
     background: linear-gradient(168deg, color-mix(in oklab, var(--field) 88%, white), var(--field) 60%);
   }
 
+  /* Drawing paper: a line every step of the hall's grid, a firmer one every fourth. Its owner sets the step and the corner. */
+  .graph-paper {
+    --line: color-mix(in oklab, var(--betel) 7%, transparent);
+    --firm: color-mix(in oklab, var(--betel) 13%, transparent);
+    background-color: var(--color-paper);
+    background-image: linear-gradient(var(--firm) 1px, transparent 1px), linear-gradient(90deg, var(--firm) 1px, transparent 1px), linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px);
+    background-size: calc(var(--k) * 4) calc(var(--k) * 4), calc(var(--k) * 4) calc(var(--k) * 4), var(--k) var(--k), var(--k) var(--k);
+    background-position: var(--x) var(--y);
+  }
+
   /* The display face is calm by default; an explicit font-* utility still wins (utilities layer). */
   .font-ceremony,
   .font-display {

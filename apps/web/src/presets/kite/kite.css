@@ -211,3 +211,18 @@
   --st-body: "General Sans", var(--si), sans-serif;
   --st-map: invert(0.92) hue-rotate(190deg) sepia(0.3) brightness(0.9);
 }
+
+/* The guest's table, on the other side of the reply button, which moves over for it. */
+.sx-kite .table {
+  left: calc(18px + var(--ox, 0px));
+  right: auto;
+}
+.sx-kite:has(.table) .btn {
+  left: calc(84px + var(--ox, 0px));
+}
+.sx-kite.is-wide .table {
+  left: calc(400px + var(--ox, 0px));
+}
+.sx-kite.is-wide:has(.table) .btn {
+  left: calc(468px + var(--ox, 0px));
+}

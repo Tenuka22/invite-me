@@ -72,7 +72,7 @@ export function HomeHero() {
       <div className={cn(WRAP, "grid items-center gap-x-10 gap-y-12 pb-16 pt-28 md:min-h-svh md:grid-cols-[6fr_5fr] md:pb-20")}>
         <div className="grid justify-items-start gap-6 max-md:justify-items-center max-md:text-center">
           <h1 id="hero-title" className="max-w-[13ch] text-balance font-ceremony text-[clamp(2.75rem,5.6vw,5rem)] leading-[1] tracking-[-0.03em]">
-            A wedding invitation for every family
+            An invitation for every family
           </h1>
           <p className="max-w-[38ch] text-pretty text-lead">Choose a card made in Sri Lanka, send each family their own link on WhatsApp, and watch who says yes.</p>
           <StartAction />

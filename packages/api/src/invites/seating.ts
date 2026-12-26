@@ -10,23 +10,25 @@ export const MAX_TABLE_SEATS = 50;
 /** A table the plan finds from guests alone is never smaller than this. */
 export const DEFAULT_TABLE_SEATS = 10;
 export const TABLE_LABEL_MAX = 60;
+export const TABLE_SHAPES = ["round", "square", "long"] as const;
 
 export const tableSchema = z.object({
   /** Stable for the life of the table, so a rename keeps the guests on it. */
   id: z.string().min(1).max(120),
   label: z.string().trim().min(1).max(TABLE_LABEL_MAX),
   seats: z.number().int().min(MIN_TABLE_SEATS).max(MAX_TABLE_SEATS),
-  shape: z.enum(["round", "long"]),
+  shape: z.enum(TABLE_SHAPES),
+  /** A long table that runs from the stage back instead of along it. */
+  turned: z.boolean().optional(),
+  /** Where it stands, in steps of the hall's grid. New tables and older plans have none; `placeHall` finds them a spot. */
+  floor: z.string().min(1).max(60).optional(),
+  x: z.number().int().min(0).max(59).optional(),
+  y: z.number().int().min(0).max(59).optional(),
 });
 export type Table = z.infer<typeof tableSchema>;
 
-/** Labels match the way the Numbers section groups them: case and spacing don't count. */
+/** Labels match the way the arrangements group them: case and spacing don't count. */
 export const labelKey = (label: string) => label.trim().toLowerCase().replace(/\s+/g, " ");
-
-/** The saved plan, as stored in `event.tables`. Null means no table has been added yet. */
-export function parseTables(json: string | null): Table[] {
-  return json === null ? [] : z.array(tableSchema).parse(JSON.parse(json));
-}
 
 /** A guest who sits at a table takes this many seats: those coming, or those who may. */
 export function seatsTaken(party: Pick<Party, "rsvp" | "confirmedSeats" | "seats">): number {

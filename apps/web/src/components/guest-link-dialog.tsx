@@ -1,38 +1,15 @@
 import type { PartyView } from "@invite-me/api/invites/store";
 import { Button, Dialog, DialogContent } from "@invite-me/ui/components";
+import { skipToken, useQuery } from "@tanstack/react-query";
 import { Copy, Download } from "lucide-react";
-import { useMemo } from "react";
-import { encode } from "uqr";
+import type { CSSProperties } from "react";
 
 import { guestLink } from "@/components/guest-share";
+import { invitationDate, invitationTitle } from "@/components/invitation-card";
+import { QrBloom, saveCode, useQrBloom } from "@/components/qr-bloom";
+import { orpc } from "@/utils/orpc";
 
-/** Quiet space around the code, in modules. Scanners need four. */
-const MARGIN = 4;
-
-function qrOf(link: string) {
-  const { data, size } = encode(link, { border: MARGIN });
-  const path = data.flatMap((row, y) => row.map((dark, x) => (dark ? `M${x} ${y}h1v1h-1z` : ""))).join("");
-  return { path, size };
-}
-
-/** Saves the code as a picture big enough to print. */
-function savePicture(party: PartyView, { path, size }: ReturnType<typeof qrOf>) {
-  const scale = Math.ceil(1024 / size);
-  const canvas = document.createElement("canvas");
-  canvas.width = canvas.height = size * scale;
-  const paint = canvas.getContext("2d")!;
-  paint.fillStyle = "#fff";
-  paint.fillRect(0, 0, canvas.width, canvas.height);
-  paint.scale(scale, scale);
-  paint.fillStyle = "#000";
-  paint.fill(new Path2D(path));
-  const a = document.createElement("a");
-  a.href = canvas.toDataURL("image/png");
-  a.download = `${party.displayName.replace(/[\\/:*?"<>|]/g, " ").trim()} QR code.png`;
-  a.click();
-}
-
-/** A guest's private link, as text and as a code to scan. */
+/** A guest's private link, as a code in their invitation's colours and as text. */
 export function GuestLinkDialog({ party, onClose, onCopy }: { party: PartyView | null; onClose: () => void; onCopy: (party: PartyView) => void }) {
   return (
     <Dialog open={party !== null} onOpenChange={(open) => !open && onClose()}>
@@ -43,15 +20,17 @@ export function GuestLinkDialog({ party, onClose, onCopy }: { party: PartyView |
 
 function LinkContent({ party, onCopy }: { party: PartyView; onCopy: (party: PartyView) => void }) {
   const link = guestLink(party);
-  const code = useMemo(() => qrOf(link), [link]);
+  const card = useQuery(orpc.invitations.get.queryOptions({ input: party.eventId ? { id: party.eventId } : skipToken })).data?.card;
+  const bloom = useQrBloom(link, card);
+  const { code, theme, art, failed } = bloom;
   return (
     <DialogContent
       title="Guest link"
-      description={`Only for ${party.displayName}. Scan the code with a phone camera to open it.`}
+      description={`Only for ${party.displayName}. They scan it with their phone's camera.`}
       size="sm"
       footer={
         <>
-          <Button variant="secondary" icon={<Download className="size-5" aria-hidden />} onClick={() => savePicture(party, code)}>
+          <Button variant="secondary" disabled={!art || !card} icon={<Download className="size-5" aria-hidden />} onClick={() => art && theme && card && saveCode(code, art, theme, { title: invitationTitle(card), date: invitationDate(card), guest: party.displayName })}>
             Save QR code
           </Button>
           <Button icon={<Copy className="size-5" aria-hidden />} onClick={() => onCopy(party)}>
@@ -60,12 +39,18 @@ function LinkContent({ party, onCopy }: { party: PartyView; onCopy: (party: Part
         </>
       }
     >
-      <div className="grid gap-4">
-        {/* Always black on white, in dark mode too, or cameras can't read it. */}
-        <svg role="img" aria-label={`QR code for ${party.displayName}'s link`} viewBox={`0 0 ${code.size} ${code.size}`} shapeRendering="crispEdges" className="mx-auto w-full max-w-64 rounded-md bg-white">
-          <path d={code.path} fill="#000" />
-        </svg>
-        <p className="break-all rounded-md bg-sunken px-4 py-3 text-label text-text-muted">{link}</p>
+      <div className="grid grid-cols-[minmax(0,1fr)] justify-items-center gap-3">
+        <div className="grid w-full max-w-76 gap-3 rounded-xl p-4 text-center shadow-raised transition-colors" style={{ background: theme?.field ?? "var(--sunken)", color: theme?.onField } as CSSProperties}>
+          <p className="truncate font-ceremony text-title leading-tight">{card ? invitationTitle(card) : "\u00a0"}</p>
+          {failed ? <p className="text-label">The code couldn't be drawn. Copy the link instead.</p> : <QrBloom bloom={bloom} label={`QR code for ${party.displayName}'s link`} />}
+          <p className="break-words font-semibold leading-tight">For {party.displayName}</p>
+        </div>
+        <p className="w-full truncate text-center text-label text-text-muted" title={link}>
+          {link}
+        </p>
+        <a href="https://github.com/annnguyentt/vibe-coding/tree/main/bloom-qr" target="_blank" rel="noopener noreferrer" className="inline-flex min-h-6 items-center text-caption text-text-muted underline underline-offset-2">
+          Bouquet by Ann Nguyen
+        </a>
       </div>
     </DialogContent>
   );

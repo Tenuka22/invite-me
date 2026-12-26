@@ -154,3 +154,30 @@
 .sx-field.is-tall .cd {
   font-size: 40px;
 }
+
+/* The guest's table, on the other side of the reply button, which moves over for it. */
+.sx-field .table {
+  left: 18px;
+  right: auto;
+}
+.sx-field:has(.table) .btn {
+  left: 84px;
+}
+.sx-field.is-wide .table {
+  left: auto;
+  right: 366px;
+}
+.sx-field.is-wide:has(.table) .btn {
+  left: auto;
+}
+.sx-field.is-tall .table {
+  left: 48px;
+  right: auto;
+}
+.sx-field.is-tall:has(.table) .btn {
+  left: 182px;
+}
+.sx-field.is-tall .table > svg {
+  width: 68px;
+  height: 68px;
+}

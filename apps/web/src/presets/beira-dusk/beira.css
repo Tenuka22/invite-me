@@ -451,13 +451,13 @@
     grid-template-columns: minmax(0, 1fr) auto minmax(0, 26rem) auto minmax(0, 1fr);
     padding-inline: 4.5vw 53.5vw;
   }
-  .tone-beira:not([data-scroll]) .stage-more.stage-lang {
+  .tone-beira:not([data-scroll]) .stage-more.stage-table {
     grid-column: 2;
   }
   .tone-beira:not([data-scroll]) .stage-cta {
     grid-column: 3;
   }
-  .tone-beira:not([data-scroll]) .stage-more:not(.stage-lang) {
+  .tone-beira:not([data-scroll]) .stage-more:not(.stage-table) {
     grid-column: 4;
   }
 }

@@ -246,6 +246,7 @@ export const KITE: Design = {
         )}
 
         <button {...buttons.cta} className="abs btn" data-in="4.3" data-pop="" />
+        {buttons.table ? <button {...buttons.table} className="abs i table" data-in="4.45" data-pop="" /> : null}
         <button {...buttons.info} className="abs i" data-in="4.45" data-pop="">
           i
         </button>

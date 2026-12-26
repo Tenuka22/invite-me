@@ -4,7 +4,7 @@ import type { Database } from "@invite-me/db";
 import { session, user } from "@invite-me/db/schema/auth";
 import { client, event, eventAdmin, party } from "@invite-me/db/schema/invites";
 
-import { ACCOUNT_TYPES } from "./account";
+import { typeOfRole } from "./account";
 import { type Card, cardSchema, DEFAULT_CARD } from "./card";
 
 /** Everyone and every wedding, for the one person who runs the site. No guest's name or link is ever in it. */
@@ -50,7 +50,7 @@ export async function adminOverview(db: Database) {
     };
   });
   return {
-    users: users.map(({ role, createdAt, ...rest }) => ({ ...rest, type: ACCOUNT_TYPES.find((type) => type === role) ?? null, createdAt: createdAt.getTime() })),
+    users: users.map(({ role, createdAt, ...rest }) => ({ ...rest, type: typeOfRole(role), createdAt: createdAt.getTime() })),
     weddings,
   };
 }

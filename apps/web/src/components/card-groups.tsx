@@ -1,4 +1,4 @@
-import { type Card, DEFAULT_CARD, type Opening, PRESETS as PRESET_IDS, type PresetId, hostBlock, musicOf, openingOf } from "@invite-me/api/invites/card";
+import { type Card, type Opening, type PresetId, hostBlock, musicOf, openingOf, defaultCard, occasionOf, presetsFor } from "@invite-me/api/invites/card";
 import { DatePicker } from "@invite-me/ui/components/date-picker";
 import { Field, Textarea, TimeField } from "@invite-me/ui/components";
 import { cn } from "@invite-me/ui/lib/utils";
@@ -37,7 +37,13 @@ const sentence = (s: string) => s.charAt(0).toUpperCase() + s.slice(1).toLowerCa
 const names = (s: string) => (s === s.toUpperCase() ? s.toLowerCase().replace(/(^|[\s.'-])([a-z])/g, (_, a, b) => a + b.toUpperCase()) : s);
 
 /** Whether any of these fields still holds the sample text the design shipped with. */
-const isSample = (card: Card, keys: readonly (keyof Card)[]) => keys.some((key) => JSON.stringify(card[key]) === JSON.stringify(DEFAULT_CARD[key]));
+const isSample = (card: Card, keys: readonly (keyof Card)[]) => keys.some((key) => JSON.stringify(card[key]) === JSON.stringify(defaultCard(card.preset)[key]));
+
+/** A typed age as the card stores it: blank or nonsense leaves it out. */
+export const toAge = (text: string) => {
+  const age = Number.parseInt(text, 10);
+  return age >= 1 && age <= 130 ? age : undefined;
+};
 
 export const GROUPS: readonly CardGroup[] = [
   {
@@ -73,15 +79,24 @@ export const GROUPS: readonly CardGroup[] = [
     id: "names",
     label: "Names",
     icon: Heart,
-    fields: ["name1", "name2"],
-    needs: (card) => isSample(card, ["name1", "name2"]),
-    summary: (card) => (card.name1.trim() && card.name2.trim() ? invitationTitle(card) : "Add both names"),
-    render: ({ draft, set, errors }) => (
+    fields: ["name1", "name2", "age"],
+    needs: (card) => isSample(card, occasionOf(card) === "birthday" ? ["name1"] : ["name1", "name2"]),
+    summary: (card) => {
+      if (occasionOf(card) === "wedding") return card.name1.trim() && card.name2.trim() ? invitationTitle(card) : "Add both names";
+      return card.name1.trim() ? [invitationTitle(card), card.age ? `turning ${card.age}` : ""].filter(Boolean).join(", ") : "Add the name";
+    },
+    render: ({ draft, set, errors }) =>
+      occasionOf(draft) === "birthday" ? (
+        <div className="grid gap-5">
+          <TextField label="Whose birthday" placeholder="e.g. Senuli" value={names(draft.name1)} max={40} error={errors.name1} onChange={(v) => set("name1", v)} />
+          <TextField label="Age they are turning (optional)" type="number" inputMode="numeric" placeholder="e.g. 5" value={draft.age ? String(draft.age) : ""} max={3} error={errors.age} onChange={(v) => set("age", toAge(v))} />
+        </div>
+      ) : (
       <div className="grid gap-5">
         <TextField label="First name" placeholder="e.g. Binuri" value={names(draft.name1)} max={40} error={errors.name1} onChange={(v) => set("name1", v)} />
         <TextField label="Second name" placeholder="e.g. Sameera" value={names(draft.name2)} max={40} error={errors.name2} onChange={(v) => set("name2", v)} />
       </div>
-    ),
+      ),
   },
   {
     id: "date",
@@ -131,7 +146,7 @@ export const GROUPS: readonly CardGroup[] = [
     id: "wording",
     label: "Wording",
     icon: MessageSquareQuote,
-    hint: "The lines around the couple's names.",
+    hint: "The lines around the names.",
     fields: ["requestLine", "occasionLine"],
     needs: (card) => isSample(card, ["requestLine", "occasionLine"]),
     summary: (card) => sentence(hostBlock(card).request),
@@ -141,7 +156,7 @@ export const GROUPS: readonly CardGroup[] = [
     id: "events",
     label: "Events",
     icon: CalendarClock,
-    hint: "Anything before or after, like the poruwa ceremony.",
+    hint: "Anything before or after the main time.",
     fields: ["subEvents"],
     needs: (card) => isSample(card, ["subEvents"]),
     summary: (card) => {
@@ -158,7 +173,7 @@ export const GROUPS: readonly CardGroup[] = [
         onChange={(items) => set("subEvents", items)}
         render={(item, update) => (
           <>
-            <TextField label="What" placeholder="e.g. Poruwa ceremony" value={item.label} max={60} onChange={(v) => update({ ...item, label: v })} />
+            <TextField label="What" placeholder={occasionOf(draft) === "birthday" ? "e.g. Cake cutting" : "e.g. Poruwa ceremony"} value={item.label} max={60} onChange={(v) => update({ ...item, label: v })} />
             <TextField label="When" placeholder="e.g. 9.00 AM" value={item.time} max={20} onChange={(v) => update({ ...item, time: v })} />
           </>
         )}
@@ -226,7 +241,7 @@ function OpeningPicker({ draft, onPick }: { draft: Card; onPick: (value: Opening
   );
 }
 
-/** Thumbnails of every design that has letters for the couple's names, drawn with their own words. */
+/** Thumbnails of every design for this occasion that has letters for the names, drawn with their own words. */
 function DesignPicker({ draft, onPick }: { draft: Card; onPick: (id: PresetId) => void }) {
   // A design without the names' letters is not offered; the one already chosen stays, with a note.
   const shown = useRef<HTMLLIElement>(null);
@@ -237,7 +252,7 @@ function DesignPicker({ draft, onPick }: { draft: Card; onPick: (id: PresetId) =
     // Sideways only: the colours and the music above the row have to stay in sight.
     if (item && row) row.scrollLeft = item.offsetLeft - (row.clientWidth - item.offsetWidth) / 2;
   }, []);
-  const offered = PRESET_IDS.filter((id) => id === draft.preset || (PRESETS[id].supports?.(draft) ?? true));
+  const offered = presetsFor(occasionOf(draft)).filter((id) => id === draft.preset || (PRESETS[id].supports?.(draft) ?? true));
   return (
     <ul role="radiogroup" aria-label="Design" className="-mx-5 flex snap-x gap-4 overflow-x-auto px-5 pb-3 pt-1.5 md:mx-0 md:grid md:grid-cols-3 md:gap-y-6 md:overflow-visible md:px-1">
       {offered.map((id) => {

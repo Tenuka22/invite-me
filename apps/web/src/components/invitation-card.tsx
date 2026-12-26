@@ -1,4 +1,4 @@
-import type { Card } from "@invite-me/api/invites/card";
+import { type Card, honourees } from "@invite-me/api/invites/card";
 import { cardDateParts, type PresetId } from "@invite-me/api/invites/card";
 import { cn } from "@invite-me/ui/lib/utils";
 import { useEffect, useRef, useState } from "react";
@@ -6,9 +6,9 @@ import { useEffect, useRef, useState } from "react";
 import { InvitationThumb } from "@/components/invitation-thumb";
 import type { GuestPartyView } from "@/presets/types";
 
-/** Title the host sees for an invitation: the couple's names. */
+/** Title the host sees for an invitation: the couple's names, or whose birthday it is. */
 export function invitationTitle(card: Card) {
-  return `${titleCase(card.name1)} & ${titleCase(card.name2)}`;
+  return honourees(card).map(titleCase).join(" & ");
 }
 
 export function titleCase(text: string) {
@@ -45,6 +45,10 @@ const TONE: Record<PresetId, string> = {
   kite: "#0b3f78",
   bloom: "#14301c",
   handa: "#0d1c38",
+  jambu: "#fbf3e4",
+  cheers: "#f7cfd6",
+  bow: "#f9dbe1",
+  "little-racer": "#f7f0df",
 };
 
 /**

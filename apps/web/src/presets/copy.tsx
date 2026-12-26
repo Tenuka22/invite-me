@@ -47,7 +47,10 @@ export type Catalogue = {
   when: string;
   where: string;
   venueDetails: { hall: string; address: string; parking: string; directions: string; dressCode: string; venuePhone: string };
-  yourSeat: string;
+  yourTable: string;
+  seeTable: string;
+  followLine: string;
+  lookForName: string;
   mapOf: (place: string) => string;
   zoomIn: string;
   zoomOut: string;
@@ -125,7 +128,10 @@ const EN: Catalogue = {
   when: "When",
   where: "Where",
   venueDetails: { hall: "Hall", address: "Address", parking: "Parking", directions: "Directions", dressCode: "Dress code", venuePhone: "Phone" },
-  yourSeat: "Your seat",
+  yourTable: "Your table",
+  seeTable: "See where it is",
+  followLine: "Follow the line from the entrance.",
+  lookForName: "Look for this name when you arrive.",
   mapOf: (place) => `Map showing ${place}`,
   zoomIn: "Zoom in",
   zoomOut: "Zoom out",
@@ -201,7 +207,10 @@ const SI: Catalogue = {
   when: "දිනය හා වේලාව",
   where: "ස්ථානය",
   venueDetails: { hall: "ශාලාව", address: "ලිපිනය", parking: "වාහන නැවතුම", directions: "මඟ පෙන්වීම", dressCode: "ඇඳුම", venuePhone: "දුරකථන" },
-  yourSeat: "ඔබේ ආසනය",
+  yourTable: "ඔබේ මේසය",
+  seeTable: "පිහිටි තැන බලන්න",
+  followLine: "පිවිසුමේ සිට ඉර දිගේ යන්න.",
+  lookForName: "පැමිණි විට මේ නම සොයන්න.",
   mapOf: (place) => `${place} දැක්වෙන සිතියම`,
   zoomIn: "විශාල කරන්න",
   zoomOut: "කුඩා කරන්න",
@@ -280,6 +289,11 @@ const SI_WORDING: Record<string, string> = {
   "ON THE OCCASION OF THE MARRIAGE OF THEIR SON": "තම පුත්‍රයාගේ විවාහ මංගල්‍යය නිමිත්තෙන්",
   "ON THE OCCASION OF THE MARRIAGE OF THEIR DAUGHTER": "තම දියණියගේ විවාහ මංගල්‍යය නිමිත්තෙන්",
   "TO CELEBRATE THE WEDDING OF": "මේ යුවළගේ විවාහ මංගල්‍යය සැමරීමට",
+  "INVITE YOU TO CELEBRATE": "සැමරීමට ඔබට ආරාධනා කරමු",
+  "PLEASE JOIN US TO CELEBRATE": "අප සමඟ එක්ව සමරන්න",
+  "A DAY OF CAKE AND GOOD COMPANY": "කේක් සහ සතුට බෙදාගන්නා දවසක්",
+  "AT A BIRTHDAY PARTY": "උපන්දින සාදයකට",
+  "TO CELEBRATE TOGETHER": "එක්ව සැමරීමට",
 };
 const SI_CONNECTORS: Record<string, string> = { "TOGETHER WITH": "සමඟ", AND: "සහ", WITH: "සමඟ" };
 
@@ -289,14 +303,14 @@ const SI_CONNECTORS: Record<string, string> = { "TOGETHER WITH": "සමඟ", AN
  */
 export function hostsFor(card: Card, locale: Locale) {
   const host = hostBlock(card);
-  if (locale === "en") return { hosts: host.hosts, connector: host.connector, lines: `${host.request} ${host.occasion}` };
+  if (locale === "en") return { hosts: host.hosts, connector: host.connector, lines: `${host.request} ${host.occasion}`.trim() };
   const request = SI_WORDING[host.request.toUpperCase()];
   const occasion = SI_WORDING[host.occasion.toUpperCase()];
   return {
     hosts: host.hosts,
     connector: host.connector ? (SI_CONNECTORS[host.connector.toUpperCase()] ?? host.connector) : "",
     // Typed wording keeps the order the host wrote it in.
-    lines: request && occasion ? `${occasion} ${request}` : `${request ?? host.request} ${occasion ?? host.occasion}`,
+    lines: request && occasion ? `${occasion} ${request}` : `${request ?? host.request} ${occasion ?? host.occasion}`.trim(),
   };
 }
 

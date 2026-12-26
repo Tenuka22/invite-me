@@ -20,7 +20,10 @@ export const PX_PER_MM = 96 / 25.4;
 
 const A4 = { w: 210, h: 297 } as const;
 
-export type PrintSpec = { size: SizeId; landscape: boolean; marks: boolean; perPage: PerPage };
+/** Whether the closed cover each guest sees is printed: not at all, before each card, or on its own. */
+export type Covers = "none" | "too" | "only";
+
+export type PrintSpec = { size: SizeId; landscape: boolean; marks: boolean; perPage: PerPage; covers: Covers };
 export type PrintPayload = PrintSpec & { card: Card; parties: (GuestPartyView | null)[] };
 
 export type Slot = { x: number; y: number };
@@ -77,7 +80,7 @@ export function perPageOptions(size: SizeId, landscape: boolean): PerPage[] {
   return options;
 }
 
-export function layoutFor({ size, landscape, marks, perPage }: PrintSpec): PrintLayout {
+export function layoutFor({ size, landscape, marks, perPage }: Omit<PrintSpec, "covers">): PrintLayout {
   const trim = trimOf(size, landscape);
   if (perPage === 1) {
     // Crop marks only exist on a single card, which is printed at trim size on its own sheet.
@@ -109,7 +112,37 @@ export function paginate(count: number, perPage: PerPage): number[][] {
   return pages;
 }
 
+export type Side = "cover" | "card";
+
+/** One printed page. `mirrored` swaps left and right, so a cover lands on the back of its own card. */
+export type PrintPage = { side: Side; mirrored: boolean; cards: number[] };
+
+/**
+ * Every page of a job, in order. With covers, each page of covers comes just before the page of its cards, so
+ * the two are the front and back of one sheet when printed on both sides.
+ */
+export function pagesFor(count: number, perPage: PerPage, covers: Covers): PrintPage[] {
+  return paginate(count, perPage).flatMap((cards): PrintPage[] => {
+    const card: PrintPage = { side: "card", mirrored: false, cards };
+    if (covers === "none") return [card];
+    const cover: PrintPage = { side: "cover", mirrored: covers === "too", cards };
+    return covers === "only" ? [cover] : [cover, card];
+  });
+}
+
 /** The cards of one page, each with the spot it takes on the sheet. */
-export function placements(layout: PrintLayout, page: readonly number[]): { index: number; x: number; y: number }[] {
-  return page.map((index, k) => ({ index, x: layout.slots[k].x, y: layout.slots[k].y }));
+export function placements(layout: PrintLayout, page: PrintPage): { index: number; x: number; y: number }[] {
+  return page.cards.map((index, k) => {
+    const { x, y } = layout.slots[k];
+    return { index, x: page.mirrored ? layout.pageW - x - layout.artW : x, y };
+  });
+}
+
+const count = (n: number, one: string) => `${n} ${one}${n === 1 ? "" : "s"}`;
+
+/** A job in words: "4 cards + 4 covers" and "8 A5 pages". Several to a sheet always print on A4. */
+export function summaryOf(cards: number, { size, perPage, covers }: Pick<PrintSpec, "size" | "perPage" | "covers">): { what: string; pages: string } {
+  const parts = [covers === "only" ? "" : count(cards, "card"), covers === "none" ? "" : count(cards, "cover")];
+  const paper = perPage === 1 ? size.toUpperCase() : "A4";
+  return { what: parts.filter(Boolean).join(" + "), pages: count(pagesFor(cards, perPage, covers).length, `${paper} page`) };
 }

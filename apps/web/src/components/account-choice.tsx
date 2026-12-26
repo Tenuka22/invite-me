@@ -1,5 +1,5 @@
 import type { AccountType } from "@invite-me/api/invites/account";
-import type { PresetId } from "@invite-me/api/invites/card";
+import { type PresetId, presetsFor } from "@invite-me/api/invites/card";
 import { SegmentedControl } from "@invite-me/ui/components";
 import { toast } from "@invite-me/ui/components/toast";
 import { cn } from "@invite-me/ui/lib/utils";
@@ -24,17 +24,16 @@ export function useChooseAccount() {
 }
 
 const CHOICES: { type: AccountType; title: string; line: string; cards: PresetId[] }[] = [
-  { type: "bride", title: "Bride", line: "Your own wedding. Ask your groom in to look after it with you.", cards: ["traditional-golden-caller"] },
-  { type: "groom", title: "Groom", line: "Your own wedding. Ask your bride in to look after it with you.", cards: ["mayura-raathri"] },
-  { type: "planner", title: "Event planner", line: "Weddings for other people. Ask each bride and groom in to theirs.", cards: ["palace-doors", "nelum", "beira-dusk"] },
+  { type: "personal", title: "My own celebration", line: "A wedding or a birthday of your own or your family's.", cards: ["traditional-golden-caller", ...presetsFor("birthday").slice(0, 1), "mayura-raathri"] },
+  { type: "planner", title: "Event planner", line: "Weddings and birthdays for other people. Ask each of them in to theirs.", cards: ["palace-doors", "nelum", "beira-dusk"] },
 ];
 
-/** The three ways to use the app, each with the cards it would have on its table. */
+/** The two ways to use the app, each with the cards it would have on its table. */
 function AccountTiles() {
   const choose = useChooseAccount();
   const pending = choose.isPending ? choose.variables.type : null;
   return (
-    <div className="grid gap-4 md:grid-cols-3">
+    <div className="grid gap-4 md:grid-cols-2">
       {CHOICES.map((choice) => (
         <button
           key={choice.type}
@@ -80,8 +79,8 @@ export function ChooseAccount() {
   return (
     <div className="grid gap-8">
       <header className="grid gap-3">
-        <h1 className="max-w-[18ch] text-balance font-ceremony text-[clamp(2rem,3.6vw,2.75rem)] leading-[1.08] tracking-[-0.015em]">Are you the bride or the groom?</h1>
-        <p className="max-w-[46ch] text-lead text-text-muted">Planning other people's weddings? Pick event planner. You can change this later in your profile.</p>
+        <h1 className="max-w-[18ch] text-balance font-ceremony text-[clamp(2rem,3.6vw,2.75rem)] leading-[1.08] tracking-[-0.015em]">Who are you planning for?</h1>
+        <p className="max-w-[46ch] text-lead text-text-muted">Your role, like bride or birthday host, is asked for each invitation. You can change how you use Invite Me later in your profile.</p>
       </header>
       <AccountTiles />
     </div>

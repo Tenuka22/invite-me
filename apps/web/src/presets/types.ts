@@ -1,4 +1,5 @@
 import type { Card } from "@invite-me/api/invites/card";
+import type { TablePlace } from "@invite-me/api/invites/hall";
 import type { AgeGroup } from "@invite-me/api/invites/party";
 import type { ComponentType } from "react";
 
@@ -12,6 +13,8 @@ export type GuestPartyView = {
   ageGroup: AgeGroup | null;
   seats: number;
   seatLabel: string | null;
+  /** Where that table stands, once the host has set it out. */
+  table?: TablePlace | null;
   rules: string | null;
   /** The language the page opens in; "en" when left out. */
   locale?: string;

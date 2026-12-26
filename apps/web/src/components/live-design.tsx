@@ -1,4 +1,5 @@
 import { type Card, openingOf } from "@invite-me/api/invites/card";
+import type { TablePlace } from "@invite-me/api/invites/hall";
 import type { PartyView } from "@invite-me/api/invites/store";
 import { cn } from "@invite-me/ui/lib/utils";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
@@ -13,7 +14,7 @@ const SCREENS = {
   computer: { w: 1280, h: 800 },
 } as const;
 export type Screen = keyof typeof SCREENS;
-type Guest = Pick<PartyView, "displayName" | "ageGroup" | "seats" | "seatLabel" | "rules" | "locale">;
+type Guest = Pick<PartyView, "displayName" | "ageGroup" | "seats" | "seatLabel" | "rules" | "locale"> & { table?: TablePlace | null };
 
 /**
  * The real guest page of a design, working: motion, details and the reply sheet, filled with sample

@@ -246,7 +246,7 @@ function render({
         data-fit
         style={
           wide
-            ? { left: 842 + dx, top: VH - 132, width: VW - 374 - 842 - dx - 16, height: 86 }
+            ? { left: 842 + dx, top: VH - 132, width: VW - (buttons.table ? 442 : 374) - 842 - dx - 16, height: 86 }
             : { right: 22, top: VH - 140, width: 175, height: 62, textAlign: "right" }
         }
       >
@@ -267,6 +267,7 @@ function render({
       </div>
 
       <button {...buttons.cta} className="btn" data-in="4.4" data-pop="1" />
+      {buttons.table ? <button {...buttons.table} className="i table" data-in="4.55" data-pop="1" /> : null}
       <button {...buttons.info} className="i" data-in="4.55" data-pop="1">
         i
       </button>

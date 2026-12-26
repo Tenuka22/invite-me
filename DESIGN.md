@@ -28,7 +28,7 @@ The invitation is the star, so the app around it is a clean table. Only things p
 
 In Sri Lanka, close family are traditionally invited to a wedding with a sheaf of betel leaves, so **one leaf is one seat**. In the guest list the sprig is the family's answer and the button that changes it; in the add bar, tapping a leaf sets the seats.
 
-Leaves are one drawing after a real betel leaf with its seven ribs, in four states (`apps/web/public/betel`; `leaf.svg` is the drawing). `Sheaf` in `apps/web/src/components/betel.tsx` stands them by the stems in a bulath heppuwa (`heppuwa.tsx`), each covering half of the next. Never a photograph, and never flat clip art. Only the logo and the leaves carried in the tag game use the `paan` line drawing from [IconOven](https://iconoven.com/icons) (MIT).
+Leaves are one drawing after a real betel leaf with its seven ribs, in four states (`apps/web/public/betel`; `leaf.svg` is the drawing). `Sheaf` in `apps/web/src/components/betel.tsx` lays them in a bulath heppuwa (`heppuwa.tsx`), each covering half of the next. Never a photograph, and never flat clip art. Only the logo and the leaves carried in the tag game use the `paan` line drawing from [IconOven](https://iconoven.com/icons) (MIT).
 
 | Answer | Leaf |
 |---|---|
@@ -39,6 +39,8 @@ Leaves are one drawing after a real betel leaf with its seven ribs, in four stat
 
 - Shape and colour both change, and a word always sits beside the leaf.
 - `Leaf` is one answer, `Sprig` one family, `Sheaf` the whole list. Above 100 seats the sheaf shows one leaf per family.
+- Leaves obey weight. They lie flat in the dish, stems to the middle and tips over the rim, each ring resting on the one below (`lay` in `betel.tsx`). None stand up by themselves.
+- A guest's QR code (`components/qr-bloom`) takes its colours from their design and starts as a vase of flowers. Its squares are always darkened to 9:1 on near-white, its corners and margin stay clear, and reduced motion goes straight to the code. The flowers are Ann Nguyen's Bloom QR; keep the link to it under the code.
 - `ReplyCount` is the only reply count in the app. If a family comes with fewer people than invited, the empty seats count as "can't come".
 
 ## Light and material
@@ -52,7 +54,8 @@ One light, up and to the left. Never add a shadow of your own; use these.
 | Key | `.key` with `key-areca`, `key-ink`, `key-young`, `key-paper` | Buttons (use `Button`). A press moves it down onto the page. |
 | Well | `.well` | Inputs and tracks, pressed into the page. |
 | Cover | `GuestCover` | How a guest's invitation arrives: doors, book, lift, envelope or none. Each design has its own default, never the envelope. |
-| Dinner table | `FloorPlan` | A round table with a dot for each seat. Red only when it holds too many, or the family over it won't fit. |
+| Seating lists | `SeatingPlan` | Where guests get a table: every guest with their table, those without one first, and tables with who is at them. A table is drawn, and each family has a colour that its chairs and the number by its name share. A press on a family opens the tables, a press on a table opens the families. The floor plan is for where tables stand. |
+| Dinner table | `FloorDrawing`, `TablePicture` | The hall as an architect's plan in pencil: hatched walls, door swings, plan symbols for furniture, and measurements in feet, on graph paper in the editor. Colour is only for how full a table is: white when empty, young leaf with room left, grey when full, red pencil when it holds too many. One step of the grid is five feet. |
 
 ## Colour
 
@@ -115,3 +118,9 @@ Each preset owns its page. Guest sheets use some shared components, so `apps/web
 ## Voice
 
 Plain, warm and specific. Second person to the host, names wherever we know them, sentence case. Errors say what happened and what to do. No invented numbers.
+
+## Hall map editor
+
+Arrangements only shows the hall. Changing it happens on `/invitations/$id/hall`, over the whole window: what can be added on the left, what is chosen (or the floor itself) on the right, and the paper running on under both. On a phone the panels come from the bottom. A room starts as a square. Pull a wall by its bar, or press the plus on it to build on there. Doors are only ever in a wall, and things never overlap: what is in the way steps aside. Everything saves by itself and can be undone.
+
+A guest sees the same drawing from the table button on their card (`stage-table`, or `buttons.table` in a design that draws its own). It takes the design's `--st-*` colours, fills in only their table, and never carries the names of other tables.

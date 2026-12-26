@@ -1,0 +1,241 @@
+.tone-little-racer {
+  --st-round: 999px;
+  --st-bg: #f7f0df;
+  --st-ink: #24365c;
+  --st-muted: #4c5b7b;
+  --st-accent: #cf2b20;
+  --st-on-accent: #fff8ea;
+  --st-line: #dccfb2;
+  --st-gold: #cf2b20;
+  --st-gold-text: #b3231a;
+  --st-font: Shrikhand, "Gemunu Libre", Georgia, serif;
+  --st-body: Barlow;
+  --st-map: sepia(0.2);
+}
+.by-little-racer {
+  --by-text: Barlow;
+  --em: 0.6;
+  --column: 330;
+  --name-max: 130;
+  --flag: calc(var(--u) * 26);
+  padding-top: calc(var(--u) * 58);
+  font-weight: 500;
+}
+.by-little-racer .by-words {
+  padding-bottom: calc(var(--u) * 46);
+}
+.by-little-racer .by-name {
+  width: calc(var(--u) * 352);
+  color: #cf2b20;
+}
+.by-little-racer .by-name > span {
+  padding-bottom: 0.08em;
+}
+/* Numbers in the plain face: the display one draws a 4 that is hard to read. */
+.by-little-racer .by-line {
+  font-family: Barlow, var(--si), sans-serif;
+  font-weight: 800;
+}
+.lr-flag {
+  position: absolute;
+  inset-inline: 0;
+  height: var(--flag);
+  background: repeating-conic-gradient(#24365c 0 25%, #fffaf0 0 50%) 0 0 / var(--flag) var(--flag);
+}
+.lr-flag.is-top {
+  top: 0;
+}
+.lr-flag.is-foot {
+  bottom: calc(var(--u) * 6);
+}
+.lr-road {
+  position: relative;
+  width: calc(var(--u) * 260);
+  height: calc(var(--u) * 146);
+  margin-block: calc(var(--u) * 4) calc(var(--u) * 14);
+  pointer-events: auto;
+}
+.lr-line {
+  position: absolute;
+  inset: auto calc(var(--u) * -14) calc(var(--u) * -4);
+  height: calc(var(--u) * 2);
+  background: repeating-linear-gradient(90deg, #24365c 0 calc(var(--u) * 16), transparent 0 calc(var(--u) * 24));
+}
+.lr-ride {
+  position: absolute;
+  inset: 0;
+}
+.lr-car {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: calc(var(--u) * 214);
+}
+.lr-car > img {
+  display: block;
+  width: 100%;
+}
+.lr-door {
+  position: absolute;
+  left: 54.6%;
+  top: 66.4%;
+  transform: translate(-50%, -54%);
+  font-family: Barlow, sans-serif;
+  font-weight: 800;
+  font-size: calc(var(--u) * 22);
+  line-height: 1;
+  color: #24365c;
+}
+/* The wheels again, cut out of the same painting so they can turn. */
+.lr-wheel {
+  --size: calc(var(--u) * 37);
+  position: absolute;
+  left: calc(21.45% - var(--size) / 2);
+  top: calc(84.8% - var(--size) / 2);
+  width: var(--size);
+  height: var(--size);
+  border-radius: 50%;
+  background: url("./art/car.webp") calc(var(--u) * -27.4) calc(var(--u) * -85.1) / calc(var(--u) * 214) auto;
+}
+.lr-wheel + .lr-wheel {
+  left: calc(81.2% - var(--size) / 2);
+  background-position-x: calc(var(--u) * -155.3);
+}
+.lr-balloon {
+  position: absolute;
+  left: calc(var(--u) * 0);
+  bottom: calc(var(--u) * 24);
+  width: calc(var(--u) * 62);
+  transform-origin: 50% 100%;
+}
+.lr-balloon > svg {
+  display: block;
+  width: 100%;
+}
+.lr-balloon > b {
+  position: absolute;
+  left: 50%;
+  top: 30%;
+  transform: translate(-50%, -52%);
+  font-family: Barlow, sans-serif;
+  font-weight: 800;
+  font-size: calc(var(--u) * var(--size));
+  line-height: 1;
+  color: #fff8ea;
+}
+.lr-puffs {
+  position: absolute;
+  left: calc(var(--u) * 34);
+  bottom: calc(var(--u) * 6);
+}
+.lr-puffs > i {
+  position: absolute;
+  width: calc(var(--u) * 13);
+  height: calc(var(--u) * 13);
+  border-radius: 50%;
+  background: #d9d3c6;
+  opacity: 0;
+}
+.by-little-racer.by-still .by-line p {
+  font-size: calc(var(--u) * 27);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* It drives in, brakes, and stands with its engine running. */
+  [data-live] .lr-ride {
+    animation: lr-in 2.2s 1.1s cubic-bezier(0.15, 0.65, 0.3, 1) backwards;
+  }
+  [data-live] .lr-wheel {
+    animation: lr-turn 2.2s 1.1s cubic-bezier(0.15, 0.65, 0.3, 1) backwards;
+  }
+  [data-live] .lr-car > img {
+    transform-origin: 80% 85%;
+    animation:
+      lr-brake 0.9s 2.700s ease-out,
+      lr-run 0.32s 3.6s ease-in-out infinite alternate;
+  }
+  [data-live] .lr-balloon {
+    animation:
+      lr-drag 3s 1.1s ease-out backwards,
+      lr-bob 3.6s 4.1s ease-in-out infinite;
+  }
+  [data-live] .lr-puffs > i {
+    animation: lr-puff 2.4s 3.4s ease-out infinite;
+  }
+  [data-live] .lr-puffs > i:nth-child(2) {
+    animation-delay: 4.2s;
+  }
+  [data-live] .lr-puffs > i:nth-child(3) {
+    animation-delay: 5s;
+  }
+  [data-live] .lr-flag {
+    animation: lr-flag 2.4s 0.8s cubic-bezier(0.15, 0.65, 0.3, 1) backwards;
+  }
+  .by-little-racer[data-live] .by-words > .by-name > span {
+    animation: lr-name 0.8s 0.5s cubic-bezier(0.2, 1.3, 0.4, 1) both;
+  }
+}
+@keyframes lr-in {
+  from {
+    translate: -110cqw 0;
+  }
+}
+@keyframes lr-turn {
+  from {
+    rotate: -1300deg;
+  }
+}
+@keyframes lr-brake {
+  30% {
+    rotate: 1.6deg;
+  }
+  65% {
+    rotate: -0.8deg;
+  }
+}
+@keyframes lr-run {
+  to {
+    translate: 0 calc(var(--u) * -0.8);
+  }
+}
+@keyframes lr-drag {
+  0%,
+  55% {
+    rotate: -32deg;
+  }
+  78% {
+    rotate: 15deg;
+  }
+  90% {
+    rotate: -5deg;
+  }
+}
+@keyframes lr-bob {
+  50% {
+    rotate: 5deg;
+    translate: 0 calc(var(--u) * -3);
+  }
+}
+@keyframes lr-puff {
+  15% {
+    opacity: 0.9;
+  }
+  60%,
+  100% {
+    opacity: 0;
+    scale: 1.9;
+    translate: calc(var(--u) * -34) calc(var(--u) * -14);
+  }
+}
+@keyframes lr-flag {
+  from {
+    background-position-x: calc(var(--flag) * 12);
+  }
+}
+@keyframes lr-name {
+  from {
+    translate: -60% 0;
+    rotate: -6deg;
+    opacity: 0;
+  }
+}

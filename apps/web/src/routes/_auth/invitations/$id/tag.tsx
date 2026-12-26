@@ -1,12 +1,12 @@
 import { Button, EmptyState } from "@invite-me/ui/components";
 import { useQuery } from "@tanstack/react-query";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Navigate } from "@tanstack/react-router";
 import { RotateCw } from "lucide-react";
 
 import { invitationTitle } from "@/components/invitation-card";
 import { WorkspacePage } from "@/components/invitation-workspace";
 import { TagGame, TagGameSkeleton } from "@/components/tag-game/tag-game";
-import { useCouple } from "@/lib/guest-labels";
+import { useCouple, useOccasion } from "@/lib/guest-labels";
 import { useParties } from "@/lib/use-parties";
 import { orpc } from "@/utils/orpc";
 import { prefetchInvitation } from "@/lib/prefetch";
@@ -20,8 +20,12 @@ function TagPage() {
   const { id } = Route.useParams();
   const invitation = useQuery(orpc.invitations.get.queryOptions({ input: { id } }));
   const couple = useCouple(id);
+  const occasion = useOccasion(id);
   const parties = useParties(id);
   const failed = (invitation.isError && !invitation.data) || (parties.isError && !parties.data);
+
+  // The game is between the bride's side and the groom's, so a birthday has none.
+  if (occasion === "birthday") return <Navigate to="/invitations/$id/guests" params={{ id }} replace />;
 
   return (
     <WorkspacePage title="Family tag" sheet={false}>

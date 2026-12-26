@@ -1,4 +1,4 @@
-import { type Card, PRESETS as PRESET_IDS, type PresetId } from "@invite-me/api/invites/card";
+import { type Card, PRESETS as PRESET_IDS, type PresetId, occasionOf } from "@invite-me/api/invites/card";
 import type { ListedInvitation } from "@invite-me/api/invites/store";
 import { cn } from "@invite-me/ui/lib/utils";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -84,7 +84,9 @@ export function InvitationMenu({ invitation, trigger, onDeleted }: { invitation:
   const { id, card, role } = invitation;
   const queryClient = useQueryClient();
   const [confirmDelete, setConfirmDelete] = useState(false);
-  const canCreate = useAccount().data?.canCreate === true;
+  const account = useAccount().data;
+  // A second wedding needs a planner; another birthday never does.
+  const canCreate = account?.canCreate === true && (occasionOf(card) === "birthday" || account.canWed);
   const [sharing, setSharing] = useState(false);
   const title = invitationTitle(card);
 
@@ -153,7 +155,7 @@ export function InvitationMenu({ invitation, trigger, onDeleted }: { invitation:
             <>
               <MenuItem onClick={() => setSharing(true)}>
                 <UserPlus className="size-5" strokeWidth={1.75} aria-hidden />
-                Invite bride or groom
+                Manage it together
               </MenuItem>
               <MenuSeparator />
               <MenuItem danger onClick={() => setConfirmDelete(true)}>

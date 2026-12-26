@@ -14,6 +14,7 @@ import { formatTimeFor, timeRangeFor, useCopy } from "../copy";
 import { calm } from "../guest-kit";
 import { SETHUN } from "../makers";
 import { GuestStage } from "../stage";
+import { TableMark } from "../table-mark";
 import type { GuestPageProps, GuestPartyView } from "../types";
 import "./sethun.css";
 
@@ -90,6 +91,8 @@ type Buttons = {
   cta: ButtonHTMLAttributes<HTMLButtonElement>;
   /** Spread on the card's "i" button. */
   info: ButtonHTMLAttributes<HTMLButtonElement>;
+  /** Spread on a second round button, on the other side: the guest's table. Null for a guest without one. */
+  table: ButtonHTMLAttributes<HTMLButtonElement> | null;
 };
 
 export type Design = {
@@ -364,11 +367,12 @@ export function SethunGuestPage({ design, ...props }: GuestPageProps & { design:
   const [first, second] = words.names;
   return (
     <GuestStage {...props} toneClass={`tone-${design.id}`} credit={<SethunCredit />}>
-      {({ rsvp, info, cta, moreInfo }) => {
+      {({ rsvp, info, cta, moreInfo, table }) => {
         const pressable = mode === "play" && live;
         const buttons: Buttons = {
           cta: { type: "button", onClick: rsvp, disabled: !pressable, children: cta },
           info: { type: "button", onClick: info, disabled: !pressable, "aria-label": moreInfo },
+          table: table ? { type: "button", onClick: table.open, disabled: !pressable, "aria-label": table.says, title: table.says, children: <TableMark label={table.label} className="m-auto size-9" /> } : null,
         };
         return (
           <article
@@ -410,6 +414,7 @@ const NOBODY: GuestPartyView = {
 const NO_BUTTONS: Buttons = {
   cta: { type: "button", disabled: true, tabIndex: -1 },
   info: { type: "button", disabled: true, tabIndex: -1 },
+  table: null,
 };
 
 /**

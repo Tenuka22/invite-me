@@ -9,6 +9,10 @@ entries are grouped by the period they describe. The format follows
 
 ### Added
 
+- The Designs page has a world for each occasion: blossom, oil lamps and a butterfly for weddings, bunting and balloons you can pop for birthdays. Switching slides one out and the other in.
+- Birthday invitations, with four animated designs of their own: Jambu, Cheers (in four paper colours), Bow with a candle for every year, and Little Racer. A design is for weddings or for birthdays, never both.
+- Print a cover for each card, with the guest's name, or covers on their own.
+- A hall map with its own full-window editor: up to six floors, a square room you extend by pulling its walls or building on, as many entrances as the hall has, and stage, poruwa, dance floor, buffet, stairs and more to drag into place. Arrangements shows the finished map.
 - Make your tables in Arrangements, all at once, then seat families by dragging them, by pressing, or all in one go. Guests you add are given a table with room.
 - Print many cards at once: any guests you tick and up to 100 blank ones, two or four to a page if you like.
 - Every design has its own closed cover. Choose how it opens: doors, book, lift, envelope, or no cover.
@@ -20,7 +24,7 @@ entries are grouped by the period they describe. The format follows
 - "Surprise me" on the designs page.
 - Your invitations stand on one stage: swipe, drag or use the arrow keys, and the page takes the colour of the card in front.
 - Admin has a growth chart, the most chosen designs, weddings in the next 30 days, search, sorting, filters and CSV files. Open a person to change how they use the app or sign them out everywhere.
-- Point at a family and its betel leaves lift out of the hand. Press either one to record an answer.
+- Point at a family and its betel leaves slide out of the pile. Press either one to record an answer.
 - Send a family their link from round buttons: WhatsApp, copy, QR code, or your phone's own share sheet.
 
 - Guests get a closed invitation with their name on it, and one tap opens it. Someone who has already answered goes straight in.
@@ -56,7 +60,7 @@ entries are grouped by the period they describe. The format follows
 - "Download PDF" works everywhere: the file is made in your browser at 300 dpi, with cut marks for a print shop.
 - Guest list: edit a guest, remove one, or turn a link back on after turning it off. A guest's link and reply survive an edit.
 - "Add many" on the guest list: paste a list of names and seats and everyone gets their own link.
-- A QR code for each guest's link, to show on screen or save as a picture.
+- A QR code for each guest's link, in the colours of their invitation. It starts as a vase of flowers that scatter into the code. Save it as a picture with the names, the date and the guest on it.
 - A public Designs page: anyone can open a design, try it live and change its colours before signing in. Designs are listed with the most chosen first, and the look you pick is kept when you start the invitation.
 - Two new guest designs: Poppy Press, a die-cut card with letterpressed poppies, and Palace Doors, painted doors that open on a lamplit palace hall.
 - Three painted, animated guest designs: Ran Poruwa (gold hansa and oil lamps), Nelum (a lotus lake at dawn) and Mayura Raathri (a peacock on a sapphire night).
@@ -84,13 +88,18 @@ entries are grouped by the period they describe. The format follows
 
 ### Changed
 
+- Your role is asked for each invitation: bride or groom for a wedding, birthday person or host for a birthday. Event planners are still planners everywhere.
+- Guests find their table on the invitation itself. Once they have one, a button in their design's own style shows its number and opens the hall in that design's colours, with the way from the entrance.
+- Seating guests is two lists. Press a family to choose or change its table, or press a table and tick who sits there. Tables are drawn, with a colour for each family's chairs. Say how many sit at a table and the tables are made for you. The tables are a list to sort and filter by how full they are, and the headcount is on the printout and in the Excel file.
+- The print page keeps the preview, the page count and Download in view.
 - Preview shows the phone and the computer side by side.
 - A new invitation starts with three questions, with your card beside them.
 - In the editor, press part of the card to change it. Colours come first when choosing a design.
 - The home page for visitors deals one design after another in its own colour.
 - Home shows your next wedding and nothing else.
 - The designs page puts one design on stage, with every design below as a block of its own colour.
-- Betel leaves are drawn after the real leaf and stand in a bulath heppuwa.
+- Betel leaves are drawn after the real leaf and lie in a bulath heppuwa, stems to the middle and tips over the rim, each layer on the one below.
+- The Cheers design is calmer: its stars glimmer slowly instead of blinking, and its drawings no longer shimmer as they move.
 - An invitation opens on its guest list, which is simpler: four answers you can press, and one button to add guests.
 - Adding guests is one window for one name or a whole pasted list.
 - A wedding has a place for the bride, the groom and three others who help.

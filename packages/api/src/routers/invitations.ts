@@ -1,7 +1,7 @@
 import { ORPCError } from "@orpc/server";
 import { z } from "zod";
 
-import { DEFAULT_CARD, PRESETS, cardSchema } from "../invites/card";
+import { PRESETS, cardSchema, cardFields, defaultCard } from "../invites/card";
 import { isGoogleMapsUrl, resolveMapsUrl } from "../invites/maps";
 import { createForAccount } from "../invites/account";
 import { accessInvitation, ownInvitation } from "../invites/partners";
@@ -18,15 +18,15 @@ const invitationId = z.object({ id: z.string().min(1) });
 
 export const invitationsRouter = {
   /** The designs a host can start from, with sample content for thumbnails. */
-  templates: protectedProcedure.handler(() => PRESETS.map((preset) => ({ preset, card: { ...DEFAULT_CARD, preset } }))),
+  templates: protectedProcedure.handler(() => PRESETS.map((preset) => ({ preset, card: defaultCard(preset) }))),
   list: protectedProcedure.handler(({ context }) =>
     guard(() => listInvitations(context.db, context.userId)),
   ),
   get: protectedProcedure.input(invitationId).handler(({ context, input }) =>
     guard(async () => getInvitation(context.db, await accessInvitation(context.db, context.userId, input.id), input.id)),
   ),
-  create: hostWrite.input(cardSchema.pick({ preset: true, look: true })).handler(({ context, input }) =>
-    guard(async () => createForAccount(context.db, context.userId, input.preset, input.look)),
+  create: hostWrite.input(cardFields.pick({ preset: true, look: true }).extend({ as: z.union([z.literal(1), z.literal(2)]).optional() })).handler(({ context, input }) =>
+    guard(async () => createForAccount(context.db, context.userId, input.preset, input.look, input.as)),
   ),
   save: hostWrite.input(invitationId.extend({ card: cardSchema, rev: z.number().int().optional() })).handler(({ context, input }) =>
     guard(async () =>

@@ -7,7 +7,7 @@ export type People = Record<AgeKey, Record<GenderKey, number>>;
 /** People who said yes, and people who said maybe. */
 export type Tally = { coming: number; maybe: number };
 /** One guest who is coming or might, and how many of their people we can't describe fully. */
-export type Placed<P> = Tally & { party: P; untold: number; /** Everyone is described, but only some are coming and we don't know which. */ unsureWho: boolean };
+export type Placed<P> = Tally & { party: P; untold: number };
 
 export type Arrangements<P> = Tally & {
   people: { coming: People; maybe: People };
@@ -17,8 +17,6 @@ export type Arrangements<P> = Tally & {
   relations: (Tally & { relation: Relation | null })[];
   /** By seat label, in reading order. Guests without one come last, under `null`. */
   tables: (Tally & { label: string | null; guests: Placed<P>[] })[];
-  /** Guests with someone missing an age or gender. */
-  toFill: Placed<P>[];
 };
 
 type Counted = Pick<Party, "invitedAs" | "ageGroup" | "gender" | "seats" | "members" | "rsvp" | "confirmedSeats" | "revoked" | "side" | "relation" | "seatLabel">;
@@ -91,8 +89,7 @@ export function arrange<P extends Counted>(parties: readonly P[]): Arrangements<
     const described = describe(party, count);
     addPeople(people[party.rsvp === "yes" ? "coming" : "maybe"], described);
     const told = MEMBER_AGES.reduce((n, age) => n + described[age].female + described[age].male, 0);
-    const complete = knownPeople(party).filter((p) => p.age && p.gender).length === party.seats;
-    guests.push({ party, coming, maybe, untold: count - told, unsureWho: told < count && complete });
+    guests.push({ party, coming, maybe, untold: count - told });
   }
 
   const tally = (some: readonly Placed<P>[]): Tally => ({ coming: some.reduce((n, g) => n + g.coming, 0), maybe: some.reduce((n, g) => n + g.maybe, 0) });
@@ -107,7 +104,6 @@ export function arrange<P extends Counted>(parties: readonly P[]): Arrangements<
     tables: [...tables]
       .map(([key, seated]) => ({ label: key === null ? null : seated[0]!.party.seatLabel!.trim(), ...tally(seated), guests: seated }))
       .sort((a, b) => (a.label === null ? 1 : b.label === null ? -1 : byLabel.compare(a.label, b.label))),
-    toFill: guests.filter((g) => g.untold > 0),
   };
 }
 

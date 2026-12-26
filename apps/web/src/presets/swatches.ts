@@ -43,4 +43,13 @@ export const SWATCHES: Record<PresetId, Record<string, readonly string[]>> = {
   kite: {},
   bloom: {},
   handa: {},
+  jambu: {},
+  cheers: {
+    blush: ["#f7cfd6", "#6a1024"],
+    butter: ["#f8e6ad", "#8a2414"],
+    mint: ["#d3e6d3", "#17452f"],
+    sky: ["#cfe0f1", "#1c2f63"],
+  },
+  bow: {},
+  "little-racer": {},
 };

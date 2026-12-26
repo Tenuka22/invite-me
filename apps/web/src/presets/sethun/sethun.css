@@ -84,3 +84,11 @@
 .sx-thumb .sx-card button {
   visibility: hidden;
 }
+
+/* With the guest's table beside it the reply button is narrower: a longer answer takes two lines. */
+.is-phone:has(.table) .btn {
+  padding-inline: 10px;
+  line-height: 1.15;
+  text-align: center;
+  text-wrap: balance;
+}

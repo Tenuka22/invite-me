@@ -32,7 +32,7 @@ function inputFrom(params: { clientId: string; token: string }): LinkInput | nul
 }
 
 export const Route = createFileRoute("/i/$clientId/$token")({
-  head: () => privateLinkHead("You're invited to a wedding", "Open your invitation and tell them if you're coming."),
+  head: () => privateLinkHead("You're invited", "Open your invitation and tell them if you're coming."),
   // The invitation is read while the page is made and travels inside it, so a guest's browser makes one
   // request, not two and a preflight. The card is only drawn in the browser: its art would cost more CPU
   // than a free Worker allows a request.

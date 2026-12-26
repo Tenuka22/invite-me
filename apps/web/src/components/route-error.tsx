@@ -6,10 +6,11 @@ import { Button, buttonStyles } from "@invite-me/ui/components";
 /** A request that never reached the server reads as jargon; say what the visitor can do instead. */
 function friendly(error: unknown) {
   const message = error instanceof Error ? error.message : "";
-  if (error instanceof TypeError || /fetch|network|connection/i.test(message)) {
+  // A browser words a lost request as "Failed to fetch", "NetworkError" or "Load failed". Any other TypeError is our own bug.
+  if (/fetch|network|connection|load failed/i.test(message)) {
     return "We can't reach the server. Check your connection, then try again.";
   }
-  return message || "Please try again.";
+  return error instanceof TypeError || !message ? "Please try again." : message;
 }
 
 /** Route-level error boundary body: plain-language message plus a way out. */

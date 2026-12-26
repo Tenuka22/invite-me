@@ -1,22 +1,25 @@
-import { type AgeKey, type Arrangements, type People, type Placed, type Tally, arrange, headline } from "@invite-me/api/invites/arrangements";
-import { GENDERS, MEMBER_AGES } from "@invite-me/api/invites/party";
+import { placeHall } from "@invite-me/api/invites/hall";
+import { type AgeKey, type Arrangements, type People, type Tally, arrange, headline } from "@invite-me/api/invites/arrangements";
+import { MEMBER_AGES } from "@invite-me/api/invites/party";
 import type { PartyView } from "@invite-me/api/invites/store";
-import { Button, EmptyState, Skeleton, SegmentedControl, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@invite-me/ui/components";
-import { AnimatedNumber } from "@invite-me/ui/components/animated-number";
+import { Button, EmptyState, SegmentedControl, Skeleton } from "@invite-me/ui/components";
 import { Download, Printer, RotateCw } from "lucide-react";
-import { type CSSProperties, type ReactNode, useEffect, useState } from "react";
+import { useEffect, useMemo } from "react";
 
-import { EditGuestDialog } from "@/components/add-guest-dialog";
-import { FloorPlan } from "@/components/floor-plan";
-import { Leaf } from "@/components/betel";
-import { PersonFigure } from "@/components/guest-people";
+import { HallOnPaper } from "@/components/hall-view";
+import { SeatingPlan } from "@/components/seating-plan";
 import { type CsvRow, downloadCsv } from "@/lib/csv";
-import { type Couple, RELATION_LABELS, peopleCount, seatCount, useCouple } from "@/lib/guest-labels";
+import { type Couple, RELATION_LABELS, seatCount, useCouple } from "@/lib/guest-labels";
+import { seatingOf } from "@/lib/hall-seats";
 import { useParties } from "@/lib/use-parties";
+import { useHall, useHallChanges } from "@/lib/use-tables";
 
 type Data = Arrangements<PartyView>;
 
-const AGE_ROWS: { age: AgeKey; label: string }[] = [...MEMBER_AGES.map((age) => ({ age, label: age === "child" ? "Children" : age === "forties" ? "40s and older" : age === "teen" ? "Teens" : age === "elder" ? "Elders" : "Adults" })), { age: "unknown", label: "Age not said" }];
+const AGE_LABELS: Record<AgeKey, string> = { child: "Children", teen: "Teens", adult: "Adults", forties: "40s and older", elder: "Elders", unknown: "Age not said" };
+const AGE_KEYS: readonly AgeKey[] = [...MEMBER_AGES, "unknown"];
+const agesTotal = (people: People, age: AgeKey) => people[age].female + people[age].male + people[age].unknown;
+const sideName = (side: 1 | 2 | null, couple: Couple) => (side === null ? "Not said" : `${couple[side - 1]}'s guests`);
 
 const GROUPS = [
   { key: "women", label: "Women" },
@@ -26,17 +29,6 @@ const GROUPS = [
   { key: "children", label: "Children" },
   { key: "unknown", label: "Age not known yet" },
 ] as const;
-type GroupKey = (typeof GROUPS)[number]["key"];
-
-/** The drawings for one caterer's group: one entry per person, matching `headline`. */
-function faces(people: People, group: GroupKey) {
-  const ages = group === "teens" ? (["teen"] as const) : group === "children" ? (["child"] as const) : group === "unknown" ? (["unknown"] as const) : (["adult", "forties", "elder"] as const);
-  const genders = group === "women" ? (["female"] as const) : group === "men" ? (["male"] as const) : group === "adults" ? (["unknown"] as const) : ([...GENDERS, "unknown"] as const);
-  return ages.flatMap((age) => genders.flatMap((gender) => Array.from({ length: people[age][gender] }, () => ({ age: age === "unknown" ? null : age, gender: gender === "unknown" ? null : gender }))));
-}
-
-const agesTotal = (people: People, age: AgeKey) => people[age].female + people[age].male + people[age].unknown;
-const sideName = (side: 1 | 2 | null, couple: Couple | null) => (side === null ? "Not said" : couple ? `${couple[side - 1]}'s guests` : `Side ${side}`);
 
 function csvRows(data: Data, couple: Couple | null): CsvRow[] {
   const coming = headline(data.people.coming);
@@ -48,11 +40,9 @@ function csvRows(data: Data, couple: Couple | null): CsvRow[] {
     ...GROUPS.map((g): CsvRow => [g.label, coming[g.key], coming[g.key] + maybe[g.key]]),
     [],
     ["Age", "Female", "Male", "Not said", "Coming", "If every maybe comes"],
-    ...AGE_ROWS.map(({ age, label }): CsvRow => [label, data.people.coming[age].female, data.people.coming[age].male, data.people.coming[age].unknown, agesTotal(data.people.coming, age), agesTotal(data.people.coming, age) + agesTotal(data.people.maybe, age)]),
+    ...AGE_KEYS.map((age): CsvRow => [AGE_LABELS[age], data.people.coming[age].female, data.people.coming[age].male, data.people.coming[age].unknown, agesTotal(data.people.coming, age), agesTotal(data.people.coming, age) + agesTotal(data.people.maybe, age)]),
     [],
-    ["Whose guest", "Coming", "If every maybe comes"],
-    ...data.sides.map((s) => split(sideName(s.side, couple), s)),
-    [],
+    ...(couple ? [["Whose guest", "Coming", "If every maybe comes"], ...data.sides.map((s) => split(sideName(s.side, couple), s)), []] : []),
     ["How you know them", "Coming", "If every maybe comes"],
     ...data.relations.map((r) => split(r.relation ? RELATION_LABELS[r.relation] : "Not said", r)),
     [],
@@ -82,250 +72,126 @@ function usePrintInLight() {
   }, []);
 }
 
-function Section({ title, note, children }: { title: string; note?: string; children: ReactNode }) {
-  return (
-    <section aria-label={title} className="grid content-start gap-3 border-t border-border pt-4 print:pt-2">
-      <h2 className="break-after-avoid font-ceremony text-heading leading-tight">{title}</h2>
-      {note ? <p className="max-w-[60ch] text-label text-text-muted">{note}</p> : null}
-      {children}
-    </section>
-  );
-}
-
-const ROW = "flex items-baseline justify-between gap-3 py-2 break-inside-avoid";
-
-function Split({ rows }: { rows: (Tally & { label: string })[] }) {
-  return (
-    <table className="w-full border-collapse text-left tabular-nums">
-      <thead className="text-label text-text-muted">
-        <tr>
-          <th className="py-1 font-medium">
-            <span className="sr-only">Group</span>
-          </th>
-          <th className="w-20 py-1 text-right font-medium">Coming</th>
-          <th className="w-28 py-1 text-right font-medium">With maybes</th>
-        </tr>
-      </thead>
-      <tbody>
-        {rows.map((r) => (
-          <tr key={r.label} className="break-inside-avoid border-t border-border">
-            <th scope="row" className="py-2 pr-2 font-semibold">
-              {r.label}
-            </th>
-            <td className="py-2 text-right font-bold">{r.coming}</td>
-            <td className="py-2 text-right text-text-muted">{r.coming + r.maybe}</td>
-          </tr>
-        ))}
-      </tbody>
-    </table>
-  );
-}
-
-/** Everyone coming, one face each, in the groups a caterer asks for. Maybes stand behind, ringed in turmeric. */
-function Gathering({ data }: { data: Data }) {
-  let order = 0;
-  return (
-    <ul className="divide-y divide-border">
-      {GROUPS.map(({ key, label }) => {
-        const sure = faces(data.people.coming, key);
-        const maybe = faces(data.people.maybe, key);
-        if (sure.length + maybe.length === 0) return null;
-        return (
-          <li key={key} className="grid break-inside-avoid gap-2 py-3 sm:grid-cols-[13rem_minmax(0,1fr)] sm:gap-4">
-            <p className="flex items-baseline gap-3 sm:content-start">
-              <span className="min-w-12 font-ceremony text-display-lg leading-none tabular-nums">{sure.length}</span>
-              <span className="grid font-bold leading-snug">
-                {label}
-                {maybe.length > 0 ? <span className="text-label font-medium text-text-muted">{maybe.length} more maybe</span> : null}
-              </span>
-            </p>
-            <div aria-hidden className="flex flex-wrap content-center gap-1">
-              {[...sure, ...maybe].map((face, i) => {
-                const wait = { "--wait": `${Math.min(order++ * 12, 700)}ms` } as CSSProperties;
-                const unsure = i >= sure.length;
-                return (
-                  <span key={i} style={wait} className={unsure ? "rounded-full border-2 border-dashed border-turmeric" : "rounded-full border-2 border-transparent"}>
-                    {key === "unknown" ? <Leaf state={unsure ? "maybe" : "coming"} className="size-8" /> : <PersonFigure age={face.age} gender={face.gender} name="" className="size-8 [&>span]:delay-(--wait)" />}
-                  </span>
-                );
-              })}
-            </div>
-          </li>
-        );
-      })}
-    </ul>
-  );
-}
-
-function ToFill({ guests, onEdit }: { guests: Placed<PartyView>[]; onEdit: (id: string) => void }) {
-  return (
-    <ul className="divide-y divide-border">
-      {guests.map(({ party, untold, unsureWho }) => (
-        <li key={party.id} className="flex min-h-14 flex-wrap items-center justify-between gap-x-4 gap-y-1 py-2">
-          <span className="min-w-0 flex-1">
-            <span className="block break-words font-ceremony text-title leading-tight">{party.displayName}</span>
-            <span className="text-label text-text-muted">
-              {unsureWho ? `Only ${party.confirmedSeats} of ${party.seats} are coming, and we don't know which` : party.rsvp === "yes" && party.confirmedSeats < party.seats ? `Only ${party.confirmedSeats} of ${party.seats} are coming. Describe everyone for a closer count.` : `${peopleCount(untold)} missing an age, or female or male`}
-            </span>
-          </span>
-          {unsureWho ? null : (
-            <Button variant="secondary" className="print:hidden" aria-label={`Add details for ${party.displayName}`} onClick={() => onEdit(party.id)}>
-              Add details
-            </Button>
-          )}
-        </li>
-      ))}
-    </ul>
-  );
-}
-
-export function FinalArrangements({ eventId }: { eventId: string }) {
-  const parties = useParties(eventId);
+/** The hall on paper, and everything a caterer asks for as a spreadsheet. */
+export function ArrangementActions({ eventId }: { eventId: string }) {
+  const parties = useParties(eventId).data;
   const couple = useCouple(eventId);
-  const [editingId, setEditingId] = useState<string | null>(null);
-  const [view, setView] = useState<"tables" | "numbers">("tables");
+  return (
+    <div className="flex gap-2 text-text print:hidden">
+      <Button variant="secondary" aria-label="Print" className="max-sm:w-11 max-sm:px-0" disabled={!parties} icon={<Printer className="size-5" strokeWidth={1.75} aria-hidden />} onClick={() => window.print()}>
+        <span className="max-sm:hidden">Print</span>
+      </Button>
+      <Button variant="secondary" aria-label="Excel" className="max-sm:w-11 max-sm:px-0" disabled={!parties} icon={<Download className="size-5" strokeWidth={1.75} aria-hidden />} onClick={() => parties && downloadCsv("arrangements.csv", csvRows(arrange(parties), couple))}>
+        <span className="max-sm:hidden">Excel</span>
+      </Button>
+    </div>
+  );
+}
+
+export const ARRANGEMENT_VIEWS = ["guests", "tables", "map"] as const;
+export type ArrangementView = (typeof ARRANGEMENT_VIEWS)[number];
+
+export function FinalArrangements({ eventId, view, onView }: { eventId: string; view: ArrangementView; onView: (view: ArrangementView) => void }) {
+  const parties = useParties(eventId);
+  const hall = useHall(eventId);
+  const changes = useHallChanges(eventId);
+  const paper = useMemo(() => (hall.data && parties.data ? placeHall(hall.data) : null), [hall.data, parties.data]);
   usePrintInLight();
 
-  if (parties.isError && !parties.data) {
+  if ((parties.isError && !parties.data) || (hall.isError && !hall.data)) {
     return (
       <EmptyState
-        title="Couldn't load your guests"
+        title="Couldn't load your arrangements"
         description="Check your connection and try again."
         action={
-          <Button variant="secondary" icon={<RotateCw className="size-5" aria-hidden />} onClick={() => void parties.refetch()}>
+          <Button variant="secondary" icon={<RotateCw className="size-5" aria-hidden />} onClick={() => {
+              void parties.refetch();
+              void hall.refetch();
+            }}>
             Retry
           </Button>
         }
       />
     );
   }
-  if (!parties.data) return <ArrangementsSkeleton />;
+  if (!parties.data || !hall.data || !paper) return <ArrangementsSkeleton />;
 
   const data = arrange(parties.data);
-  const everyone = data.coming + data.maybe;
-  const waiting = data.waiting.guests > 0 ? `${data.waiting.guests} ${data.waiting.guests === 1 ? "guest hasn't" : "guests haven't"} answered (${seatCount(data.waiting.seats)}). They are not counted here.` : "Every guest has answered.";
 
   return (
-    <div className="grid grid-cols-[minmax(0,1fr)] gap-7 [-webkit-print-color-adjust:exact] [print-color-adjust:exact] print:gap-6">
-      <div className="flex flex-wrap items-center justify-between gap-3 print:hidden">
-        <SegmentedControl aria-label="Show" value={view} onValueChange={(v) => setView(v === "numbers" ? "numbers" : "tables")} options={[{ value: "tables", label: "Tables" }, { value: "numbers", label: "Numbers" }]} className="w-full sm:w-72" />
-        <div className="flex gap-2">
-          <Button variant="secondary" icon={<Printer className="size-5" strokeWidth={1.75} aria-hidden />} onClick={() => window.print()}>
-            Print
-          </Button>
-          <Button variant="secondary" icon={<Download className="size-5" strokeWidth={1.75} aria-hidden />} onClick={() => downloadCsv("arrangements.csv", csvRows(data, couple))}>
-            Excel
-          </Button>
-        </div>
-      </div>
-
-      <div className={view === "tables" ? "hidden print:block" : undefined}>
-        <div className="grid gap-2">
-          <p className="flex flex-wrap items-baseline gap-x-4 text-lead font-bold">
-            <AnimatedNumber value={data.coming} startOnView={false} className="font-ceremony text-[4.5rem] leading-none tracking-[-0.03em] print:text-[5rem]" />
-            {data.coming === 1 ? "person coming" : "people coming"}
-          </p>
-          <p className="text-body font-semibold">{data.maybe > 0 ? `${everyone} if every maybe comes.` : "Nobody is a maybe."}</p>
-          <p className="text-body text-text-muted">{waiting}</p>
-        </div>
-      </div>
-      {view === "tables" ? <FloorPlan eventId={eventId} /> : null}
-
-      {view === "tables" ? (
-        <div className="hidden print:block">
-          <Section title="Tables">
-            <div className="grid gap-x-10 gap-y-6 sm:grid-cols-2 lg:grid-cols-3 print:grid-cols-3 print:gap-x-6">
-              {data.tables.map((table) => (
-                <div key={table.label ?? ""} className="break-inside-avoid content-start">
-                  <h3 className="flex items-baseline justify-between gap-3 border-b border-text pb-1">
-                    <span className="break-words font-ceremony text-title leading-tight">{table.label ?? "No table yet"}</span>
-                    <span className="shrink-0 text-label font-bold tabular-nums">
-                      {table.coming}
-                      {table.maybe > 0 ? `, ${table.maybe} maybe` : ""}
-                    </span>
-                  </h3>
-                  <ul className="divide-y divide-border">
-                    {table.guests.map((g) => (
-                      <li key={g.party.id} className={`${ROW} min-h-11 items-center`}>
-                        <span className="min-w-0 break-words font-medium">{g.party.displayName}</span>
-                        <span className="shrink-0 text-label tabular-nums text-text-muted">{g.coming > 0 ? g.coming : `${g.maybe} maybe`}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              ))}
-            </div>
-          </Section>
-        </div>
+    <div className="grid grid-cols-[minmax(0,1fr)] [-webkit-print-color-adjust:exact] [print-color-adjust:exact] gap-4 print:gap-6">
+      <Headcount data={data} />
+      {hall.data.tables.length > 0 ? (
+        <SegmentedControl
+          aria-label="Show"
+          value={view}
+          onValueChange={(next) => onView(next as ArrangementView)}
+          options={[
+            { value: "guests", label: "Guests" },
+            { value: "tables", label: "Tables" },
+            { value: "map", label: "Hall map" },
+          ]}
+          className="max-w-md print:hidden"
+        />
       ) : null}
-
-      {view === "numbers" && everyone > 0 ? (
-        <>
-          <Section title="Who is coming">
-            <Gathering data={data} />
-          </Section>
-
-          <Section title="By age">
-            <Table density="compact" className="min-w-0 text-label sm:text-body [&_td]:px-1.5 [&_th]:static [&_th]:whitespace-normal [&_th]:px-1.5">
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Age</TableHead>
-                  <TableHead numeric>Female</TableHead>
-                  <TableHead numeric>Male</TableHead>
-                  <TableHead numeric>Not said</TableHead>
-                  <TableHead numeric>Coming</TableHead>
-                  <TableHead numeric>With maybes</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {AGE_ROWS.filter((r) => agesTotal(data.people.coming, r.age) + agesTotal(data.people.maybe, r.age) > 0).map(({ age, label }) => (
-                  <TableRow key={age}>
-                    <TableCell className="font-semibold">{label}</TableCell>
-                    <TableCell numeric>{data.people.coming[age].female}</TableCell>
-                    <TableCell numeric>{data.people.coming[age].male}</TableCell>
-                    <TableCell numeric>{data.people.coming[age].unknown}</TableCell>
-                    <TableCell numeric className="font-bold">
-                      {agesTotal(data.people.coming, age)}
-                    </TableCell>
-                    <TableCell numeric>{agesTotal(data.people.coming, age) + agesTotal(data.people.maybe, age)}</TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </Section>
-
-          <div className="grid gap-10 md:grid-cols-2 print:grid-cols-2 print:gap-6">
-            <Section title="Whose guests">
-              <Split rows={data.sides.map((s) => ({ ...s, label: sideName(s.side, couple) }))} />
-            </Section>
-            <Section title="How you know them">
-              <Split rows={data.relations.map((r) => ({ ...r, label: r.relation ? RELATION_LABELS[r.relation] : "Not said" }))} />
-            </Section>
-          </div>
-
-          {data.toFill.length > 0 ? (
-            <Section title="Still to fill in" note="These people are counted, but not in every group. Add what you know for a closer caterer's count.">
-              <ToFill guests={data.toFill} onEdit={setEditingId} />
-            </Section>
-          ) : null}
-        </>
-      ) : null}
-
-      <EditGuestDialog eventId={eventId} party={parties.data.find((p) => p.id === editingId) ?? null} onClose={() => setEditingId(null)} />
+      <SeatingPlan eventId={eventId} hall={hall.data} parties={parties.data} changes={changes} view={view} />
+      <HallOnPaper hall={paper} seated={seatingOf(paper.tables, parties.data).seated} />
+      <SeatingList data={data} />
     </div>
+  );
+}
+
+/** On paper, the number a caterer asks for comes first, with what could still change it. */
+function Headcount({ data: { coming, maybe, waiting } }: { data: Data }) {
+  return (
+    <div className="hidden gap-3 print:grid">
+      {coming > 0 ? (
+        <p className="flex items-baseline gap-x-4 font-ceremony text-heading leading-none">
+          <span className="text-[5rem] leading-[0.8] tracking-[-0.04em]">{coming}</span>
+          {coming === 1 ? "person coming" : "people coming"}
+        </p>
+      ) : (
+        <p className="font-ceremony text-display leading-tight">Nobody has said yes yet</p>
+      )}
+      <p className="font-medium">
+        {maybe > 0 ? `${coming + maybe} if every maybe comes. ` : ""}
+        {waiting.guests > 0 ? `${waiting.guests} ${waiting.guests === 1 ? "guest hasn't" : "guests haven't"} answered, for ${seatCount(waiting.seats)}.` : coming + maybe > 0 ? "Every guest has answered." : ""}
+      </p>
+    </div>
+  );
+}
+
+/** On paper, who sits at each table comes after the drawing of the hall. */
+function SeatingList({ data }: { data: Data }) {
+  return (
+    <section aria-label="Who sits where" className="hidden grid-cols-3 gap-x-6 gap-y-6 print:grid">
+      {data.tables.map((table) => (
+        <div key={table.label ?? ""} className="break-inside-avoid content-start">
+          <h3 className="flex items-baseline justify-between gap-3 border-b border-text pb-1">
+            <span className="break-words font-ceremony text-title leading-tight">{table.label ?? "No table yet"}</span>
+            <span className="shrink-0 text-label font-bold tabular-nums">
+              {table.coming}
+              {table.maybe > 0 ? `, ${table.maybe} maybe` : ""}
+            </span>
+          </h3>
+          <ul className="divide-y divide-border">
+            {table.guests.map((g) => (
+              <li key={g.party.id} className="flex items-baseline justify-between gap-3 py-1.5">
+                <span className="min-w-0 break-words font-medium">{g.party.displayName}</span>
+                <span className="shrink-0 text-label tabular-nums text-text-muted">{g.coming > 0 ? g.coming : `${g.maybe} maybe`}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </section>
   );
 }
 
 export function ArrangementsSkeleton() {
   return (
-    <div role="status" aria-busy="true" aria-label="Counting your guests" className="grid gap-10">
-      <Skeleton className="h-[clamp(8rem,16vw,12rem)] w-full max-w-md" />
-      <div className="grid gap-4 border-t border-border pt-4">
-        <Skeleton className="h-8 w-48" />
-        {[0, 1, 2, 3].map((i) => (
-          <Skeleton key={i} className="h-12 w-full" />
-        ))}
-      </div>
+    <div role="status" aria-busy="true" aria-label="Loading the hall" className="grid">
+      <Skeleton className="h-[34rem] w-full rounded-xl" />
     </div>
   );
 }

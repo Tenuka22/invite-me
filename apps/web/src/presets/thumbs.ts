@@ -14,6 +14,10 @@ import { FieldThumb } from "./field/thumb";
 import { KiteThumb } from "./kite/thumb";
 import { BloomThumb } from "./bloom/thumb";
 import { HandaThumb } from "./handa/thumb";
+import { JambuThumb } from "./jambu/thumb";
+import { CheersThumb } from "./cheers/thumb";
+import { BowThumb } from "./bow/thumb";
+import { LittleRacerThumb } from "./little-racer/thumb";
 import { OG_VERSION } from "@/lib/og-version";
 import { PRESETS } from "./index";
 import { type Look, resolveLook } from "./look";
@@ -35,6 +39,10 @@ export const THUMBS: Record<PresetId, ComponentType<ThumbArtProps>> = {
   kite: KiteThumb,
   bloom: BloomThumb,
   handa: HandaThumb,
+  jambu: JambuThumb,
+  cheers: CheersThumb,
+  bow: BowThumb,
+  "little-racer": LittleRacerThumb,
 };
 
 /** The field behind a design that has one set of colours, or whose first set would hide the card on its own colour. */
@@ -47,6 +55,9 @@ const FIELD: Partial<Record<PresetId, string>> = {
   kite: "#0b3f78",
   bloom: "#c8402a",
   handa: "#0d1c38",
+  jambu: "#9c1022",
+  bow: "#d9718f",
+  "little-racer": "#24365c",
 };
 
 export { SWATCHES };

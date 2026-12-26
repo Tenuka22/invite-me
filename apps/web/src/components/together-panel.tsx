@@ -3,16 +3,15 @@ import { useQuery } from "@tanstack/react-query";
 import { Plus } from "lucide-react";
 
 import { PersonAvatar } from "@/components/person-avatar";
-import { useAccount } from "@/lib/account";
-import { seated } from "@/lib/guest-labels";
+import { seated, useOccasion } from "@/lib/guest-labels";
 import { cn } from "@invite-me/ui/lib/utils";
 import { orpc } from "@/utils/orpc";
 
-/** Who looks after this wedding: the bride, the groom and three others. Pressing an empty one asks somebody in. */
+/** Who looks after this invitation: its two roles and three others. Pressing an empty one asks somebody in. */
 export function TogetherPanel({ eventId, onInvite }: { eventId: string; onInvite: (place: Place) => void }) {
   const people = useQuery(orpc.partners.list.queryOptions({ input: { eventId } }));
-  const planner = useAccount().data?.type === "planner";
-  if (!people.data) return null;
+  const occasion = useOccasion(eventId);
+  if (!people.data || !occasion) return null;
   const owner = people.data.some((p) => p.you && p.role === "owner");
   // A planner has a place of their own, before the five.
   const rest = people.data.filter((p) => p.place === null);
@@ -22,13 +21,13 @@ export function TogetherPanel({ eventId, onInvite }: { eventId: string; onInvite
         <h2 id="together" className="font-ceremony text-heading leading-tight">
           Who looks after it
         </h2>
-        <p className="mt-1 text-label">{planner ? "Press a place to invite someone. They can add guests and see every reply." : "Press a place to invite someone. They can add guests and see every reply."}</p>
+        <p className="mt-1 text-label">Press a place to invite someone. They can add guests and see every reply.</p>
       </div>
       <ul className={cn("grid gap-x-2 gap-y-4", rest.length > 0 ? "grid-cols-3" : "grid-cols-3 sm:grid-cols-5")}>
         {rest.map((p) => (
           <Seat key={p.userId} person={p} label={p.planner ? "Planner" : "Owner"} />
         ))}
-        {seated(people.data).map(({ place, label, person }) =>
+        {seated(people.data, occasion).map(({ place, label, person }) =>
           person ? (
             <Seat key={label} person={person} label={label} />
           ) : owner ? (

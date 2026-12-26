@@ -1,4 +1,4 @@
-import { PRESETS as PRESET_IDS, type PresetId } from "@invite-me/api/invites/card";
+import { PRESETS as PRESET_IDS, type PresetId, occasionOf, presetsFor } from "@invite-me/api/invites/card";
 import { buttonStyles, SegmentedControl } from "@invite-me/ui/components";
 import { cn } from "@invite-me/ui/lib/utils";
 import { Link, createFileRoute, notFound } from "@tanstack/react-router";
@@ -35,7 +35,7 @@ export const Route = createFileRoute("/designs/$preset")({
     // An unknown design is a 404 and gets no share tags.
     if (!preset) return {};
     const head = pageHead({
-      title: `${preset.name} wedding invitation design · Invite Me`,
+      title: `${preset.name} ${occasionOf({ preset: params.preset as PresetId })} invitation design · Invite Me`,
       description: `${preset.blurb} Try it free, then send it to every family on WhatsApp.`,
       path: `/designs/${params.preset}`,
       image: params.preset,
@@ -76,7 +76,10 @@ const NEIGHBOURS = [
   { step: 1, place: "left-full ml-(--gap)", tall: "" },
   { step: 2, place: "left-full ml-[calc(var(--gap)*2+var(--side))]", tall: "max-xl:hidden" },
 ];
-const neighbour = (id: PresetId, step: number) => PRESET_IDS[(PRESET_IDS.indexOf(id) + step + PRESET_IDS.length) % PRESET_IDS.length]!;
+const neighbour = (id: PresetId, step: number) => {
+  const same = presetsFor(occasionOf({ preset: id }));
+  return same[(same.indexOf(id) + step + same.length * 2) % same.length]!;
+};
 
 /** The design works on a stage in its own colour, across the whole window, with every control on one line under it. */
 function DesignPage({ id, signedIn }: { id: PresetId; signedIn: boolean }) {
@@ -97,7 +100,8 @@ function DesignPage({ id, signedIn }: { id: PresetId; signedIn: boolean }) {
         </div>
         <div className="relative" style={{ width: phone ? "calc(var(--tall) / 2)" : "min(calc(100vw - 2 * var(--gutter)), calc(var(--tall) * 1.6))", viewTransitionName: `design-${id}` }}>
           <LiveDesign card={card} name={name} screen={screen} run={run} className="shadow-overlay" />
-          {NEIGHBOURS.map(({ step, place, tall }) => {
+          {/* With only a few designs, the far pair would repeat the near one. */}
+          {NEIGHBOURS.filter(({ step }) => Math.abs(step) === 1 || presetsFor(occasionOf({ preset: id })).length >= 5).map(({ step, place, tall }) => {
             const other = neighbour(id, step);
             return (
               <Link

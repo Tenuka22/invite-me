@@ -34,7 +34,7 @@ export function useVillageGate(eventId: string) {
   }
 
   const side = asked?.village.side;
-  const who = side === 1 ? "The bride's side" : side === 2 ? "The groom's side" : "This wedding";
+  const who = side === 1 ? "The bride's side" : side === 2 ? "The groom's side" : "This guest list";
   const dialog = (
     <Dialog open={asked !== null} onOpenChange={(open) => !open && setAsked(null)}>
       <DialogContent

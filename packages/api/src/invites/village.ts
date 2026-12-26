@@ -3,6 +3,7 @@ import { and, eq, sql } from "drizzle-orm";
 import type { Database } from "@invite-me/db";
 import { event, party } from "@invite-me/db/schema/invites";
 
+import { cardSchema, occasionOf } from "./card";
 import { InviteError, type Side } from "./party";
 
 /**
@@ -16,7 +17,7 @@ export type Village = { side: Side | null; limit: number };
 
 export class VillageFull extends InviteError {
   constructor(readonly village: Village) {
-    const who = village.side === null ? "This wedding" : village.side === 1 ? "The bride's side" : "The groom's side";
+    const who = village.side === null ? "This guest list" : village.side === 1 ? "The bride's side" : "The groom's side";
     super("VILLAGE_FULL", `${who} is full at ${village.limit} seats.`);
   }
 }
@@ -24,7 +25,7 @@ export class VillageFull extends InviteError {
 type Seats = { side: Side | null; seats: number };
 
 async function limitsOf(db: Database, eventId: string) {
-  const [row] = await db.select({ bride: event.brideLimit, groom: event.groomLimit }).from(event).where(eq(event.id, eventId)).limit(1);
+  const [row] = await db.select({ bride: event.brideLimit, groom: event.groomLimit, card: event.card }).from(event).where(eq(event.id, eventId)).limit(1);
   return row;
 }
 
@@ -40,11 +41,10 @@ export async function assertRoom(db: Database, eventId: string, adding: readonly
   ]);
   if (!limits) return;
   const after = [...rows.filter((row) => row.id !== replacing), ...adding];
-  const places = [
-    { side: 1, limit: limits.bride },
-    { side: 2, limit: limits.groom },
-    { side: null, limit: limits.bride + limits.groom },
-  ] as const;
+  // Only a wedding has two sides to feed; a birthday has one list.
+  const birthday = limits.card !== null && occasionOf(cardSchema.parse(JSON.parse(limits.card))) === "birthday";
+  const whole = { side: null, limit: limits.bride + limits.groom };
+  const places: readonly Village[] = birthday ? [whole] : [{ side: 1, limit: limits.bride }, { side: 2, limit: limits.groom }, whole];
   for (const { side, limit } of places) {
     const count = (list: readonly { side: number | null; seats: number }[]) => list.reduce((sum, g) => (side === null || g.side === side ? sum + g.seats : sum), 0);
     const next = count(after);

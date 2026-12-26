@@ -267,7 +267,7 @@
   .stage:has(.sc) .stage-more {
     grid-column: 3;
   }
-  .stage:has(.sc) .stage-more.stage-lang {
+  .stage:has(.sc) .stage-more.stage-table {
     grid-column: 1;
   }
 }

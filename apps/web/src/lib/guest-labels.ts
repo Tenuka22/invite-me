@@ -1,3 +1,4 @@
+import { type Occasion, occasionOf, ROLE_NAMES } from "@invite-me/api/invites/card";
 import type { Person, Place } from "@invite-me/api/invites/partners";
 import { type MemberAge, RELATIONS, type Relation, type Side } from "@invite-me/api/invites/party";
 import type { PartyView } from "@invite-me/api/invites/store";
@@ -27,7 +28,14 @@ export type Couple = readonly [string, string];
 
 export function useCouple(eventId: string): Couple | null {
   const invitation = useQuery(orpc.invitations.get.queryOptions({ input: { id: eventId } }));
-  return invitation.data ? [titleCase(invitation.data.card.name1), titleCase(invitation.data.card.name2)] : null;
+  const card = invitation.data?.card;
+  // Only a wedding has two sides; a birthday's guests are all one list.
+  return card && occasionOf(card) === "wedding" ? [titleCase(card.name1), titleCase(card.name2)] : null;
+}
+
+export function useOccasion(eventId: string): Occasion | null {
+  const invitation = useQuery(orpc.invitations.get.queryOptions({ input: { id: eventId } }));
+  return invitation.data ? occasionOf(invitation.data.card) : null;
 }
 
 export function sideOptions(couple: Couple) {
@@ -43,18 +51,18 @@ export function whoseGuest(side: Side | null, couple: Couple | null) {
   return side && couple ? `${couple[side - 1]}'s guest` : null;
 }
 
-export const PLACES: readonly { place: Place; label: string }[] = [
-  { place: 1, label: "Bride" },
-  { place: 2, label: "Groom" },
+const placesFor = (occasion: Occasion): readonly { place: Place; label: string }[] => [
+  { place: 1, label: ROLE_NAMES[occasion][0] },
+  { place: 2, label: ROLE_NAMES[occasion][1] },
   { place: "other", label: "Other 1" },
   { place: "other", label: "Other 2" },
   { place: "other", label: "Other 3" },
 ];
 
 /** The five places with whoever holds each. A planner, and anyone who hasn't said who they are, holds none. */
-export function seated(people: readonly Person[]) {
+export function seated(people: readonly Person[], occasion: Occasion) {
   const others = people.filter((p) => p.place === "other");
-  return PLACES.map(({ place, label }, i) => ({ place, label, person: place === "other" ? others[i - 2] : people.find((p) => p.place === place) }));
+  return placesFor(occasion).map(({ place, label }, i) => ({ place, label, person: place === "other" ? others[i - 2] : people.find((p) => p.place === place) }));
 }
 
 export const peopleCount = (n: number) => `${n} ${n === 1 ? "person" : "people"}`;

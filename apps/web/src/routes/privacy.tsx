@@ -10,7 +10,7 @@ export const Route = createFileRoute("/privacy")({
   head: () =>
     pageHead({
       title: "Privacy policy · Invite Me",
-      description: "What Invite Me stores, who can see it, and how to delete your wedding and guest data.",
+      description: "What Invite Me stores, who can see it, and how to delete your invitation and guest data.",
       path: "/privacy",
       imageAlt: "Invite Me — privacy policy",
     }),
@@ -25,7 +25,7 @@ function PrivacyPage() {
       <HostShell signedIn={signedIn}>
         <LegalArticle
           title="Privacy policy"
-          intro="Invite Me is a free tool for sending wedding invitations and counting replies. This page explains, in plain language, what is stored and who can see it."
+          intro="Invite Me is a free tool for sending wedding and birthday invitations and counting replies. This page explains, in plain language, what is stored and who can see it."
           updated="25 December 2026"
           sections={[
             {
@@ -36,7 +36,7 @@ function PrivacyPage() {
               heading: "What we store",
               bullets: [
                 "Host account: your email address, name and profile picture when you sign in with Google, GitHub, or a one-time email code.",
-                "Wedding details you enter: the couple's names, date, venue, venue map link, message, language (English or Sinhala), and your chosen design and colours.",
+                "Invitation details you enter: the names, age if you give it, date, venue, venue map link, message, language (English or Sinhala), and your chosen design and colours.",
                 "Guest details you enter: each family's name, member names, seat or table, notes, their RSVP answer, and when their invitation link was opened.",
               ],
             },
@@ -46,7 +46,7 @@ function PrivacyPage() {
             },
             {
               heading: "Who can see it",
-              paragraphs: ["The hosts connected to a wedding (the couple, up to two people on each side, and any planner they invite) can see that wedding's guest list and replies. A guest can see only their own family's invitation and reply form. Guest pages carry noindex, nofollow so search engines do not list them."],
+              paragraphs: ["The people connected to an invitation (those in its roles, their helpers, and any planner) can see its guest list and replies. A guest can see only their own family's invitation and reply form. Guest pages carry noindex, nofollow so search engines do not list them."],
             },
             {
               heading: "Private links are secrets",
@@ -73,7 +73,7 @@ function PrivacyPage() {
             },
             {
               heading: "Keeping and deleting data",
-              paragraphs: ["Sign-in codes expire after 10 minutes. Wedding and guest data stays until you delete it: deleting an invitation removes its event, guest list, and partner access. To delete your account and any remaining data, contact Tenuka through tenu22.dev."],
+              paragraphs: ["Sign-in codes expire after 10 minutes. Invitation and guest data stays until you delete it: deleting an invitation removes its event, guest list, and partner access. To delete your account and any remaining data, contact Tenuka through tenu22.dev."],
             },
             {
               heading: "Security",

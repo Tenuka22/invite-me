@@ -1,18 +1,22 @@
-import { type Card, secondVenue, tidyText, venueDetails } from "@invite-me/api/invites/card";
+import { type Card, honourees, secondVenue, tidyText, venueDetails } from "@invite-me/api/invites/card";
 import { Badge } from "@invite-me/ui/components/badge";
 import { AnimatedNumber } from "@invite-me/ui/components/animated-number";
 import { Sheet } from "@invite-me/ui/components/sheet";
 import { ArtCredit } from "./art-credit";
 import { Tab, Tabs, TabsList, TabsPanel } from "@invite-me/ui/components/tabs";
 import { CalendarPlus, Check, CircleHelp, Info, MapPin, Minus, Phone, Plus, Share2, X } from "lucide-react";
-import { type ReactNode, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { type ReactNode, Suspense, lazy, useEffect, useLayoutEffect, useRef, useState } from "react";
 
 import { downloadCalendar, mapsLinkFor } from "./calendar";
 import { datePartsFor, formatTimeFor, langOf, timeRangeFor, useCopy } from "./copy";
 import { useLeaveReminder } from "./leave-reminder";
 import "./stage.css";
+import { TableMark } from "./table-mark";
 import type { GuestPageProps, RsvpAnswer } from "./types";
 import { VenueMap } from "./venue-map";
+
+/** The hall is only drawn for guests who ask, so nobody else waits for it. */
+const TableMap = lazy(() => import("./table-map"));
 
 const TONES: Record<string, "neutral" | "success" | "warning" | "danger"> = { pending: "neutral", yes: "success", maybe: "warning", no: "danger" };
 
@@ -37,7 +41,7 @@ function DaysToGo({ iso }: { iso: string }) {
 }
 
 async function shareInvitation(card: Card, text: string) {
-  const data = { title: `${card.name1} & ${card.name2}`, text, url: window.location.href };
+  const data = { title: honourees(card).join(" & "), text, url: window.location.href };
   try {
     if (navigator.share) await navigator.share(data);
     else await navigator.clipboard.writeText(window.location.href);
@@ -66,6 +70,8 @@ export type StageControls = {
   cta: string;
   /** The details button's label. */
   moreInfo: string;
+  /** The guest's table, once they have one: opens its sheet. */
+  table: { open: () => void; label: string; says: string } | null;
 };
 
 export type StageProps = GuestPageProps & {
@@ -108,6 +114,11 @@ export function GuestStage({
   /** The reply sheet was opened by the reminder. It stays set while the sheet closes, so its words do not change on the way out. */
   const [leaving, setLeaving] = useState(false);
   const [infoOpen, setInfoOpen] = useState(false);
+  const [tableOpen, setTableOpen] = useState(false);
+  const seat = party.seatLabel?.trim() ?? "";
+  // Someone who can't come has no table to look for.
+  const seated = seat !== "" && answer !== "no";
+  const place = party.table;
   const asking = leaving && answer === "pending";
   const [headCount, setHeadCount] = useState(party.seats);
   const [changing, setChanging] = useState(false);
@@ -122,7 +133,7 @@ export function GuestStage({
   useLeaveReminder({
     latestAnswer: lite ? undefined : latestAnswer,
     waiting: answer === "pending" && pending === undefined,
-    sheetOpen: rsvpOpen || infoOpen,
+    sheetOpen: rsvpOpen || infoOpen || tableOpen,
     ask: () => {
       setLeaving(true);
       setRsvpOpen(true);
@@ -130,6 +141,7 @@ export function GuestStage({
     closeSheets: () => {
       setRsvpOpen(false);
       setInfoOpen(false);
+      setTableOpen(false);
     },
   });
 
@@ -157,17 +169,23 @@ export function GuestStage({
     setLeaving(false);
     setRsvpOpen(true);
   };
+  const tableSays = `${c.yourTable}: ${seat}`;
   const ownButtons = typeof children === "function";
 
   return (
     <div className={`stage ${toneClass} ${lite ? "is-lite" : ""} ${ownButtons ? "has-own-buttons" : ""}`} lang={locale} data-leaving={(rsvpOpen && leaving) || undefined}>
       <div className="stage-art">
-        {ownButtons ? children({ rsvp: openReply, info: () => setInfoOpen(true), cta: c.cta[reply ?? "pending"], moreInfo: c.moreInfo }) : children}
+        {ownButtons ? children({ rsvp: openReply, info: () => setInfoOpen(true), cta: c.cta[reply ?? "pending"], moreInfo: c.moreInfo, table: seated ? { open: () => setTableOpen(true), label: seat, says: tableSays } : null }) : children}
       </div>
       {corner}
 
       {ownButtons ? null : (
         <div className="stage-bar" hidden={lite} ref={barRef}>
+          {seated ? (
+            <button type="button" className="stage-more stage-table" aria-label={tableSays} title={tableSays} onClick={() => setTableOpen(true)}>
+              <TableMark label={seat} className="size-9" />
+            </button>
+          ) : null}
           <button type="button" className="stage-cta" onClick={openReply}>
             {c.cta[reply ?? "pending"]}
           </button>
@@ -187,9 +205,7 @@ export function GuestStage({
         <div className="stage-sheet-body">
           {asking ? (
             <p className="stage-ask">
-              <b lang={langOf(card.name1 + card.name2)}>
-                {titleCase(tidyText(card.name1))} &amp; {titleCase(tidyText(card.name2))}
-              </b>{" "}
+              <b lang={langOf(honourees(card).join(""))}>{honourees(card).map((name) => titleCase(tidyText(name))).join(" & ")}</b>{" "}
               {c.wouldLove}
             </p>
           ) : null}
@@ -262,6 +278,26 @@ export function GuestStage({
               {c.replyFailed(answerError)}
             </p>
           ) : null}
+        </div>
+      </Sheet>
+
+      <Sheet open={tableOpen} onOpenChange={setTableOpen} title={c.yourTable} closeLabel={c.close} className={`stage-sheet ${toneClass}`}>
+        <div className="stage-sheet-body">
+          <header className="stage-seat">
+            <TableMark label={seat} className="size-18 shrink-0" />
+            <div className="min-w-0">
+              <p className="stage-seat-name" lang={langOf(seat)}>
+                {seat}
+              </p>
+              <p className="stage-muted">{[place && place.floors > 1 ? place.floor.name : "", party.seats > 1 ? c.seats(party.seats) : ""].filter(Boolean).join(", ")}</p>
+            </div>
+          </header>
+          {place && tableOpen && !lite ? (
+            <Suspense fallback={<div className="stage-hall-wait" />}>
+              <TableMap place={place} label={c.mapOf(seat)} />
+            </Suspense>
+          ) : null}
+          <p className="stage-muted text-center">{place?.floor.things.some((thing) => thing.kind === "entrance") ? c.followLine : c.lookForName}</p>
         </div>
       </Sheet>
 
@@ -338,10 +374,24 @@ export function GuestStage({
                   <section className="stage-block">
                     {party.seatLabel ? (
                       <p>
-                        <span className="stage-label">{c.yourSeat}</span>
+                        <span className="stage-label">{c.yourTable}</span>
                         <br />
                         {party.seatLabel}
                       </p>
+                    ) : null}
+                    {seated && place ? (
+                      <div className="stage-actions">
+                        <button
+                          type="button"
+                          className="stage-action"
+                          onClick={() => {
+                            setInfoOpen(false);
+                            setTableOpen(true);
+                          }}
+                        >
+                          <MapPin className="size-5" aria-hidden /> {c.seeTable}
+                        </button>
+                      </div>
                     ) : null}
                     {card.rules ? <p>{card.rules}</p> : null}
                     {party.rules ? <p>{party.rules}</p> : null}

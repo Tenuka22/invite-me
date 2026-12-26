@@ -3,7 +3,7 @@ import { and, count, desc, eq, inArray, isNotNull, ne, or, sql } from "drizzle-o
 import type { Database } from "@invite-me/db";
 import { client, event, eventAdmin, party as partyTable } from "@invite-me/db/schema/invites";
 
-import { type Card, DEFAULT_CARD, cardSchema } from "./card";
+import { type Card, DEFAULT_CARD, cardSchema, defaultCard, occasionOf } from "./card";
 import {
   AGE_GROUPS,
   type AgeGroup,
@@ -27,6 +27,8 @@ import {
   setRsvp,
   statusOf,
 } from "./party";
+import { type TablePlace, parseHall, placeOf } from "./hall";
+import { getHall } from "./tables";
 import type { Access } from "./partners";
 import { deriveLinkSecret, randomToken, timingSafeEqual } from "./token";
 
@@ -43,7 +45,10 @@ export type PartyView = Party & {
 export type GuestParty = Pick<
   Party,
   "displayName" | "invitedAs" | "ageGroup" | "seats" | "seatLabel" | "rules" | "locale" | "rsvp" | "confirmedSeats"
->;
+> & {
+  /** Where their table stands, once the host has set it out. */
+  table: TablePlace | null;
+};
 
 /** `closed` covers wrong secret, unknown party, and revoked alike, so nothing leaks. */
 export type GuestResult = { state: "open"; party: GuestParty; card: Card } | { state: "closed" };
@@ -94,7 +99,7 @@ async function toView(key: string, clientId: string, row: PartyRow): Promise<Par
   };
 }
 
-function toGuest(p: Party): GuestParty {
+function toGuest(p: Party, table: TablePlace | null): GuestParty {
   return {
     displayName: p.displayName,
     invitedAs: p.invitedAs,
@@ -105,6 +110,7 @@ function toGuest(p: Party): GuestParty {
     locale: p.locale,
     rsvp: p.rsvp,
     confirmedSeats: p.confirmedSeats,
+    table,
   };
 }
 
@@ -215,11 +221,11 @@ export async function createInvitation(
   preset: Card["preset"],
   look: Card["look"],
 ): Promise<InvitationView> {
-  const card: Card = { ...DEFAULT_CARD, date: startingDate(), preset, look };
+  const card: Card = { ...defaultCard(preset), date: startingDate(), look };
   const id = randomToken();
   const [row] = await db
     .insert(event)
-    .values({ id, clientId, eventType: "wedding", preset, card: JSON.stringify(card) })
+    .values({ id, clientId, eventType: occasionOf({ preset }), preset, card: JSON.stringify(card) })
     .returning();
   if (!row) throw new InviteError("NOT_FOUND", "Invitation not found");
   return toInvitation(row, "owner");
@@ -235,7 +241,7 @@ export async function saveInvitation(
 ): Promise<InvitationView> {
   const [row] = await db
     .update(event)
-    .set({ card: JSON.stringify(card), preset: card.preset, rev: sql`${event.rev} + 1` })
+    .set({ card: JSON.stringify(card), preset: card.preset, eventType: occasionOf(card), rev: sql`${event.rev} + 1` })
     .where(and(eq(event.id, eventId), eq(event.clientId, clientId), rev === undefined ? undefined : eq(event.rev, rev)))
     .returning();
   if (row) return toInvitation(row, role);
@@ -440,13 +446,19 @@ async function persistGuestState(db: Database, clientId: string, next: Party): P
     .where(and(eq(partyTable.id, next.id), eq(partyTable.clientId, clientId)));
 }
 
+/** The saved hall comes along with the guest. Only a table known from guests' labels alone takes another look, to lay the hall out as the host sees it. */
+async function placeFor(db: Database, clientId: string, { id, tables }: typeof event.$inferSelect, seatLabel: string): Promise<TablePlace | null> {
+  return placeOf(parseHall(tables), seatLabel) ?? placeOf(await getHall(db, clientId, id), seatLabel);
+}
+
 async function openResult(
   db: Database,
   clientId: string,
   party: Party,
   joined: typeof event.$inferSelect | null,
 ): Promise<GuestResult> {
-  return { state: "open", party: toGuest(party), card: await cardForParty(db, clientId, party, joined) };
+  const table = party.seatLabel && joined ? await placeFor(db, clientId, joined, party.seatLabel) : null;
+  return { state: "open", party: toGuest(party, table), card: await cardForParty(db, clientId, party, joined) };
 }
 
 export async function resolveGuest(

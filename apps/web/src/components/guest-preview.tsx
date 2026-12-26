@@ -1,4 +1,5 @@
 import { type Card, type Opening, openingOf } from "@invite-me/api/invites/card";
+import { placeOf } from "@invite-me/api/invites/hall";
 import { Button, Select, SegmentedControl } from "@invite-me/ui/components";
 import { useFocusTrap } from "@invite-me/ui/beui/lib/hooks/use-focus-trap";
 import { useScrollLock } from "@invite-me/ui/beui/lib/scroll-lock";
@@ -12,6 +13,7 @@ import { createPortal } from "react-dom";
 import { OPENING_LABEL } from "@/components/guest-cover";
 import { LiveDesign, type Screen } from "@/components/live-design";
 import { useParties } from "@/lib/use-parties";
+import { useHall } from "@/lib/use-tables";
 import { SAMPLE_PARTY } from "@/presets/sample";
 import { fieldFor } from "@/presets/thumbs";
 
@@ -67,7 +69,14 @@ function Preview({ eventId, card, onClose, onKeep }: { eventId: string; card: Ca
   const [screen, setScreen] = useState<Screen>("phone");
   const [opening, setOpening] = useState<Opening>(openingOf(card));
   const families = parties?.filter((p) => !p.revoked) ?? [];
-  const party = families.find((p) => p.id === who) ?? SAMPLE_PARTY;
+  const hall = useHall(eventId).data;
+  const family = families.find((p) => p.id === who);
+  const party = useMemo(() => {
+    if (family) return { ...family, table: hall && family.seatLabel ? placeOf(hall, family.seatLabel) : null };
+    // The sample family sits at the host's own first table, once there is one.
+    const first = hall?.tables[0]?.label;
+    return hall && first ? { ...SAMPLE_PARTY, seatLabel: first, table: placeOf(hall, first) } : SAMPLE_PARTY;
+  }, [family, hall]);
   const shown = useMemo<Card>(() => ({ ...card, opening }), [card, opening]);
   const again = () => setRun((n) => n + 1);
   const design = (on: Screen) => <LiveDesign card={shown} name={`The invitation for ${party.displayName}`} party={party} screen={on} run={run} />;

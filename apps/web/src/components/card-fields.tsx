@@ -1,4 +1,4 @@
-import { CONNECTORS, type Card, HOST_MODES, type HostMode, OCCASION_PHRASES, REQUEST_PHRASES, SECOND_VENUE_KEYS, secondVenue, VENUE_DETAIL_KEYS, type VenueDetailKey } from "@invite-me/api/invites/card";
+import { CONNECTORS, type Card, HOST_MODES, type HostMode, OCCASION_PHRASES, REQUEST_PHRASES, SECOND_VENUE_KEYS, secondVenue, VENUE_DETAIL_KEYS, type VenueDetailKey, occasionOf, BIRTHDAY_REQUEST_PHRASES, BIRTHDAY_OCCASION_PHRASES } from "@invite-me/api/invites/card";
 import { useMutation } from "@tanstack/react-query";
 import { Plus, Trash2 } from "lucide-react";
 import { type ReactNode, useState } from "react";
@@ -29,7 +29,7 @@ export function TextField({
   description?: string;
   error?: string;
   optional?: boolean;
-  inputMode?: "text" | "tel" | "url";
+  inputMode?: "text" | "tel" | "url" | "numeric";
   autoFocus?: boolean;
 }) {
   return (
@@ -159,10 +159,14 @@ const HOST_ROLE: Record<Exclude<HostMode, "none" | "families">, { label: string;
 /** Who is inviting: pick the shape in a Select, then fill the lines it needs, named by role. */
 export function HostFields({ card, set }: { card: Card; set: <K extends keyof Card>(key: K, value: Card[K]) => void }) {
   const mode = card.hostMode;
+  // A birthday has no bride's and groom's parents to name.
+  const birthday = occasionOf(card) === "birthday";
+  const hint = birthday && mode === "none" ? "The card opens with the name" : HOST_CHOICES[mode].hint;
+  const options = birthday ? HOST_OPTIONS.filter((o) => o.value !== "families").map((o) => (o.value === "none" ? { ...o, description: "The card opens with the name" } : o)) : HOST_OPTIONS;
   return (
     <div className="grid gap-5">
-      <Field label="Who is inviting?" description={HOST_CHOICES[mode].hint}>
-        <Select value={mode} onValueChange={(v) => set("hostMode", v as HostMode)} options={HOST_OPTIONS} aria-label="Who is inviting" />
+      <Field label="Who is inviting?" description={hint}>
+        <Select value={mode} onValueChange={(v) => set("hostMode", v as HostMode)} options={options} aria-label="Who is inviting" />
       </Field>
 
       {mode === "none" ? null : mode === "families" ? (
@@ -195,10 +199,11 @@ const sentence = (s: string) => s.charAt(0) + s.slice(1).toLowerCase();
 
 /** The two wording lines of the card. */
 export function WordingFields({ card, set }: { card: Card; set: <K extends keyof Card>(key: K, value: Card[K]) => void }) {
+  const birthday = occasionOf(card) === "birthday";
   return (
     <div className="grid gap-5">
-      <Choice label="The invitation" value={card.requestLine} options={[...REQUEST_PHRASES]} onChange={(v) => set("requestLine", v)} />
-      <Choice label="The occasion" value={card.occasionLine} options={[...OCCASION_PHRASES]} onChange={(v) => set("occasionLine", v)} max={160} />
+      <Choice label="The invitation" value={card.requestLine} options={[...(birthday ? BIRTHDAY_REQUEST_PHRASES : REQUEST_PHRASES)]} onChange={(v) => set("requestLine", v)} />
+      <Choice label="The occasion" value={card.occasionLine} options={[...(birthday ? BIRTHDAY_OCCASION_PHRASES : OCCASION_PHRASES)]} onChange={(v) => set("occasionLine", v)} max={160} />
     </div>
   );
 }

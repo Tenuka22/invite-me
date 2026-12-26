@@ -25,12 +25,12 @@ function TermsPage() {
       <HostShell signedIn={signedIn}>
         <LegalArticle
           title="Terms of use"
-          intro="Invite Me is a free, self-hostable wedding invitation service. By using it, you agree to these simple rules."
+          intro="Invite Me is a free, self-hostable invitation service. By using it, you agree to these simple rules."
           updated="24 December 2026"
           sections={[
             {
               heading: "The service",
-              paragraphs: ["Invite Me lets you create a wedding invitation, send a private link to each family, and keep track of replies. It is provided free of charge, as is, without a warranty of uninterrupted or error-free availability. There are no paid plans."],
+              paragraphs: ["Invite Me lets you create a wedding or birthday invitation, send a private link to each family, and keep track of replies. It is provided free of charge, as is, without a warranty of uninterrupted or error-free availability. There are no paid plans."],
             },
             {
               heading: "Your content and responsibility",
@@ -44,13 +44,13 @@ function TermsPage() {
               heading: "Acceptable use",
               bullets: [
                 "Do not use the service for spam, harassment, fraud, or any unlawful purpose.",
-                "Do not try to access other weddings, guess invitation secrets, or bypass link revocation.",
-                "Do not scrape, overload, or automate the service in a way that disrupts other weddings; rate limits and access blocks may be applied.",
+                "Do not try to access other people's invitations, guess invitation secrets, or bypass link revocation.",
+                "Do not scrape, overload, or automate the service in a way that disrupts other people; rate limits and access blocks may be applied.",
               ],
             },
             {
               heading: "Software licence",
-              paragraphs: ["The Invite Me source code is free software licensed under the GNU Affero General Public License, version 3 or later. That licence covers the software, not the wedding content you create with it."],
+              paragraphs: ["The Invite Me source code is free software licensed under the GNU Affero General Public License, version 3 or later. That licence covers the software, not the invitation content you create with it."],
             },
             {
               heading: "Changes and availability",

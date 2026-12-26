@@ -1,3 +1,4 @@
+import { ROLE_NAMES } from "@invite-me/api/invites/card";
 import type { Person, Place } from "@invite-me/api/invites/partners";
 import { AlertDialog, AlertDialogContent, Button, Dialog, DialogContent, Skeleton, buttonStyles } from "@invite-me/ui/components";
 import { toast } from "@invite-me/ui/components/toast";
@@ -7,7 +8,7 @@ import { Copy, Link2, Share2 } from "lucide-react";
 import { useEffect, useState } from "react";
 
 import { PersonAvatar } from "@/components/person-avatar";
-import { seated } from "@/lib/guest-labels";
+import { seated, useOccasion } from "@/lib/guest-labels";
 import { orpc } from "@/utils/orpc";
 
 /** Who manages this invitation. The owner lets a partner in with a link; a partner can leave. */
@@ -26,6 +27,7 @@ function People({ eventId, title, ask }: { eventId: string; title: string; ask: 
   const navigate = useNavigate();
   const people = useQuery(orpc.partners.list.queryOptions({ input: { eventId } }));
   const [removing, setRemoving] = useState<Person | null>(null);
+  const occasion = useOccasion(eventId);
   const link = useMutation(orpc.partners.createLink.mutationOptions({ onError: (error) => toast.error("Couldn't make the link", { description: error.message }) }));
   const { mutate: makeLink } = link;
   useEffect(() => {
@@ -55,7 +57,7 @@ function People({ eventId, title, ask }: { eventId: string; title: string; ask: 
       </div>
     );
   }
-  if (!people.data) {
+  if (!people.data || !occasion) {
     return (
       <div role="status" aria-busy="true" aria-label="Loading people" className="grid gap-3">
         <Skeleton className="h-14 w-full" />
@@ -65,13 +67,13 @@ function People({ eventId, title, ask }: { eventId: string; title: string; ask: 
   }
   const owner = people.data.some((p) => p.you && p.role === "owner");
   const url = link.data ? `${window.location.origin}${link.data.path}` : null;
-  const places = seated(people.data);
+  const places = seated(people.data, occasion);
   const labelOf = (userId: string) => places.find((p) => p.person?.userId === userId)?.label;
   // One button for each kind of place that still has room.
   const open = places.filter((p, i) => !p.person && places.findIndex((q) => !q.person && q.place === p.place) === i);
   const askedFor = link.data ? link.variables?.place : undefined;
-  const asked = askedFor === 1 ? "the bride" : askedFor === 2 ? "the groom" : undefined;
-  const message = `Look after the wedding invitation for ${title} with me${asked ? ` as ${asked}` : ""}: ${url}`;
+  const asked = askedFor === 1 || askedFor === 2 ? `the ${ROLE_NAMES[occasion][askedFor - 1]!.toLowerCase()}` : undefined;
+  const message = `Look after the ${occasion} invitation for ${title} with me${asked ? ` as ${asked}` : ""}: ${url}`;
 
   async function copy() {
     try {

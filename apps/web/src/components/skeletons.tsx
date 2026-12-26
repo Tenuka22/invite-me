@@ -74,7 +74,7 @@ export function RepliesSkeleton() {
 /** Home: the next wedding's card, names and answers, over the whole window. */
 export function HomeSkeleton() {
   return (
-    <Busy label="Loading your next wedding" className="flood -mb-16 grid min-h-[calc(100svh-var(--header-h)-0.5rem)] items-center gap-x-16 gap-y-7 pb-10 [--field:var(--sunken)] max-md:content-center md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+    <Busy label="Loading your next celebration" className="flood -mb-16 grid min-h-[calc(100svh-var(--header-h)-0.5rem)] items-center gap-x-16 gap-y-7 pb-10 [--field:var(--sunken)] max-md:content-center md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
       <Skeleton className="aspect-[9/16] w-[min(46vw,11.5rem,23svh)] justify-self-center rounded-none md:w-[min(100%,22rem,40svh)] md:justify-self-end" />
       <div className="grid justify-items-center gap-6 md:justify-items-start">
         <Skeleton className="h-16 w-96 max-w-full" />
@@ -153,23 +153,22 @@ export function EditorSkeleton() {
   );
 }
 
-/** The print workspace: the paper on the left, its settings on the right. */
+/** The print workspace: the paper, then its choices beside it (under it on a phone). */
 export function PrintSkeleton() {
   return (
-    <Busy label="Loading the print preview" className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(22rem,24rem)] lg:gap-10">
-      <div className="grid h-[min(60vh,40rem)] place-items-center rounded-lg bg-sunken p-6 lg:h-[min(72vh,52rem)]">
-        <div className="aspect-[148/210] h-full bg-surface shadow-overlay" />
-      </div>
-      <div className="grid gap-6">
-        {[0, 1, 2].map((i) => (
-          <div key={i} className="grid gap-2">
-            <Skeleton className="h-4 w-24" />
-            <Skeleton className="h-12 w-full" />
-          </div>
-        ))}
-        <Skeleton className="h-20 w-full" />
-        <Skeleton className="h-11 w-full" />
-        <Skeleton className="h-11 w-full" />
+    <Busy label="Loading the print preview" className="@container">
+      <div className="grid gap-6 @xl:grid-cols-[minmax(0,1fr)_17rem] @xl:items-start @xl:gap-8 @3xl:grid-cols-[minmax(0,1fr)_21rem]">
+        <div className="grid h-[30svh] min-h-44 place-items-center @xl:h-[min(60svh,40rem)]">
+          <Skeleton className="aspect-[148/210] h-full rounded-none" />
+        </div>
+        <div className="grid gap-8">
+          {[0, 1, 2].map((i) => (
+            <div key={i} className="grid gap-3">
+              <Skeleton className="h-6 w-32" />
+              <Skeleton className="h-13 w-full" />
+            </div>
+          ))}
+        </div>
       </div>
     </Busy>
   );
@@ -272,7 +271,7 @@ export function PageSkeleton() {
   const sheet = (page: ReactNode) => <div className="rounded-xl bg-surface p-6 shadow-rest md:p-8">{page}</div>;
   return (
     <WorkspaceSkeleton>
-      {path.endsWith("/guests") ? <GuestRowsSkeleton /> : path.endsWith("/arrangements") ? sheet(<ArrangementsSkeleton />) : path.endsWith("/print") ? sheet(<PrintSkeleton />) : <RepliesSkeleton />}
+      {path.endsWith("/guests") ? <GuestRowsSkeleton /> : path.endsWith("/arrangements") ? <ArrangementsSkeleton /> : path.endsWith("/print") ? sheet(<PrintSkeleton />) : <RepliesSkeleton />}
     </WorkspaceSkeleton>
   );
 }

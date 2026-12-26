@@ -1,11 +1,12 @@
 import { beforeEach, describe, expect, test } from "bun:test";
 
 import type { Database } from "@invite-me/db";
-import { party as partyTable } from "@invite-me/db/schema/invites";
+import { event, party as partyTable } from "@invite-me/db/schema/invites";
 
+import { type Box, type Floor, type Hall, type Part, type PlacedHall, type Thing, boundsOf, boxesOn, doorSide, doorSpot, freeSpot, isWhole, lineUp, overlaps, parseHall, placeHall, placeOf, tableBox, tableSize, tablesFor, wallsOf, wayTo } from "./hall";
 import { autoSeat, claimFirstTable, freeSeats, type Seatable, type Table } from "./seating";
-import { createInvitation, createPartiesFor, ensureClient } from "./store";
-import { listTables, saveTables, seatParties } from "./tables";
+import { createInvitation, createPartiesFor, ensureClient, resolveGuest } from "./store";
+import { getHall, saveHall, seatParties } from "./tables";
 import { testDb } from "./test-db";
 
 const KEY = "test-key-that-is-long-enough-for-hmac";
@@ -35,6 +36,8 @@ async function guest(name: string, seats: number, seatLabel: string | null = nul
   return saved!;
 }
 
+const FLOORS = parseHall(null).floors;
+
 async function seatLabels() {
   const rows = await db.select({ id: partyTable.id, seatLabel: partyTable.seatLabel }).from(partyTable);
   return new Map(rows.map((row) => [row.id, row.seatLabel]));
@@ -43,14 +46,14 @@ async function seatLabels() {
 describe("the plan", () => {
   test("finds a round table for each seat label a guest already has, with at least ten seats", async () => {
     await guest("Amali", 4, "Table 3");
-    expect(await listTables(db, clientId, eventId)).toEqual([{ id: "label:table 3", label: "Table 3", seats: 10, shape: "round" }]);
+    expect((await getHall(db, clientId, eventId)).tables).toEqual([{ id: "label:table 3", label: "Table 3", seats: 10, shape: "round" }]);
   });
 
   test("renaming a table takes its guests along, and removing one unseats them", async () => {
     const amali = await guest("Amali", 2, "Table 1");
     const nimal = await guest("Nimal", 2, "table 2");
-    const one = (await listTables(db, clientId, eventId)).find((t) => t.label === "Table 1")!;
-    await saveTables(db, clientId, eventId, [{ ...one, label: "Top table" }]);
+    const one = (await getHall(db, clientId, eventId)).tables.find((t) => t.label === "Table 1")!;
+    await saveHall(db, clientId, eventId, { floors: FLOORS, tables: [{ ...one, label: "Top table" }] });
 
     const seated = await seatLabels();
     expect(seated.get(amali.id)).toBe("Top table");
@@ -59,12 +62,12 @@ describe("the plan", () => {
 
   test("refuses two tables with the same name, whatever the case", async () => {
     const table = { id: "a", label: "Bride", seats: 8, shape: "round" as const };
-    await expect(saveTables(db, clientId, eventId, [table, { ...table, id: "b", label: "bride" }])).rejects.toThrow("same name");
+    await expect(saveHall(db, clientId, eventId, { floors: FLOORS, tables: [table, { ...table, id: "b", label: "bride" }] })).rejects.toThrow("same name");
   });
 
   test("seats guests at a table under its own spelling, and unseats them with null", async () => {
     const amali = await guest("Amali", 2);
-    await saveTables(db, clientId, eventId, [{ id: "t", label: "Table 2", seats: 8, shape: "long" }]);
+    await saveHall(db, clientId, eventId, { floors: FLOORS, tables: [{ id: "t", label: "Table 2", seats: 8, shape: "long" }] });
 
     await seatParties(db, clientId, eventId, [amali.id], "TABLE 2");
     expect((await seatLabels()).get(amali.id)).toBe("Table 2");
@@ -94,6 +97,189 @@ const party = (id: string, seats: number, extra: Partial<Seatable> = {}): Seatab
   side: null,
   seatLabel: null,
   ...extra,
+});
+
+describe("the hall", () => {
+  const floor = (extra: Partial<Floor> = {}): Floor => ({ ...FLOORS[0]!, ...extra });
+  const tables = (n: number) => Array.from({ length: n }, (_, i) => table(`Table ${i + 1}`, 10));
+  const part = (x: number, y: number, w: number, h: number): Part => ({ id: `${x},${y}`, x, y, w, h });
+  /** An L, a T, and a ring around a courtyard. */
+  const SHAPES = [[part(0, 0, 12, 6), part(0, 6, 5, 8)], [part(0, 0, 14, 6), part(5, 6, 4, 6)], [part(0, 0, 14, 4), part(0, 4, 4, 6), part(10, 4, 4, 6), part(0, 10, 14, 4)]];
+  /** Every pair in each other's way, and everything outside the walls. */
+  const wrong = (hall: PlacedHall) =>
+    hall.floors.flatMap((room) => {
+      const boxes = boxesOn(hall, room.id);
+      const outside = (b: Box) => !freeSpotIs(room, b);
+      return boxes.filter((a, i) => outside(a) || boxes.some((b, j) => i !== j && overlaps(a, b)));
+    });
+  const freeSpotIs = (room: Floor, b: Box) => {
+    const spot = freeSpot(room, b, []);
+    return spot?.x === b.x && spot.y === b.y;
+  };
+
+  test("a plan saved as a bare list of tables still opens, on one floor, and every table gets a place", async () => {
+    await db.update(event).set({ tables: JSON.stringify([table("A", 8), table("B", 10)]) });
+    const hall = await getHall(db, clientId, eventId);
+    expect(hall).toEqual({ floors: FLOORS, tables: [table("A", 8), table("B", 10)] });
+    expect(wrong(placeHall(hall))).toEqual([]);
+  });
+
+  test("keeps floors, doors and tables as they were saved", async () => {
+    const door = (id: string, x: number): Thing => ({ id, kind: "entrance", label: "Family entrance", x, y: 11, w: 2, h: 1 });
+    const hall: Hall = { floors: [floor({ things: [door("a", 0), door("b", 6)] }), floor({ id: "up", name: "Balcony", parts: SHAPES[0]!, surface: "carpet", things: [] })], tables: [{ ...table("A", 8), floor: "up", x: 7, y: 4 }] };
+    await saveHall(db, clientId, eventId, hall);
+    expect(await getHall(db, clientId, eventId)).toEqual(hall);
+    expect(placeHall(hall)).toEqual(hall as PlacedHall);
+  });
+
+  test("refuses a table on a floor that isn't there, and two things with one id", async () => {
+    await expect(saveHall(db, clientId, eventId, { floors: FLOORS, tables: [{ ...table("A", 8), floor: "roof", x: 0, y: 0 }] })).rejects.toThrow("floor");
+    await expect(saveHall(db, clientId, eventId, { floors: [floor(), floor({ id: "up" })], tables: [] })).rejects.toThrow("own id");
+  });
+
+  test("makes a room for any number of tables", () => {
+    for (let n = 1; n <= 60; n++) expect(wrong(placeHall({ floors: FLOORS, tables: tables(n) }))).toEqual([]);
+  });
+
+  test("lines tables up in a room of any shape, and makes it deeper when they don't fit", () => {
+    for (const parts of SHAPES) {
+      const placed = placeHall({ floors: [floor({ parts })], tables: [{ ...table("Z", 8), floor: "main", x: 8, y: 8 }] });
+      const made = lineUp(placed.floors[0]!, tables(30));
+      expect(wrong({ floors: [made.floor], tables: made.tables })).toEqual([]);
+    }
+  });
+
+  test("leaves placed tables alone when new ones join them", () => {
+    const placed = { ...table("A", 8), floor: "main", x: 9, y: 3 };
+    const all = placeHall({ floors: FLOORS, tables: [table("B", 8), placed, table("C", 8)] });
+    expect(all.tables[1]).toEqual(placed);
+    expect(wrong(all)).toEqual([]);
+  });
+
+  test("a smaller or extended room keeps everything inside, with its doors in a wall", () => {
+    const full = placeHall({ floors: FLOORS, tables: tables(8) });
+    for (const change of [{ parts: [part(0, 0, 9, 14)] }, { parts: [part(0, 0, 14, 7)] }, ...SHAPES.map((parts) => ({ parts }))]) {
+      const next = placeHall({ floors: [{ ...full.floors[0]!, ...change }], tables: full.tables });
+      expect(wrong(next)).toEqual([]);
+      const room = next.floors[0]!;
+      const door = room.things.find((t) => t.kind === "entrance")!;
+      const same = doorSpot(room, { x: door.x + door.w / 2, y: door.y + door.h / 2 }, 2, []);
+      expect(same).toMatchObject({ x: door.x, y: door.y, w: door.w, h: door.h });
+    }
+  });
+
+  test("a door dragged into the room goes to the nearest wall, also round the corner of an L", () => {
+    const room = floor({ parts: [part(0, 0, 12, 8), part(0, 8, 8, 4)], things: [] });
+    expect(wallsOf(room).map((run) => run.length)).toEqual([6]);
+    expect(doorSpot(room, { x: 0.4, y: 6 }, 2, [])).toMatchObject({ side: "left", x: 0, y: 5, w: 1, h: 2 });
+    const inner = doorSpot(room, { x: 10, y: 7.4 }, 2, [])!;
+    expect(inner).toMatchObject({ side: "bottom", x: 9, y: 7 });
+    expect(doorSide(room, inner)).toBe("bottom");
+  });
+
+  test("a room extended to the left starts at nought again, with everything moved along", () => {
+    const full = placeHall({ floors: FLOORS, tables: tables(4) });
+    const room = full.floors[0]!;
+    const next = placeHall({ floors: [{ ...room, parts: [...room.parts, part(-4, 2, 4, 5)] }], tables: full.tables });
+    expect(boundsOf(next.floors[0]!)).toMatchObject({ x: 0, y: 0, w: boundsOf(room).w + 4 });
+    expect(next.tables.map((t) => t.x)).toEqual(full.tables.map((t) => t.x + 4));
+    expect(wrong(next)).toEqual([]);
+  });
+
+  test("a courtyard has walls of its own, and parts that only meet at a corner are not one room", async () => {
+    expect(wallsOf({ parts: SHAPES[2]! }).map((run) => run.length)).toEqual([4, 4]);
+    expect(isWhole(SHAPES[2]!)).toBe(true);
+    const apart = [part(0, 0, 4, 4), part(4, 4, 4, 4)];
+    expect(isWhole(apart)).toBe(false);
+    await expect(saveHall(db, clientId, eventId, { floors: [floor({ parts: apart })], tables: [] })).rejects.toThrow("touch");
+  });
+
+  test("a guest is led from the door to their table, round the others", () => {
+    const hall = placeHall({ floors: FLOORS, tables: tables(12) });
+    for (const { label } of hall.tables) {
+      const place = placeOf(hall, label.toUpperCase())!;
+      const way = wayTo(place)!;
+      const mine = tableBox(place.tables.find((t) => t.id === place.id)!);
+      const end = way.at(-1)!;
+      expect(overlaps({ x: end.x - 0.5, y: end.y - 0.5, w: 1, h: 1 }, { x: mine.x - 0.1, y: mine.y - 0.1, w: mine.w + 0.2, h: mine.h + 0.2 })).toBe(true);
+      const others = place.tables.filter((t) => t.id !== place.id).map(tableBox);
+      for (let i = 1; i < way.length; i++) {
+        for (let n = 0; n <= 20; n++) {
+          const at = { x: way[i - 1]!.x + ((way[i]!.x - way[i - 1]!.x) * n) / 20, y: way[i - 1]!.y + ((way[i]!.y - way[i - 1]!.y) * n) / 20, w: 0, h: 0 };
+          expect(others.some((box) => overlaps(at, box))).toBe(false);
+        }
+      }
+    }
+  });
+
+  test("a walled-in table has no way to it, and one the hall doesn't have has no place", () => {
+    const walls: Thing[] = [{ id: "w", kind: "buffet", x: 0, y: 6, w: 12, h: 1 }];
+    const hall = placeHall({ floors: [floor({ things: [...FLOORS[0]!.things, ...walls] })], tables: [{ ...table("A", 8), floor: "main", x: 0, y: 2 }] });
+    expect(wayTo(placeOf(hall, "A")!)).toBeNull();
+    expect(placeOf(hall, "Nowhere")).toBeNull();
+  });
+
+  test("a guest's link shows their own table, and never the names of the others", async () => {
+    const named = (id: string, label: string, x: number) => ({ id, label, seats: 8, shape: "round" as const, floor: "main", x, y: 4 });
+    await saveHall(db, clientId, eventId, { floors: FLOORS, tables: [named("label:difficult cousins", "Difficult cousins", 0), named("b", "Bride's family", 4), named("c", "Table 7", 8)] });
+    const [seated, waiting] = [await guest("Amali", 2, "Bride's family"), await guest("Nimal", 2)];
+    const read = async (path: string) => {
+      const [client, token] = path.split("/").slice(2) as [string, string];
+      const [id, secret] = token.split(".") as [string, string];
+      const result = await resolveGuest(db, KEY, client, id, secret);
+      return result.state === "open" ? result.party : null;
+    };
+    const party = await read(seated.guestPath);
+    expect(party!.table!.tables.map((t) => t.label)).toEqual(["", "Bride's family", "Table 7"]);
+    expect(party!.table!.tables[Number(party!.table!.id)]!.label).toBe("Bride's family");
+    expect(JSON.stringify(party).toLowerCase()).not.toContain("cousins");
+    expect((await read(waiting.guestPath))!.table).toBeNull();
+  });
+
+  test("a guest sees the plan the host sees, also before any hall was drawn", async () => {
+    await guest("Nimal", 2, "Table 1");
+    const amali = await guest("Amali", 2, "Table 2");
+    const [client, token] = amali.guestPath.split("/").slice(2) as [string, string];
+    const [id, secret] = token.split(".") as [string, string];
+    const result = await resolveGuest(db, KEY, client, id, secret);
+    const host = placeHall(await getHall(db, clientId, eventId));
+    const spots = (list: readonly { label: string; x: number; y: number }[]) => list.map(({ label, x, y }) => ({ label, x, y }));
+    expect(result.state === "open" && spots(result.party.table!.tables)).toEqual(spots(host.tables));
+  });
+
+  test("the bigger the table, the more floor it takes, and the one that grew steps aside", () => {
+    expect([10, 16, 30].map((seats) => tableSize({ shape: "round", seats }).w)).toEqual([2, 3, 5]);
+    expect(tableSize({ shape: "long", seats: 20, turned: true })).toEqual({ w: 2, h: 4 });
+    const grown = { ...table("A", 30), floor: "main", x: 0, y: 4 };
+    const beside = { ...table("B", 10), floor: "main", x: 2, y: 4 };
+    const hall = placeHall({ floors: FLOORS, tables: [grown, beside] }, "A");
+    expect(hall.tables[1]).toEqual(beside);
+    expect(overlaps(tableBox(hall.tables[0]!), tableBox(beside))).toBe(false);
+  });
+
+  test("a taken spot gives the nearest free one, and a full floor gives none", () => {
+    const room = floor({ parts: [part(0, 0, 6, 6)], things: [] });
+    const box = { x: 2, y: 2, w: 2, h: 2 };
+    expect(freeSpot(room, box, [])).toEqual({ x: 2, y: 2 });
+    expect(overlaps({ ...box, ...freeSpot(room, box, [box])! }, box)).toBe(false);
+    expect(freeSpot(room, box, [{ x: 0, y: 0, w: 6, h: 6 }])).toBeNull();
+  });
+
+  test("suggests enough tables for every family to sit together, and a bigger one for a bigger family", () => {
+    const families = [party("big", 14), ...Array.from({ length: 9 }, (_, i) => party(`f${i}`, 6)), party("no", 5, { rsvp: "no" })];
+    const tables = tablesFor([], families, { seats: 10, shape: "round" });
+    expect(autoSeat(tables, families).leftOut).toEqual([]);
+    expect(tables.map((t) => t.seats).filter((seats) => seats !== 10)).toEqual([14]);
+    expect(tablesFor(tables, families, { seats: 10, shape: "round" })).toEqual(tables);
+  });
+
+  test("takes more guests off their tables than one statement can name", async () => {
+    await saveHall(db, clientId, eventId, { floors: FLOORS, tables: [table("A", 50)] });
+    const guests = Array.from({ length: 95 }, (_, i) => ({ displayName: `Guest ${i}`, invitedAs: "single" as const, locale: "en", seatLabel: "A", invitedBy: owner }));
+    const seated = await createPartiesFor(db, KEY, clientId, eventId, guests);
+    await seatParties(db, clientId, eventId, seated.map((p) => p.id), null);
+    expect([...(await seatLabels()).values()].every((label) => label === null)).toBe(true);
+  });
 });
 
 describe("auto seating", () => {

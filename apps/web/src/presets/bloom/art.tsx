@@ -123,6 +123,8 @@ function render({ layout, words, buttons }: Parameters<Design["render"]>[0]) {
   ) : (
     words.seats
   );
+  // The guest's table stands before the reply button, which moves over for it.
+  const aside = buttons.table ? 66 : 0;
   return (
     <>
       <img
@@ -247,15 +249,16 @@ function render({ layout, words, buttons }: Parameters<Design["render"]>[0]) {
         data-in="4.3"
         data-pop=""
         style={
-          wide ? { left: 56 + dx, right: "auto", width: 260 } : { left: 22 + dx, right: 82 + dx }
+          wide ? { left: 56 + aside + dx, right: "auto", width: 260 } : { left: 22 + aside + dx, right: 82 + dx }
         }
       />
+      {buttons.table ? <button {...buttons.table} className="abs i table" data-in="4.45" data-pop="" style={{ left: (wide ? 56 : 18) + dx, right: "auto" }} /> : null}
       <button
         {...buttons.info}
         className="abs i"
         data-in="4.45"
         data-pop=""
-        style={wide ? { left: 328 + dx, right: "auto" } : { right: 18 + dx }}
+        style={wide ? { left: 328 + aside + dx, right: "auto" } : { right: 18 + dx }}
       >
         i
       </button>

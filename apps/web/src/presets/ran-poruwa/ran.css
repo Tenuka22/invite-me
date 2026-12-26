@@ -359,7 +359,7 @@
   .stage.tone-ran:has(.sc-ran) .stage-more {
     grid-column: 4;
   }
-  .stage.tone-ran:has(.sc-ran) .stage-more.stage-lang {
+  .stage.tone-ran:has(.sc-ran) .stage-more.stage-table {
     grid-column: 2;
   }
 }

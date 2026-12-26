@@ -6,8 +6,29 @@ const line = (max: number) => z.string().max(max);
 export const HOST_MODES = ["parents", "parent", "families", "host", "none"] as const;
 export type HostMode = (typeof HOST_MODES)[number];
 
-export const PRESETS = ["traditional-golden-caller", "beira-dusk", "ceylon-block-print", "sanni-tiles", "poppy-press", "palace-doors", "ran-poruwa", "nelum", "mayura-raathri", "field", "kite", "bloom", "handa"] as const;
+export const PRESETS = ["traditional-golden-caller", "beira-dusk", "ceylon-block-print", "sanni-tiles", "poppy-press", "palace-doors", "ran-poruwa", "nelum", "mayura-raathri", "field", "kite", "bloom", "handa", "jambu", "cheers", "bow", "little-racer"] as const;
 export type PresetId = (typeof PRESETS)[number];
+
+/** What a card celebrates. Every design belongs to exactly one, so a card never crosses from one to the other. */
+export const OCCASIONS = ["wedding", "birthday"] as const;
+export type Occasion = (typeof OCCASIONS)[number];
+
+/** A new birthday design goes in `PRESETS` and here. */
+const BIRTHDAY_PRESETS: readonly PresetId[] = ["jambu", "cheers", "bow", "little-racer"];
+
+export function occasionOf(card: { preset: PresetId }): Occasion {
+  return BIRTHDAY_PRESETS.includes(card.preset) ? "birthday" : "wedding";
+}
+
+/** What the two people named on a card are to it. They are also the two roles someone managing it can take. */
+export const ROLE_NAMES: Record<Occasion, readonly [string, string]> = { wedding: ["Bride", "Groom"], birthday: ["Birthday person", "Host"] };
+
+export const presetsFor = (occasion: Occasion): PresetId[] => PRESETS.filter((preset) => occasionOf({ preset }) === occasion);
+
+/** Who the day is for, as typed: the couple, or the one whose birthday it is. */
+export function honourees(card: { preset: PresetId; name1: string; name2: string }): string[] {
+  return occasionOf(card) === "birthday" ? [card.name1] : [card.name1, card.name2];
+}
 
 /** How the guest's cover opens. Missing means the design's own default, see `openingOf`. */
 export const OPENINGS = ["doors", "book", "lift", "envelope", "none"] as const;
@@ -32,10 +53,14 @@ const DEFAULT_OPENING: Record<PresetId, Opening> = {
   kite: "lift",
   bloom: "lift",
   handa: "book",
+  jambu: "book",
+  cheers: "book",
+  bow: "doors",
+  "little-racer": "lift",
 };
 
-/** Card content for one wedding event. Text is stored as typed; layout handles case. */
-export const cardSchema = z.object({
+/** Every field a card can hold. `cardSchema` adds the rules that depend on the occasion. */
+export const cardFields = z.object({
   hostMode: z.enum(HOST_MODES).default("families"),
   hostLine1: line(80),
   connector: line(40),
@@ -43,7 +68,10 @@ export const cardSchema = z.object({
   requestLine: line(120),
   occasionLine: line(160),
   name1: z.string().min(1).max(40),
-  name2: z.string().min(1).max(40),
+  /** The second of the couple. Blank on a birthday card. */
+  name2: line(40),
+  /** The age being celebrated on a birthday card; left out when the host would rather not say. */
+  age: z.number().int().min(1).max(130).optional(),
   /** ISO calendar date, `YYYY-MM-DD`. Month and weekday are derived from it. */
   date: z.iso.date(),
   timeFrom: line(20),
@@ -81,6 +109,10 @@ export const cardSchema = z.object({
   venue2City: line(60).default(""),
   venue2Time: line(40).default(""),
   venue2MapsUrl: z.string().max(500).default(""),
+});
+
+export const cardSchema = cardFields.superRefine((card, context) => {
+  if (occasionOf(card) === "wedding" && !card.name2) context.addIssue({ code: "too_small", origin: "string", minimum: 1, inclusive: true, path: ["name2"], message: "Enter both names." });
 });
 
 export type Card = z.infer<typeof cardSchema>;
@@ -131,6 +163,36 @@ export const DEFAULT_CARD: Card = {
   venue2MapsUrl: "",
 };
 
+/** What a new birthday card says until the host edits it. */
+const BIRTHDAY_CARD: Partial<Card> = {
+  hostMode: "parents",
+  hostLine1: "MR. & MRS. PERERA",
+  connector: "",
+  hostLine2: "",
+  requestLine: "INVITE YOU TO CELEBRATE",
+  occasionLine: "",
+  name1: "SENULI",
+  name2: "",
+  age: 5,
+  timeFrom: "4.00 PM",
+  timeTo: "7.00 PM",
+  subEvents: [{ label: "CAKE CUTTING", time: "5.00 PM" }],
+  rsvpContacts: [{ name: "NIMALI", phone: "077 1234 567" }],
+};
+
+/** Each birthday design is made for a time of life, so its sample says one that suits it. */
+const EVENING: Partial<Card> = { hostMode: "none", requestLine: "PLEASE JOIN US TO CELEBRATE", timeFrom: "7.00 PM", timeTo: "11.00 PM", subEvents: [{ label: "CAKE CUTTING", time: "8.30 PM" }] };
+const BIRTHDAY_SAMPLES: Partial<Record<PresetId, Partial<Card>>> = {
+  jambu: { ...EVENING, name1: "THARUSHI", age: 25 },
+  cheers: { ...EVENING, name1: "AMAYA", age: 30 },
+  "little-racer": { name1: "DINUKA", age: 4 },
+};
+
+/** The template a design starts from. */
+export function defaultCard(preset: PresetId): Card {
+  return { ...DEFAULT_CARD, ...(occasionOf({ preset }) === "birthday" ? { ...BIRTHDAY_CARD, ...BIRTHDAY_SAMPLES[preset] } : {}), preset };
+}
+
 /** The venue detail fields in the order the guest sheet shows them. */
 export const VENUE_DETAIL_KEYS = ["hall", "address", "parking", "directions", "dressCode", "venuePhone"] as const;
 export type VenueDetailKey = (typeof VENUE_DETAIL_KEYS)[number];
@@ -174,6 +236,8 @@ export const REQUEST_PHRASES = [
   "JOYFULLY INVITE YOU",
   "REQUEST THE PLEASURE OF YOUR COMPANY",
 ] as const;
+export const BIRTHDAY_REQUEST_PHRASES = ["INVITE YOU TO CELEBRATE", "PLEASE JOIN US TO CELEBRATE", "WARMLY INVITE YOU", "JOYFULLY INVITE YOU"] as const;
+export const BIRTHDAY_OCCASION_PHRASES = ["A DAY OF CAKE AND GOOD COMPANY", "AT A BIRTHDAY PARTY", "TO CELEBRATE TOGETHER"] as const;
 export const OCCASION_PHRASES = [
   "ON THE OCCASION OF THE MARRIAGE OF THEIR CHILDREN",
   "ON THE OCCASION OF THE MARRIAGE OF THEIR SON",
@@ -206,7 +270,8 @@ export function tidyHostLine(text: string): string {
  * The lines of the host block, ready to print. Blank lines are dropped, and a card with no host
  * (or one whose host lines are all blank) falls back to a wording that reads right without one.
  */
-export function hostBlock(card: Pick<Card, "hostMode" | "hostLine1" | "hostLine2" | "connector" | "requestLine" | "occasionLine">) {
+export function hostBlock(card: Pick<Card, "hostMode" | "hostLine1" | "hostLine2" | "connector" | "requestLine" | "occasionLine"> & { preset?: PresetId }) {
+  const birthday = card.preset !== undefined && occasionOf({ preset: card.preset }) === "birthday";
   const one = tidyHostLine(card.hostLine1);
   const two = tidyHostLine(card.hostLine2);
   const names = card.hostMode === "none" ? [] : card.hostMode === "families" ? [one, two].filter(Boolean) : [one].filter(Boolean);
@@ -214,8 +279,9 @@ export function hostBlock(card: Pick<Card, "hostMode" | "hostLine1" | "hostLine2
   return {
     hosts: names,
     connector: card.hostMode === "families" && names.length === 2 ? card.connector.trim() : "",
-    request: card.requestLine.trim() || (hosted ? REQUEST_PHRASES[0] : "WARMLY INVITE YOU"),
-    occasion: card.occasionLine.trim() || (hosted ? OCCASION_PHRASES[0] : OCCASION_PHRASES[3]),
+    request: card.requestLine.trim() || (birthday ? BIRTHDAY_REQUEST_PHRASES[0] : hosted ? REQUEST_PHRASES[0] : "WARMLY INVITE YOU"),
+    // A birthday needs no occasion line: the name and the age say it.
+    occasion: card.occasionLine.trim() || (birthday ? "" : hosted ? OCCASION_PHRASES[0] : OCCASION_PHRASES[3]),
   };
 }
 

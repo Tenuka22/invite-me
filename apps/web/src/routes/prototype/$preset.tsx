@@ -5,6 +5,7 @@ import { createFileRoute, notFound } from "@tanstack/react-router";
 import { useState } from "react";
 
 import { PRESETS } from "@/presets";
+import { SAMPLE_PARTY } from "@/presets/sample";
 import { LookPicker } from "@/presets/look-picker";
 
 export const Route = createFileRoute("/prototype/$preset")({
@@ -35,7 +36,7 @@ function Prototype() {
     <>
       <GuestPage
         card={{ ...SAMPLE, preset: id, look }}
-        party={{ displayName: "Silva Family", ageGroup: age, seats: 4, seatLabel: "Hall B, table 4", rules: "Please arrive by 9.00 AM" }}
+        party={{ ...SAMPLE_PARTY, ageGroup: age }}
         answer={answer}
         onAnswer={(status) => setAnswer(status)}
       />

@@ -1,10 +1,10 @@
-import { and, eq, gt, isNull, ne, or } from "drizzle-orm";
+import { and, eq, gt, isNull, ne, or, sql } from "drizzle-orm";
 
 import type { Database } from "@invite-me/db";
 import { user } from "@invite-me/db/schema/auth";
 import { client, event, eventAdmin, party } from "@invite-me/db/schema/invites";
 
-import { type Card, cardSchema, DEFAULT_CARD } from "./card";
+import { type Card, cardSchema, DEFAULT_CARD, occasionOf, ROLE_NAMES } from "./card";
 import { InviteError, type Side } from "./party";
 import { type Role, toSide } from "./store";
 import { hashSecret, randomToken } from "./token";
@@ -68,7 +68,13 @@ const COLUMNS = {
 
 /** One bride, one groom and three others. */
 const PLACES: Record<Place, number> = { 1: 1, 2: 1, other: 3 };
-const PLACE_NAMES: Record<Place, string> = { 1: "The bride's place is taken.", 2: "The groom's place is taken.", other: "All three other places are taken." };
+/** Why nobody else can take a place, in the words of that invitation. */
+async function taken(db: Database, eventId: string, place: Place): Promise<string> {
+  if (place === "other") return "All three other places are taken.";
+  const [row] = await db.select({ card: event.card }).from(event).where(eq(event.id, eventId)).limit(1);
+  const role = ROLE_NAMES[occasionOf(row?.card ? cardSchema.parse(JSON.parse(row.card)) : DEFAULT_CARD)][place - 1]!;
+  return `The ${role.toLowerCase()}'s place is taken.`;
+}
 
 /**
  * Each person's place, the owner first. The first on a side is the bride or groom, and anyone after them on the same
@@ -88,7 +94,7 @@ function placesOf(people: readonly { side: Side | null; helper: boolean }[]): (P
 async function freePlaces(db: Database, eventId: string): Promise<Place[]> {
   const [owner, partners] = await Promise.all([
     db.select({ side: event.ownerSide }).from(event).where(eq(event.id, eventId)),
-    db.select({ side: eventAdmin.side, role: eventAdmin.role }).from(eventAdmin).where(eq(eventAdmin.eventId, eventId)).orderBy(eventAdmin.grantedAt),
+    db.select({ side: eventAdmin.side, role: eventAdmin.role }).from(eventAdmin).where(eq(eventAdmin.eventId, eventId)).orderBy(eventAdmin.grantedAt, sql`${eventAdmin}.rowid`),
   ]);
   const taken = placesOf([...owner.map((p) => ({ side: toSide(p.side), helper: false })), ...partners.map((p) => ({ side: toSide(p.side), helper: p.role === "other" }))]);
   return ([1, 2, "other"] as const).filter((place) => taken.filter((held) => held === place).length < PLACES[place]);
@@ -103,7 +109,7 @@ export async function createPartnerLink(db: Database, userId: string, eventId: s
   const free = await freePlaces(db, eventId);
   const across = other(access.side) ?? 1;
   const place = wanted ?? (free.includes(across) ? across : (free[0] ?? "other"));
-  if (!free.includes(place)) throw new InviteError("NOT_ALLOWED", PLACE_NAMES[place]);
+  if (!free.includes(place)) throw new InviteError("NOT_ALLOWED", await taken(db, eventId, place));
   const secret = randomToken();
   const expiresAt = now + LINK_DAYS * 86_400_000;
   const [hash, expires] = [await hashSecret(secret), new Date(expiresAt)];
@@ -148,7 +154,7 @@ export async function readPartnerLink(db: Database, userId: string | null, event
 export async function acceptPartnerLink(db: Database, userId: string, eventId: string, secret: string, now = Date.now()): Promise<void> {
   if (await findAccess(db, userId, eventId)) return;
   const row = await findLink(db, eventId, secret, now);
-  if (row && !(await freePlaces(db, eventId)).includes(row.place)) throw new InviteError("NOT_ALLOWED", PLACE_NAMES[row.place]);
+  if (row && !(await freePlaces(db, eventId)).includes(row.place)) throw new InviteError("NOT_ALLOWED", await taken(db, eventId, row.place));
   // Clearing the link and checking it are one statement, so two people can't both use it.
   const used = row
     ? await db.update(event).set(COLUMNS[row.place].clear).where(await openLink(COLUMNS[row.place], eventId, secret, now)).returning({ id: event.id })
@@ -156,7 +162,7 @@ export async function acceptPartnerLink(db: Database, userId: string, eventId: s
   if (!row || used.length === 0) throw new InviteError("NOT_FOUND", "This link has expired or was already used. Ask for a new one.");
   await db.insert(eventAdmin).values({ id: randomToken(), eventId, userId, ...(row.place === "other" ? { role: "other" } : { side: row.place }) }).onConflictDoNothing();
   // Someone who arrives by invitation has already been told who they are. Helping with another's wedding is a planner's work.
-  await db.update(user).set({ role: row.place === 1 ? "bride" : row.place === 2 ? "groom" : "planner" }).where(and(eq(user.id, userId), eq(user.role, "host")));
+  await db.update(user).set({ role: row.place === "other" ? "planner" : "personal" }).where(and(eq(user.id, userId), eq(user.role, "host")));
 }
 
 export type Person = { userId: string; name: string; email: string; role: Role; side: Side | null; place: Place | null; you: boolean; /** The owner of a planner's wedding. */ planner: boolean };
@@ -167,7 +173,7 @@ export async function listPeople(db: Database, userId: string, eventId: string):
   const person = { userId: user.id, name: user.name, email: user.email, account: user.role };
   const [owner, partners] = await Promise.all([
     db.select({ ...person, side: event.ownerSide }).from(event).innerJoin(client, eq(client.id, event.clientId)).innerJoin(user, eq(user.id, client.userId)).where(eq(event.id, eventId)),
-    db.select({ ...person, side: eventAdmin.side, held: eventAdmin.role }).from(eventAdmin).innerJoin(user, eq(user.id, eventAdmin.userId)).where(eq(eventAdmin.eventId, eventId)).orderBy(eventAdmin.grantedAt),
+    db.select({ ...person, side: eventAdmin.side, held: eventAdmin.role }).from(eventAdmin).innerJoin(user, eq(user.id, eventAdmin.userId)).where(eq(eventAdmin.eventId, eventId)).orderBy(eventAdmin.grantedAt, sql`${eventAdmin}.rowid`),
   ]);
   const people = [...owner.map((p) => ({ ...p, side: toSide(p.side), role: "owner" as const, helper: false })), ...partners.map(({ held, ...p }) => ({ ...p, side: toSide(p.side), role: "partner" as const, helper: held === "other" }))];
   const places = placesOf(people);

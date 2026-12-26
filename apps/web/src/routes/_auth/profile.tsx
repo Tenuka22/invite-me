@@ -40,7 +40,7 @@ function ProfileComponent() {
   }, [list]);
   const families = cards.reduce((sum, i) => sum + i.guests.total, 0);
   const first = cards[0]?.card;
-  const facts = [`${cards.length} ${cards.length === 1 ? "wedding" : "weddings"}`, families > 0 ? `${families} ${families === 1 ? "family" : "families"} invited` : null].filter(Boolean).join(", ");
+  const facts = [`${cards.length} ${cards.length === 1 ? "invitation" : "invitations"}`, families > 0 ? `${families} ${families === 1 ? "family" : "families"} invited` : null].filter(Boolean).join(", ");
 
   return (
     <div className="grid grid-cols-[minmax(0,1fr)]">

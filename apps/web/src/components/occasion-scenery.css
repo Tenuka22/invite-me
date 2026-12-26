@@ -1,0 +1,341 @@
+/* As wide as the window, over the flooded colour and clear of the middle, where the cards and buttons are. */
+.oc-scenery {
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 100vw;
+  translate: -50%;
+  overflow: hidden;
+  pointer-events: none;
+  --unit: clamp(0.62rem, 1.25vw, 1rem);
+}
+.oc-scenery button {
+  position: absolute;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  pointer-events: auto;
+  -webkit-tap-highlight-color: transparent;
+}
+.oc-scenery img {
+  display: block;
+  width: 100%;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.oc-bit {
+  position: absolute;
+  width: 9px;
+  height: 13px;
+  border-radius: 2px;
+  background: var(--hue);
+}
+.oc-bit.is-petal {
+  width: 13px;
+  height: 13px;
+  border-radius: 80% 0 80% 0;
+  background: #fff3e2;
+}
+
+/* ---- Weddings ---- */
+.oc-strand {
+  position: absolute;
+  top: 0;
+  display: grid;
+  justify-items: center;
+  gap: calc(var(--unit) * 0.25);
+  transform-origin: 50% 0;
+}
+.oc-strand::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 50%;
+  width: 1px;
+  background: currentColor;
+  opacity: 0.35;
+}
+/* A blossom: five round petals round a yellow heart. */
+.oc-strand > i {
+  position: relative;
+  width: calc(var(--unit) * 1.35);
+  height: calc(var(--unit) * 1.35);
+  border-radius: 50%;
+  background:
+    radial-gradient(circle, #ffc53d 0 18%, transparent 20%),
+    radial-gradient(circle at 50% 18%, #fffaf0 0 24%, transparent 26%),
+    radial-gradient(circle at 81% 40%, #fffaf0 0 24%, transparent 26%),
+    radial-gradient(circle at 69% 77%, #fff1e0 0 24%, transparent 26%),
+    radial-gradient(circle at 31% 77%, #fff1e0 0 24%, transparent 26%),
+    radial-gradient(circle at 19% 40%, #fffaf0 0 24%, transparent 26%);
+}
+.oc-strand > i:nth-child(even) {
+  rotate: 36deg;
+  scale: 0.82;
+}
+.oc-strand > i:last-child {
+  height: calc(var(--unit) * 2);
+  border-radius: 50% 50% 50% 50% / 30% 30% 70% 70%;
+  background: #f4a6b8;
+}
+.oc-scenery .oc-spray {
+  bottom: 12%;
+  width: clamp(5rem, 14vw, 13rem);
+}
+.oc-spray.is-left {
+  left: -2%;
+  rotate: -18deg;
+}
+.oc-spray.is-right {
+  right: -2%;
+  rotate: 18deg;
+  scale: -1 1;
+}
+.oc-scenery .oc-lamp {
+  top: 38%;
+  width: clamp(3.25rem, 9vw, 7.5rem);
+}
+.oc-lamp.is-left {
+  left: 5%;
+}
+.oc-lamp.is-right {
+  right: 5%;
+}
+.oc-lamp > i {
+  position: absolute;
+  left: 50%;
+  top: -9%;
+  width: 17%;
+  aspect-ratio: 5 / 9;
+  translate: -50%;
+  border-radius: 50% 50% 50% 50% / 68% 68% 32% 32%;
+  background: radial-gradient(circle at 50% 78%, #fff8d8 18%, #ffc948 48%, #f2702e 90%);
+  box-shadow: 0 0 1.6rem 0.5rem rgb(255 190 80 / 0.55);
+  transform-origin: 50% 100%;
+  transition: scale 0.3s, opacity 0.3s;
+}
+.oc-lamp[data-out] > i {
+  scale: 0;
+  opacity: 0;
+}
+.oc-butterfly {
+  position: absolute;
+  left: -12%;
+  top: 18%;
+  width: clamp(2rem, 4vw, 3.25rem) !important;
+  opacity: 0;
+}
+.oc-fall {
+  position: absolute;
+  top: -2rem;
+  width: 0.8rem;
+  height: 0.8rem;
+  border-radius: 80% 0 80% 0;
+  background: #fff0e0;
+  opacity: 0;
+}
+
+/* ---- Birthdays ---- */
+.oc-bunting {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: clamp(3.5rem, 8vw, 5.5rem);
+}
+.oc-flag {
+  transform-box: fill-box;
+  transform-origin: 50% 0;
+}
+.oc-scenery .oc-balloon {
+  width: calc(var(--unit) * 5.2 * var(--size));
+}
+.oc-balloon > svg {
+  display: block;
+  width: 100%;
+  filter: drop-shadow(0 0.4rem 0.5rem rgb(0 0 0 / 0.25));
+}
+.oc-confetti {
+  position: absolute;
+  top: -1rem;
+  width: 0.5rem;
+  height: 0.8rem;
+  background: var(--hue);
+  opacity: 0;
+}
+
+/* Phones have no margins to spare, so only the edges are dressed. */
+@media (max-width: 47.9rem) {
+  .oc-strand:nth-child(n + 3),
+  .oc-balloon:nth-of-type(2n),
+  .oc-balloon:nth-of-type(5),
+  .oc-spray,
+  .oc-butterfly {
+    display: none;
+  }
+  .oc-scenery .oc-lamp {
+    top: 30%;
+  }
+  .oc-lamp.is-left,
+  .oc-balloon[style*="left"] {
+    margin-left: -0.6rem;
+  }
+  .oc-lamp.is-right,
+  .oc-balloon[style*="right"] {
+    margin-right: -0.6rem;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .oc-pop {
+    animation: oc-pop 0.7s var(--in) cubic-bezier(0.3, 1.6, 0.5, 1) both;
+  }
+  .oc-strand {
+    animation:
+      oc-drop 0.9s var(--in) cubic-bezier(0.3, 1.3, 0.5, 1) both,
+      oc-sway 4.2s calc(var(--in) + 0.9s) ease-in-out infinite;
+  }
+  .oc-lamp > i {
+    animation: oc-flicker 0.8s ease-in-out infinite;
+  }
+  .oc-butterfly {
+    animation: oc-flit 16s 1.4s ease-in-out infinite;
+  }
+  .oc-fall {
+    animation: oc-fall var(--time) var(--wait) linear infinite;
+  }
+  .oc-flag {
+    animation:
+      oc-pop 0.5s var(--in) cubic-bezier(0.3, 1.6, 0.5, 1) both,
+      oc-flap 2.6s calc(var(--in) + 0.5s) ease-in-out infinite;
+  }
+  .oc-balloon {
+    animation: oc-rise 1.4s var(--in) cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+  .oc-balloon > svg {
+    animation: oc-bob 3.8s calc(var(--in) * -3) ease-in-out infinite;
+    transform-origin: 50% 100%;
+  }
+  .oc-balloon:hover > svg {
+    animation-duration: 1s;
+  }
+  .oc-confetti {
+    animation: oc-confetti var(--time) var(--wait) cubic-bezier(0.3, 0.4, 0.6, 1) both;
+  }
+}
+@keyframes oc-pop {
+  from {
+    transform: scale(0);
+  }
+}
+@keyframes oc-drop {
+  from {
+    translate: 0 -110%;
+  }
+}
+@keyframes oc-sway {
+  0%,
+  100% {
+    rotate: 2.5deg;
+  }
+  50% {
+    rotate: -2.5deg;
+  }
+}
+@keyframes oc-flicker {
+  35% {
+    transform: rotate(5deg) scaleY(1.16);
+  }
+  70% {
+    transform: rotate(-4deg) scaleY(0.9);
+  }
+}
+@keyframes oc-flit {
+  0% {
+    opacity: 0;
+    translate: 0 0;
+  }
+  4% {
+    opacity: 1;
+  }
+  12% {
+    translate: 18vw -3rem;
+    scale: 0.55 1;
+  }
+  18% {
+    translate: 24vw 2rem;
+    scale: 1 1;
+  }
+  30% {
+    translate: 52vw -2rem;
+    scale: 0.55 1;
+  }
+  38% {
+    translate: 68vw 3rem;
+    scale: 1 1;
+  }
+  50% {
+    opacity: 1;
+    translate: 120vw -4rem;
+  }
+  51%,
+  100% {
+    opacity: 0;
+    translate: 120vw -4rem;
+  }
+}
+@keyframes oc-fall {
+  0% {
+    opacity: 0;
+    translate: 0 0;
+    rotate: 0deg;
+  }
+  8%,
+  80% {
+    opacity: 0.85;
+  }
+  50% {
+    translate: 3rem 30rem;
+  }
+  100% {
+    opacity: 0;
+    translate: -1rem 62rem;
+    rotate: 540deg;
+  }
+}
+@keyframes oc-flap {
+  50% {
+    transform: skewX(9deg);
+  }
+}
+@keyframes oc-rise {
+  from {
+    translate: 0 70vh;
+  }
+}
+@keyframes oc-bob {
+  0%,
+  100% {
+    translate: 0 0;
+    rotate: -3deg;
+  }
+  50% {
+    translate: 0 -0.8rem;
+    rotate: 3deg;
+  }
+}
+@keyframes oc-confetti {
+  0% {
+    opacity: 1;
+    translate: 0 0;
+    rotate: 0deg;
+  }
+  100% {
+    opacity: 0;
+    translate: 2rem 36rem;
+    rotate: 720deg;
+  }
+}

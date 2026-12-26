@@ -2,7 +2,7 @@ import { cn } from "@invite-me/ui/lib/utils";
 import { motion, useMotionTemplate, useReducedMotion, useScroll, useSpring, useTransform } from "motion/react";
 import { type CSSProperties, useEffect } from "react";
 
-import { HEPPUWA_DEPTH, HeppuwaBack, HeppuwaFront } from "@/components/heppuwa";
+import { FLAT, HEPPUWA_DEPTH, Heppuwa, TALL } from "@/components/heppuwa";
 
 /**
  * One betel leaf is one seat. Close family in Sri Lanka are traditionally invited to a wedding with a
@@ -22,7 +22,6 @@ export const RIB = "M12 10.25V17";
  * for an answer that hasn't come. Its stem meets the blade at 0,0 and its tip points up. `public/betel/leaf.svg` is the
  * drawing; the pictures are made from it so that a hand of forty stays quick to move.
  */
-const BLADE = 100;
 function LeafArt({ state }: { state: LeafState }) {
   return <image href={`/betel/${state}.webp`} x={-60} y={-141.3} width={120} height={173.3} className={state === "waiting" ? "leaf-waiting" : undefined} />;
 }
@@ -47,28 +46,42 @@ export function Leaf({ state, className }: { state: LeafState; className?: strin
   );
 }
 
-/** Half the opening of the hand, in degrees. */
-const SPREAD = 76;
-type Place = { radius: number; angle: number };
+/** From the stem's end to the leaf's tip. */
+const TIP = 138;
+/** How much further out each layer starts than the one lying on it. */
+const LAYER = 36;
+/** How much higher each layer lies than the one under it. */
+const THICK = 13;
+type Place = { layer: number; out: number; /** Which way the tip points, in radians: 0 to the right, a quarter turn towards us. */ round: number; rise: number; high: number };
 
 /**
- * Where each leaf lies when the stems are held together: rows fanned from one point, every leaf covering half of its
- * neighbour. The first places are the front row's middle, so the leaves that matter most are never hidden.
+ * Where each leaf lies in the dish: flat, stem to the middle and tip over the rim, in rings, each ring on the one below.
+ * The first places are the top ring's, and in each ring those nearest to us, so the leaves that matter most are never
+ * hidden.
  */
-function hold(total: number): Place[] {
-  const room = (row: number) => Math.floor((((2 * SPREAD * Math.PI) / 180) * (row * 52 + 92)) / (BLADE * 0.5)) + 1;
-  let rows = 1;
+function lay(total: number): Place[] {
+  const out = (layer: number) => 6 + layer * LAYER;
+  const room = (layer: number) => Math.floor((2 * Math.PI * (out(layer) + 62)) / 54);
+  let layers = 1;
   let space = room(0);
-  while (space < total) space += room(rows++);
+  while (space < total) space += room(layers++);
   let left = total;
   const places: Place[] = [];
-  for (let row = 0; row < rows; row++) {
-    const count = row === rows - 1 ? left : Math.min(left, Math.round((total * room(row)) / space));
+  for (let layer = 0; layer < layers; layer++) {
+    const count = layer === layers - 1 ? left : Math.min(left, Math.round((total * room(layer)) / space));
     left -= count;
-    const step = Math.min(rows === 1 ? 24 : 40, (2 * SPREAD) / Math.max(1, count - 1));
-    for (let i = 0; i < count; i++) places.push({ radius: 16 + row * 52, angle: (i - (count - 1) / 2) * step });
+    // The lowest hang a little over the rim; the higher ones are held up by those beneath.
+    const under = layers - 1 - layer;
+    for (let i = 0; i < count; i++) places.push({ layer, out: out(layer), round: 0.38 + layer * 0.5 + (i / count) * Math.PI * 2, rise: Math.min(0.12, under * 0.05 - 0.02), high: under * THICK });
   }
-  return places.sort((a, b) => a.radius - b.radius || Math.abs(a.angle) - Math.abs(b.angle));
+  return places.sort((a, b) => a.layer - b.layer || Math.sin(b.round) - Math.sin(a.round));
+}
+
+/** Puts the leaf drawing on that place, seen from where the dish is seen. */
+function laid({ out, round, rise, high }: Place) {
+  const [x, z] = [Math.cos(round), Math.sin(round)];
+  const [alongX, alongY] = [x * Math.cos(rise), z * Math.cos(rise) * FLAT - Math.sin(rise) * TALL];
+  return `matrix(${[-z, x * FLAT, -alongX, -alongY, out * x, out * z * FLAT - high * TALL].map((n) => n.toFixed(3)).join(" ")})`;
 }
 
 const ORDER = ["coming", "maybe", "declined", "waiting"] as const;
@@ -77,7 +90,7 @@ const ORDER = ["coming", "maybe", "declined", "waiting"] as const;
 export type Owned = { id: string; counts: LeafCounts };
 
 /**
- * A hand of betel standing in its heppuwa, one leaf per seat. With `owners` each leaf knows its family: `lifted` raises theirs out of the hand,
+ * Betel laid in its heppuwa, one leaf per seat. With `owners` each leaf knows its family: `lifted` slides theirs out of the pile,
  * and `onLift` and `onPick` report the pointer. The names are always listed beside it, so it stays a picture to a
  * screen reader.
  */
@@ -85,24 +98,25 @@ export function Sheaf({ counts, label, only, owners, lifted, onLift, onPick, cla
   const leaves = ORDER.flatMap((state) =>
     owners ? owners.flatMap((o) => Array.from({ length: o.counts[state] }, () => ({ state, id: o.id as string | null }))) : Array.from({ length: counts[state] }, () => ({ state, id: null as string | null })),
   );
-  const places = hold(leaves.length);
-  const reach = Math.max(150, (places.at(-1)?.radius ?? 0) + 150);
-  const wide = Math.max(90, ...places.map((p) => (p.radius + 105) * Math.abs(Math.sin((p.angle * Math.PI) / 180)) + 58));
-  // The dish grows with the hand, though never as wide. It sits as low as the lowest leaf hangs, so none float over it.
-  const dish = Math.max(0.62, (wide * 0.62) / 100);
-  const hang = Math.max(...places.map((p) => 52 * Math.abs(Math.sin((p.angle * Math.PI) / 180)) - p.radius * Math.cos((p.angle * Math.PI) / 180)), 0);
-  const sill = Math.max(4, hang * 0.72);
-  const drawn = leaves.map((leaf, i) => ({ ...leaf, ...places[i]!, i })).reverse();
+  const places = lay(leaves.length);
+  const top = places.at(0)?.high ?? 0;
+  const reach = Math.max(6, places.at(-1)?.out ?? 0) + TIP;
+  // The dish is as wide as the lowest leaves need to lie on its rim, with only their tips over it.
+  const dish = (reach - 14) / 100;
+  const wide = reach + 6;
+  const above = Math.max(reach * FLAT + 14, top + TIP * FLAT + 40);
+  // Drawn from the bottom of the pile up, and in each ring from the far side to ours.
+  const drawn = leaves.map((leaf, i) => ({ ...leaf, place: places[i]!, i })).reverse();
   return (
-    <svg role="img" aria-label={label} viewBox={`${-wide} ${-reach} ${2 * wide} ${reach + sill + HEPPUWA_DEPTH * dish}`} onPointerLeave={onLift ? () => onLift(null) : undefined} className={cn("block h-auto w-full overflow-visible", className)}>
-      <g transform={`translate(0 ${sill}) scale(${dish})`}>
-        <HeppuwaBack />
+    <svg role="img" aria-label={label} viewBox={`${-wide} ${-above} ${2 * wide} ${above + HEPPUWA_DEPTH * dish}`} onPointerLeave={onLift ? () => onLift(null) : undefined} className={cn("block h-auto w-full overflow-visible", className)}>
+      <g transform={`scale(${dish})`}>
+        <Heppuwa />
       </g>
       {drawn.map((leaf) => {
         const up = lifted != null && lifted === leaf.id;
         const back = (only && only !== leaf.state) || (lifted != null && !up);
         return (
-          <g key={leaf.i} transform={`rotate(${leaf.angle.toFixed(2)}) translate(0 ${-leaf.radius})`}>
+          <g key={leaf.i} transform={laid(leaf.place)}>
             {/* Keyed by its answer, so a reply that changes makes its leaf come up again. */}
             <g key={leaf.state} className="leaf-pop" style={{ animationDelay: `${Math.min(leaf.i * 16, 600)}ms` }}>
               <g
@@ -121,9 +135,6 @@ export function Sheaf({ counts, label, only, owners, lifted, onLift, onPick, cla
           </g>
         );
       })}
-      <g transform={`translate(0 ${sill}) scale(${dish})`} className="pointer-events-none">
-        <HeppuwaFront />
-      </g>
     </svg>
   );
 }

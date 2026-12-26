@@ -2,26 +2,28 @@ import { useId } from "react";
 
 /*
  * The bulath heppuwa: the brass dish on a turned stem that betel is offered in. Drawn to a rim 200 wide with its
- * middle at 0,0, in two parts so that leaves can stand inside: the hollow behind them, the dish and foot in front.
+ * middle at 0,0, seen from a little above, so that one looks into it. Leaves are laid on top.
  */
 
+/** Seen from this high, what lies flat is this much shorter from front to back, */
+export const FLAT = 0.5;
+/** and what stands is this much shorter. */
+export const TALL = Math.sqrt(1 - FLAT ** 2);
 /** How far the foot reaches below the middle of the rim. */
-export const HEPPUWA_DEPTH = 116;
+export const HEPPUWA_DEPTH = 156;
 
-const RIM = { x: 100, y: 17 };
-const HOLLOW = { x: 88, y: 12.5 };
+const RIM = 100;
+const HOLLOW = 88;
 const POINTS = 44;
 
-/** The rim's edge is pressed into small scallops all the way round. `half` keeps only the near side. */
-function rim(half = false) {
-  const steps = half ? POINTS / 2 : POINTS;
+/** The rim's edge is pressed into small scallops all the way round. */
+const RIM_PATH = (() => {
   const at = (i: number, out: number) => {
     const angle = (i / POINTS) * Math.PI * 2;
-    return `${(Math.cos(angle) * RIM.x * out).toFixed(1)} ${(Math.sin(angle) * RIM.y * out).toFixed(1)}`;
+    return `${(Math.cos(angle) * RIM * out).toFixed(1)} ${(Math.sin(angle) * RIM * FLAT * out).toFixed(1)}`;
   };
-  return Array.from({ length: steps }, (_, i) => `${i === 0 ? `M${at(0, 1)}` : ""}Q${at(i + 0.5, 1.055)} ${at(i + 1, 1)}`).join("");
-}
-const HOLLOW_PATH = `M${-HOLLOW.x} 0A${HOLLOW.x} ${HOLLOW.y} 0 0 0 ${HOLLOW.x} 0`;
+  return `${Array.from({ length: POINTS }, (_, i) => `${i === 0 ? `M${at(0, 1)}` : ""}Q${at(i + 0.5, 1.055)} ${at(i + 1, 1)}`).join("")}Z`;
+})();
 
 function Brass({ id }: { id: string }) {
   return (
@@ -33,23 +35,7 @@ function Brass({ id }: { id: string }) {
   );
 }
 
-/** The far side of the rim and the hollow of the dish. Goes under the leaves. */
-export function HeppuwaBack() {
-  const id = useId();
-  return (
-    <g>
-      <defs>
-        <Brass id={id} />
-      </defs>
-      <path d={`${rim()}Z`} fill={`url(#${id})`} />
-      <ellipse rx={HOLLOW.x} ry={HOLLOW.y} fill="#5f4212" />
-      <path d={`M${-HOLLOW.x} 0A${HOLLOW.x} ${HOLLOW.y} 0 0 1 ${HOLLOW.x} 0`} fill="none" stroke="#f0d38a" strokeOpacity={0.55} strokeWidth={1.2} />
-    </g>
-  );
-}
-
-/** The bowl, the turned stem, the foot, and the near side of the rim. Goes over the stems of the leaves. */
-export function HeppuwaFront() {
+export function Heppuwa() {
   const id = useId();
   const brass = `url(#${id})`;
   return (
@@ -61,20 +47,23 @@ export function HeppuwaFront() {
             <stop key={offset} offset={offset} stopColor={colour} />
           ))}
         </linearGradient>
+        <radialGradient id={`${id}h`} cy="0.62">
+          <stop offset="0" stopColor="#a87a2c" />
+          <stop offset="1" stopColor="#5f4212" />
+        </radialGradient>
       </defs>
-      <ellipse cy={HEPPUWA_DEPTH - 4} rx={62} ry={6} fill="#0b1f14" opacity={0.16} />
-      <path d="M-94 6C-82 27 -44 37 -17 41H17C44 37 82 27 94 6Z" fill={brass} />
+      <ellipse cy={134} rx={68} ry={21} fill="#0b1f14" opacity={0.16} />
+      <path d="M-54 128C-46 112 -15 116 -12 102H12C15 116 46 112 54 128V133A54 17 0 0 1 -54 133Z" fill={brass} />
+      <path d="M-54 128A54 17 0 0 0 54 128" fill="none" stroke="#5a3d0e" strokeOpacity={0.45} strokeWidth={1.2} />
+      <path d="M-11 72C-7 78 -8 82 -15 87C-21 92 -17 99 -9 102H9C17 99 21 92 15 87C8 82 7 78 11 72Z" fill={`url(#${id}s)`} />
+      <rect x={-16} y={99} width={32} height={6} rx={3} fill={brass} />
+      <path d="M-99 6C-90 46 -46 66 -17 71H17C46 66 90 46 99 6Z" fill={brass} />
       {/* Petals beaten into the underside of the bowl. */}
-      <path d="M-70 19C-52 24 -28 34 -14 40M-45 21C-33 27 -20 35 -9 40M-22 22C-17 28 -9 36 -4 41M70 19C52 24 28 34 14 40M45 21C33 27 20 35 9 40M22 22C17 28 9 36 4 41M0 22V41" fill="none" stroke="#5a3d0e" strokeOpacity={0.4} strokeWidth={1.1} />
-      <path d="M-11 44C-7 51 -8 55 -15 60C-21 65 -17 73 -9 76H9C17 73 21 65 15 60C8 55 7 51 11 44Z" fill={`url(#${id}s)`} />
-      <rect x={-17} y={39.5} width={34} height={5.5} rx={2.75} fill={brass} />
-      <path d="M-12 78C-15 90 -45 90 -52 107H52C45 90 15 90 12 78Z" fill={brass} />
-      <path d="M-38 96C-20 91.5 20 91.5 38 96" fill="none" stroke="#5a3d0e" strokeOpacity={0.45} strokeWidth={1.2} />
-      <rect x={-16} y={74.5} width={32} height={5.5} rx={2.75} fill={brass} />
-      <path d="M-55 106.5H55C57 110 55 112.5 52 112.5H-52C-55 112.5 -57 110 -55 106.5Z" fill={brass} />
-      <path d={`${rim(true)}L${-HOLLOW.x} 0${HOLLOW_PATH.replace(/^M[^A]*/, "")}Z`} fill={brass} fillRule="evenodd" />
-      <path d={HOLLOW_PATH} fill="none" stroke="#5a3d0e" strokeOpacity={0.5} strokeWidth={1} />
-      <path d="M-62 14.5A100 17 0 0 0 -14 17.8" fill="none" stroke="#fff6d5" strokeOpacity={0.7} strokeWidth={1.4} strokeLinecap="round" />
+      <path d="M-70 42C-52 54 -28 65 -14 70M-45 50C-33 58 -20 66 -9 70M70 42C52 54 28 65 14 70M45 50C33 58 20 66 9 70M-22 54C-17 60 -9 67 -4 71M22 54C17 60 9 67 4 71" fill="none" stroke="#5a3d0e" strokeOpacity={0.4} strokeWidth={1.1} />
+      <rect x={-17} y={68} width={34} height={6} rx={3} fill={brass} />
+      <path d={RIM_PATH} fill={brass} />
+      <ellipse rx={HOLLOW} ry={HOLLOW * FLAT} fill={`url(#${id}h)`} stroke="#5a3d0e" strokeOpacity={0.5} />
+      <path d="M-66 34A94 47 0 0 0 -18 46.2" fill="none" stroke="#fff6d5" strokeOpacity={0.7} strokeWidth={1.6} strokeLinecap="round" />
     </g>
   );
 }

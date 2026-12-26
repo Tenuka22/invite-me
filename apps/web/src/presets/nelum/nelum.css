@@ -237,12 +237,12 @@
   border-radius: 100% 0.5rem 100% 100%;
   color: #6b2438;
 }
-.stage.tone-nelum .stage-lang {
+.stage.tone-nelum .stage-table {
   border-radius: 0.5rem 100% 100% 100%;
 }
 .stage.tone-nelum .stage-more::before {
   background: linear-gradient(200deg, #e88aa4, #f7cdd4 45%, #fdf1ee);
 }
-.stage.tone-nelum .stage-lang::before {
+.stage.tone-nelum .stage-table::before {
   background: linear-gradient(160deg, #e88aa4, #f7cdd4 45%, #fdf1ee);
 }

@@ -2,7 +2,8 @@ import type { Card } from "@invite-me/api/invites/card";
 import { cn } from "@invite-me/ui/lib/utils";
 import { type KeyboardEvent, useEffect, useLayoutEffect, useRef, useState } from "react";
 
-import { PX_PER_MM, type PrintLayout, type PrintPayload } from "@/lib/print-layout";
+import { PrintCover } from "@/components/print-cover";
+import { PX_PER_MM, type PrintLayout, type PrintPayload, type Side, pagesFor, placements } from "@/lib/print-layout";
 import type { GuestPartyView } from "@/presets/types";
 
 /** A print job as the `/print-sheet` URL fragment: base64url of its JSON. */
@@ -41,49 +42,70 @@ export function PrintStyle({ pageW, pageH }: { pageW: number; pageH: number }) {
 /** One card on a sheet: who it is for (null is a blank card) and where it sits, in millimetres. */
 export type PlacedCard = { party: GuestPartyView | null; x: number; y: number };
 
+/** A page ready to draw: its covers or its cards, in place. */
+export type PrintedPage = { side: Side; cards: PlacedCard[] };
+
+/** Every page of a job, in the order it prints. */
+export function printedPages(layout: PrintLayout, { parties, perPage, covers }: Pick<PrintPayload, "parties" | "perPage" | "covers">): PrintedPage[] {
+  return pagesFor(parties.length, perPage, covers).map((page) => ({
+    side: page.side,
+    cards: placements(layout, page).map(({ index, x, y }) => ({ party: parties[index], x, y })),
+  }));
+}
+
+const GAP = 16;
+const LABEL = 24;
+
 /**
- * The paper at the largest size its stage allows, so it fills the column. Only the page on show and
- * its two neighbours are mounted, so the arrows answer at once and the rest of the list draws nothing.
- * Left and right (and up and down) arrow keys step through the pages while the preview has focus.
+ * The paper at the largest size its stage allows. A spread is what the guest gets: a page of cards, or a page of
+ * covers beside the page of their cards. Only the spread on show and its two neighbours are mounted, so the arrows
+ * answer at once and the rest of the list draws nothing. Arrow keys step through while the preview has focus.
  */
 export function SheetPreview({
   card,
   layout,
-  pages,
-  page,
-  onPage,
+  spreads,
+  spread,
+  onSpread,
   className = "",
 }: {
   card: Card;
   layout: PrintLayout;
-  pages: PlacedCard[][];
-  page: number;
-  onPage: (page: number) => void;
+  spreads: PrintedPage[][];
+  spread: number;
+  onSpread: (spread: number) => void;
   className?: string;
 }) {
   const stage = useRef<HTMLDivElement>(null);
-  const [scale, setScale] = useState(0);
+  const [fit, setFit] = useState({ scale: 0, stacked: false });
   const paperW = layout.pageW * PX_PER_MM;
   const paperH = layout.pageH * PX_PER_MM;
+  const pair = (spreads[0]?.length ?? 1) > 1;
 
   useLayoutEffect(() => {
     const el = stage.current;
     if (!el) return;
-    const measure = () => setScale(Math.max(0, Math.min(el.clientWidth / paperW, el.clientHeight / paperH)));
+    const measure = () => {
+      const { clientWidth: w, clientHeight: h } = el;
+      const beside = pair ? Math.min((w - GAP) / 2 / paperW, (h - LABEL) / paperH) : Math.min(w / paperW, h / paperH);
+      const stacked = pair ? Math.min(w / paperW, ((h - GAP) / 2 - LABEL) / paperH) : 0;
+      setFit({ scale: Math.max(0, beside, stacked), stacked: stacked > beside });
+    };
     measure();
     const observer = new ResizeObserver(measure);
     observer.observe(el);
     return () => observer.disconnect();
-  }, [paperW, paperH]);
+  }, [paperW, paperH, pair]);
 
   const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
     const step = e.key === "ArrowRight" || e.key === "ArrowDown" ? 1 : e.key === "ArrowLeft" || e.key === "ArrowUp" ? -1 : 0;
-    if (step === 0 || page + step < 0 || page + step >= pages.length) return;
+    if (step === 0 || spread + step < 0 || spread + step >= spreads.length) return;
     e.preventDefault();
-    onPage(page + step);
+    onSpread(spread + step);
   };
 
-  const mounted = [page - 1, page, page + 1].filter((i) => i >= 0 && i < pages.length);
+  const { scale, stacked } = fit;
+  const mounted = [spread - 1, spread, spread + 1].filter((i) => i >= 0 && i < spreads.length);
 
   return (
     <div
@@ -92,28 +114,34 @@ export function SheetPreview({
       role="group"
       aria-label="Preview of the printed sheets"
       onKeyDown={onKeyDown}
-      className={cn("relative grid min-w-0 place-items-center outline-none focus-visible:outline-2 focus-visible:outline-offset-4", className)}
+      className={cn("grid min-w-0 place-items-center outline-none focus-visible:outline-2 focus-visible:outline-offset-4", className)}
     >
-      {scale > 0 ? (
-        <div className="relative" style={{ width: paperW * scale, height: paperH * scale }}>
-          {mounted.map((i) => (
-            <div
-              key={i}
-              hidden={i !== page}
-              className="absolute left-0 top-0 origin-top-left"
-              style={{ width: paperW, height: paperH, transform: `scale(${scale})` }}
-            >
-              <Sheet card={card} layout={layout} cards={pages[i]} last />
+      {scale > 0
+        ? mounted.map((i) => (
+            <div key={i} className={cn("flex", stacked && "flex-col", i !== spread && "hidden")} style={{ gap: GAP }}>
+              {spreads[i].map((page) => (
+                <figure key={page.side} className="shrink-0">
+                  {pair ? (
+                    <figcaption className="text-center text-label text-text-muted" style={{ height: LABEL }}>
+                      {page.side === "cover" ? "Cover" : "Card"}
+                    </figcaption>
+                  ) : null}
+                  <div style={{ width: paperW * scale, height: paperH * scale }}>
+                    <div className="origin-top-left" style={{ width: paperW, height: paperH, transform: `scale(${scale})` }}>
+                      <Sheet card={card} layout={layout} page={page} last />
+                    </div>
+                  </div>
+                </figure>
+              ))}
             </div>
-          ))}
-        </div>
-      ) : null}
+          ))
+        : null}
     </div>
   );
 }
 
-/** A full page: every card on it, then the cut lines or crop marks. */
-export function Sheet({ card, layout, cards, last }: { card: Card; layout: PrintLayout; cards: PlacedCard[]; last: boolean }) {
+/** A full page: every cover or card on it, then the cut lines or crop marks. */
+export function Sheet({ card, layout, page, last }: { card: Card; layout: PrintLayout; page: PrintedPage; last: boolean }) {
   const mm = (n: number) => `${n}mm`;
   const { pageW, pageH, artW, artH, inset, bleed, cuts } = layout;
   const tick = "absolute bg-crop";
@@ -122,9 +150,13 @@ export function Sheet({ card, layout, cards, last }: { card: Card; layout: Print
       className={`print-sheet relative mx-auto mb-6 bg-paper print:mb-0 ${last ? "" : "print:break-after-page"} shadow-[0_10px_30px_-12px_rgb(0_0_0/0.35)]`}
       style={{ width: mm(pageW), height: mm(pageH) }}
     >
-      {cards.map((c, i) => (
-        <CardArt key={i} card={card} party={c.party} x={c.x} y={c.y} w={artW} h={artH} />
-      ))}
+      {page.cards.map((c, i) =>
+        page.side === "cover" ? (
+          <PrintCover key={i} card={card} party={c.party} className="absolute" style={{ left: mm(c.x), top: mm(c.y), width: mm(artW), height: mm(artH) }} />
+        ) : (
+          <CardArt key={i} card={card} party={c.party} x={c.x} y={c.y} w={artW} h={artH} />
+        ),
+      )}
       {cuts.map((c) => {
         const vertical = c.x1 === c.x2;
         return (
