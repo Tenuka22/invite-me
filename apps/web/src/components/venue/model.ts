@@ -17,7 +17,7 @@ import type { Block, Campus, Door, Item, Space } from "./layout";
 /** One step of the grid, in metres. */
 export const STEP = STEP_FEET * 0.3048;
 
-const SURFACE = { wood: "wood", carpet: "cloth", tiles: undefined, grass: "leaf" } as const;
+const SURFACE = { wood: "wood", carpet: "carpet", tiles: undefined, grass: "leaf" } as const;
 /** What each thing looks like in 3D. Entrances are doorways in the wall. */
 const MODEL: Record<Exclude<ThingKind, "entrance">, string> = {
   stage: "stage",
@@ -75,6 +75,8 @@ export const venueOf = (hall: PlacedHall, nameOf: (thing: Thing) => string): Cam
                   {
                     id: t.id,
                     name: nameOf(t),
+                    // The small ones say what they are by their shape.
+                    mark: t.w * t.h > 4 ? nameOf(t) : undefined,
                     kind: MODEL[t.kind],
                     x: t.x + t.w / 2,
                     y: t.y + t.h / 2,
@@ -89,6 +91,7 @@ export const venueOf = (hall: PlacedHall, nameOf: (thing: Thing) => string): Cam
             return {
               id: t.id,
               name: t.label,
+              mark: t.label.replace(/^table\s+(?=\S)/iu, ""),
               kind: t.shape,
               x: box.x + box.w / 2,
               y: box.y + box.h / 2,

@@ -13,10 +13,10 @@
   --model-metal: #b4bab2;
   --model-cloth: #9fb77f;
   --model-dark: #4a5a4f;
-  --model-roof: #5f7a69;
   --model-busy: #dbe7b4;
   --model-path: #d8d0b8;
   --model-leaf: #7fa368;
+  --model-carpet: #a9b1b3;
   --model-ground: #dfe7cd;
   --model-grid: #b3bf9f;
   --model-sky: #eef1e6;
@@ -43,4 +43,32 @@
   overflow: hidden;
   text-overflow: ellipsis;
   font-weight: 600;
+}
+
+/*
+ * An invitation's pages. Its colour is a band behind the title, and long pages run out over its edge. On a page that ends before the screen
+ * does, that edge would be a stripe with nothing on it, so there the colour goes all the way down: 100% is the least height only then.
+ */
+.desk {
+  --least: calc(100svh - var(--header-h) - 0.5rem);
+  align-content: start;
+  min-height: var(--least);
+  margin-bottom: -4rem;
+  padding-bottom: 4rem;
+}
+.desk::before {
+  height: max(36rem, min(100% + 10rem, (var(--least) + 1px - 100%) * 9999));
+}
+@media (width < 48rem) {
+  .desk {
+    margin-bottom: calc(-6rem - env(safe-area-inset-bottom));
+    padding-bottom: calc(6rem + env(safe-area-inset-bottom));
+  }
+}
+@media print {
+  .desk {
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+  }
 }

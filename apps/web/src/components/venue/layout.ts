@@ -11,14 +11,14 @@ export interface Rect extends Point {
   readonly w: number;
   readonly d: number;
 }
-/** One room or hall. Several rectangles that touch are one space with no walls between them, each under its own roof. */
+/** One room or hall. Several rectangles that touch are one space with no walls between them. */
 export interface Space {
   readonly id: string;
   readonly name: string;
   readonly note?: string | undefined;
   readonly rects: ReadonlyArray<Rect>;
   /** What the floor is made of. Plain when left out. */
-  readonly surface?: "wood" | "cloth" | "leaf" | undefined;
+  readonly surface?: "wood" | "carpet" | "leaf" | undefined;
   /** Only to look at: it is not chosen or moved. */
   readonly fixed?: boolean | undefined;
   /** Drawn as in use. */
@@ -34,6 +34,8 @@ export interface Item extends Point {
   readonly d?: number | undefined;
   /** How many sit at it, for a table with chairs. */
   readonly seats?: number | undefined;
+  /** What is written over it while its floor is open, as on the plan. */
+  readonly mark?: string | undefined;
   /** Part of the picture (desks drawn from a room's seats), not something to select. */
   readonly fixed?: boolean | undefined;
 }
@@ -50,7 +52,7 @@ export interface Level {
   readonly items: ReadonlyArray<Item>;
   /** The doorways to the outside. Left out, every room gets one of its own. */
   readonly doors?: ReadonlyArray<Door> | undefined;
-  /** A garden: no walls and no roof. */
+  /** A garden: no walls. */
   readonly open?: boolean | undefined;
 }
 export type Turn = 0 | 1 | 2 | 3;
@@ -267,15 +269,6 @@ export const holds = (wall: Wall, door: Door): boolean => {
   const [line, at, from, step] =
     wall.along === "x" ? [wall.y, door.y, wall.x, door.x] : [wall.x, door.x, wall.y, door.y];
   return line === at && step >= from && step + door.length <= from + wall.length;
-};
-
-/** What the sky sees: rectangles with nothing above them get a roof, the rest a flat ceiling. */
-export const roofed = (levels: ReadonlyArray<Level>, level: Level): ReadonlyArray<Rect> => {
-  if (level.open) return [];
-  const above = levels
-    .filter((l) => l.level > level.level && !l.open)
-    .flatMap((l) => l.spaces.flatMap((s) => s.rects));
-  return level.spaces.flatMap((s) => s.rects).filter((r) => !above.some((a) => overlaps(r, a)));
 };
 
 export const lengthOf = (points: ReadonlyArray<Point>): number =>

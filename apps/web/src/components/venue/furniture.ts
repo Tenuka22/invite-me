@@ -10,10 +10,10 @@ export type Tone =
   | "metal"
   | "cloth"
   | "dark"
-  | "roof"
   | "busy"
   | "path"
-  | "leaf";
+  | "leaf"
+  | "carpet";
 
 export interface Piece {
   readonly shape: "box" | "tube";

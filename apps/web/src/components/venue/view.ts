@@ -18,7 +18,6 @@ import {
   type Point,
   type Rect,
   rectsOf,
-  roofed,
   toGround,
   toPlanStep,
   wallsOf,
@@ -43,7 +42,12 @@ export interface CampusEvents {
 
 export interface Look {
   /** The building that is open, and the floor to stand on. Null looks at the whole ground. */
-  readonly inside: { readonly blockId: string; readonly levelId: string } | null;
+  readonly inside: {
+    readonly blockId: string;
+    readonly levelId: string;
+    /** Every floor of the building at once, lifted apart so that one can look into each. */
+    readonly apart?: boolean | undefined;
+  } | null;
   readonly selected: Picked | null;
   readonly drawing: boolean;
   /** False only looks: nothing can be moved. */
@@ -58,7 +62,6 @@ const CUT = 1.15;
 const SILL = 0.9;
 const LINTEL = 2.3;
 const DOOR = 1.2;
-const EAVES = 0.45;
 const DRAG_SLOP = 5;
 const GLIDE_MS = 450;
 
@@ -169,10 +172,10 @@ export class CampusView {
       "metal",
       "cloth",
       "dark",
-      "roof",
       "busy",
       "path",
       "leaf",
+      "carpet",
     ];
     this.materials = Object.fromEntries(
       tones.map((t) => [
@@ -181,7 +184,6 @@ export class CampusView {
           roughness: t === "glass" ? 0.15 : 0.92,
           transparent: t === "glass",
           opacity: t === "glass" ? 0.35 : 1,
-          side: t === "roof" ? THREE.DoubleSide : THREE.FrontSide,
         }),
       ]),
     ) as Record<Tone, THREE.MeshStandardMaterial>;
@@ -238,9 +240,9 @@ export class CampusView {
   }
 
   show(campus: Campus, look: Look) {
-    const moved =
-      this.look.inside?.blockId !== look.inside?.blockId ||
-      this.look.inside?.levelId !== look.inside?.levelId;
+    const place = ({ inside }: Look) =>
+      inside && `${inside.blockId} ${inside.apart ? "" : inside.levelId}`;
+    const moved = place(this.look) !== place(look);
     if (this.look.drawing && !look.drawing) this.dropSketch();
     // The first thing worth looking at sets the camera; an empty ground does not.
     const first = this.campus.blocks.length === 0 && campus.blocks.length > 0;
@@ -260,24 +262,34 @@ export class CampusView {
     const all = boundsOf(rects);
     const u = this.unit;
     const open = this.openLevel();
+    const apart = open !== null && this.isApart(open.block);
+    const heights = open
+      ? (apart ? open.block.levels : [open.level]).map((l) => this.heightOf(open.block, l))
+      : [0];
+    const [low, high] = [Math.min(...heights), Math.max(...heights)];
     const target = new THREE.Vector3(
       (all.x + all.w / 2) * u,
-      open ? this.heightOf(open.block, open.level) : 0,
+      (low + high) / 2,
       (all.y + all.d / 2) * u,
     );
+    // An open floor is seen from the side that is at the bottom of its plan, so left and right are the same on both.
     const lean = (
-      open ? new THREE.Vector3(0.28, 1.15, 0.85) : new THREE.Vector3(0.62, 0.72, 0.95)
+      open
+        ? new THREE.Vector3(0, apart ? 0.8 : 1.25, apart ? 1 : 0.85)
+        : new THREE.Vector3(0.62, 0.72, 0.95)
     ).normalize();
-    // Far enough that every corner, roofs included, is inside the picture with some air round it.
+    if (open)
+      lean.applyAxisAngle(new THREE.Vector3(0, 1, 0), (-open.block.site.turn * Math.PI) / 2);
+    // Far enough that every corner, walls included, is inside the picture with some air round it.
     const top = open
-      ? target.y + CUT
+      ? high + CUT
       : Math.max(
           STOREY,
           ...this.campus.blocks.flatMap((b) => b.levels.map((l) => this.heightOf(b, l) + STOREY)),
         ) + 3;
     const corners = [all.x, all.x + all.w].flatMap((x) =>
       [all.y, all.y + all.d].flatMap((y) =>
-        [target.y, top].map((h) => new THREE.Vector3(x * u, h, y * u)),
+        [low, top].map((h) => new THREE.Vector3(x * u, h, y * u)),
       ),
     );
     const eye = this.camera.clone();
@@ -289,7 +301,9 @@ export class CampusView {
       const fits = corners.every((corner) => {
         const p = corner.clone().project(eye);
         return (
-          p.z < 1 && Math.abs(p.x) < (open ? 0.9 : 0.8) && Math.abs(p.y) < (open ? 0.86 : 0.76)
+          p.z < 1 &&
+          Math.abs(p.x) < (open ? 0.9 : 0.8) &&
+          Math.abs(p.y) < (open && !apart ? 0.86 : 0.76)
         );
       });
       if (fits) break;
@@ -362,7 +376,15 @@ export class CampusView {
   /** Storeys are counted from the lowest one there is, so a building with a basement stands on its lowest floor. */
   private heightOf(block: Block, level: Level): number {
     const lowest = Math.min(0, ...block.levels.map((l) => l.level));
-    return (level.level - lowest) * STOREY;
+    // Lifted apart, a floor clears the one under it when seen from in front.
+    const storey = this.isApart(block)
+      ? Math.max(2 * STOREY, boundsOf(rectsOf(block)).d * this.unit * 0.85)
+      : STOREY;
+    return (level.level - lowest) * storey;
+  }
+
+  private isApart(block: Block): boolean {
+    return this.look.inside?.blockId === block.id && this.look.inside.apart === true;
   }
 
   private build() {
@@ -374,6 +396,8 @@ export class CampusView {
       this.blocks.delete(id);
     }
     this.clearTags();
+    // A floor lifted into the air would lay a shadow over everything under it.
+    this.sun.castShadow = this.look.inside?.apart !== true;
     for (const block of this.campus.blocks) this.buildBlock(block, wrong.has(block.id));
     this.layPaths();
     this.lay();
@@ -393,15 +417,17 @@ export class CampusView {
       this.look.inside?.blockId === block.id
         ? block.levels.find((l) => l.id === this.look.inside!.levelId)
         : undefined;
+    const apart = this.isApart(block);
     const pieces: Array<Piece> = [];
     const levels = [...block.levels]
       .sort((a, b) => a.level - b.level)
-      .filter((l) => !open || l.level <= open.level);
+      .filter((l) => !open || apart || l.level <= open.level);
     const selected = this.look.selected;
 
     for (const level of levels) {
       const base = this.heightOf(block, level);
-      const here = level === open;
+      // There are no roofs: the highest floor is always open to look into.
+      const here = level === open || apart || level === levels.at(-1);
       for (const space of level.spaces)
         for (const r of space.rects)
           pieces.push({
@@ -411,13 +437,17 @@ export class CampusView {
             size: [r.w * u, SLAB, r.d * u],
           });
       if (!level.open)
-        this.wallPieces(level, base + SLAB, here, level.level === 0 || level === levels[0], pieces);
+        this.wallPieces(
+          level,
+          base + SLAB,
+          here,
+          here || level.level === 0 || level === levels[0],
+          pieces,
+        );
       // A garden has nothing over it, so what stands there is seen from outside too.
       if (here || level.open)
         for (const item of level.items) this.itemPieces(item, base + SLAB, pieces);
-      // Only the floor one stands on is open to the sky.
       if (here || level.open) continue;
-      const bare = new Set(roofed(levels, level));
       for (const r of level.spaces.flatMap((s) => s.rects)) {
         const top = base + STOREY;
         pieces.push({
@@ -426,11 +456,6 @@ export class CampusView {
           at: [(r.x + r.w / 2) * u, top - SLAB, (r.y + r.d / 2) * u],
           size: [r.w * u + WALL, SLAB, r.d * u + WALL],
         });
-        if (bare.has(r)) {
-          group.add(this.roof(r, top, this.materials.roof));
-          if (selected?.kind === "block" && selected.id === block.id)
-            group.add(this.roof(r, top + 0.05, this.marked));
-        }
       }
     }
     if (block.levels.every((l) => l.spaces.length === 0)) {
@@ -444,6 +469,7 @@ export class CampusView {
     }
     this.instance(group, pieces);
 
+    const shown = apart ? block.levels : open ? [open] : [];
     // What can be pressed, and what is marked, are plain boxes over the model.
     const cover = (r: Rect, y: number, h: number, material: THREE.Material, picked?: Picked) => {
       const mesh = new THREE.Mesh(this.shapes.box, material);
@@ -452,8 +478,12 @@ export class CampusView {
       if (picked) mesh.userData = { picked, block };
       group.add(mesh);
     };
-    if (open) {
+    for (const open of shown) {
       const base = this.heightOf(block, open) + SLAB;
+      if (apart) {
+        const all = boundsOf(open.spaces.flatMap((s) => s.rects));
+        this.tag(block, { x: all.x, y: all.y + all.d }, base + CUT + 0.4, open.label);
+      }
       for (const space of open.spaces) {
         const picked: Picked = { kind: "space", id: space.id };
         const chosen = selected?.kind === "space" && selected.id === space.id;
@@ -486,9 +516,10 @@ export class CampusView {
         if (selected?.kind === "item" && selected.id === item.id) {
           cover(r, base, 1.25, this.marked);
           this.tag(block, item, base + 1.7, item.name);
-        }
+        } else if (item.mark) this.tag(block, item, base + 0.9, item.mark);
       }
-    } else {
+    }
+    if (!open) {
       const picked: Picked = { kind: "block", id: block.id };
       const chosen = selected?.kind === "block" && selected.id === block.id;
       const tops = rectsOf(block).map((r) => ({
@@ -497,7 +528,9 @@ export class CampusView {
           1,
           ...block.levels
             .filter((l) => l.spaces.some((s) => s.rects.includes(r)))
-            .map((l) => this.heightOf(block, l) + (l.open ? 0.4 : STOREY)),
+            .map(
+              (l) => this.heightOf(block, l) + (l.open ? 0.4 : l === levels.at(-1) ? CUT : STOREY),
+            ),
         ),
       }));
       for (const { r, h } of tops) {
@@ -506,8 +539,9 @@ export class CampusView {
         else if (chosen) cover(r, 0, h, this.marked);
       }
       const all = boundsOf(rectsOf(block));
-      const high = Math.max(...tops.map((t) => t.h)) + Math.min(all.w, all.d) * u * 0.16 + 1.6;
-      this.tag(block, { x: all.x + all.w / 2, y: all.y + all.d / 2 }, high, block.name);
+      const high = Math.max(...tops.map((t) => t.h)) + 0.8;
+      // At the back wall, so that it hides nothing inside.
+      this.tag(block, { x: all.x + all.w / 2, y: all.y }, high, block.name);
     }
   }
 
@@ -601,39 +635,6 @@ export class CampusView {
         size: flip ? [d, h, w] : [w, h, d],
       });
     }
-  }
-
-  /** A hipped roof over one rectangle. Neighbours of the same height run into each other and make a valley. */
-  private roof(r: Rect, y: number, material: THREE.Material): THREE.Mesh {
-    const u = this.unit;
-    const [w, d] = [r.w * u + EAVES * 2, r.d * u + EAVES * 2];
-    const [hw, hd] = [w / 2, d / 2];
-    const rise = Math.min(w, d) * 0.24;
-    const ridge = Math.abs(w - d) / 2;
-    const [ax, az] = w >= d ? [ridge, 0] : [0, ridge];
-    const [a, b, c, e] = [
-      [-hw, 0, -hd],
-      [hw, 0, -hd],
-      [hw, 0, hd],
-      [-hw, 0, hd],
-    ] as const;
-    const [p, q] = [
-      [-ax, rise, -az],
-      [ax, rise, az],
-    ] as const;
-    const faces =
-      w >= d
-        ? [a, p, q, a, q, b, b, q, c, c, q, p, c, p, e, e, p, a]
-        : [a, p, b, b, p, q, b, q, c, c, q, e, e, q, p, e, p, a];
-    const shape = new THREE.BufferGeometry();
-    shape.setAttribute("position", new THREE.Float32BufferAttribute(faces.flat(), 3));
-    shape.computeVertexNormals();
-    const mesh = new THREE.Mesh(shape, material);
-    mesh.position.set((r.x + r.w / 2) * u, y, (r.y + r.d / 2) * u);
-    mesh.castShadow = material === this.materials.roof;
-    mesh.receiveShadow = true;
-    mesh.userData = { own: true };
-    return mesh;
   }
 
   private instance(group: THREE.Group, pieces: ReadonlyArray<Piece>) {

@@ -56,7 +56,7 @@ One light, up and to the left. Never add a shadow of your own; use these.
 | Cover | `GuestCover` | How a guest's invitation arrives: doors, book, lift, envelope or none. Each design has its own default, never the envelope. |
 | Seating lists | `SeatingPlan` | Where guests get a table: every guest with their table, those without one first, and tables with who is at them. A table is drawn, and each family has a colour that its chairs and the number by its name share. A press on a family opens the tables, a press on a table opens the families. The floor plan is for where tables stand. |
 | Dinner table | `FloorDrawing`, `TablePicture` | The hall as an architect's plan in pencil: hatched walls, door swings, plan symbols for furniture, and measurements in feet, on graph paper in the editor. Colour is only for how full a table is: white when empty, young leaf with room left, grey when full, red pencil when it holds too many. One step of the grid is five feet. |
-| Venue in 3D | `VenueEditor` in `components/venue` | Where buildings stand and how one walks between them. Plain solid shapes in the `--model-*` tokens: paper walls, betel roofs, red pencil only for what is chosen. Walls and new things are drawn on the plan, never here. It is fetched only when opened. |
+| Venue in 3D | `VenueEditor` in `components/venue` | Where buildings stand and how one walks between them. Plain solid shapes in the `--model-*` tokens: paper walls and no roofs, so what is inside can be seen; red pencil only for what is chosen. Walls and new things are drawn on the plan, never here. It is fetched only when opened. |
 
 ## Colour
 

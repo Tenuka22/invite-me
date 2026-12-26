@@ -22,6 +22,7 @@ import {
   ArrowLeft,
   Building2,
   ChevronRight,
+  Layers,
   LogIn,
   type LucideIcon,
   Maximize,
@@ -72,7 +73,11 @@ export default function VenueEditor({
 }: Props) {
   const venue = useMemo(() => venueOf(hall, thingName), [hall]);
   const buildings = buildingsOf(hall);
-  const [insideId, setInsideId] = useState<string | null>(null);
+  // It opens on the floor that was on the plan, the same hall, only standing up.
+  const [insideId, setInsideId] = useState<string | null>(
+    () => buildings.find((b) => floorsIn(hall, b.id).some((f) => f.id === floorId))?.id ?? null,
+  );
+  const [apart, setApart] = useState(false);
   const [selected, setSelected] = useState<Picked | null>(null);
   const [drawing, setDrawing] = useState(false);
   const [drawn, setDrawn] = useState<number | null>(null);
@@ -81,20 +86,22 @@ export default function VenueEditor({
   const inside = buildings.find((b) => b.id === insideId) ?? null;
   const floors = inside ? floorsIn(hall, inside.id) : [];
   const floor = floors.find((f) => f.id === floorId) ?? floors[0] ?? null;
+  const all = apart && floors.length > 1;
   const look = useMemo<Look>(
     () => ({
-      inside: insideId && floor ? { blockId: insideId, levelId: floor.id } : null,
+      inside: insideId && floor ? { blockId: insideId, levelId: floor.id, apart: all } : null,
       selected,
       drawing,
       editable: true,
     }),
-    [insideId, floor?.id, selected, drawing],
+    [insideId, floor?.id, all, selected, drawing],
   );
   const wrong = useMemo(() => clashes(venue.blocks), [venue]);
 
   const enter = (buildingId: string, to?: string) => {
     setDrawing(false);
     setSelected(null);
+    setApart(false);
     setInsideId(buildingId);
     onFloor(to ?? floorsIn(hall, buildingId)[0]!.id);
   };
@@ -183,6 +190,20 @@ export default function VenueEditor({
       ],
     };
     onSave({ ...next, floors: [...next.floors, made] }, `Added ${made.name} to ${building.name}.`);
+    if (inside) {
+      setApart(false);
+      setSelected(null);
+      onFloor(made.id);
+    }
+  };
+  /** With every floor in view, what is chosen says which floor one is on. */
+  const choose = (picked: Picked | null) => {
+    const on =
+      picked?.kind === "item"
+        ? venue.blocks.flatMap((b) => b.levels).find((l) => l.items.some((i) => i.id === picked.id))
+        : undefined;
+    if (on && on.id !== floor?.id) onFloor(on.id);
+    setSelected(picked);
   };
 
   /** Moves what is chosen by whole steps: of the ground for a building, of the floor for what stands on it. */
@@ -313,7 +334,7 @@ export default function VenueEditor({
           unit={STEP}
           label={label}
           events={{
-            onSelect: setSelected,
+            onSelect: choose,
             onOpen: (id) => enter(id),
             onMove: move,
             onPath: (points) => {
@@ -329,7 +350,7 @@ export default function VenueEditor({
           }}
         />
         {inside ? (
-          <div className="absolute left-3 top-3 flex flex-wrap items-center gap-2">
+          <div className="pointer-events-none absolute inset-x-3 top-3 flex flex-wrap items-center gap-2 *:pointer-events-auto">
             <Button
               variant="secondary"
               icon={<ArrowLeft className="size-5" strokeWidth={1.75} aria-hidden />}
@@ -337,29 +358,31 @@ export default function VenueEditor({
             >
               Whole venue
             </Button>
-            {floors.length > 1 ? (
-              <nav
-                aria-label="Floors"
-                className="flex items-center gap-1 rounded-full border border-border bg-surface p-1"
-              >
-                {floors.map((f) => (
-                  <button
-                    key={f.id}
-                    type="button"
-                    aria-current={f.id === floor?.id ? "true" : undefined}
-                    onClick={() => enter(inside.id, f.id)}
-                    className={cn(
-                      "min-h-11 rounded-full px-4 text-label font-semibold",
-                      f.id === floor?.id
-                        ? "bg-young text-betel"
-                        : "text-text-muted hover:bg-sunken hover:text-text",
-                    )}
-                  >
-                    {f.name}
-                  </button>
-                ))}
-              </nav>
-            ) : null}
+            <nav
+              aria-label="Floors"
+              className="flex min-w-0 items-center gap-1 overflow-x-auto rounded-full border border-border bg-surface p-1 [scrollbar-width:none]"
+            >
+              {floors.length > 1 ? (
+                <FloorTab here={all} onClick={() => setApart(true)}>
+                  All floors
+                </FloorTab>
+              ) : null}
+              {floors.map((f) => (
+                <FloorTab
+                  key={f.id}
+                  here={!all && f.id === floor?.id}
+                  onClick={() => enter(inside.id, f.id)}
+                >
+                  {f.name}
+                </FloorTab>
+              ))}
+              {floors.length < MAX_FLOORS ? (
+                <FloorTab onClick={() => addFloor(inside)}>
+                  <Plus className="size-4" strokeWidth={2} aria-hidden />
+                  Add floor
+                </FloorTab>
+              ) : null}
+            </nav>
           </div>
         ) : null}
         <Button
@@ -395,7 +418,28 @@ export default function VenueEditor({
         aria-label="The venue"
         className="max-h-[44dvh] w-full shrink-0 self-start overflow-y-auto border-border bg-surface p-4 shadow-rest [scrollbar-width:thin] max-md:border-t md:max-h-full md:w-80 md:rounded-xl md:border"
       >
-        {inside && floor ? (
+        {inside && all && !item ? (
+          <div className="grid gap-4">
+            <Heading title={inside.name}>
+              {many(floors.length, "floor")}, the lowest at the bottom.
+            </Heading>
+            <ul>
+              {[...floors].reverse().map((f) => (
+                <Pick
+                  key={f.id}
+                  icon={Layers}
+                  title={f.name}
+                  onClick={() => enter(inside.id, f.id)}
+                >
+                  {many(hall.tables.filter((t) => t.floor === f.id).length, "table")}
+                </Pick>
+              ))}
+            </ul>
+            <p className="text-label text-text-muted">
+              Press a table or anything else, then drag it to its place.
+            </p>
+          </div>
+        ) : inside && floor ? (
           <div className="grid gap-4">
             <Heading title={floor.name}>{inside.name}</Heading>
             {item ? (
@@ -418,7 +462,7 @@ export default function VenueEditor({
             </Button>
             <p className="text-label text-text-muted">
               Walls, new tables and everything else you add are on the plan. A garden floor has no
-              walls and no roof.
+              walls.
             </p>
           </div>
         ) : building ? (
@@ -572,6 +616,28 @@ const Heading = ({ title, children }: { title: string; children: ReactNode }) =>
     <h2 className="font-ceremony text-title">{title}</h2>
     <p className="text-label text-text-muted">{children}</p>
   </div>
+);
+
+const FloorTab = ({
+  here = false,
+  onClick,
+  children,
+}: {
+  here?: boolean;
+  onClick: () => void;
+  children: ReactNode;
+}) => (
+  <button
+    type="button"
+    aria-current={here ? "true" : undefined}
+    onClick={onClick}
+    className={cn(
+      "inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full px-4 text-label font-semibold",
+      here ? "bg-young text-betel" : "text-text-muted hover:bg-sunken hover:text-text",
+    )}
+  >
+    {children}
+  </button>
 );
 
 const Back = ({ onClick }: { onClick: () => void }) => (

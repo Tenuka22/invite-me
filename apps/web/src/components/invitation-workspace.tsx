@@ -82,7 +82,7 @@ export function InvitationWorkspace({ id, children }: { id: string; children: Re
 
   return (
     <div
-      className="flood grid grid-cols-[minmax(0,1fr)] items-start gap-x-8 transition-[--field] duration-700 before:bottom-auto before:h-[34rem] md:before:h-[36rem] lg:grid-cols-[16.5rem_minmax(0,1fr)] xl:gap-x-10 print:block print:text-black print:before:hidden"
+      className="flood desk grid grid-cols-[minmax(0,1fr)] items-start gap-x-8 transition-[--field] duration-700 before:bottom-auto lg:grid-cols-[16.5rem_minmax(0,1fr)] xl:gap-x-10 print:block print:text-black print:before:hidden"
       style={{ "--field": card ? fieldFor(card.preset, card.look) : "var(--sunken)" } as CSSProperties}
     >
       <aside aria-label="This invitation" className="contents lg:sticky lg:top-24 lg:grid lg:gap-5 print:hidden">
@@ -127,7 +127,7 @@ export function InvitationWorkspace({ id, children }: { id: string; children: Re
             </li>
           </ul>
         </nav>
-        <div className="hidden items-center justify-between lg:flex print:hidden">
+        <div className="hidden items-center justify-between rounded-xl bg-surface p-1.5 text-text shadow-rest [--text-muted:color-mix(in_oklab,var(--text)_72%,transparent)] lg:flex print:hidden">
           <Link to="/invitations" className={buttonStyles({ variant: "ghost", className: "px-3 text-text-muted hover:text-text" })}>
             <ArrowLeft className="size-5" strokeWidth={1.75} aria-hidden /> All invitations
           </Link>
