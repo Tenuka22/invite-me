@@ -81,6 +81,7 @@ import {
   type KeyboardEvent,
   type PointerEvent,
   type ReactNode,
+  type RefObject,
   Suspense,
   lazy,
   memo,
@@ -188,6 +189,11 @@ const ARROWS: Record<string, Point> = {
 const clamp = (n: number, min: number, max: number) => Math.min(max, Math.max(min, n));
 const many = (n: number, one: string) => (n === 1 ? `1 ${one}` : `${n} ${one}s`);
 
+/** Room over the plan for the switch between tables and walls, in pixels. */
+const ABOVE = 92;
+/** How much of the room always stays in sight, and how near the edge a carried thing makes the plan follow. */
+const [IN_SIGHT, NEAR_EDGE] = [260, 44];
+
 /** Where the drawing is on screen: pixels to a step, and where the floor's corner falls. */
 type View = { k: number; x: number; y: number };
 /** What the palette adds: a table of a shape, or a thing. */
@@ -202,6 +208,10 @@ type Gesture =
       grip: boolean;
       part: string | null;
       finger: boolean;
+      /** The middle or right button: it only slides the plan. */
+      slides: boolean;
+      /** Where the pointer is now. */
+      at: Point;
       held: boolean;
       moving: "item" | "grip" | "wall" | "part" | "view" | null;
       timer?: ReturnType<typeof setTimeout>;
@@ -243,7 +253,9 @@ export function HallEditor({
   const [lifted, setLifted] = useState<Lifted | null>(null);
   /** The floor as it is being pulled into shape, before it is let go. */
   const [draft, setDraft] = useState<Floor | null>(null);
-  const [sheet, setSheet] = useState<"add" | "floor" | null>(null);
+  const [sheet, setSheet] = useState<"add" | "floor" | "chosen" | null>(null);
+  /** One moves what stands in the room, or the walls round it. Never both, so neither is in the way. */
+  const [work, setWork] = useState<"things" | "walls">("things");
 
   const floor = hall.floors.find((f) => f.id === floorId) ?? hall.floors[0]!;
   const building = buildingOf(hall, floor);
@@ -251,7 +263,10 @@ export function HallEditor({
   const tables = hall.tables.filter((t) => t.floor === floor.id);
   const table = tables.find((t) => t.id === selected) ?? null;
   const thing = floor.things.find((t) => t.id === selected) ?? null;
-  const part = floor.parts.length > 1 ? (floor.parts.find((p) => p.id === selected) ?? null) : null;
+  const part =
+    work === "walls" && floor.parts.length > 1
+      ? (floor.parts.find((p) => p.id === selected) ?? null)
+      : null;
   const items: (Box & { id: string })[] = [
     ...floor.things.map((t) => ({ id: t.id, ...thingBox(t) })),
     ...tables.map((t) => ({ id: t.id, ...tableBox(t) })),
@@ -278,12 +293,12 @@ export function HallEditor({
   const whole = useMemo((): View => {
     const k = Math.max(
       6,
-      Math.min(110, size.w / (all.w + 2 * MEASURED), size.h / (all.h + 2 * MEASURED)),
+      Math.min(110, size.w / (all.w + 2 * MEASURED), (size.h - ABOVE) / (all.h + 2 * MEASURED)),
     );
     return {
       k,
       x: size.x + (size.w - all.w * k) / 2 - all.x * k,
-      y: size.y + (size.h - all.h * k) / 2 - all.y * k,
+      y: size.y + ABOVE + (size.h - ABOVE - all.h * k) / 2 - all.y * k,
     };
   }, [size, all]);
   /** Null shows the whole floor, whatever size it or the window gets. */
@@ -294,8 +309,27 @@ export function HallEditor({
   useLayoutEffect(() => {
     live.current = view;
   }, [view]);
-  const slide = (next: View) => {
+  const glass = useRef<SVGRectElement>(null);
+  /** The same view, with the room never further off than its edge. */
+  const inSight = ({ k, x, y }: View): View => {
+    const [mx, my] = [Math.min(IN_SIGHT, size.w / 3), Math.min(IN_SIGHT, size.h / 3)];
+    return {
+      k,
+      x: clamp(x, size.x + mx - (all.x + all.w) * k, size.x + size.w - mx - all.x * k),
+      y: clamp(y, size.y + my - (all.y + all.h) * k, size.y + size.h - my - all.y * k),
+    };
+  };
+  const slide = (to: View) => {
+    const next = inSight(to);
     live.current = next;
+    const seen = seenIn(next, size);
+    for (const [name, value] of Object.entries({
+      x: seen.x,
+      y: seen.y,
+      width: seen.w,
+      height: seen.h,
+    }))
+      glass.current?.setAttribute(name, String(value));
     sheetOf.current!.style.transform = `translate(${next.x}px, ${next.y}px) scale(${next.k / view.k})`;
     const { style } = frame.current!;
     style.setProperty("--k", `${next.k}px`);
@@ -311,23 +345,38 @@ export function HallEditor({
       y: to.y - ((middle.y - from.y) * k) / from.k,
     };
   };
-  const zoom = (by: number) =>
-    setView(zoomAt(view, { x: size.x + size.w / 2, y: size.y + size.h / 2 }, by));
+  const middle = { x: size.x + size.w / 2, y: size.y + size.h / 2 };
+  const zoom = (by: number, at = middle) => setView(inSight(zoomAt(view, at, by)));
+  const zoomedIn = view.k > whole.k * 1.15;
+  const lookAt = (point: Point) =>
+    slide({ ...live.current, x: middle.x - point.x * view.k, y: middle.y - point.y * view.k });
 
   // The listener is not passive, so the page itself never zooms.
   const wheel = useRef<(event: WheelEvent) => void>(() => {});
   const rest = useRef<ReturnType<typeof setTimeout>>(undefined);
+  /** A mouse wheel zooms, as on a map. Two fingers on a touchpad slide. Decided once for a whole turn. */
+  const wheels = useRef<boolean | null>(null);
   wheel.current = (event) => {
     event.preventDefault();
     const from = live.current;
+    const notches = Math.abs((event as WheelEvent & { wheelDeltaY?: number }).wheelDeltaY ?? 0);
+    wheels.current ??= event.deltaX === 0 && notches >= 120 && notches % 120 === 0;
+    const pinched = event.ctrlKey || event.metaKey;
     slide(
-      event.ctrlKey || event.metaKey
-        ? zoomAt(from, { x: event.clientX, y: event.clientY }, Math.exp(-event.deltaY / 240))
+      pinched || (wheels.current && !event.shiftKey)
+        ? zoomAt(
+            from,
+            { x: event.clientX, y: event.clientY },
+            wheels.current ? (event.deltaY > 0 ? 1 / 1.2 : 1.2) : Math.exp(-event.deltaY / 240),
+          )
         : { ...from, x: from.x - event.deltaX, y: from.y - event.deltaY },
     );
     // Drawn sharp again once the wheel rests.
     clearTimeout(rest.current);
-    rest.current = setTimeout(() => setView(live.current), 120);
+    rest.current = setTimeout(() => {
+      wheels.current = null;
+      setView(live.current);
+    }, 120);
   };
   useEffect(() => {
     const element = frame.current!;
@@ -404,6 +453,7 @@ export function HallEditor({
       `Removed ${name}.${there > 0 ? ` ${there === 1 ? "1 family needs" : `${there} families need`} a table again.` : ""}`,
     );
     setSelected(null);
+    setSheet(null);
   };
 
   /** Where something of this size would come down: doors in the nearest wall, the rest at the nearest free spot. */
@@ -487,6 +537,7 @@ export function HallEditor({
       );
     }
     setSheet(null);
+    setWork("things");
     setSelected(id);
   };
   const copy = () => {
@@ -514,6 +565,7 @@ export function HallEditor({
         `Added another ${thingName(thing).toLowerCase()}.`,
       );
     }
+    setSheet(null);
     setSelected(id);
   };
   const setOut = () => {
@@ -613,6 +665,7 @@ export function HallEditor({
     const parts = [...floor.parts, made];
     if (!canStand(parts)) return;
     reshape(parts, `Extended the room ${SIDE_WORDS[side]}. Pull its walls to change it.`);
+    setWork("walls");
     setSelected(made.id);
   };
   const tooSmall = () =>
@@ -723,7 +776,7 @@ export function HallEditor({
       ?.id ?? null;
 
   const pointerDown = (event: PointerEvent<HTMLDivElement>) => {
-    if (event.button !== 0) return;
+    const slides = event.button !== 0;
     const point = { x: event.clientX, y: event.clientY };
     pointers.current.set(event.pointerId, point);
     event.currentTarget.setPointerCapture(event.pointerId);
@@ -742,7 +795,10 @@ export function HallEditor({
       return;
     }
     const target = event.target as Element;
-    const hit = target.closest("[data-item]")?.getAttribute("data-item") ?? null;
+    const hit =
+      slides || work === "walls"
+        ? null
+        : (target.closest("[data-item]")?.getAttribute("data-item") ?? null);
     const wall = target.closest("[data-wall]")?.getAttribute("data-wall")?.split(" ") as
       | [string, Side]
       | undefined;
@@ -752,10 +808,12 @@ export function HallEditor({
       from: point,
       view: live.current,
       hit,
-      wall: wall ? { part: wall[0], side: wall[1] } : null,
-      grip: target.closest("[data-grip]") !== null,
-      part: hit ? null : partAt(onFloor(point)),
+      wall: wall && !slides ? { part: wall[0], side: wall[1] } : null,
+      grip: !slides && target.closest("[data-grip]") !== null,
+      part: slides || work === "things" ? null : partAt(onFloor(point)),
       finger,
+      slides,
+      at: point,
       held: false,
       moving: null,
     };
@@ -769,6 +827,33 @@ export function HallEditor({
     }
     gesture.current = press;
   };
+
+  /** How far something has been carried, in steps, wherever the plan has slid to meanwhile. */
+  const carried = (g: Gesture & { type: "press" }): Point => ({
+    x: (g.at.x - g.from.x - live.current.x + g.view.x) / g.view.k,
+    y: (g.at.y - g.from.y - live.current.y + g.view.y) / g.view.k,
+  });
+  /** Held near the edge, what one carries takes the plan along, as long as there is more room that way. */
+  const following = useRef(0);
+  const follow = () => {
+    const g = gesture.current;
+    following.current = 0;
+    if (g?.type !== "press" || g.moving !== "item") return;
+    const { k, x, y } = live.current;
+    const push = (at: number, from: number, long: number, start: number, end: number) =>
+      at < from + NEAR_EDGE && start < from + NEAR_EDGE
+        ? 7
+        : at > from + long - NEAR_EDGE && end > from + long - NEAR_EDGE
+          ? -7
+          : 0;
+    const px = push(g.at.x, size.x, size.w, x + all.x * k, x + (all.x + all.w) * k);
+    const py = push(g.at.y, size.y, size.h, y + all.y * k, y + (all.y + all.h) * k);
+    if (px === 0 && py === 0) return;
+    slide({ k, x: x + px, y: y + py });
+    lift(g.hit!, carried(g));
+    following.current = requestAnimationFrame(follow);
+  };
+  useEffect(() => () => cancelAnimationFrame(following.current), []);
 
   /** Only worked out again when a wall is over another step of the grid. */
   const asked = useRef({ parts: "", fits: false });
@@ -801,6 +886,7 @@ export function HallEditor({
         );
       return;
     }
+    g.at = point;
     const [dx, dy] = [point.x - g.from.x, point.y - g.from.y];
     if (g.moving === null) {
       if (!g.held && Math.hypot(dx, dy) < (g.finger ? SLOP.finger : SLOP.mouse)) return;
@@ -815,10 +901,12 @@ export function HallEditor({
               ? "part"
               : "view";
     }
-    const by = { x: dx / g.view.k, y: dy / g.view.k };
+    const by = carried(g);
     if (g.moving === "view") slide({ ...g.view, x: g.view.x + dx, y: g.view.y + dy });
-    else if (g.moving === "item") lift(g.hit!, by);
-    else if (g.moving === "grip" && thing) {
+    else if (g.moving === "item") {
+      lift(g.hit!, by);
+      if (following.current === 0) follow();
+    } else if (g.moving === "grip" && thing) {
       const w = clamp(Math.round(thing.w + by.x), 1, all.x + all.w - thing.x);
       const h = clamp(Math.round(thing.h + by.y), 1, all.y + all.h - thing.y);
       shape({
@@ -858,7 +946,7 @@ export function HallEditor({
   const pointerUp = (event: PointerEvent<HTMLDivElement>) => {
     if (!pointers.current.delete(event.pointerId)) return;
     const g = gesture.current;
-    if (g?.type === "pinch" || (g?.type === "press" && g.moving === "view")) setView(live.current);
+    if (live.current !== view) setView(live.current);
     // The finger left over from a pinch does nothing.
     if (g?.type !== "press") return drop();
     const before = items.find((i) => i.id === g.hit);
@@ -902,7 +990,7 @@ export function HallEditor({
           ? "Moved a part of the room."
           : `The room is ${feet(w)} by ${feet(h)} feet.`,
       );
-    } else if (g.moving === null && !g.grip && !g.wall) {
+    } else if (g.moving === null && !g.grip && !g.wall && !g.slides) {
       const pressed = g.hit ?? (floor.parts.length > 1 ? g.part : null);
       setSelected(g.held ? pressed : pressed === selected ? null : pressed);
     }
@@ -944,6 +1032,17 @@ export function HallEditor({
       return;
     }
     if (event.key === "Escape") return setSelected(null);
+    if (mode === "plan" && !event.ctrlKey && !event.metaKey && !event.altKey) {
+      if (event.key === "+" || event.key === "=") return zoom(1.35);
+      if (event.key === "-") return zoom(1 / 1.35);
+      if (event.key === "0") return setView(null);
+      const way = ARROWS[event.key];
+      if (way && event.target === frame.current) {
+        event.preventDefault();
+        setView(inSight({ ...view, x: view.x - way.x * 80, y: view.y - way.y * 80 }));
+        return;
+      }
+    }
     const id = (event.target as Element).closest("[data-item]")?.getAttribute("data-item");
     const box = items.find((i) => i.id === id);
     if (!id || !box || event.ctrlKey || event.metaKey || event.altKey) return;
@@ -1216,7 +1315,7 @@ export function HallEditor({
   const drawn = boundsOf(shown);
   // Walls are pulled when nothing else is chosen, or only those of the chosen part.
   const pullable =
-    table || thing || lifted ? [] : shown.parts.filter((p) => !part || p.id === part.id);
+    work === "things" || lifted ? [] : shown.parts.filter((p) => !part || p.id === part.id);
   const tabStop = items.some((i) => i.id === active) ? active! : items[0]?.id;
 
   return (
@@ -1226,14 +1325,15 @@ export function HallEditor({
     >
       <p id="hall-keys" className="sr-only">
         Arrow keys go from one thing to the next. Press Enter to choose one, then the arrow keys
-        move it and Delete removes it.
+        move it and Delete removes it. Plus and minus zoom, 0 shows the whole floor.
       </p>
       <div
         ref={frame}
+        tabIndex={0}
         role="group"
         aria-label={floor.name}
         aria-describedby="hall-keys"
-        className="graph-paper pointer-events-auto absolute inset-0 cursor-grab touch-none select-none overflow-hidden active:cursor-grabbing [-webkit-touch-callout:none]"
+        className="graph-paper pointer-events-auto -outline-offset-2 absolute inset-0 cursor-grab touch-none select-none overflow-hidden active:cursor-grabbing [-webkit-touch-callout:none]"
         style={
           { "--k": `${view.k}px`, "--x": `${view.x}px`, "--y": `${view.y}px` } as CSSProperties
         }
@@ -1243,6 +1343,17 @@ export function HallEditor({
         onPointerCancel={pointerUp}
         onFocus={(event) => setActive((event.target as Element).getAttribute("data-item"))}
         onContextMenu={(event) => event.preventDefault()}
+        onMouseDown={(event) => event.button === 1 && event.preventDefault()}
+        onDoubleClick={(event) => {
+          if (
+            (event.target as Element).closest(
+              "[data-item], [data-wall], [data-grip], [role=button]",
+            )
+          )
+            return;
+          if (zoomedIn) setView(null);
+          else zoom(2.2, { x: event.clientX, y: event.clientY });
+        }}
       >
         <div
           ref={sheetOf}
@@ -1263,7 +1374,10 @@ export function HallEditor({
                 taken={taken}
                 count={view.k >= COUNT_FROM}
                 measured
-                onPress={(id) => setSelected(id === selected ? null : id)}
+                onPress={(id) => {
+                  setWork("things");
+                  setSelected(id === selected ? null : id);
+                }}
                 editing={{ selected, lifted, tabStop }}
               />
               {neighbour && !sameWalls(neighbour.floor, shown) ? (
@@ -1438,13 +1552,41 @@ export function HallEditor({
         </aside>
 
         <div ref={free} className="relative min-h-0 min-w-0 flex-1">
+          <div className="absolute inset-x-2 top-2 grid justify-items-center gap-1.5 text-center md:top-0">
+            <SegmentedControl
+              aria-label="What to move"
+              value={work}
+              onValueChange={(next) => {
+                setWork(next as "things" | "walls");
+                setSelected(null);
+              }}
+              options={[
+                { value: "things", label: "Tables" },
+                { value: "walls", label: "Walls" },
+              ]}
+              className="pointer-events-auto w-auto"
+            />
+            {work === "walls" && !part ? (
+              <p className="rounded-full bg-surface px-3 py-1 text-label text-text-muted">
+                Pull a wall, or press + for more room.
+              </p>
+            ) : null}
+          </div>
+          {zoomedIn ? (
+            <Overview
+              floor={shown}
+              items={items}
+              seen={seenIn(view, size)}
+              widest={Math.min(120, size.w * 0.24)}
+              glass={glass}
+              onLook={lookAt}
+              onEnd={() => setView(live.current)}
+            />
+          ) : null}
           <div
             role="group"
             aria-label="Zoom"
-            className={cn(
-              "pointer-events-auto absolute bottom-3 right-3 flex rounded-full border border-border bg-surface p-1 shadow-rest",
-              chosen && "max-md:hidden",
-            )}
+            className="pointer-events-auto absolute bottom-3 right-3 flex rounded-full border border-border bg-surface p-1 shadow-rest"
           >
             <Button
               variant="ghost"
@@ -1483,13 +1625,48 @@ export function HallEditor({
             )}
           </aside>
         ) : chosen ? (
-          <aside
+          <div
+            role="group"
             aria-label="What you chose"
-            className="relative max-h-[44dvh] shrink-0 overflow-y-auto overscroll-contain pointer-events-auto rounded-t-xl border-t border-border bg-surface p-4 pb-[max(1rem,env(safe-area-inset-bottom))] shadow-overlay [&_h2]:pr-11"
+            className="pointer-events-auto flex min-h-19 shrink-0 items-center gap-2 border-t border-border bg-surface px-3 pb-[env(safe-area-inset-bottom)]"
           >
-            <div className="absolute right-3 top-3">{close}</div>
-            {chosen}
-          </aside>
+            <p className="min-w-0 flex-1 px-1">
+              <span className="block truncate font-semibold">
+                {table ? table.label : thing ? thingName(thing) : "Part of the room"}
+              </span>
+              <span className="block truncate text-label text-text-muted">
+                {table
+                  ? `${taken.get(table.id) ?? 0} of ${seatCount(table.seats)}`
+                  : `${feet((thing ?? part)!.w)} by ${feet((thing ?? part)!.h)} feet`}
+              </span>
+            </p>
+            {table || thing ? (
+              <>
+                <Button
+                  variant="secondary"
+                  size="icon"
+                  aria-label="Copy"
+                  disabled={
+                    table ? hall.tables.length >= MAX_TABLES : floor.things.length >= MAX_THINGS
+                  }
+                  onClick={copy}
+                >
+                  <Copy className="size-5" strokeWidth={1.75} aria-hidden />
+                </Button>
+                <Button
+                  variant="secondary"
+                  size="icon"
+                  aria-label="Remove"
+                  onClick={() => remove((table ?? thing)!.id)}
+                >
+                  <Trash2 className="size-5" strokeWidth={1.75} aria-hidden />
+                </Button>
+              </>
+            ) : null}
+            <Button className="px-4" onClick={() => setSheet("chosen")}>
+              Change
+            </Button>
+          </div>
         ) : (
           <div className="pointer-events-auto grid shrink-0 grid-cols-2 gap-2 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
             <Button
@@ -1511,13 +1688,106 @@ export function HallEditor({
         )}
       </div>
 
-      <Dialog open={!wide && sheet !== null} onOpenChange={(open) => !open && setSheet(null)}>
+      <Dialog
+        open={!wide && sheet !== null && (sheet !== "chosen" || chosen !== null)}
+        onOpenChange={(open) => !open && setSheet(null)}
+      >
         {sheet ? (
-          <DialogContent title={sheet === "add" ? "Add to the hall" : "This floor"}>
-            <div className="pb-4">{sheet === "add" ? palette : floorPanel}</div>
+          <DialogContent
+            title={
+              sheet === "add" ? "Add to the hall" : sheet === "floor" ? "This floor" : "Change it"
+            }
+          >
+            <div className="pb-4">
+              {sheet === "add" ? palette : sheet === "floor" ? floorPanel : chosen}
+            </div>
           </DialogContent>
         ) : null}
       </Dialog>
+    </div>
+  );
+}
+
+/** What of the floor is on screen, in steps. */
+const seenIn = (view: View, size: Box): Box => ({
+  x: (size.x - view.x) / view.k,
+  y: (size.y - view.y) / view.k,
+  w: size.w / view.k,
+  h: size.h / view.k,
+});
+
+/** The whole floor, small, while one is close up. Press or drag on it to go there. The keys do the same on the plan. */
+function Overview({
+  floor,
+  items,
+  seen,
+  widest,
+  glass,
+  onLook,
+  onEnd,
+}: {
+  floor: Floor;
+  items: readonly (Box & { id: string })[];
+  seen: Box;
+  /** In pixels, either way. */
+  widest: number;
+  glass: RefObject<SVGRectElement | null>;
+  onLook: (point: Point) => void;
+  onEnd: () => void;
+}) {
+  const all = boundsOf(floor);
+  const k = Math.min(widest / all.w, widest / all.h);
+  const look = (event: PointerEvent<SVGSVGElement>) => {
+    const { left, top } = event.currentTarget.getBoundingClientRect();
+    onLook({ x: all.x + (event.clientX - left) / k, y: all.y + (event.clientY - top) / k });
+  };
+  return (
+    <div
+      aria-hidden
+      className="pointer-events-auto absolute bottom-3 left-3 rounded-lg border border-border bg-surface p-2 shadow-rest"
+    >
+      <svg
+        viewBox={`${all.x} ${all.y} ${all.w} ${all.h}`}
+        width={all.w * k}
+        height={all.h * k}
+        className="block cursor-pointer touch-none overflow-hidden"
+        onPointerDown={(event) => {
+          event.currentTarget.setPointerCapture(event.pointerId);
+          look(event);
+        }}
+        onPointerMove={(event) =>
+          event.currentTarget.hasPointerCapture(event.pointerId) && look(event)
+        }
+        onPointerUp={onEnd}
+        onPointerCancel={onEnd}
+      >
+        {floor.parts.map((p) => (
+          <rect key={p.id} x={p.x} y={p.y} width={p.w} height={p.h} fill="var(--color-sunken)" />
+        ))}
+        {items.map((i) => (
+          <rect
+            key={i.id}
+            x={i.x}
+            y={i.y}
+            width={i.w}
+            height={i.h}
+            rx={0.4}
+            fill="currentColor"
+            fillOpacity={0.35}
+          />
+        ))}
+        <rect
+          ref={glass}
+          x={seen.x}
+          y={seen.y}
+          width={seen.w}
+          height={seen.h}
+          fill="var(--areca)"
+          fillOpacity={0.12}
+          stroke="var(--areca)"
+          strokeWidth={2 / k}
+        />
+      </svg>
     </div>
   );
 }
@@ -1844,7 +2114,7 @@ function FloorPanel({
         ) : null}
         <p className="text-label text-text-muted">
           {onSize
-            ? "Or pull a wall by its bar. Press + on a wall to extend the room there."
+            ? "Or choose Walls over the plan, to pull them and to extend the room."
             : "Pull a wall by its bar, or press + to extend the room. Press a part of the room to move or remove it."}
         </p>
       </section>
