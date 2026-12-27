@@ -64,6 +64,9 @@
     "type": "git",
     "url": "https://github.com/Tenuka22/invite-me.git"
   },
+  "overrides": {
+    "minimatch": "11.0.28"
+  },
   "patchedDependencies": {
     "@alchemy.run/cloudflare@2.0.0-beta.86": "patches/@alchemy.run%2Fcloudflare@2.0.0-beta.86.patch"
   }

@@ -68,8 +68,9 @@ Run the checks that cover your change. From the repository root:
 
 ```sh
 bun run check-types          # TypeScript across the workspace, including a web build
-bun test packages/api        # API tests
+bun test packages apps       # tests
 bun x oxlint                 # lint
+bun run seo-check            # page titles, share images and security headers
 bun x oxfmt --check <files>  # formatting, only for the files you changed
 ```
 

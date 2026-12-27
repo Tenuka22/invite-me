@@ -44,7 +44,7 @@ export const server = Cloudflare.Worker("server", {
   dev: {
     port: 4000,
   },
-  domain: "invite-me-api.tenu22.dev",
+  domain: process.env.API_DOMAIN ?? "invite-me-api.tenu22.dev",
 });
 
 export type ServerEnv = Cloudflare.InferEnv<typeof server>;
@@ -64,7 +64,7 @@ export default Alchemy.Stack(
       },
       env: {
         VITE_SERVER_URL: serverWorker.url.as<string>(),
-        VITE_POSTHOG_KEY: Config.String("VITE_POSTHOG_KEY").pipe(Config.withDefault("phc_5As6zcG7X52CEidIyAFlchO5gOVP8vQ8fzqSGtt9crL")),
+        VITE_POSTHOG_KEY: Config.String("VITE_POSTHOG_KEY").pipe(Config.withDefault("")),
         VITE_POSTHOG_HOST: Config.String("VITE_POSTHOG_HOST").pipe(Config.withDefault("https://eu.i.posthog.com")),
         // Server renders call the API through this binding: no second billed request.
         API: serverWorker,
@@ -72,7 +72,7 @@ export default Alchemy.Stack(
       dev: {
         port: 4001,
       },
-      domain: "invite-me.tenu22.dev",
+      domain: process.env.WEB_DOMAIN ?? "invite-me.tenu22.dev",
     });
 
     return {

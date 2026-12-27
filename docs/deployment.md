@@ -5,9 +5,9 @@ from GitHub Actions. Do not deploy production from a laptop.
 
 ## Why CI only
 
-The production `INVITE_LINK_KEY` is a GitHub secret. A deploy from a laptop uses whatever `.env`
+The production `INVITE_LINK_KEY` is only in Infisical's `prod` environment. A deploy from a laptop uses whatever `.env`
 the laptop has, and a different key makes every guest link ever sent stop working. Keep production
-values in GitHub, and let CI deploy them.
+values in Infisical, and let CI deploy them.
 
 ## The pipeline
 
@@ -19,8 +19,12 @@ values in GitHub, and let CI deploy them.
 **Check job** (`ubuntu-latest`):
 
 1. `bun install --frozen-lockfile`
-2. `bun run check-types`
-3. `bun test packages/api`
+2. `bun x oxlint`
+3. `bun run check-types`
+4. `bun test packages apps`
+5. `bun run seo-check`
+
+`.github/workflows/audit.yml` runs `bun audit` every week, and on pull requests that change a dependency.
 
 **Deploy job** (`master` only, environment `production`):
 
@@ -29,11 +33,19 @@ values in GitHub, and let CI deploy them.
 
 Alchemy applies the D1 migrations in `packages/db/src/migrations` during deploy.
 
-The `production` environment accepts deployments from `master` only, so no other branch can use its secrets.
+The `production` environment accepts deployments from `master` only.
 
 ## Secrets and variables
 
-Set these in the repository settings on GitHub (**Settings > Secrets and variables > Actions**).
+Everything lives in Infisical, in the `prod` environment of the project, at `/`. The deploy job reads it there and nowhere
+else. See [INFISICAL.md](../INFISICAL.md).
+
+GitHub holds only what the job needs to log in to Infisical:
+
+| Name | Where |
+|---|---|
+| `INFISICAL_CLIENT_SECRET` | A secret of the `production` environment. Never a repository secret: a workflow on any branch could read that. |
+| `INFISICAL_CLIENT_ID`, `INFISICAL_PROJECT_SLUG` | Repository variables |
 
 **Secrets**
 
@@ -47,7 +59,7 @@ Set these in the repository settings on GitHub (**Settings > Secrets and variabl
 | `RESEND_API_KEY` | Sign-in codes by email. Optional; needs `EMAIL_FROM` too |
 | `GH_OAUTH_CLIENT_SECRET` | GitHub sign-in (passed to the job as `GITHUB_CLIENT_SECRET`) |
 
-**Variables**
+**Settings, not secret, kept beside them**
 
 | Name | Used for |
 |---|---|
@@ -55,13 +67,16 @@ Set these in the repository settings on GitHub (**Settings > Secrets and variabl
 | `EMAIL_FROM` | The sender of sign-in codes, on a domain verified at Resend, like `Invite Me <hello@example.com>` |
 | `GOOGLE_CLIENT_ID` | Google sign-in |
 | `GH_OAUTH_CLIENT_ID` | GitHub sign-in (passed as `GITHUB_CLIENT_ID`) |
+| `VITE_POSTHOG_KEY` | Your PostHog project. Optional; without it nothing is recorded |
+| `VITE_POSTHOG_HOST` | PostHog's address. Optional; the EU one by default |
+| `API_DOMAIN`, `WEB_DOMAIN` | The two addresses to serve from, on a zone in your Cloudflare account. Set both when you host your own copy; without them the project's own are used |
 
 The job maps these to the names the server reads. Check `.github/workflows/deploy.yml` if you change one.
 
 ## Creating the Cloudflare token
 
 `packages/infra/stacks/github.ts` is a one-off helper. It mints a Cloudflare API token scoped to what the
-deploy needs, and stores it with the account ID as repository secrets:
+deploy needs, and stores it with the account ID as repository secrets. Copy both to Infisical, then delete them from GitHub:
 
 ```sh
 cd packages/infra
@@ -85,8 +100,8 @@ production unless you mean to delete the stage.
 - **Sessions** (`BETTER_AUTH_SECRET`): rotating signs everyone out. Hosts sign in again.
 - **Guest links** (`INVITE_LINK_KEY`): rotating makes every link ever sent show "not available". Only rotate
   if the key has leaked, and then tell hosts they must resend links. The links will need to be rebuilt.
-- **Sign-in apps**: change the client secret in the provider's console, then update the GitHub secret.
-- **Cloudflare token**: create a new token with the same scope, update `CLOUDFLARE_API_TOKEN`, then revoke the old one.
+- **Sign-in apps**: change the client secret in the provider's console, then update the value in Infisical.
+- **Cloudflare token**: create a new token with the same scope, update `CLOUDFLARE_API_TOKEN` in Infisical, then revoke the old one.
 
 ## Before the first deploy
 

@@ -18,7 +18,9 @@ Key names only; values are in Infisical. Local `.env` / `.env.local` were import
 | `/apps/web` | `VITE_SERVER_URL` |
 
 ### prod
-No secrets imported (no matching local env file).
+| Folder | Keys |
+|---|---|
+| `/` | `ADMIN_EMAIL`, `BETTER_AUTH_SECRET`, `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_API_TOKEN`, `CORS_ORIGIN`, `GH_OAUTH_CLIENT_ID`, `GH_OAUTH_CLIENT_SECRET`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `INVITE_LINK_KEY`, `VITE_POSTHOG_KEY` |
 
 This repo has `.env.schema` files (varlock). The schemas still define required keys and types; Infisical supplies the values.
 
@@ -61,8 +63,8 @@ infisical run --env=prod --path=/ --recursive -- bash -c "cd packages/infra && b
 Use `--env=dev` for dev stages. `--recursive` merges every folder; if two folders define the same key, the deeper path wins, so scope with `--path=/packages/infra` when that matters.
 
 ### GitHub Actions
-`.github/workflows/deploy.yml` loads secrets in two steps: first every GitHub secret/variable (fallback), then Infisical `prod` with `Infisical/secrets-action`, which overrides the fallback. Repo settings used:
-- variable `INFISICAL_CLIENT_ID` and secret `INFISICAL_CLIENT_SECRET`: Machine Identity `github-actions-deploy` (Universal Auth, read-only `viewer` on this project)
+`.github/workflows/deploy.yml` reads every production value from Infisical `prod` through its REST API and masks each one in the logs. Nothing falls back to GitHub, which holds only the login:
+- variable `INFISICAL_CLIENT_ID`, and `INFISICAL_CLIENT_SECRET` as a secret of the `production` environment: Machine Identity `github-actions-deploy` (Universal Auth, read-only `viewer` on this project)
 - variable `INFISICAL_PROJECT_SLUG`: this project's slug
 
-To move a secret off GitHub: add it to the `prod` environment in Infisical (right folder), then delete the GitHub copy. Missing prod values still fall back to GitHub until you do.
+To add a value: put it in `prod` at `/`. The next deploy picks it up.

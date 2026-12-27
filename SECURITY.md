@@ -1,5 +1,10 @@
 # Security policy
 
+## Supported version
+
+Only the latest `master` is supported. It is what runs at [invite-me.tenu22.dev](https://invite-me.tenu22.dev).
+If you host your own copy, update to it before you report.
+
 ## Reporting a vulnerability
 
 Please report security problems privately. Do not open a public issue or pull request for them.
