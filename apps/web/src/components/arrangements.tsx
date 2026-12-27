@@ -2,12 +2,13 @@ import { placeHall } from "@invite-me/api/invites/hall";
 import { type AgeKey, type Arrangements, type People, type Tally, arrange, headline } from "@invite-me/api/invites/arrangements";
 import { MEMBER_AGES } from "@invite-me/api/invites/party";
 import type { PartyView } from "@invite-me/api/invites/store";
-import { Button, EmptyState, SegmentedControl, Skeleton } from "@invite-me/ui/components";
+import { Button, EmptyState, SegmentedControl } from "@invite-me/ui/components";
 import { Download, Printer, RotateCw } from "lucide-react";
 import { useEffect, useMemo } from "react";
 
 import { HallOnPaper } from "@/components/hall-view";
 import { SeatingPlan } from "@/components/seating-plan";
+import { ArrangementsSkeleton } from "@/components/skeletons";
 import { type CsvRow, downloadCsv } from "@/lib/csv";
 import { type Couple, RELATION_LABELS, seatCount, useCouple } from "@/lib/guest-labels";
 import { seatingOf } from "@/lib/hall-seats";
@@ -114,7 +115,7 @@ export function FinalArrangements({ eventId, view, onView }: { eventId: string; 
       />
     );
   }
-  if (!parties.data || !hall.data || !paper) return <ArrangementsSkeleton />;
+  if (!parties.data || !hall.data || !paper) return <ArrangementsSkeleton view={view} />;
 
   const data = arrange(parties.data);
 
@@ -185,13 +186,5 @@ function SeatingList({ data }: { data: Data }) {
         </div>
       ))}
     </section>
-  );
-}
-
-export function ArrangementsSkeleton() {
-  return (
-    <div role="status" aria-busy="true" aria-label="Loading the hall" className="grid">
-      <Skeleton className="h-[34rem] w-full rounded-xl" />
-    </div>
   );
 }

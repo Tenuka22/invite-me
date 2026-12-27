@@ -187,10 +187,14 @@ export function Sheet({ card, layout, page, last }: { card: Card; layout: PrintL
 /** One card's artwork, drawn by the preview page and sent its party. Blank cards get no party. */
 function CardArt({ card, party, x, y, w, h }: { card: Card; party: GuestPartyView | null; x: number; y: number; w: number; h: number }) {
   const frame = useRef<HTMLIFrameElement>(null);
+  /** Until the artwork has booted the sheet is plain paper, not the grey of an empty page. */
+  const [ready, setReady] = useState(false);
   useEffect(() => {
     const message = { type: "invite-preview", card, party };
     const onReady = (e: MessageEvent) => {
-      if (e.source === frame.current?.contentWindow && e.data?.type === "invite-preview-ready") frame.current?.contentWindow?.postMessage(message, window.location.origin);
+      if (e.source !== frame.current?.contentWindow || e.data?.type !== "invite-preview-ready") return;
+      frame.current?.contentWindow?.postMessage(message, window.location.origin);
+      setReady(true);
     };
     window.addEventListener("message", onReady);
     frame.current?.contentWindow?.postMessage(message, window.location.origin);
@@ -202,7 +206,7 @@ function CardArt({ card, party, x, y, w, h }: { card: Card; party: GuestPartyVie
       key={`${card.preset}-${w}-${h}`}
       title="Card artwork"
       src={`/preview/${card.preset}?print=1`}
-      className="absolute border-0"
+      className={cn("absolute border-0", !ready && "opacity-0")}
       style={{ left: `${x}mm`, top: `${y}mm`, width: `${w}mm`, height: `${h}mm` }}
     />
   );

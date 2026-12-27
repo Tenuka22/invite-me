@@ -11,11 +11,11 @@ import { add } from "@/components/family-list";
 import { partyLeaves } from "@/lib/party-leaves";
 import { GuestRow } from "@/components/guest-row";
 import { guestStatus, STATUS } from "@/components/guest-status";
-import { WorkspacePage } from "@/components/invitation-workspace";
+import { WorkspacePage } from "@/components/workspace-frame";
 import { PrintDialog } from "@/components/print-dialog";
 import { ReplyDialog } from "@/components/reply-dialog";
 import { SendQueue } from "@/components/send-queue";
-import { GuestRowsSkeleton } from "@/components/skeletons";
+import { GuestRowsSkeleton, Line } from "@/components/skeletons";
 import { toast } from "@invite-me/ui/components/toast";
 import {
   AlertDialog,
@@ -153,11 +153,11 @@ export function GuestList({ eventId }: { eventId: string }) {
 
   const seats = useMemo(() => add((parties.data ?? []).filter((p) => !p.revoked).map(partyLeaves)), [parties.data]);
   const addButton = (
-    <Button size="lg" icon={<Plus className="size-5" aria-hidden />} onClick={() => setAdding(true)}>
+    <Button size="lg" disabled={!parties.data} icon={<Plus className="size-5" aria-hidden />} onClick={() => setAdding(true)}>
       Add guests
     </Button>
   );
-  const page = (line: string, action: ReactNode, body: ReactNode) => (
+  const page = (line: ReactNode, action: ReactNode, body: ReactNode) => (
     <WorkspacePage title="Guests" line={line} action={action} sheet={false}>
       {body}
       <AddGuestDialog eventId={eventId} open={adding} onOpenChange={setAdding} />
@@ -179,7 +179,7 @@ export function GuestList({ eventId }: { eventId: string }) {
       />,
     );
   }
-  if (!parties.data) return page("\u00a0", null, <GuestRowsSkeleton />);
+  if (!parties.data) return page(<Line className="w-40" />, addButton, <GuestRowsSkeleton />);
   if (parties.data.length === 0) {
     return page(
       "Nobody is invited yet",

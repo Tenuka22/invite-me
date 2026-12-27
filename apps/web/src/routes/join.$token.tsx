@@ -1,6 +1,6 @@
 import { occasionOf, ROLE_NAMES } from "@invite-me/api/invites/card";
 import { parseLinkToken } from "@invite-me/api/invites/token";
-import { Button, buttonStyles, Skeleton } from "@invite-me/ui/components";
+import { Button, buttonStyles } from "@invite-me/ui/components";
 import { toast } from "@invite-me/ui/components/toast";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, Navigate, createFileRoute, useNavigate } from "@tanstack/react-router";
@@ -12,6 +12,7 @@ import { InvitationThumb } from "@/components/invitation-thumb";
 import { venueLine } from "@/components/invitation-tile";
 import { HostShell } from "@/components/host-shell";
 import { NotFound } from "@/components/not-found";
+import { JoinSkeleton } from "@/components/skeletons";
 import { privateLinkHead } from "@/lib/seo";
 import { loadVisitor } from "@/lib/visitor";
 import { getSession } from "@/lib/auth-client";
@@ -99,15 +100,7 @@ function Join({ eventId, secret, token, signedIn }: { eventId: string; secret: s
       </div>
     );
   }
-  if (!offer.data) {
-    return (
-      <div role="status" aria-busy="true" aria-label="Opening the link" className="grid max-w-2xl gap-5 px-(--gutter) pb-10 pt-[calc(var(--header-h)+2rem)]">
-        <Skeleton className="h-24 w-full" />
-        <Skeleton className="h-6 w-80 max-w-full" />
-        <Skeleton className="h-12 w-48" />
-      </div>
-    );
-  }
+  if (!offer.data) return <JoinSkeleton />;
   if (offer.data.state === "member") return <Navigate to="/invitations/$id" params={{ id: eventId }} replace />;
   if (offer.data.state === "closed") return <ClosedLink />;
 

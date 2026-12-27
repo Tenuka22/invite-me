@@ -1,4 +1,4 @@
-import { BottomNav, BottomNavAction, BottomNavItem, NavAction, NavBar, NavLink, TooltipProvider } from "@invite-me/ui/components";
+import { BottomNav, BottomNavAction, BottomNavItem, NavAction, NavBar, NavLink, Skeleton, TooltipProvider } from "@invite-me/ui/components";
 import { Link, useRouterState } from "@tanstack/react-router";
 import { Home, LogIn, Mail, Palette, Plus, Search, ShieldCheck, User } from "lucide-react";
 import { MotionConfig } from "motion/react";
@@ -105,7 +105,7 @@ export function HostShell({ children, signedIn = true, bleed = false }: { childr
   const [slot, setSlot] = useState<HTMLElement | null>(null);
   const shell = useMemo(() => ({ openNew: () => setNewOpen(true), setFlowOn, setFull, slot }), [slot]);
   const face = useHostFace(signedIn, 26);
-  const account = useAccount({ enabled: signedIn }).data;
+  const { data: account, isPending: waiting } = useAccount({ enabled: signedIn });
   const canCreate = account?.canCreate === true;
   useEffect(() => applyTheme(getTheme()), []);
 
@@ -168,7 +168,7 @@ export function HostShell({ children, signedIn = true, bleed = false }: { childr
               {account?.admin ? <NavLink label="Admin" icon={ShieldCheck} active={active === "admin"} render={<Link to="/admin" />} /> : null}
               <NavLink label="Profile" icon={User} leading={face} active={active === "profile"} render={<Link to="/profile" />} />
               <NavLink label="Search" icon={Search} aria-keyshortcuts="Control+K Meta+K" title="Search (Ctrl K)" render={<button type="button" onClick={() => setPaletteOpen(true)} />} />
-              {canCreate ? <NavAction label="New" icon={Plus} onClick={() => setNewOpen(true)} /> : null}
+              {canCreate ? <NavAction label="New" icon={Plus} onClick={() => setNewOpen(true)} /> : waiting ? <Skeleton className="h-10 w-[5.625rem] shrink-0 rounded-full" /> : null}
             </NavBar>}
             {main}
           </div>
@@ -177,7 +177,7 @@ export function HostShell({ children, signedIn = true, bleed = false }: { childr
             <BottomNav>
               <BottomNavItem label="Home" icon={Home} active={active === "home"} render={<Link to="/" />} />
               <BottomNavItem label="Invites" icon={Mail} active={active === "invitations"} render={<Link to="/invitations" />} />
-              {canCreate ? <BottomNavAction label="New invitation" icon={Plus} onClick={() => setNewOpen(true)} /> : null}
+              {canCreate ? <BottomNavAction label="New invitation" icon={Plus} onClick={() => setNewOpen(true)} /> : waiting ? <Skeleton className="size-12 shrink-0 rounded-full" /> : null}
               {account?.admin ? <BottomNavItem label="Admin" icon={ShieldCheck} active={active === "admin"} render={<Link to="/admin" />} /> : null}
               <BottomNavItem label="Profile" icon={User} leading={face} active={active === "profile"} render={<Link to="/profile" />} />
             </BottomNav>

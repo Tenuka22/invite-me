@@ -4,8 +4,9 @@ import { createFileRoute, Navigate } from "@tanstack/react-router";
 import { RotateCw } from "lucide-react";
 
 import { invitationTitle } from "@/components/invitation-card";
-import { WorkspacePage } from "@/components/invitation-workspace";
-import { TagGame, TagGameSkeleton } from "@/components/tag-game/tag-game";
+import { WorkspacePage } from "@/components/workspace-frame";
+import { DeskPageSkeleton, TagGameSkeleton } from "@/components/skeletons";
+import { TagGame } from "@/components/tag-game/tag-game";
 import { useCouple, useOccasion } from "@/lib/guest-labels";
 import { useParties } from "@/lib/use-parties";
 import { orpc } from "@/utils/orpc";
@@ -14,6 +15,7 @@ import { prefetchInvitation } from "@/lib/prefetch";
 export const Route = createFileRoute("/_auth/invitations/$id/tag")({
   loader: ({ context, params }) => prefetchInvitation(context.queryClient, params.id, { parties: true, partners: true }),
   component: TagPage,
+  pendingComponent: DeskPageSkeleton,
 });
 
 function TagPage() {

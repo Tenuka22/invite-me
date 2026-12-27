@@ -28,7 +28,7 @@ The invitation is the star, so the app around it is a clean table. Only things p
 
 In Sri Lanka, close family are traditionally invited to a wedding with a sheaf of betel leaves, so **one leaf is one seat**. In the guest list the sprig is the family's answer and the button that changes it; in the add bar, tapping a leaf sets the seats.
 
-Leaves are one drawing after a real betel leaf with its seven ribs, in four states (`apps/web/public/betel`; `leaf.svg` is the drawing). `Sheaf` in `apps/web/src/components/betel.tsx` lays them in a bulath heppuwa (`heppuwa.tsx`), each covering half of the next. Never a photograph, and never flat clip art. Only the logo and the leaves carried in the tag game use the `paan` line drawing from [IconOven](https://iconoven.com/icons) (MIT).
+Leaves are one drawing after a real betel leaf with its seven ribs, in four states (`apps/web/public/betel`; `leaf.svg` is the drawing). `Sheaf` in `apps/web/src/components/betel.tsx` lays them in a bulath heppuwa (`heppuwa.tsx`), each covering half of the next. Never a photograph, and never flat clip art. The logo is the letters "im", not a leaf; it and the patterns are in `brand/`. Only the leaves in the tag game use the `paan` line drawing from [IconOven](https://iconoven.com/icons) (MIT).
 
 | Answer | Leaf |
 |---|---|
@@ -84,6 +84,12 @@ Headings use `font-ceremony` at the fixed sizes `text-title` to `text-display-lg
 - Every page of one invitation sits in `InvitationWorkspace`: its card, colour and tabs stay still while the page beside them changes. A new page gets a tab there and wraps itself in `WorkspacePage`. Only the card editor takes the whole window.
 - Tabs carry live numbers. On a phone they run along the top and stick.
 - A list that can grow past a screen or two uses `usePages` and `Pager` from `@invite-me/ui/components`. A search or filter goes back to page one.
+
+## Loading
+
+- A loading screen is built from the same classes as the page it stands for, so nothing moves when the page arrives. They all live in `components/skeletons.tsx`; change one together with its page.
+- Words that never change are already there, and buttons wait dimmed. Only what has to be fetched is a bar: `Line` is exactly as tall as the text it stands for.
+- An invitation on its way is a `BlankCard`, and replies are pale leaves that breathe.
 
 ## Options
 

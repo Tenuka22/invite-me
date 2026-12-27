@@ -3,13 +3,15 @@ import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod";
 
 import { ARRANGEMENT_VIEWS, ArrangementActions, FinalArrangements } from "@/components/arrangements";
-import { WorkspacePage } from "@/components/invitation-workspace";
+import { WorkspacePage } from "@/components/workspace-frame";
+import { DeskPageSkeleton } from "@/components/skeletons";
 import { prefetchInvitation } from "@/lib/prefetch";
 
 export const Route = createFileRoute("/_auth/invitations/$id/arrangements")({
   validateSearch: z.object({ view: z.enum(ARRANGEMENT_VIEWS).optional().catch(undefined) }),
   loader: ({ context, params }) => prefetchInvitation(context.queryClient, params.id, { parties: true }),
   component: ArrangementsPage,
+  pendingComponent: DeskPageSkeleton,
 });
 
 function ArrangementsPage() {

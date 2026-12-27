@@ -15,7 +15,7 @@ import { GuestPreview } from "@/components/guest-preview";
 import { useFullScreen } from "@/components/host-shell";
 import { invitationTitle } from "@/components/invitation-card";
 import { NotFound } from "@/components/not-found";
-import { EditorSkeleton } from "@/components/skeletons";
+import { DeskPageSkeleton, EditorSkeleton } from "@/components/skeletons";
 import { edit, redo, startHistory, undo } from "@/lib/history";
 import { prefetchInvitation } from "@/lib/prefetch";
 import { client, orpc } from "@/utils/orpc";
@@ -23,6 +23,7 @@ import { client, orpc } from "@/utils/orpc";
 export const Route = createFileRoute("/_auth/invitations/$id/edit")({
   loader: ({ context, params }) => prefetchInvitation(context.queryClient, params.id),
   component: CardEditor,
+  pendingComponent: DeskPageSkeleton,
 });
 
 /** A pause in typing before saving. Longer means fewer writes against the daily allowance. */

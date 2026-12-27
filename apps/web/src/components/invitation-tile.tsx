@@ -10,7 +10,7 @@ import { Sheaf } from "@/components/betel";
 import { invitationTitle, shortDate } from "@/components/invitation-card";
 import { InvitationThumb } from "@/components/invitation-thumb";
 import { useNewInvitation } from "@/components/host-shell";
-import { TilesSkeleton } from "@/components/skeletons";
+import { InvitationsSkeleton } from "@/components/skeletons";
 import { type DesignPick, TemplatePicker } from "@/components/new-invitation-dialog";
 import { toast } from "@invite-me/ui/components/toast";
 import {
@@ -275,6 +275,7 @@ export function InvitationList({ title }: { title: string }) {
     </header>
   );
 
+  if (!list.data && !list.isError) return <InvitationsSkeleton />;
   if (counts.all === 0) {
     return (
       <div className="grid gap-8">
@@ -286,8 +287,6 @@ export function InvitationList({ title }: { title: string }) {
             description="Check your connection and try again."
             action={<Button onClick={() => void list.refetch()} loading={list.isFetching}>Try again</Button>}
           />
-        ) : !list.data ? (
-          <TilesSkeleton />
         ) : (
           <FirstInvitation />
         )}

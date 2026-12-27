@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Plus } from "lucide-react";
 
 import { PersonAvatar } from "@/components/person-avatar";
+import { TogetherSkeleton } from "@/components/skeletons";
 import { seated, useOccasion } from "@/lib/guest-labels";
 import { cn } from "@invite-me/ui/lib/utils";
 import { orpc } from "@/utils/orpc";
@@ -11,7 +12,8 @@ import { orpc } from "@/utils/orpc";
 export function TogetherPanel({ eventId, onInvite }: { eventId: string; onInvite: (place: Place) => void }) {
   const people = useQuery(orpc.partners.list.queryOptions({ input: { eventId } }));
   const occasion = useOccasion(eventId);
-  if (!people.data || !occasion) return null;
+  if (people.isError && !people.data) return null;
+  if (!people.data || !occasion) return <TogetherSkeleton />;
   const owner = people.data.some((p) => p.you && p.role === "owner");
   // A planner has a place of their own, before the five.
   const rest = people.data.filter((p) => p.place === null);

@@ -1,11 +1,11 @@
 import { AnimatedNumber } from "@invite-me/ui/components/animated-number";
-import { Button, Skeleton, buttonStyles } from "@invite-me/ui/components";
+import { Button, buttonStyles } from "@invite-me/ui/components";
 import { SPRING_LAYOUT } from "@invite-me/ui/lib/ease";
 import { cn } from "@invite-me/ui/lib/utils";
 import { toast } from "@invite-me/ui/components/toast";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useLocation, useNavigate } from "@tanstack/react-router";
-import { ArrowLeft, ClipboardList, Eye, Home, type LucideIcon, MoreHorizontal, Pencil, Printer, RotateCw, Swords, Users } from "lucide-react";
+import { ArrowLeft, Eye, MoreHorizontal, RotateCw } from "lucide-react";
 import { motion } from "motion/react";
 import { type CSSProperties, type ReactNode, useEffect, useRef, useState } from "react";
 
@@ -14,18 +14,12 @@ import { invitationDate, invitationTitle } from "@/components/invitation-card";
 import { InvitationThumb } from "@/components/invitation-thumb";
 import { InvitationMenu } from "@/components/invitation-tile";
 import { NotFound } from "@/components/not-found";
+import { BlankCard, WorkspaceNames } from "@/components/skeletons";
+import { DESK, DESK_CARD, DESK_CARD_WIDTH, DESK_NAV, DESK_SIDE, DESK_TABS, DESK_TOOLS, EDIT_TAB, PREVIEW_TAB, TAB, TABS, TabFace } from "@/components/workspace-frame";
 import { useCouple } from "@/lib/guest-labels";
 import { useParties } from "@/lib/use-parties";
 import { fieldFor } from "@/presets/thumbs";
 import { orpc } from "@/utils/orpc";
-
-const TABS = [
-  { to: "/invitations/$id/guests", label: "Guests", icon: Users },
-  { to: "/invitations/$id/overview", label: "Overview", icon: Home },
-  { to: "/invitations/$id/arrangements", label: "Arrangements", icon: ClipboardList },
-  { to: "/invitations/$id/print", label: "Print", icon: Printer },
-  { to: "/invitations/$id/tag", label: "Family tag", icon: Swords },
-] as const;
 
 /**
  * One invitation's desk. Its card, its colour and its tabs stay where they are; only the page beside them changes.
@@ -77,32 +71,29 @@ export function InvitationWorkspace({ id, children }: { id: string; children: Re
   const counts: Partial<Record<(typeof TABS)[number]["to"], number>> = active
     ? { "/invitations/$id/guests": active.length, "/invitations/$id/arrangements": active.reduce((sum, p) => sum + (p.rsvp === "yes" ? p.confirmedSeats : 0), 0) }
     : {};
-  // The game is between the two families, so it needs both names and a guest.
-  const shown = TABS.filter((tab) => tab.to !== "/invitations/$id/tag" || (couple && active?.length));
+  // The game is between the two families, so it needs both names and a guest. Its tab keeps its place until they are known.
+  const shown = TABS.filter((tab) => tab.to !== "/invitations/$id/tag" || !card || !active || (couple && active.length > 0));
 
   return (
     <div
-      className="flood desk grid grid-cols-[minmax(0,1fr)] items-start gap-x-8 transition-[--field] duration-700 before:bottom-auto lg:grid-cols-[16.5rem_minmax(0,1fr)] xl:gap-x-10 print:block print:text-black print:before:hidden"
+      className={DESK}
       style={{ "--field": card ? fieldFor(card.preset, card.look) : "var(--sunken)" } as CSSProperties}
     >
-      <aside aria-label="This invitation" className="contents lg:sticky lg:top-24 lg:grid lg:gap-5 print:hidden">
-        <div className="flex items-center gap-4 pt-1 lg:grid lg:justify-items-center lg:gap-3 lg:pt-3 lg:text-center print:hidden">
-          <button type="button" aria-label="Preview as a guest" disabled={!card} onClick={() => setPreviewing(true)} className="group relative w-16 shrink-0 outline-current outline-offset-4 lg:w-[min(8.5rem,17svh)]" style={{ viewTransitionName: `card-${id}` }}>
-            {card ? <InvitationThumb card={card} size="sm" className="w-full" /> : <Skeleton className="aspect-[9/16] w-full rounded-none" />}
+      <aside aria-label="This invitation" className={DESK_SIDE}>
+        <div className={DESK_CARD}>
+          <button type="button" aria-label="Preview as a guest" disabled={!card} onClick={() => setPreviewing(true)} className={cn("group relative outline-current outline-offset-4", DESK_CARD_WIDTH)} style={{ viewTransitionName: `card-${id}` }}>
+            {card ? <InvitationThumb card={card} size="sm" className="w-full" /> : <BlankCard className="paper-sm w-full" />}
             <span aria-hidden className="absolute inset-0 hidden place-items-center bg-black/35 text-white opacity-0 transition-opacity duration-(--duration-base) group-hover:opacity-100 group-focus-visible:opacity-100 lg:grid">
               <Eye className="size-7" strokeWidth={1.5} />
             </span>
           </button>
-          <div className="min-w-0 flex-1">
-            <p className="text-balance break-words font-ceremony text-title leading-tight">{card ? invitationTitle(card) : "\u00a0"}</p>
-            <p className="mt-0.5 text-label opacity-85">{card ? invitationDate(card) : "\u00a0"}</p>
-          </div>
+          <WorkspaceNames title={card ? invitationTitle(card) : null} date={card ? invitationDate(card) : null} />
           <span className="lg:hidden">{invitation.data ? <More invitation={{ ...invitation.data, id }} onDeleted={() => void navigate({ to: "/invitations" })} /> : null}</span>
         </div>
 
         {/* Beside the page on a computer, along the top of it on a phone. */}
-        <nav aria-label="This invitation" className="sticky top-2 z-(--z-sticky) mt-4 rounded-xl bg-surface p-1.5 text-text shadow-raised [--text-muted:color-mix(in_oklab,var(--text)_72%,transparent)] lg:static lg:mt-0 lg:shadow-rest print:hidden">
-          <ul ref={tabs} className="relative flex overflow-x-auto [scrollbar-width:none] lg:grid lg:overflow-visible">
+        <nav aria-label="This invitation" className={DESK_NAV}>
+          <ul ref={tabs} className={DESK_TABS}>
             {shown.map(({ to, label, icon }) => {
               const here = path === to.replace("$id", id);
               return (
@@ -115,14 +106,14 @@ export function InvitationWorkspace({ id, children }: { id: string; children: Re
                 </li>
               );
             })}
-            <li className="shrink-0 lg:mt-1.5 lg:border-t lg:border-border lg:pt-1.5">
+            <li className={DESK_TOOLS}>
               <Link to="/invitations/$id/edit" params={{ id }} className={cn(TAB, "text-text-muted hover:text-text")}>
-                <TabFace icon={Pencil} label="Edit card" />
+                <TabFace {...EDIT_TAB} />
               </Link>
             </li>
             <li className="shrink-0">
               <button type="button" disabled={!card} onClick={() => setPreviewing(true)} className={cn(TAB, "text-text-muted hover:text-text")}>
-                <TabFace icon={Eye} label="Preview" />
+                <TabFace {...PREVIEW_TAB} />
               </button>
             </li>
           </ul>
@@ -144,17 +135,6 @@ export function InvitationWorkspace({ id, children }: { id: string; children: Re
   );
 }
 
-const TAB = "relative flex min-h-11 w-full items-center gap-3 whitespace-nowrap rounded-lg px-3.5 text-label font-semibold no-underline outline-offset-[-2px] transition-colors duration-(--duration-fast) lg:min-h-12 lg:text-body";
-
-function TabFace({ icon: Icon, label }: { icon: LucideIcon; label: string }) {
-  return (
-    <>
-      <Icon className="relative size-5 shrink-0" strokeWidth={1.75} aria-hidden />
-      <span className="relative">{label}</span>
-    </>
-  );
-}
-
 function More({ invitation, onDeleted }: { invitation: Parameters<typeof InvitationMenu>[0]["invitation"]; onDeleted: () => void }) {
   return (
     <InvitationMenu
@@ -166,21 +146,5 @@ function More({ invitation, onDeleted }: { invitation: Parameters<typeof Invitat
         </button>
       }
     />
-  );
-}
-
-/** What a tab opens: its title on the invitation's colour, then the page on a sheet over it. */
-export function WorkspacePage({ title, line, action, sheet = true, children }: { title: ReactNode; line?: ReactNode; /** The one thing people come to this page to do. */ action?: ReactNode; /** Off when the page brings its own sheets. */ sheet?: boolean; children: ReactNode }) {
-  return (
-    <div className="grid grid-cols-[minmax(0,1fr)] gap-5 md:gap-7">
-      <header className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3 lg:min-h-28">
-        <div className="grid min-w-0 gap-1">
-        <h1 className="text-balance font-ceremony text-display leading-tight tracking-[-0.02em] md:text-[3rem] md:leading-none">{title}</h1>
-        {line ? <p className="opacity-85">{line}</p> : null}
-        </div>
-        {action}
-      </header>
-      <div className={cn("min-w-0 text-text [--text-muted:color-mix(in_oklab,var(--text)_72%,transparent)]", sheet && "rounded-xl bg-surface px-4 py-6 shadow-rest sm:px-6 md:p-8 print:p-0 print:shadow-none")}>{children}</div>
-    </div>
   );
 }

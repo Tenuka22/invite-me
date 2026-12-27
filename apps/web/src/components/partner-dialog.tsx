@@ -8,6 +8,7 @@ import { Copy, Link2, Share2 } from "lucide-react";
 import { useEffect, useState } from "react";
 
 import { PersonAvatar } from "@/components/person-avatar";
+import { Line } from "@/components/skeletons";
 import { seated, useOccasion } from "@/lib/guest-labels";
 import { orpc } from "@/utils/orpc";
 
@@ -59,9 +60,19 @@ function People({ eventId, title, ask }: { eventId: string; title: string; ask: 
   }
   if (!people.data || !occasion) {
     return (
-      <div role="status" aria-busy="true" aria-label="Loading people" className="grid gap-3">
-        <Skeleton className="h-14 w-full" />
-        <Skeleton className="h-11 w-48" />
+      <div role="status" aria-busy="true" aria-label="Loading people" className="grid gap-6">
+        <div className="flex items-center gap-3 border-y border-border py-3">
+          <Skeleton className="size-11 rounded-full" />
+          <span className="grid flex-1">
+            <Line className="w-32" />
+            <Line className="w-48 text-label" />
+          </span>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <Skeleton className="h-11 w-36" />
+          <Skeleton className="h-11 w-36" />
+          <Skeleton className="h-11 w-44" />
+        </div>
       </div>
     );
   }

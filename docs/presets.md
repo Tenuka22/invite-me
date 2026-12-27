@@ -14,7 +14,7 @@ Every preset is one folder in `apps/web/src/presets/<id>/`, with these files:
 | `thumb.tsx` | `<Name>Thumb` of type `ComponentType<ThumbArtProps>` | Static poster art for the design picker |
 | `*.css` | (none) | Styles for the artwork. Import them from `art.tsx`. |
 
-The nine current presets are `traditional-golden-caller`, `beira-dusk`, `ceylon-block-print`, `sanni-tiles`, `poppy-press`, `palace-doors`, `ran-poruwa`, `nelum` and `mayura-raathri`.
+The `PRESETS` array in `packages/api/src/invites/card.ts` lists every preset. A design is for weddings unless it is also in `BIRTHDAY_PRESETS`, never for both.
 
 Shared pieces you can reuse:
 

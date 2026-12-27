@@ -7,8 +7,20 @@ entries are grouped by the period they describe. The format follows
 
 ## Unreleased
 
+### Security
+
+- Sign-in emails can no longer be sent past the limit of three in ten minutes through the sign-in service's unused addresses.
+- A venue's map button only opens Google Maps. Addresses that merely look like Google's are refused.
+- Copies of Invite Me that other people host no longer send their visitors' activity to this project's analytics.
+
+### Fixed
+
+- A guest's answer can't be lost when their invitation is opened on another phone at the same moment.
+
 ### Added
 
+- Google and GitHub open the same account when they share your email address. If they don't, connect the other one from your profile, where you can also disconnect it.
+- A new logo, app icon, patterns and pictures, in one folder with a guide: [brand/](brand/README.md).
 - The Designs page has a world for each occasion: blossom, oil lamps and a butterfly for weddings, bunting and balloons you can pop for birthdays. Switching slides one out and the other in.
 - Birthday invitations, with four animated designs of their own: Jambu, Cheers (in four paper colours), Bow with a candle for every year, and Little Racer. A design is for weddings or for birthdays, never both.
 - Print a cover for each card, with the guest's name, or covers on their own.
@@ -89,6 +101,7 @@ entries are grouped by the period they describe. The format follows
 
 ### Changed
 
+- Every loading screen now has the shape of the page it stands for, on phones and computers and in both themes, so nothing jumps when the page arrives. Cards still on their way are blank paper.
 - Your role is asked for each invitation: bride or groom for a wedding, birthday person or host for a birthday. Event planners are still planners everywhere.
 - Guests find their table on the invitation itself. Once they have one, a button in their design's own style shows its number and opens the hall in that design's colours, with the way from the entrance.
 - Seating guests is two lists. Press a family to choose or change its table, or press a table and tick who sits there. Tables are drawn, with a colour for each family's chairs. Say how many sit at a table and the tables are made for you. The tables are a list to sort and filter by how full they are, and the headcount is on the printout and in the Excel file.

@@ -1,7 +1,7 @@
 import type { AppRouterClient } from "@invite-me/api/routers/index";
 import type { AccountType } from "@invite-me/api/invites/account";
 import type { PresetId } from "@invite-me/api/invites/card";
-import { Button, Dialog, DialogContent, EmptyState, FilterChips, PageHeader, Pager, SearchField, SegmentedControl, Select, Skeleton, Tooltip, buttonStyles, usePages } from "@invite-me/ui/components";
+import { Button, Dialog, DialogContent, EmptyState, FilterChips, PageHeader, Pager, SearchField, SegmentedControl, Select, Tooltip, buttonStyles, usePages } from "@invite-me/ui/components";
 import { toast } from "@invite-me/ui/components/toast";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
@@ -13,6 +13,7 @@ import { InvitationThumb } from "@/components/invitation-thumb";
 import { daysLabel, daysUntil } from "@/components/invitation-tile";
 import { NotFound } from "@/components/not-found";
 import { PersonAvatar } from "@/components/person-avatar";
+import { AdminSkeleton } from "@/components/skeletons";
 import { useAccount } from "@/lib/account";
 import { downloadCsv } from "@/lib/csv";
 import { PRESETS } from "@/presets";
@@ -46,15 +47,7 @@ function AdminPage() {
   if (overview.isError) {
     return <EmptyState title="We couldn't load the admin figures" description="Check your connection and try again." action={<Button variant="secondary" onClick={() => void overview.refetch()}>Try again</Button>} />;
   }
-  if (!overview.data) {
-    return (
-      <div role="status" aria-label="Loading admin" className="grid gap-6">
-        <Skeleton className="h-16 w-72 max-w-full" />
-        <Skeleton className="h-64 w-full rounded-xl" />
-        <Skeleton className="h-96 w-full rounded-xl" />
-      </div>
-    );
-  }
+  if (!overview.data) return <AdminSkeleton />;
   return <Admin data={overview.data} />;
 }
 

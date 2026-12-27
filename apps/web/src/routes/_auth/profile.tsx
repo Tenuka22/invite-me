@@ -4,10 +4,11 @@ import { cn } from "@invite-me/ui/lib/utils";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, createFileRoute, useNavigate, useRouter } from "@tanstack/react-router";
 import { Check, ExternalLink, LogOut, Monitor, Pencil, Smartphone } from "lucide-react";
-import { type CSSProperties, type FormEvent, type ReactNode, useMemo, useState } from "react";
+import { type CSSProperties, type FormEvent, type ReactNode, useEffect, useMemo, useState } from "react";
 
 import { AccountSwitch } from "@/components/account-choice";
 import { GitHubMark, REPO_URL as REPO } from "@/components/github-mark";
+import { GoogleMark } from "@/components/google-mark";
 import { relativeTime } from "@/components/guest-row";
 import { invitationTitle } from "@/components/invitation-card";
 import { InvitationThumb } from "@/components/invitation-thumb";
@@ -17,11 +18,14 @@ import { useAccount } from "@/lib/account";
 import { authClient, clearSession, refreshSession } from "@/lib/auth-client";
 import { deviceName } from "@/lib/device-name";
 import { LAID_OVER } from "@/lib/layout";
+import { PROVIDER_NAME, PROVIDERS, type Provider, methodsQuery, signInProblem } from "@/lib/sign-in";
 import { type Theme, applyTheme, getTheme, setTheme } from "@/lib/theme";
 import { fieldFor } from "@/presets/thumbs";
 import { orpc } from "@/utils/orpc";
 
 export const Route = createFileRoute("/_auth/profile")({
+  // A provider that couldn't be connected sends the host back here with the reason.
+  validateSearch: (search: Record<string, unknown>): { error?: string } => ({ error: typeof search.error === "string" ? search.error : undefined }),
   component: ProfileComponent,
 });
 
@@ -67,6 +71,11 @@ function ProfileComponent() {
             <AccountSwitch value={account.type} />
           </Setting>
         ) : null}
+        <div className="lg:col-span-2">
+          <Setting title="How you sign in" note="Connect both, and either one opens this account.">
+            <Providers />
+          </Setting>
+        </div>
         <div className="lg:col-span-2">
           <Setting title="Where you're signed in">
             <Devices current={session.data?.session.token} />
@@ -210,6 +219,80 @@ function Looks() {
         );
       })}
     </div>
+  );
+}
+
+const MARKS = { google: GoogleMark, github: GitHubMark };
+
+/** The Google and GitHub accounts that open this one. The last one can't be taken away, or nobody could get back in. */
+function Providers() {
+  const navigate = useNavigate();
+  const queryClient = useQueryClient();
+  const { error: problem } = Route.useSearch();
+  useEffect(() => {
+    if (!problem) return;
+    toast.error("Couldn't connect that account", { description: signInProblem(problem) });
+    void navigate({ to: "/profile", search: {}, replace: true });
+  }, [problem, navigate]);
+
+  const methods = useQuery(methodsQuery).data;
+  const accounts = useQuery({
+    queryKey: ["sign-in-accounts"],
+    queryFn: async () => {
+      const { data, error } = await authClient.listAccounts();
+      if (error) throw new Error(error.message);
+      return data;
+    },
+  });
+  const connect = useMutation({
+    mutationFn: async (provider: Provider) => {
+      const here = `${window.location.origin}/profile`;
+      // On success the browser is already leaving for the provider.
+      const { error } = await authClient.linkSocial({ provider, callbackURL: here, errorCallbackURL: here });
+      if (error) throw new Error(error.message);
+    },
+    onError: (error) => toast.error("Couldn't connect that account", { description: error.message }),
+  });
+  const disconnect = useMutation({
+    mutationFn: async ({ id }: { id: string; provider: Provider }) => {
+      const { error } = await authClient.unlinkAccount({ accountId: id });
+      if (error) throw new Error(error.code === "SESSION_NOT_FRESH" ? "Sign out and in again first. It has been more than a day." : error.message);
+    },
+    onSuccess: async (_, { provider }) => {
+      toast.success(`${PROVIDER_NAME[provider]} disconnected`);
+      await queryClient.invalidateQueries({ queryKey: ["sign-in-accounts"] });
+    },
+    onError: (error) => toast.error("Couldn't disconnect that account", { description: error.message }),
+  });
+
+  if (accounts.isError) return <p className="text-label text-text-muted">Couldn't load your accounts. Reload the page to try again.</p>;
+  const linked = accounts.data ?? [];
+  return (
+    <ul className="grid gap-x-10 lg:grid-cols-2">
+      {PROVIDERS.filter((provider) => methods?.[provider] || linked.some((a) => a.providerId === provider)).map((provider) => {
+        const Mark = MARKS[provider];
+        const account = linked.find((a) => a.providerId === provider);
+        const only = account !== undefined && linked.length === 1;
+        return (
+          <li key={provider} className="flex min-h-16 items-center gap-4 py-2">
+            <Mark aria-hidden className="size-6 shrink-0" />
+            <span className="min-w-0 flex-1">
+              <span className="block font-semibold">{PROVIDER_NAME[provider]}</span>
+              <span className="block text-label text-text-muted">{accounts.isPending ? "Checking…" : only ? "Connected. Your only one, so it stays" : account ? "Connected" : "Not connected"}</span>
+            </span>
+            {accounts.isPending || only ? null : account ? (
+              <Button variant="secondary" aria-label={`Disconnect ${PROVIDER_NAME[provider]}`} loading={disconnect.isPending && disconnect.variables.provider === provider} onClick={() => disconnect.mutate({ id: account.id, provider })}>
+                Disconnect
+              </Button>
+            ) : (
+              <Button variant="secondary" aria-label={`Connect ${PROVIDER_NAME[provider]}`} loading={connect.isPending && connect.variables === provider} onClick={() => connect.mutate(provider)}>
+                Connect
+              </Button>
+            )}
+          </li>
+        );
+      })}
+    </ul>
   );
 }
 

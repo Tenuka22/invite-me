@@ -1,17 +1,23 @@
-# Invite Me
+<h1>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="brand/logo/horizontal/horizontal-paper.svg">
+    <img src="brand/logo/horizontal/horizontal-betel.svg" alt="Invite Me" width="320">
+  </picture>
+</h1>
 
-**Wedding invitations for Sri Lanka.** Pick a design, add your families, and send each one a private link. Their replies come back as they arrive.
+**Wedding and birthday invitations for Sri Lanka.** Pick a design, add your families, and send each one a private link. Their replies come back as they arrive.
 
 **[Open the app](https://invite-me.tenu22.dev)** · [Try the designs](https://invite-me.tenu22.dev/designs), no account needed · [Report a problem](https://github.com/Tenuka22/invite-me/issues/new/choose)
 
 [![CI and Deploy](https://github.com/Tenuka22/invite-me/actions/workflows/deploy.yml/badge.svg)](https://github.com/Tenuka22/invite-me/actions/workflows/deploy.yml)
 [![License: AGPL-3.0-or-later](https://img.shields.io/badge/license-AGPL--3.0--or--later-2E7D3A.svg)](LICENSE)
 
-![Six of the nine designs: Golden Caller, Palace Doors, Beira Dusk, Ceylon Block Print, Sanni Tiles and Poppy Press](docs/images/designs.webp)
+![Six of the designs: Golden Caller, Palace Doors, Beira Dusk, Ceylon Block Print, Sanni Tiles and Poppy Press](docs/images/designs.webp)
 
 ## What it does
 
-- **Nine designs.** Each has its own opening. Six have colours to choose from and something to tap: necklaces that swing, doors that open on a lamplit hall, lamps you float on Beira Lake. Three are painted scenes: a gold poruwa, a lotus lake and a peacock by moonlight.
+- **Seventeen designs.** Thirteen for weddings and four for birthdays, each with its own opening: necklaces that swing, doors that open on a lamplit hall, lamps you float on Beira Lake, a cake with a candle for every year.
+- **English or Sinhala.** Choose the language of each guest's page.
 - **A private link for every family.** Guests open it from WhatsApp, see who invited them and how many seats they have, and answer yes, maybe or no. No app and no account.
 - **One leaf, one seat.** In Sri Lanka, close family are traditionally invited with a sheaf of betel leaves. Here each seat is a leaf, and it changes as the family answers.
 - **A guest list that keeps up.** Paste a whole list at once, edit or remove a guest, turn a link off and on, show its QR code, and export to CSV.
@@ -22,7 +28,7 @@
 
 *Sample families.*
 
-Not built yet: Sinhala and Tamil. See [PRODUCT.md](PRODUCT.md).
+The host app is in English only, and there is no Tamil yet. See [PRODUCT.md](PRODUCT.md).
 
 ## Stack
 
@@ -47,6 +53,7 @@ packages/
   db/         Drizzle schema and D1 migrations
   ui/         Design tokens and the shared component library
   infra/      Alchemy stack: Worker, D1, CI secrets helper
+brand/        Logo, icons, patterns and pictures, with a guide
 docs/         Guides, design system, audits, and history
 ```
 
@@ -70,6 +77,7 @@ Invite Me on your own Cloudflare account: see [docs/deployment.md](docs/deployme
 - [docs/deployment.md](docs/deployment.md): CI, production secrets, and deploys
 - [docs/presets.md](docs/presets.md): how designs are built and how to add one
 - [DESIGN.md](DESIGN.md) and [docs/design-system/](docs/design-system/): the visual system
+- [brand/](brand/README.md): the logo, patterns and pictures, and how to use them
 - [CONTRIBUTING.md](CONTRIBUTING.md): how to contribute
 - [CHANGELOG.md](CHANGELOG.md): what changed
 
@@ -83,8 +91,9 @@ do not open a public issue.
 
 | Design | Built by |
 |---|---|
-| Traditional Golden Caller, Beira Dusk, Ceylon Block Print, Sanni Tiles, Poppy Press, Palace Doors | [Tenuka Omaljith](https://tenu22.dev) |
+| Traditional Golden Caller, Beira Dusk, Ceylon Block Print, Sanni Tiles, Poppy Press, Palace Doors, Jambu, Cheers, Bow, Little Racer | [Tenuka Omaljith](https://tenu22.dev) |
 | Ran Poruwa, Nelum, Mayura Raathri | [Avishka Madushan](https://github.com/avishkamadushan4338) |
+| Field, Kite, Bloom, Handa | [Sethun](https://www.instagram.com/designedbysethun/) |
 
 ## Licence
 

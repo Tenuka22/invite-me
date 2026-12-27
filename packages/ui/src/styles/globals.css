@@ -339,7 +339,6 @@
   }
 }
 
-/* Loading skeleton: a slow shimmer on the compositor, over the sunken plane. */
 /* Registered so a colour can glide from one invitation's to the next. */
 @property --field {
   syntax: "<color>";
@@ -389,19 +388,25 @@
     font-weight: 650;
     font-stretch: 96%;
   }
+  /* Loading skeleton: a slow shimmer on the compositor. It is a wash of the ink around it, so it shows on any ground. */
   .sk {
+    display: block;
     position: relative;
     overflow: hidden;
-    background: var(--sunken);
+    background: color-mix(in oklab, currentColor 11%, transparent);
   }
   .sk::after {
     content: "";
     position: absolute;
     inset: 0;
-    background: linear-gradient(100deg, transparent 30%, color-mix(in oklab, var(--surface-raised) 70%, transparent) 50%, transparent 70%);
+    background: linear-gradient(100deg, transparent 30%, var(--sk-lit, rgb(255 255 255 / 0.55)) 50%, transparent 70%);
     transform: translate3d(-100%, 0, 0);
     animation: sk-shimmer 1.6s ease-in-out infinite;
   }
+}
+.dark .sk,
+.bg-betel .sk {
+  --sk-lit: rgb(255 255 255 / 0.1);
 }
 @keyframes sk-shimmer {
   to {

@@ -1,7 +1,7 @@
 import type { Side } from "@invite-me/api/invites/party";
 import type { PartyView } from "@invite-me/api/invites/store";
 import { MAX_RUNNERS, type Runner, type TagScore, plannerWin, runnerCounts, runnersFor, tagScore } from "@invite-me/api/invites/tag-game";
-import { Button, Skeleton, buttonStyles } from "@invite-me/ui/components";
+import { Button, buttonStyles } from "@invite-me/ui/components";
 import { AnimatedNumber } from "@invite-me/ui/components/animated-number";
 import { toast } from "@invite-me/ui/components/toast";
 import { cn } from "@invite-me/ui/lib/utils";
@@ -350,16 +350,5 @@ function GuestsLink({ eventId, children }: { eventId: string; children: ReactNod
     <Link to="/invitations/$id/guests" params={{ id: eventId }} className={buttonStyles({ variant: "secondary" })}>
       {children}
     </Link>
-  );
-}
-
-/** Stands in while the invitation and its guests load. */
-export function TagGameSkeleton() {
-  return (
-    <div role="status" aria-busy="true" aria-label="Loading the game" className="dark grid justify-items-center gap-6 rounded-xl bg-[#0e2c20] px-4 py-9">
-      <Skeleton className="h-12 w-72 max-w-full" />
-      <Skeleton className="h-20 w-full max-w-2xl" />
-      <Skeleton className="aspect-[0.907] w-full max-w-md" />
-    </div>
   );
 }

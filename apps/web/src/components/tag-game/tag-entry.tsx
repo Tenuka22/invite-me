@@ -5,15 +5,18 @@ import { Link } from "@tanstack/react-router";
 import { ChevronRight } from "lucide-react";
 
 import { faceImage } from "@/components/person-avatar";
-import { useCouple } from "@/lib/guest-labels";
+import { TagEntrySkeleton } from "@/components/skeletons";
+import { useCouple, useOccasion } from "@/lib/guest-labels";
 import { useParties } from "@/lib/use-parties";
 import { orpc } from "@/utils/orpc";
 
 /** The way into the game from an invitation: where the two sides stand, and a button to play. */
 export function TagEntry({ eventId, className }: { eventId: string; className?: string }) {
   const couple = useCouple(eventId);
+  const occasion = useOccasion(eventId);
   const parties = useParties(eventId);
   const people = useQuery(orpc.partners.list.queryOptions({ input: { eventId } }));
+  if (parties.isPending && occasion !== "birthday") return <TagEntrySkeleton />;
   if (!couple || !parties.data?.some((p) => !p.revoked)) return null;
   const { one, two, winner, lead } = tagScore(parties.data);
   const champion = plannerWin(people.data ?? [], parties.data);

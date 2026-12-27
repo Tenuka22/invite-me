@@ -17,6 +17,9 @@ const firstName = (name: string | undefined) => name?.trim().split(/\s+/)[0] || 
 // In development everyone is signed in until they sign out.
 const hasHostCookie = () => document.cookie.includes(`${HOST_COOKIE}=1`) || (import.meta.env.DEV && !document.cookie.includes(`${HOST_COOKIE}=out`));
 
+/** Whether to draw the signed-in shell before anything is known. */
+export const probablyHost = () => typeof document !== "undefined" && hasHostCookie();
+
 /**
  * Who is probably looking at a page that is open to everyone. For a route's `beforeLoad`. No request: the
  * session cookie belongs to the API origin, so a server render can't see it, and only a host's browser asks.

@@ -8,7 +8,7 @@ import type { ReactNode } from "react";
 import { Leaf, type LeafCounts, type LeafState, Sheaf } from "@/components/betel";
 import { relativeTime } from "@/components/guest-row";
 import { STATUS, guestStatus } from "@/components/guest-status";
-import { ReplyCountSkeleton } from "@/components/skeletons";
+import { ReplyCountSkeleton, ReplyLineSkeleton } from "@/components/skeletons";
 import { NONE, partyLeaves } from "@/lib/party-leaves";
 import { useParties } from "@/lib/use-parties";
 
@@ -85,7 +85,7 @@ export function ReplyCount({ eventId, empty, only, stacked = false, lifted, onLi
 /** The answers in one line, each a leaf and a number, for a place with room for nothing more. */
 export function ReplyLine({ eventId }: { eventId: string }) {
   const parties = useParties(eventId).data?.filter((p) => !p.revoked);
-  if (!parties) return <span className="block min-h-9" />;
+  if (!parties) return <ReplyLineSkeleton />;
   if (parties.length === 0) return <p className="min-h-9 text-lead">Nobody is invited yet.</p>;
   const seats = add(parties.map(partyLeaves));
   return (

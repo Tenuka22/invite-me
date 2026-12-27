@@ -270,7 +270,7 @@ export function PrintStudio({ invitationId, guestId, active = true, inDialog = f
   if (invitation.isError) {
     return <EmptyState title="We can't open that invitation" description="It may have been deleted." action={<Button variant="secondary" onClick={() => void invitation.refetch()}>Retry</Button>} />;
   }
-  if (!card || guests.isPending) return <PrintSkeleton />;
+  if (!card || guests.isPending) return <PrintSkeleton inDialog={inDialog} />;
 
   const actions = (
     <>
