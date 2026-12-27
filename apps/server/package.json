@@ -17,7 +17,7 @@
     "@orpc/server": "catalog:",
     "@orpc/zod": "catalog:",
     "better-auth": "catalog:",
-    "hono": "^4.13.18",
+    "hono": "^5.0.5",
     "varlock": "catalog:",
     "zod": "catalog:"
   },
