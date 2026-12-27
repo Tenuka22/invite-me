@@ -59,7 +59,7 @@
     "leaflet": "^1.9.4",
     "lucide-react": "catalog:",
     "modern-screenshot": "^4.7.0",
-    "motion": "^14.14.0",
+    "motion": "^15.0.3",
     "next-themes": "catalog:",
     "posthog-js": "^1.467.13",
     "react": "catalog:",
