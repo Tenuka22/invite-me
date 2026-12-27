@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import { isGoogleMapsUrl } from "./maps";
+
 const line = (max: number) => z.string().max(max);
 
 /** Who is named as inviting: both parents together, one parent, two families, a single host or family, or nobody. */
@@ -210,13 +212,15 @@ export const SECOND_VENUE_KEYS = ["venue2Name", "venue2City", "venue2Time", "ven
 
 /** The second venue the host added, tidied; null while every part is blank. */
 export function secondVenue(card: Card): { name: string; city: string; time: string; mapsUrl: string } | null {
+  const rawMapsUrl = said(card.venue2MapsUrl);
+  // Only a Google Maps link reaches guests; any other text stays in the editor, which flags it.
   const venue = {
     name: said(card.venue2Name),
     city: said(card.venue2City),
     time: said(card.venue2Time),
-    mapsUrl: said(card.venue2MapsUrl),
+    mapsUrl: isGoogleMapsUrl(rawMapsUrl) ? rawMapsUrl : "",
   };
-  return venue.name || venue.city || venue.time || venue.mapsUrl ? venue : null;
+  return venue.name || venue.city || venue.time || rawMapsUrl ? venue : null;
 }
 
 /** Month, day, weekday and year for the date line, in English and UTC so no timezone shifts it. */

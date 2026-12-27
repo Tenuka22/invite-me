@@ -5,7 +5,6 @@ import {
   createParty,
   InviteError,
   markShared,
-  recordOpen,
   seatsFor,
   setRsvp,
   statusOf,
@@ -34,19 +33,10 @@ describe("party lifecycle", () => {
     expect(statusOf(p)).toBe("created");
     p = markShared(p);
     expect(statusOf(p)).toBe("shared");
-    p = recordOpen(p, 1000);
+    p = { ...p, opens: 1 };
     expect(statusOf(p)).toBe("opened");
     p = setRsvp(p, "no");
     expect(statusOf(p)).toBe("responded");
-  });
-
-  test("open records count and first/last timestamps", () => {
-    let p = createParty({ ...base, invitedAs: "couple" });
-    p = recordOpen(p, 100);
-    p = recordOpen(p, 200);
-    expect(p.opens).toBe(2);
-    expect(p.firstOpenedAt).toBe(100);
-    expect(p.lastOpenedAt).toBe(200);
   });
 
   test("yes requires a head-count within the allotted seats", () => {
@@ -65,7 +55,6 @@ describe("party lifecycle", () => {
   test("revoked parties reject every change", () => {
     const p = { ...createParty({ ...base, invitedAs: "single" }), revoked: true };
     expect(statusOf(p)).toBe("revoked");
-    expect(() => recordOpen(p, 1)).toThrow(InviteError);
     expect(() => setRsvp(p, "yes", 1)).toThrow(InviteError);
     expect(() => markShared(p)).toThrow(InviteError);
   });
@@ -83,8 +72,8 @@ describe("party lifecycle", () => {
 
 describe("meter", () => {
   test("confirmed, opened and missing counts", () => {
-    const a = setRsvp(recordOpen(markShared(createParty({ ...base, id: "a", invitedAs: "couple" })), 1), "yes", 2);
-    const b = recordOpen(createParty({ ...base, id: "b", invitedAs: "single" }), 2);
+    const a = setRsvp({ ...markShared(createParty({ ...base, id: "a", invitedAs: "couple" })), opens: 1 }, "yes", 2);
+    const b = { ...createParty({ ...base, id: "b", invitedAs: "single" }), opens: 1 };
     const c = setRsvp(createParty({ ...base, id: "c", invitedAs: "group", groupSize: 3 }), "maybe");
     const gone = { ...createParty({ ...base, id: "d", invitedAs: "group", groupSize: 9 }), revoked: true };
 

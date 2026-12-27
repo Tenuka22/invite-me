@@ -1,10 +1,12 @@
 import { beforeEach, describe, expect, test } from "bun:test";
 
+import { sql } from "drizzle-orm";
+
 import type { Database } from "@invite-me/db";
 
 import { DEFAULT_CARD } from "./card";
 import { MAX_BULK } from "./party";
-import { createInvitation, createPartiesFor, createPartyFor, deleteParty, editParty, ensureClient, listInvitations, listParties, recordReply, resolveGuest, respondGuest, setPartyRevoked } from "./store";
+import { createInvitation, createPartiesFor, createPartyFor, deleteParty, editParty, ensureClient, listInvitations, listParties, openGuest, recordReply, resolveGuest, respondGuest, setPartyRevoked } from "./store";
 import { testDb } from "./test-db";
 
 const KEY = "test-key-that-is-long-enough-for-hmac";
@@ -36,6 +38,35 @@ test("a new invitation starts on a Saturday still to come", async () => {
   const date = new Date(`${card.date}T00:00:00Z`);
   expect(date.getUTCDay()).toBe(6);
   expect(date.getTime()).toBeGreaterThan(Date.now());
+});
+
+describe("a guest's open and reply", () => {
+  test("opens are counted with their first and last time, and not once the link is off", async () => {
+    const party = await createPartyFor(db, KEY, host, { ...family(2), eventId });
+    await openGuest(db, KEY, ...link(party.guestPath), 100);
+    await openGuest(db, KEY, ...link(party.guestPath), 200);
+    await setPartyRevoked(db, KEY, host, party.id, true);
+    expect(await openGuest(db, KEY, ...link(party.guestPath), 300)).toEqual({ state: "closed" });
+    expect((await listParties(db, KEY, host, eventId))[0]).toMatchObject({ opens: 2, firstOpenedAt: 100, lastOpenedAt: 200 });
+  });
+
+  test("a reply that lands as the link is turned off or the seats are cut is not saved", async () => {
+    const off = await createPartyFor(db, KEY, host, { ...family(2, "Off"), eventId });
+    const cut = await createPartyFor(db, KEY, host, { ...family(2, "Cut"), eventId });
+    await db.run(sql`CREATE TRIGGER host_first BEFORE UPDATE OF rsvp ON party WHEN NEW.rsvp = 'yes' BEGIN SELECT RAISE(IGNORE); END`);
+    await setPartyRevoked(db, KEY, host, off.id, true);
+    expect(await respondGuest(db, KEY, ...link(off.guestPath), "yes", 2)).toEqual({ state: "closed" });
+    await expect(respondGuest(db, KEY, ...link(cut.guestPath), "yes", 2)).rejects.toThrow("were reserved");
+    expect((await listParties(db, KEY, host, eventId)).map((p) => p.rsvp)).toEqual(["pending", "pending"]);
+  });
+  test("an open keeps a reply that lands while it is being recorded", async () => {
+    const party = await createPartyFor(db, KEY, host, { ...family(2), eventId });
+    // Stands in for a reply that lands between the open's read and its write.
+    await db.run(sql`CREATE TRIGGER reply_lands BEFORE UPDATE OF opens ON party WHEN NEW.rsvp = 'pending' BEGIN UPDATE party SET rsvp = 'yes', rsvp_by = 'guest', confirmed_seats = 2 WHERE id = NEW.id; END`);
+    const opened = await openGuest(db, KEY, ...link(party.guestPath));
+    expect(opened).toMatchObject({ state: "open", party: { rsvp: "yes", confirmedSeats: 2 } });
+    expect(await open(party.guestPath)).toMatchObject({ state: "open", party: { rsvp: "yes", confirmedSeats: 2 } });
+  });
 });
 
 describe("editing a guest", () => {

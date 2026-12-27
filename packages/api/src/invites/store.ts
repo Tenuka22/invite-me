@@ -1,4 +1,4 @@
-import { and, count, desc, eq, inArray, isNotNull, ne, or, sql } from "drizzle-orm";
+import { and, count, desc, eq, gte, inArray, isNotNull, ne, or, sql } from "drizzle-orm";
 
 import type { Database } from "@invite-me/db";
 import { client, event, eventAdmin, party as partyTable } from "@invite-me/db/schema/invites";
@@ -23,7 +23,6 @@ import {
   createParty,
   markShared,
   partyDetails,
-  recordOpen,
   setRsvp,
   statusOf,
 } from "./party";
@@ -432,20 +431,6 @@ async function authorizeGuest(
 
 type GuestRow = { party: Party; event: typeof event.$inferSelect | null };
 
-async function persistGuestState(db: Database, clientId: string, next: Party): Promise<void> {
-  await db
-    .update(partyTable)
-    .set({
-      opens: next.opens,
-      firstOpenedAt: next.firstOpenedAt === null ? null : new Date(next.firstOpenedAt),
-      lastOpenedAt: next.lastOpenedAt === null ? null : new Date(next.lastOpenedAt),
-      rsvp: next.rsvp,
-      rsvpBy: next.rsvpBy,
-      confirmedSeats: next.confirmedSeats,
-    })
-    .where(and(eq(partyTable.id, next.id), eq(partyTable.clientId, clientId)));
-}
-
 /** The saved hall comes along with the guest. Only a table known from guests' labels alone takes another look, to lay the hall out as the host sees it. */
 async function placeFor(db: Database, clientId: string, { id, tables }: typeof event.$inferSelect, seatLabel: string): Promise<TablePlace | null> {
   return placeOf(parseHall(tables), seatLabel) ?? placeOf(await getHall(db, clientId, id), seatLabel);
@@ -472,7 +457,10 @@ export async function resolveGuest(
   return found ? openResult(db, clientId, found.party, found.event) : CLOSED;
 }
 
-/** Call after the guest's card has rendered. Counts one open. */
+/**
+ * Call after the guest's card has rendered. Counts one open. Writes only the open columns, in one
+ * statement, so a reply that lands meanwhile is kept; and never to a revoked party.
+ */
 export async function openGuest(
   db: Database,
   key: string,
@@ -483,12 +471,23 @@ export async function openGuest(
 ): Promise<GuestResult> {
   const found = await authorizeGuest(db, key, clientId, partyId, secret);
   if (!found) return CLOSED;
-  const next = recordOpen(found.party, now);
-  await persistGuestState(db, clientId, next);
-  return openResult(db, clientId, next, found.event);
+  const at = new Date(now);
+  const [row] = await db
+    .update(partyTable)
+    .set({
+      opens: sql`${partyTable.opens} + 1`,
+      firstOpenedAt: sql`coalesce(${partyTable.firstOpenedAt}, ${at.getTime()})`,
+      lastOpenedAt: at,
+    })
+    .where(and(eq(partyTable.id, partyId), eq(partyTable.clientId, clientId), eq(partyTable.revoked, false)))
+    .returning();
+  return row ? openResult(db, clientId, toDomain(row), found.event) : CLOSED;
 }
 
-/** Throws InviteError for invalid head-counts; the router maps it to a client error. */
+/**
+ * Throws InviteError for invalid head-counts; the router maps it to a client error. Writes only the
+ * reply columns, and only while the party is not revoked and the seats still cover the head-count.
+ */
 export async function respondGuest(
   db: Database,
   key: string,
@@ -501,6 +500,16 @@ export async function respondGuest(
   const found = await authorizeGuest(db, key, clientId, partyId, secret);
   if (!found) return CLOSED;
   const next = setRsvp(found.party, status, headCount);
-  await persistGuestState(db, clientId, next);
-  return openResult(db, clientId, next, found.event);
+  const [row] = await db
+    .update(partyTable)
+    .set({ rsvp: next.rsvp, rsvpBy: next.rsvpBy, confirmedSeats: next.confirmedSeats })
+    .where(
+      and(eq(partyTable.id, partyId), eq(partyTable.clientId, clientId), eq(partyTable.revoked, false), gte(partyTable.seats, next.confirmedSeats)),
+    )
+    .returning();
+  if (row) return openResult(db, clientId, toDomain(row), found.event);
+  // Nothing was written: the link was revoked or the guest removed (closed), or the seats were lowered meanwhile.
+  const latest = await authorizeGuest(db, key, clientId, partyId, secret);
+  if (!latest) return CLOSED;
+  throw new InviteError("SEATS_EXCEEDED", `Only ${latest.party.seats} seat(s) were reserved for you`);
 }

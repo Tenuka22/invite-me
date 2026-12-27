@@ -3,6 +3,7 @@ import { useMutation } from "@tanstack/react-query";
 import { Plus, Trash2 } from "lucide-react";
 import { type ReactNode, useState } from "react";
 
+import { isGoogleMapsUrl } from "@invite-me/api/invites/maps";
 import { Button, Field, Input, Select } from "@invite-me/ui/components";
 import { orpc } from "@/utils/orpc";
 
@@ -67,6 +68,8 @@ export function VenueExtras({ draft, set }: { draft: Card; set: <K extends keyof
   const shown = VENUE_DETAIL_KEYS.filter((key) => added.includes(key) || draft[key] !== "");
   const hidden = VENUE_DETAIL_KEYS.filter((key) => !shown.includes(key));
   const hasSecond = secondVenue(draft) !== null || secondAdded;
+  const venue2Map = draft.venue2MapsUrl.trim();
+  const venue2MapsError = venue2Map && !isGoogleMapsUrl(venue2Map) ? "Use a Google Maps link, or leave this blank" : undefined;
 
   function add(key: VenueDetailKey) {
     setAdded([...added, key]);
@@ -112,6 +115,7 @@ export function VenueExtras({ draft, set }: { draft: Card; set: <K extends keyof
             value={draft.venue2MapsUrl}
             max={500}
             optional
+            error={venue2MapsError}
             onChange={(v) => set("venue2MapsUrl", v)}
           />
           <Button variant="ghost" size="compact" className="justify-self-start" icon={<Trash2 className="size-4" aria-hidden />} aria-label="Remove second venue" onClick={removeSecond}>

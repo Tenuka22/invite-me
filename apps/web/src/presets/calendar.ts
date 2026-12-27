@@ -1,4 +1,5 @@
 import { type Card, honourees, joinPlace, occasionOf } from "@invite-me/api/invites/card";
+import { isGoogleMapsUrl } from "@invite-me/api/invites/maps";
 
 function icsEscape(text: string) {
   return text.replace(/([,;\\])/g, "\\$1").replace(/\n/g, "\\n");
@@ -38,7 +39,7 @@ export function placeLine(card: Card): string {
 
 /** Link that opens the venue in Google Maps: the host's own link when given, else a search; "" when there is neither. */
 export function mapsLinkFor(card: Card): string {
-  if (card.mapsUrl) return card.mapsUrl;
+  if (card.mapsUrl && isGoogleMapsUrl(card.mapsUrl)) return card.mapsUrl;
   const place = placeLine(card);
   return place ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(place)}` : "";
 }

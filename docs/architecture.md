@@ -19,7 +19,7 @@ apps/server  (Hono on a Cloudflare Worker)
    |- /rpc/*          oRPC routers from packages/api
    |- /api/auth/*     Better-Auth (packages/auth)
    |- /api/methods    which sign-in providers are on
-   |- /api-reference  generated API docs
+   |- /api-reference  generated API docs, on localhost only
    |
    |- D1 database (packages/db, Drizzle)
 ```
@@ -42,7 +42,7 @@ The database has these tables (`packages/db/src/schema/`):
 
 - **Auth:** `user`, `session`, `account`, `verification`, `passkey` (from Better-Auth).
 - **Invitations:** `client` (one per host account), `event` (one per wedding card), `party`
-  (a guest group with seats, a reply and a share state), `event_admin` (co-host table, no API yet),
+  (a guest group with seats, a reply and a share state), `event_admin` (the partners who manage it with its owner),
   `rate_limits` (fixed-window counters for the rate limiter).
 
 The card itself is stored as JSON on the event. Its shape is `cardSchema` in
@@ -103,6 +103,10 @@ are the exception: they are counted in D1 (`rate_limits`), where the bucket key 
 
 Sign-in uses Google and GitHub through Better-Auth. A provider is enabled only when both its client ID and
 secret are set. `GET /api/methods` returns which providers are on, so the login page shows only those.
+
+Signing in with a second provider opens the same account when both have confirmed the same email address. A provider
+with another address can only be connected from the profile, by someone already signed in. No provider is listed as
+trusted, because that would skip the confirmed-address check and let a stranger claim an account.
 
 Email sign-in sends a six-digit code through [Resend](https://resend.com) and is on when `RESEND_API_KEY` and
 `EMAIL_FROM` are set. On localhost it is always on and prints the code in the server log. Codes last 10 minutes,

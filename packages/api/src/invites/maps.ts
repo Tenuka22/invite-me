@@ -1,6 +1,7 @@
 export type GeoPoint = { lat: number; lng: number };
 
-const GOOGLE_HOSTS = /(^|\.)(google\.[a-z.]+|share\.google|goo\.gl|maps\.app\.goo\.gl|g\.co)$/i;
+// Real Google endings only: google.com, google.<country>, google.co.<country>, google.com.<country>. A look-alike such as google.evil.com never matches.
+const GOOGLE_HOSTS = /(^|\.)(google\.com|google\.[a-z]{2}|google\.co\.[a-z]{2}|google\.com\.[a-z]{2}|share\.google|goo\.gl|maps\.app\.goo\.gl|g\.co)$/i;
 
 /** True for links on Google Maps hosts, including short `maps.app.goo.gl` links. */
 export function isGoogleMapsUrl(raw: string): boolean {

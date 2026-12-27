@@ -2,6 +2,20 @@ import { describe, expect, test } from "bun:test";
 
 import { isGoogleMapsUrl, parseGoogleMapsUrl, resolveMapsUrl } from "./maps";
 
+describe("isGoogleMapsUrl", () => {
+  test("accepts Google's own endings and short links", () => {
+    for (const url of ["https://www.google.com/maps/place/x", "https://google.com.lk/maps", "https://google.lk/maps", "https://google.co.uk/maps", "https://maps.google.com/?q=1,2", "https://maps.app.goo.gl/abc", "https://share.google/abc", "https://g.co/abc"]) {
+      expect(isGoogleMapsUrl(url)).toBe(true);
+    }
+  });
+
+  test("refuses look-alike hosts", () => {
+    for (const url of ["https://google.evil.com/maps", "https://google.com.evil.com/maps", "https://evilgoogle.com/maps", "https://google.lk.evil.co/maps"]) {
+      expect(isGoogleMapsUrl(url)).toBe(false);
+    }
+  });
+});
+
 describe("parseGoogleMapsUrl", () => {
   test("prefers the place pin over the viewport centre", () => {
     const url =

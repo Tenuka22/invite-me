@@ -1,5 +1,9 @@
 # Security audit — InviteMe
 
+> **Checked again on 27 December 2026** against the code. Fixed since: 1, 2 (a `script-src` policy is still missing), 3, 4 (PDFs are
+> now made in the browser), 5 (`master` has rules, and production secrets
+> are in Infisical), 6 to 12. Open: 13. The text below is as written in November.
+
 **Date:** 27 November 2026
 **Targets:** production Workers (`invite-me-web-prod`, `invite-me-server-prod`), the repository/CI, and the local development machine.
 **Method:** white-box review of the server, API, auth and DB code; black-box probing of the live edge (headers, TLS, CORS, auth, error shapes, WAF response); GitHub/CI configuration checks; local host checks.

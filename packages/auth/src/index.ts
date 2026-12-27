@@ -8,6 +8,20 @@ import { type EmailConfig, canSendEmail, isLocal, sendEmail } from "./email";
 
 const CODE_MINUTES = 10;
 
+/**
+ * The email plugin also sends mail from these paths, which the app never uses. Each one would be a
+ * second way to make the server email an address, outside the per-address limit on sign-in codes.
+ */
+const UNUSED_EMAIL_PATHS = [
+  "/email-otp/request-password-reset",
+  "/forget-password/email-otp",
+  "/email-otp/reset-password",
+  "/email-otp/request-email-change",
+  "/email-otp/change-email",
+  "/email-otp/verify-email",
+  "/email-otp/check-verification-otp",
+];
+
 export type AuthConfig = EmailConfig & {
   BETTER_AUTH_SECRET: string;
   CORS_ORIGIN: string;
@@ -34,12 +48,21 @@ export function createAuth(
   return betterAuth({
     database: drizzleAdapter(database, { provider: "sqlite", schema }),
     trustedOrigins: [env.CORS_ORIGIN, ...desktopOrigins],
+    disabledPaths: UNUSED_EMAIL_PATHS,
     // Hosts stay signed in for a month; the sliding window refreshes once a day.
     session: {
       expiresIn: 60 * 60 * 24 * 30,
       updateAge: 60 * 60 * 24,
       // A signed cookie carries the session for five minutes, so most requests skip the database lookup.
       cookieCache: { enabled: true, maxAge: 60 * 5 },
+    },
+    account: {
+      accountLinking: {
+        enabled: true,
+        // A signed-in host may connect a Google or GitHub account that uses another address. Without a session, only
+        // the same address joins two accounts, and only when both sides have confirmed it. No provider is trusted past that.
+        allowDifferentEmails: true,
+      },
     },
     // A provider is enabled only when both of its values are set.
     socialProviders: {

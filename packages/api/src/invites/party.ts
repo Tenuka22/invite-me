@@ -162,17 +162,6 @@ export function markShared(party: Party): Party {
   return { ...party, shared: true };
 }
 
-/** Records one successful render of the card. Call only after the client has rendered. */
-export function recordOpen(party: Party, now: number): Party {
-  assertActive(party);
-  return {
-    ...party,
-    opens: party.opens + 1,
-    firstOpenedAt: party.firstOpenedAt ?? now,
-    lastOpenedAt: now,
-  };
-}
-
 /**
  * `yes` must carry a head-count of 1..seats. `maybe` and `no` carry none.
  * Calling again replaces the previous answer.
