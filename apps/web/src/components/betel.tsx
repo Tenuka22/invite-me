@@ -3,6 +3,7 @@ import { motion, useMotionTemplate, useReducedMotion, useScroll, useSpring, useT
 import { type CSSProperties, useEffect } from "react";
 
 import { FLAT, HEPPUWA_DEPTH, Heppuwa, TALL } from "@/components/heppuwa";
+import { mark, tile as markTile } from "../../../../brand/source/shapes.json";
 
 /**
  * One betel leaf is one seat. Close family in Sri Lanka are traditionally invited to a wedding with a
@@ -15,7 +16,6 @@ export type LeafCounts = Record<LeafState, number>;
 // Leaf artwork: "paan" (betel leaf) from IconOven, https://iconoven.com/icons, MIT licence, © Appic Marketing.
 export const LEAF = "M12 7.5c-1.75-2.75-7.75-3-7.75 2.5c0 3.75 2.75 5.75 5.25 7.75c1.25 1 2 2 2.5 3.5c.5-1.5 1.25-2.5 2.5-3.5c2.5-2 5.25-4 5.25-7.75c0-5.5-6-5.25-7.75-2.5";
 export const STEM = "M12 7.5c0-1.75.5-3.25 1.75-4.5";
-export const RIB = "M12 10.25V17";
 
 /**
  * One leaf, drawn after a real betel leaf with its seven ribs, in four states: fresh, ripening, dried, and a pale paper one
@@ -26,13 +26,11 @@ function LeafArt({ state }: { state: LeafState }) {
   return <image href={`/betel/${state}.webp`} x={-60} y={-141.3} width={120} height={173.3} className={state === "waiting" ? "leaf-waiting" : undefined} />;
 }
 
-/** The Invite Me mark: the same leaf in one colour, for the nav and the wordmark. */
-export function BrandMark({ className = "size-7" }: { className?: string }) {
+/** The Invite Me mark, "im", in one colour. Drawn in `brand/source`. With `tile` the letters are cut out of a square, as they are beside the name. */
+export function BrandMark({ className = "size-7", tile = false }: { className?: string; tile?: boolean }) {
   return (
-    <svg viewBox="3 2 18 20.5" aria-hidden className={className} fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.7}>
-      <path d={LEAF} />
-      <path d={STEM} />
-      <path d={RIB} />
+    <svg viewBox={tile ? "-34.33 -34.33 166.66 166.66" : "-4 -4 106 106"} aria-hidden className={className} fill="currentColor">
+      <path fillRule="evenodd" d={tile ? markTile : mark} />
     </svg>
   );
 }

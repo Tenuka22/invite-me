@@ -1,6 +1,6 @@
 /**
  * Writes what search engines and link previews read, from the app's own code, into `apps/web/public`:
- * the share images under `og/`, the touch icon, `sitemap.xml` and `llms.txt`.
+ * the share images under `og/`, the manifest, `sitemap.xml` and `llms.txt`. Icons come from `brand/` (see brand/source/build.ts).
  *
  * Needs a built web app (`apps/web/dist`) and Chrome or Edge. `bun run seo-assets` does both steps; the
  * deploy runs it before publishing. Set `CHROME_PATH` if the browser isn't found.
@@ -10,6 +10,7 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 
+import shapes from "../brand/source/shapes.json";
 import { PRESETS as DESIGNS } from "../packages/api/src/invites/card";
 import { NO_GUEST, sampleCard } from "../apps/web/src/presets/sample";
 import { SWATCHES } from "../apps/web/src/presets/swatches";
@@ -65,10 +66,12 @@ const assets = join(DIST, "client/assets");
 const stylesheet = readdirSync(assets).find((file) => /^index-.*\.css$/.test(file) && readFileSync(join(assets, file), "utf8").includes("Anek Latin"));
 if (!stylesheet) throw new Error("No built stylesheet. Run the web build first.");
 
-const LEAF = "M12 7.5c-1.75-2.75-7.75-3-7.75 2.5c0 3.75 2.75 5.75 5.25 7.75c1.25 1 2 2 2.5 3.5c.5-1.5 1.25-2.5 2.5-3.5c2.5-2 5.25-4 5.25-7.75c0-5.5-6-5.25-7.75-2.5";
-const STEM = "M12 7.5c0-1.75.5-3.25 1.75-4.5M12 10.25V17";
-const mark = `<svg viewBox="3 2 18 20.5" width="44" height="50" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="${LEAF}"/><path d="${STEM}"/></svg>`;
-const fan = Array.from({ length: 15 }, (_, i) => `<g transform="rotate(${-84 + i * 12}) translate(0 -260) rotate(180) scale(6.4) translate(-12 -7.5)"><path d="${LEAF}" fill="#2e7d3a" stroke="#cfe08a" stroke-width=".5"/></g>`).join("");
+const lockup = readFileSync(join(WEB, "../../brand/logo/horizontal/horizontal-betel.svg"), "utf8").replace("<svg ", '<svg height="58" ');
+/** Betel leaves round a dish, tips out, and four more inside with their tips to the middle. */
+const dish = [
+  ...Array.from({ length: 8 }, (_, i) => `<path transform="rotate(${i * 45}) translate(0 -51) scale(.41)" d="${shapes.leafRibbed}" fill="#12392a"/>`),
+  ...Array.from({ length: 4 }, (_, i) => `<path transform="rotate(${i * 90}) translate(0 -37) rotate(180) scale(.31)" d="${shapes.leafRibbed}" fill="#2e7d3a"/>`),
+].join("");
 
 /** A design drawn by the app itself at `width`x`height`, then shrunk into place. */
 function screen(id: string, width: number, height: number, left: number, top: number, scale: number, tilt = 0) {
@@ -78,7 +81,7 @@ const phone = (id: string, left: number, top: number, scale: number, tilt = 0) =
 
 function share(title: string, line: string, art: string, background: string, size: number) {
   return `<!doctype html><link rel="stylesheet" href="/assets/${stylesheet}"><body style="margin:0;width:1200px;height:630px;overflow:hidden;background:${background};color:#12392a;position:relative">
-<div style="position:absolute;left:64px;top:56px;display:flex;align-items:center;gap:12px;font:800 34px 'Anek Latin Variable'">${mark} Invite Me</div>
+<div style="position:absolute;left:64px;top:52px">${lockup}</div>
 <div style="position:absolute;left:64px;top:150px;bottom:56px;width:540px;display:flex;flex-direction:column;justify-content:center;gap:26px">
 <div style="font:800 ${size}px/0.95 'Anek Latin Variable';letter-spacing:-.02em;font-stretch:80%">${title}</div>
 <div style="font:600 29px/1.35 'Manrope Variable',sans-serif">${line}</div></div>${art}</body>`;
@@ -88,7 +91,7 @@ const shares: Record<string, string> = {
   home: share("Invitations, one link per family.", "Send on WhatsApp. See who is coming.", phone("traditional-golden-caller", 630, 90, 0.56, -7) + phone("nelum", 950, 90, 0.56, 7) + phone("palace-doors", 780, 56, 0.62), "#cfe08a", 82),
   designs: share(`${designs.length} designs. Try every one.`, "See each card exactly as your guests will.", phone("sanni-tiles", 610, 110, 0.48, -12) + phone("mayura-raathri", 1010, 110, 0.48, 12) + phone("poppy-press", 710, 80, 0.53, -5) + phone("ran-poruwa", 900, 80, 0.53, 5) + phone("beira-dusk", 800, 60, 0.6), "#cfe08a", 82),
   // Shown for private links, so it names nobody.
-  invited: share("You're invited.", "Open your invitation and tell them if you're coming.", `<svg viewBox="-340 -340 680 400" style="position:absolute;left:660px;top:170px;width:500px">${fan}</svg>`, "#f4f8e9", 110),
+  invited: share("You're invited.", "Open your invitation and tell them if you're coming.", `<svg viewBox="-96 -96 192 192" style="position:absolute;left:640px;top:65px;width:500px">${dish}</svg>`, "#f4f8e9", 110),
 };
 for (const { id, name, blurb } of designs) {
   // The computer layout with the phone one over its corner.
@@ -111,6 +114,9 @@ async function capture(path: string, html: string, width: number, height: number
   if (!existsSync(file)) throw new Error(`The browser drew nothing for ${path}`);
   return new Bun.Image(await Bun.file(file).bytes()).resize(width, height);
 }
+
+// The first visit to a preview loads its code, which can outlast the browser's patience and leave the card blank.
+for (const id of DESIGNS) await (await fetch(`${origin}/preview/${id}?lite=1`)).text();
 
 mkdirSync(join(PUBLIC, "og"), { recursive: true });
 for (const [name, html] of Object.entries(shares)) {
@@ -174,14 +180,6 @@ const version = hasher.digest("hex").slice(0, 8);
 await Bun.write(join(WEB, "src/lib/og-version.ts"), `// Generated by scripts/seo-assets.ts — do not edit.\nexport const OG_VERSION = "${version}";\n`);
 console.log(`src/lib/og-version.ts (${version})`);
 
-// Drawn large and shrunk: a headless window can't be as small as the icon.
-const icon = await capture("/_icon", `<body style="margin:0;background:#12392a"><img src="/favicon.svg" style="display:block;width:600px;height:600px">`, 600, 600);
-await Bun.write(join(PUBLIC, "apple-touch-icon.png"), await icon.resize(180, 180).png().bytes());
-await Bun.write(join(PUBLIC, "icon-192.png"), await icon.resize(192, 192).png().bytes());
-await Bun.write(join(PUBLIC, "icon-512.png"), await icon.resize(512, 512).png().bytes());
-// Maskable icons keep the heart well inside the circle Android might clip it to.
-const maskable = await capture("/_icon-maskable", `<body style="margin:0;background:#12392a"><img src="/favicon.svg" style="display:block;width:420px;height:420px;margin:90px">`, 600, 600);
-await Bun.write(join(PUBLIC, "icon-maskable-512.png"), await maskable.resize(512, 512).png().bytes());
 await Bun.write(
   join(PUBLIC, "manifest.webmanifest"),
   `${JSON.stringify(
