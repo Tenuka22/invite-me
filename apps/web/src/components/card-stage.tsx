@@ -77,12 +77,13 @@ export function CardStage({ items, at, onShow, onOpen }: { items: readonly Stage
           className="relative h-[clamp(19rem,46svh,30rem)] touch-pan-y cursor-grab select-none rounded-xl outline-current outline-offset-4 active:cursor-grabbing"
         >
           {items.map((item, i) =>
-            Math.abs(away(i - at, round)) > near ? null : (
+            Math.abs(away(i - at, round)) > near + 1 ? null : (
               <StageCard
                 key={item.id}
                 item={item}
                 index={i}
                 round={round}
+                near={near}
                 position={position}
                 front={i === at}
                 onPress={() => {
@@ -115,14 +116,15 @@ export function CardStage({ items, at, onShow, onOpen }: { items: readonly Stage
 }
 
 /** One card on the stage. It turns, sinks and steps back as it leaves the front. */
-function StageCard({ item, index, round, position, front, onPress }: { item: StageItem; index: number; /** How many cards go round, or 0. */ round: number; position: MotionValue<number>; front: boolean; onPress: () => void }) {
+function StageCard({ item, index, round, near, position, front, onPress }: { item: StageItem; index: number; /** How many cards go round, or 0. */ round: number; /** Cards drawn either side; the next one out waits unseen to glide in. */ near: number; position: MotionValue<number>; front: boolean; onPress: () => void }) {
   const off = useTransform(position, (p) => away(index - p, round));
   const x = useTransform(off, (d) => `${Math.sign(d) * (1 - Math.pow(0.8, Math.abs(d))) * 390}%`);
   const scale = useTransform(off, (d) => Math.max(0.55, 1 - Math.abs(d) * 0.17));
   const rotate = useTransform(off, (d) => Math.max(-3, Math.min(3, d)) * 3.5);
   const y = useTransform(off, (d) => Math.min(3, Math.abs(d)) * 14);
   const zIndex = useTransform(off, (d) => 20 - Math.round(Math.abs(d) * 2));
-  const art = <InvitationThumb card={item.card} size="md" className="w-full" />;
+  // A card is drawn only as far out as `near`; past it, it fades, so none pops in or out at the edge.
+  const opacity = useTransform(off, (d) => Math.min(1, Math.max(0, near + 1 - Math.abs(d))));
   return (
     <div className="pointer-events-none absolute inset-0 grid place-items-center">
       <motion.button
@@ -131,10 +133,12 @@ function StageCard({ item, index, round, position, front, onPress }: { item: Sta
         tabIndex={-1}
         aria-label={front ? `Open ${item.label}` : `Show ${item.label}`}
         onClick={onPress}
-        style={{ x, y, scale, rotate, zIndex, viewTransitionName: front ? item.transition : undefined }}
+        style={{ x, y, scale, rotate, zIndex, opacity, viewTransitionName: front ? item.transition : undefined }}
         className="pointer-events-auto relative aspect-[9/16] h-full max-h-full cursor-[inherit] rounded-sm"
       >
-        {front ? <Tilt>{art}</Tilt> : art}
+        <Tilt active={front}>
+          <InvitationThumb card={item.card} size="md" className="w-full" />
+        </Tilt>
       </motion.button>
     </div>
   );

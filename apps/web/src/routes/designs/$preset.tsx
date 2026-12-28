@@ -15,6 +15,7 @@ import { breadcrumbs, ogImage, pageHead } from "@/lib/seo";
 import { titleCase } from "@/components/invitation-card";
 import { LiveDesign, type Screen } from "@/components/live-design";
 import { PublicPageSkeleton } from "@/components/skeletons";
+import { designsMemory } from "@/lib/designs-memory";
 import { LAID_OVER } from "@/lib/layout";
 import { loadVisitor, useVisitor } from "@/lib/visitor";
 import { PRESETS } from "@/presets";
@@ -92,9 +93,12 @@ function DesignPage({ id, signedIn }: { id: PresetId; signedIn: boolean }) {
   const [typed, setTyped] = useState({ name1: search.name1 ?? "", name2: search.name2 ?? "", date: search.date ?? "" });
   const words = useMemo((): TriedWords => triedWords.parse(typed), [typed]);
   const wedding = occasionOf({ preset: id }) === "wedding";
+  // Going back to the list lands on this design, in these colours.
+  useEffect(() => designsMemory.remember(id, look), [id, look]);
   // The address follows, a moment after the last key: browsers refuse one that changes with every letter.
+  // Without a page change of its own, which would cut short the glide of the card that opened this page.
   useEffect(() => {
-    const timer = setTimeout(() => void navigate({ search: { ...words, look: Object.keys(look).length ? look : undefined }, replace: true, resetScroll: false }), 350);
+    const timer = setTimeout(() => void navigate({ search: { ...words, look: Object.keys(look).length ? look : undefined }, replace: true, resetScroll: false, viewTransition: false }), 350);
     return () => clearTimeout(timer);
   }, [words, look, navigate]);
   const [screen, setScreen] = useState<Screen>("phone");
@@ -124,8 +128,8 @@ function DesignPage({ id, signedIn }: { id: PresetId; signedIn: boolean }) {
         <div className="justify-self-start">
           <BackLink to="/designs" label="All designs" />
         </div>
-        <div className="relative" style={{ width: phone ? "calc(var(--tall) / 2)" : "min(calc(100vw - 2 * var(--gutter)), calc(var(--tall) * 1.6))", viewTransitionName: `design-${id}` }}>
-          <LiveDesign card={card} name={name} screen={screen} run={run} className="shadow-overlay" />
+        <div className="relative" style={{ width: phone ? "calc(var(--tall) / 2)" : "min(calc(100vw - 2 * var(--gutter)), calc(var(--tall) * 1.6))" }}>
+          <LiveDesign card={card} name={name} screen={screen} run={run} morph={`design-${id}`} className="shadow-overlay" />
           {/* With only a few designs, the far pair would repeat the near one. */}
           {NEIGHBOURS.filter(({ step }) => Math.abs(step) === 1 || presetsFor(occasionOf({ preset: id })).length >= 5).map(({ step, place, tall }) => {
             const other = neighbour(id, step);

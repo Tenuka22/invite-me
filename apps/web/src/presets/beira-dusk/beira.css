@@ -162,8 +162,11 @@
 .stage-art > .bd {
   animation: stage-fade 300ms ease-out both;
 }
+/* Longhands: a shorthand with no name is built into `animation: none`, which dropped the timing of every plane. */
 .bd .bd-plane > svg {
-  animation: 1100ms cubic-bezier(0.2, 0.75, 0.25, 1) backwards;
+  animation-duration: 1100ms;
+  animation-timing-function: cubic-bezier(0.2, 0.75, 0.25, 1);
+  animation-fill-mode: backwards;
 }
 .bd .bd-plane-sun > svg {
   animation-name: bd-sink;

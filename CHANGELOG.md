@@ -18,6 +18,9 @@ entries are grouped by the period they describe. The format follows
 - A guest's answer can't be lost when their invitation is opened on another phone at the same moment.
 
 - Field's veil no longer stops and jumps, and the couple no longer blink, when a font arrives while the card opens.
+- The card no longer drops and springs back while its cover opens, most visible with Golden Caller's couple.
+- In Beira Dusk the town, the trees and the hall rise out of the lake again instead of popping up.
+- On the designs page a card glides to its own page without a flash, and going back lands on the design you left, in your colours.
 
 ### Changed
 

@@ -15,6 +15,7 @@ import { OccasionSwitch } from "@/components/occasion-switch";
 import { ActionBar, ActionLabel, actionStyles } from "@/components/action-bar";
 import { InvitationThumb } from "@/components/invitation-thumb";
 import { LAID_OVER } from "@/lib/layout";
+import { designsMemory } from "@/lib/designs-memory";
 import { popularDesignsQuery } from "@/lib/popular-designs";
 import { PublicPageSkeleton } from "@/components/skeletons";
 import { breadcrumbs, pageHead } from "@/lib/seo";
@@ -77,13 +78,16 @@ function Designs({ occasion }: { occasion: Occasion }) {
   const { data } = useSuspenseQuery(popularDesignsQuery);
   const navigate = useNavigate();
   const order = useMemo(() => data.order.filter((preset) => occasionOf({ preset }) === occasion), [data.order, occasion]);
-  const [at, setAt] = useState(0);
+  const [at, setAt] = useState(() => Math.max(0, order.findIndex((preset) => preset === designsMemory.last())));
   /** The colours tried so far, so a design keeps them when you come back to it. */
-  const [looks, setLooks] = useState<Partial<Record<PresetId, Look>>>({});
+  const [looks, setLooks] = useState<Partial<Record<PresetId, Look>>>(() => ({ ...designsMemory.looks() }));
   const id = order[at] ?? order[0]!;
   const look = looks[id] ?? {};
   const { name, blurb, maker } = PRESETS[id];
-  const open = (preset: PresetId) => void navigate({ to: "/designs/$preset", params: { preset }, search: { look: looks[preset] ?? {} } });
+  const open = (preset: PresetId) => {
+    designsMemory.remember(preset, looks[preset] ?? {});
+    void navigate({ to: "/designs/$preset", params: { preset }, search: { look: looks[preset] ?? {} } });
+  };
 
   /** Another design, and one of its colours, by chance. */
   function surprise() {
@@ -130,7 +134,7 @@ function Designs({ occasion }: { occasion: Occasion }) {
             <button type="button" onClick={surprise} className={actionStyles()}>
               <ActionLabel icon={Shuffle}>Surprise me</ActionLabel>
             </button>
-            <Link to="/designs/$preset" params={{ preset: id }} search={{ look }} className={actionStyles(true)}>
+            <Link to="/designs/$preset" params={{ preset: id }} search={{ look }} onClick={() => designsMemory.remember(id, look)} className={actionStyles(true)}>
               <ActionLabel icon={Play}>Try it</ActionLabel>
             </Link>
             <Link to="/preview/$preset" params={{ preset: id }} search={{ look }} target="_blank" className={actionStyles()}>
@@ -168,9 +172,9 @@ function DesignTile({ id, wide, look, onLook }: { id: PresetId; wide: boolean; l
       style={{ "--field": fieldFor(id, look) } as CSSProperties}
       className={cn("on-field group relative h-64 overflow-hidden rounded-xl bg-(--field) shadow-rest transition-[--field,box-shadow] duration-700 hover:shadow-raised md:h-96", wide && "col-span-2")}
     >
-      <div className={cn("relative z-1 grid content-start gap-2 p-4 md:p-6", wide && "h-full w-1/2")}>
+      <div className={cn("relative z-1 grid content-start gap-2 p-4 md:p-6", wide && "h-full w-[46%]")}>
         <h3 className={cn("text-balance font-ceremony leading-[1.05] tracking-[-0.015em]", wide ? "text-display md:text-[2.75rem]" : "text-title md:text-heading")}>
-          <Link to="/designs/$preset" params={{ preset: id }} search={{ look }} className="outline-none after:absolute after:inset-0">
+          <Link to="/designs/$preset" params={{ preset: id }} search={{ look }} onClick={() => designsMemory.remember(id, look)} className="outline-none after:absolute after:inset-0">
             {name}
           </Link>
         </h3>
@@ -181,7 +185,7 @@ function DesignTile({ id, wide, look, onLook }: { id: PresetId; wide: boolean; l
         aria-hidden
         className={cn(
           "pointer-events-none absolute transition-[translate,rotate] duration-(--duration-slow) ease-(--ease-out) group-hover:-translate-y-5",
-          wide ? "right-[12%] top-8 w-[34%] md:right-[13%] md:top-12 md:w-[36%]" : "-right-3 top-24 w-[66%] rotate-6 group-hover:rotate-2 md:-right-4 md:top-40 md:w-[62%]",
+          wide ? "right-[9%] top-8 w-[28%] md:right-[8%] md:top-12 md:w-[28%]" : "-right-3 top-24 w-[66%] rotate-6 group-hover:rotate-2 md:-right-4 md:top-40 md:w-[62%]",
         )}
       >
         {others.map((value, i) => (

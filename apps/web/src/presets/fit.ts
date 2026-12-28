@@ -33,7 +33,21 @@ export function useFit(
     const stage = el.closest<HTMLElement>(".stage");
     // The floating button bar of this stage (not drawn in previews or print): its box is kept clear too.
     const floating = stage?.querySelector<HTMLElement>(".stage-bar");
+    let waiting = false;
     const run = () => {
+      // The cover sends the bar in from below the screen. The card is already fitted to where it comes to rest,
+      // so measuring it on its way would take its room away and give it back.
+      const travel = floating?.getAnimations().find((move) => !("animationName" in move) && !("transitionProperty" in move));
+      if (travel) {
+        if (waiting) return;
+        waiting = true;
+        const arrived = () => {
+          waiting = false;
+          if (el.isConnected) run();
+        };
+        travel.finished.then(arrived, arrived);
+        return;
+      }
       stage?.removeAttribute("data-scroll");
       el.style.setProperty("--fit", "1");
       // How far the card runs under the floating bar: a design can reserve it as padding (`--bar-h`).

@@ -89,8 +89,14 @@ function PaperCover({ card, name, locale, onReveal, className, demo, page, openi
           .filter(({ to }) => to.width > 0)
           .sort((a, b) => (side ? (side === "left" ? a.to.x - b.to.x : b.to.x - a.to.x) : b.to.width * b.to.height - a.to.width * a.to.height));
         if (!like) return {};
-        found.push((hide && like.el.closest<HTMLElement>(hide)) || like.el);
-        const { to } = like;
+        const twin = (hide && like.el.closest<HTMLElement>(hide)) || like.el;
+        found.push(twin);
+        // What turns there stands as it does on the cover until it is landed on, and is measured standing so.
+        for (const move of twin.getAnimations({ subtree: true })) {
+          move.pause();
+          move.currentTime = 0;
+        }
+        const to = like.el.getBoundingClientRect();
         const own = typeof from === "string" ? box.querySelector(from)?.getBoundingClientRect() : undefined;
         if (own) {
           // The box may itself be shown smaller, so back to its own pixels.
@@ -106,14 +112,7 @@ function PaperCover({ card, name, locale, onReveal, className, demo, page, openi
         return { "--from": `${x}px ${y}px`, "--dx": `${to.x + to.width / 2 - x}px`, "--dy": `${to.y + to.height / 2 - y}px`, "--sx": to.width / (from.w * k), "--sy": to.height / (from.h * k) } as CSSProperties;
       }),
     );
-    for (const el of found) {
-      el.style.visibility = "hidden";
-      // What turns there stands as it does on the cover until it is landed on.
-      for (const move of el.getAnimations({ subtree: true })) {
-        move.pause();
-        move.currentTime = 0;
-      }
-    }
+    for (const el of found) el.style.visibility = "hidden";
     likes.current = found;
   };
   const halves = own && cover.printed === "halves";

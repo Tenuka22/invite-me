@@ -22,7 +22,7 @@ type Guest = Pick<PartyView, "displayName" | "ageGroup" | "seats" | "seatLabel" 
  * content. It is laid out at the size of a phone or a computer and scaled to fit its box, so it looks
  * the way a guest gets it. Replies here go nowhere.
  */
-export function LiveDesign({ card, name, party = SAMPLE_PARTY, screen, run = 0, className }: { card: Card; /** What is shown, for a screen reader. */ name: string; /** Who opens it. */ party?: Guest; screen: Screen; /** Raise it to play the design again from the start. */ run?: number; className?: string }) {
+export function LiveDesign({ card, name, party = SAMPLE_PARTY, screen, run = 0, morph, className }: { card: Card; /** What is shown, for a screen reader. */ name: string; /** Who opens it. */ party?: Guest; screen: Screen; /** Raise it to play the design again from the start. */ run?: number; /** The view-transition name a card glides in under. It marks the poster, which is the card's own shape, not the screen round it. */ morph?: string; className?: string }) {
   const box = useRef<HTMLDivElement>(null);
   const frame = useRef<HTMLIFrameElement>(null);
   const [scale, setScale] = useState(0);
@@ -76,7 +76,9 @@ export function LiveDesign({ card, name, party = SAMPLE_PARTY, screen, run = 0, 
     <div ref={box} className={cn("relative w-full overflow-hidden", className)} style={{ aspectRatio: `${w} / ${h}`, backgroundColor: `color-mix(in oklab, ${fieldFor(card.preset, card.look)} 80%, black)` }}>
       {/* Isolated, so none of the poster's own layers can rise above the live page; gone once that page covers it. */}
       <div aria-hidden className={cn("absolute inset-0 isolate grid place-items-center transition-opacity delay-(--duration-slow) duration-(--duration-slow)", (ready === page || ownFront) && "opacity-0")}>
-        <InvitationThumb card={card} size="lg" className="h-full w-auto max-w-none" />
+        <div className="h-full w-fit" style={{ viewTransitionName: morph }}>
+          <InvitationThumb card={card} size="lg" className="h-full w-auto max-w-none" />
+        </div>
       </div>
       <iframe
         key={page}
@@ -88,7 +90,7 @@ export function LiveDesign({ card, name, party = SAMPLE_PARTY, screen, run = 0, 
       />
       {/* Laid out at the size of the screen, like the page under it, then scaled with it. */}
       {scale > 0 ? (
-        <div className={cn("absolute left-0 top-0 origin-top-left", opened === page && "pointer-events-none")} style={{ width: w, height: h, transform: `scale(${scale})` }}>
+        <div className={cn("absolute left-0 top-0 origin-top-left", opened === page && "pointer-events-none", morph && "animate-[cover-in_320ms_340ms_ease-out_backwards]")} style={{ width: w, height: h, transform: `scale(${scale})` }}>
           <GuestCover key={`${page}-${openingOf(card)}`} card={card} name={party.displayName} locale={party.locale} onReveal={reveal} page={frame} className="absolute inset-0" />
         </div>
       ) : null}

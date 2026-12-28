@@ -634,6 +634,12 @@
 .sheaf-loading .leaf-pop {
   animation: none;
 }
+/* A cover that waits for the poster to land before it shows. */
+@keyframes cover-in {
+  from {
+    opacity: 0;
+  }
+}
 @keyframes leaf-wait {
   from {
     opacity: 0.2;
@@ -644,13 +650,18 @@
 }
 
 /* Page changes: a quick cross-fade while the poster and the active tab glide to their new place. */
+::view-transition-group(*),
+::view-transition-old(*),
+::view-transition-new(*) {
+  animation-duration: 340ms;
+  animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+/* After the rule above, so it wins: the page itself fades faster than what glides over it. A glider's two pictures
+   fade over the whole glide, or the old one is gone before it has arrived. */
 ::view-transition-old(root),
 ::view-transition-new(root) {
   animation-duration: 180ms;
-}
-::view-transition-group(*) {
-  animation-duration: 340ms;
-  animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+  animation-timing-function: ease;
 }
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-group(*),
