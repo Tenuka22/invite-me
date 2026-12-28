@@ -24,6 +24,8 @@ entries are grouped by the period they describe. The format follows
 - Ceylon Block Print's block stays where it lands instead of jumping back to print a second time.
 - Nelum's lotus and butterflies settle on the card at their own size and tilt.
 - Ran Poruwa's water no longer glints before it is poured.
+- Poppy Press's band leaves the card instead of lying across the names and date for three seconds.
+- What travels from a cover to its card arrives before the card's own copy takes its place, also on slow phones.
 - On the designs page a card glides to its own page without a flash, and going back lands on the design you left, in your colours.
 
 ### Changed

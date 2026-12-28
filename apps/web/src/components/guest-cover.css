@@ -192,10 +192,14 @@
       --go: cover-down;
     }
   }
-  /* The band is drawn off, then the two panels open like a card. */
+  /* The band is drawn off, then the two panels open like a card. It runs far past the card, so it is cut to the card's
+     width, or drawing it aside would only bring more of it in. */
   &[data-way="poppy-press"] {
     --undo: cover-right;
     --first: 1000ms;
+    .guest-clasp {
+      overflow: clip;
+    }
     .guest-layer:nth-of-type(1) {
       --go: cover-out-left;
       --wait: 600ms;

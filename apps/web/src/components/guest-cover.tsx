@@ -21,7 +21,7 @@ export const OPENING_LABEL: Record<Opening, string> = {
 /** The page is told once the clasp is off and the rest begins to open; the cover is taken away when it is out of sight. */
 const UNCOVER_MS = 600;
 const GONE_MS = 3200;
-/** When what travels has arrived: `--first` in guest-cover.css. */
+/** How long what travels takes: `--first` in guest-cover.css. What rises with the card keeps step with it. */
 const LAND_MS = 1900;
 
 /**
@@ -153,14 +153,21 @@ function PaperCover({ card, name, locale, onReveal, className, demo, page, openi
       likes.current = [];
       held.current = [];
     };
-    const land = window.setTimeout(() => {
-      show();
-      setLanded(true);
-    }, still ? 0 : LAND_MS);
+    // The flight starts a few frames after the tap, later still on a slow phone. The card's copy takes over when it is over, not by the clock.
+    let left = false;
+    const flights = still || !box ? [] : [...box.querySelectorAll(".guest-clasp")].flatMap((el) => el.getAnimations());
+    void Promise.all(flights.map((flight) => flight.finished)).then(
+      () => {
+        if (left) return;
+        show();
+        setLanded(true);
+      },
+      () => {},
+    );
     return () => {
       show();
+      left = true;
       for (const move of rising) move.cancel();
-      window.clearTimeout(land);
       window.clearTimeout(uncover);
       window.clearTimeout(gone);
     };
