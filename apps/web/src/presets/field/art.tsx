@@ -30,6 +30,7 @@ import wideFg from "./layers/wide_fg.webp";
 import wideLeaves from "./layers/wide_leaves.webp";
 import wideTree from "./layers/wide_tree.webp";
 import "./field.css";
+import { together } from "../sethun/quads";
 import { veil } from "./veil";
 
 /*
@@ -696,6 +697,9 @@ async function build({ root, el, layout, words }: Parameters<Design["build"]>[0]
   const bow = (p: number) => {
     const g = paint(BW!, DS);
     if (p >= 1) return;
+    together(g, () => tie(g, p));
+  };
+  const tie = (g: CanvasRenderingContext2D, p: number) => {
     const mx = VW / 2;
     const q = 1 - io(cl(p / 0.45));
     const off = cl((p - 0.38) / 0.62) ** 2 * (VW * 0.62);

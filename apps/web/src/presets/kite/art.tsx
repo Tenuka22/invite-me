@@ -156,7 +156,8 @@ export const KITE: Design = {
             }}
           />
           <img className="abs f" data-el="bg" src={bg} alt="" aria-hidden style={photo} />
-          <div className="abs f top-wash" data-el="top" />
+          {/* As tall as the photo: from the top of the card, it left a strip of the photo above it unshaded. */}
+          <div className="abs f top-wash" data-el="top" style={photo} />
         </div>
         <svg className="abs f" data-el="a1" aria-hidden />
         <svg className="abs f" data-el="a2" aria-hidden />

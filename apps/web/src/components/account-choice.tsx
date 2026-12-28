@@ -24,7 +24,7 @@ export function useChooseAccount() {
 }
 
 const CHOICES: { type: AccountType; title: string; line: string; cards: PresetId[] }[] = [
-  { type: "personal", title: "My own celebration", line: "A wedding or a birthday of your own or your family's.", cards: ["traditional-golden-caller", ...presetsFor("birthday").slice(0, 1), "mayura-raathri"] },
+  { type: "personal", title: "My own celebration", line: "A wedding or a birthday of your own or your family's.", cards: ["mal-uyana", ...presetsFor("birthday").slice(0, 1), "mayura-raathri"] },
   { type: "planner", title: "Event planner", line: "Weddings and birthdays for other people. Ask each of them in to theirs.", cards: ["palace-doors", "nelum", "beira-dusk"] },
 ];
 

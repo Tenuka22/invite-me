@@ -1,4 +1,4 @@
-import { PRESETS as PRESET_IDS } from "@invite-me/api/invites/card";
+import { OFFERED, PRESETS as PRESET_IDS } from "@invite-me/api/invites/card";
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { z } from "zod";
@@ -17,7 +17,7 @@ export const Route = createFileRoute("/_auth/invitations/new")({
 /** A design link (with its design and colours in the search) starts at the questions; a plain visit starts at the list. */
 function NewInvitation() {
   const search = Route.useSearch();
-  const start: DesignPick = { preset: search.preset ?? PRESET_IDS[0], look: search.look ?? {} };
+  const start: DesignPick = { preset: search.preset ?? OFFERED[0]!, look: search.look ?? {} };
   const [picked, setPicked] = useState<DesignPick>(start);
   const [chosen, setChosen] = useState<DesignPick | null>(search.preset ? start : null);
   if (chosen) {

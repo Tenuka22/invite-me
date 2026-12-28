@@ -6,7 +6,7 @@
 import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 
-import { PRESETS } from "../packages/api/src/invites/card";
+import { OFFERED } from "../packages/api/src/invites/card";
 import { HOME_DESCRIPTION, OG_VERSION, SITE_NAME, SITE_URL } from "../apps/web/src/lib/seo";
 
 const ROOT = resolve(import.meta.dir, "..");
@@ -67,7 +67,7 @@ async function page(path: string) {
   return head(await res.text());
 }
 
-const publicPaths = ["/", "/designs", "/privacy", "/terms", ...PRESETS.map((id) => `/designs/${id}`)];
+const publicPaths = ["/", "/designs", "/privacy", "/terms", ...OFFERED.map((id) => `/designs/${id}`)];
 const checkedImages = new Set<string>();
 
 for (const path of publicPaths) {

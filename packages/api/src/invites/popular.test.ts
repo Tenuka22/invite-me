@@ -4,7 +4,7 @@ import { describe, expect, test } from "bun:test";
 import type { Database } from "@invite-me/db";
 import { drizzle } from "drizzle-orm/bun-sqlite";
 
-import { PRESETS } from "./card";
+import { OFFERED } from "./card";
 import { popularDesigns } from "./popular";
 
 function dbWith(...presets: string[]) {
@@ -18,18 +18,18 @@ describe("popularDesigns", () => {
   test("puts the most used design first and still lists every design", async () => {
     const { order, top } = await popularDesigns(dbWith("sanni-tiles", "beira-dusk", "sanni-tiles"));
     expect(order.slice(0, 2)).toEqual(["sanni-tiles", "beira-dusk"]);
-    expect(order.toSorted()).toEqual([...PRESETS].sort());
+    expect(order.toSorted()).toEqual([...OFFERED].sort());
     expect(top).toBe("sanni-tiles");
   });
 
   test("names no leader on a tie or with no invitations", async () => {
     expect((await popularDesigns(dbWith("sanni-tiles", "beira-dusk"))).top).toBeNull();
-    expect(await popularDesigns(dbWith())).toEqual({ order: [...PRESETS], top: null });
+    expect(await popularDesigns(dbWith())).toEqual({ order: [...OFFERED], top: null });
   });
 
   test("ignores designs that no longer exist", async () => {
     const { order, top } = await popularDesigns(dbWith("retired", "retired", "beira-dusk"));
-    expect(order).toHaveLength(PRESETS.length);
+    expect(order).toHaveLength(OFFERED.length);
     expect(top).toBe("beira-dusk");
   });
 });

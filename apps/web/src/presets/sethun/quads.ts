@@ -60,6 +60,52 @@ function createPainter(): Painter | null {
 }
 
 let data = new Float32Array(FLOATS_PER_QUAD * 4096);
+/** What is gathered and not drawn yet, and the part of the canvas it covers. */
+let used = 0;
+let left = Infinity;
+let top = Infinity;
+let right = -Infinity;
+let bottom = -Infinity;
+let gathering = false;
+
+/**
+ * Draws all the ribbons `draw` makes on `g` in one go. Copied from the painter one after another, the parts of a bow could
+ * come out as each other's: a browser may put off the copying until the painter holds a later one.
+ */
+export function together(g: CanvasRenderingContext2D, draw: () => void) {
+  gathering = true;
+  draw();
+  gathering = false;
+  if (painter) flush(g, painter);
+}
+
+function flush(g: CanvasRenderingContext2D, { canvas, gl, area }: Painter) {
+  // Only the part of the card the ribbon covers is drawn and copied.
+  const x = Math.max(0, Math.floor(left) - 1);
+  const y = Math.max(0, Math.floor(top) - 1);
+  const w = Math.min(g.canvas.width, Math.ceil(right) + 1) - x;
+  const h = Math.min(g.canvas.height, Math.ceil(bottom) + 1) - y;
+  const count = used;
+  used = 0;
+  left = top = Infinity;
+  right = bottom = -Infinity;
+  if (!count || !(w > 0) || !(h > 0)) return;
+  // Resizing reallocates the drawing buffer, so it only ever grows.
+  if (canvas.width < w) canvas.width = w;
+  if (canvas.height < h) canvas.height = h;
+  // The area sits at the top left of the painter's canvas, where `drawImage` reads it from.
+  gl.viewport(0, canvas.height - h, w, h);
+  gl.scissor(0, canvas.height - h, w, h);
+  gl.clearColor(0, 0, 0, 0);
+  gl.clear(gl.COLOR_BUFFER_BIT);
+  gl.uniform4f(area, x, y, w, h);
+  gl.bufferData(gl.ARRAY_BUFFER, data.subarray(0, count), gl.STREAM_DRAW);
+  gl.drawArrays(gl.TRIANGLES, 0, count / 5);
+  g.save();
+  g.setTransform(1, 0, 0, 1, 0, 0);
+  g.drawImage(canvas, 0, 0, w, h, x, y, w, h);
+  g.restore();
+}
 
 /**
  * Gathers quads in `g`'s own units and draws them all on `end`, under `g`'s transform, alpha and compositing. Corners go
@@ -96,11 +142,6 @@ export function quads(g: CanvasRenderingContext2D) {
   }
 
   const m = g.getTransform();
-  let used = 0;
-  let left = Infinity;
-  let top = Infinity;
-  let right = -Infinity;
-  let bottom = -Infinity;
   const corner = (x: number, y: number, r: number, gr: number, b: number) => {
     const px = m.a * x + m.c * y + m.e;
     const py = m.b * x + m.d * y + m.f;
@@ -145,28 +186,7 @@ export function quads(g: CanvasRenderingContext2D) {
       corner(x4, y4, red, green, blue);
     },
     end() {
-      // Only the part of the card the ribbon covers is drawn and copied.
-      const x = Math.max(0, Math.floor(left) - 1);
-      const y = Math.max(0, Math.floor(top) - 1);
-      const w = Math.min(g.canvas.width, Math.ceil(right) + 1) - x;
-      const h = Math.min(g.canvas.height, Math.ceil(bottom) + 1) - y;
-      if (!used || !(w > 0) || !(h > 0)) return;
-      const { canvas, gl, area } = gpu;
-      // Resizing reallocates the drawing buffer, so it only ever grows.
-      if (canvas.width < w) canvas.width = w;
-      if (canvas.height < h) canvas.height = h;
-      // The area sits at the top left of the painter's canvas, where `drawImage` reads it from.
-      gl.viewport(0, canvas.height - h, w, h);
-      gl.scissor(0, canvas.height - h, w, h);
-      gl.clearColor(0, 0, 0, 0);
-      gl.clear(gl.COLOR_BUFFER_BIT);
-      gl.uniform4f(area, x, y, w, h);
-      gl.bufferData(gl.ARRAY_BUFFER, data.subarray(0, used), gl.STREAM_DRAW);
-      gl.drawArrays(gl.TRIANGLES, 0, used / 5);
-      g.save();
-      g.setTransform(1, 0, 0, 1, 0, 0);
-      g.drawImage(canvas, 0, 0, w, h, x, y, w, h);
-      g.restore();
+      if (!gathering) flush(g, gpu);
     },
   };
 }

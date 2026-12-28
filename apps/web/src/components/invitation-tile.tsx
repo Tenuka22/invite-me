@@ -1,4 +1,4 @@
-import { type Card, PRESETS as PRESET_IDS, type PresetId, occasionOf } from "@invite-me/api/invites/card";
+import { type Card, OFFERED, type PresetId, occasionOf } from "@invite-me/api/invites/card";
 import type { ListedInvitation } from "@invite-me/api/invites/store";
 import { cn } from "@invite-me/ui/lib/utils";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -221,7 +221,7 @@ export function InvitationRow({ invitation, onPoint }: { invitation: ListedInvit
 
 /** Starts the first invitation: every design, one tap to use it. */
 function FirstInvitation() {
-  const [picked, setPicked] = useState<DesignPick>({ preset: PRESET_IDS[0], look: {} });
+  const [picked, setPicked] = useState<DesignPick>({ preset: OFFERED[0]!, look: {} });
   const create = useCreateInvitation();
   return (
     <section aria-label="Choose a design" className="grid gap-5">

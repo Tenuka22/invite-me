@@ -1,4 +1,4 @@
-import { PRESETS as PRESET_IDS, type PresetId, occasionOf, presetsFor } from "@invite-me/api/invites/card";
+import { OFFERED, type PresetId, occasionOf, presetsFor } from "@invite-me/api/invites/card";
 import { Button, DatePicker, Field, Input, SegmentedControl, buttonStyles } from "@invite-me/ui/components";
 import { toast } from "@invite-me/ui/components/toast";
 import { cn } from "@invite-me/ui/lib/utils";
@@ -29,7 +29,7 @@ export const Route = createFileRoute("/designs/$preset")({
   // The colours, names and date being tried, so a link opens the design just as it was left.
   validateSearch: triedWords.extend({ look: z.record(z.string(), z.string()).optional().catch(undefined) }),
   beforeLoad: ({ params }) => {
-    if (!(PRESET_IDS as readonly string[]).includes(params.preset)) throw notFound();
+    if (!(OFFERED as readonly string[]).includes(params.preset)) throw notFound();
     return loadVisitor();
   },
   head: ({ params }) => {

@@ -11,6 +11,11 @@ export type HostMode = (typeof HOST_MODES)[number];
 export const PRESETS = ["traditional-golden-caller", "mal-uyana", "beira-dusk", "ceylon-block-print", "sanni-tiles", "poppy-press", "palace-doors", "ran-poruwa", "nelum", "mayura-raathri", "field", "kite", "bloom", "handa", "jambu", "cheers", "bow", "little-racer"] as const;
 export type PresetId = (typeof PRESETS)[number];
 
+/** Designs no longer offered. They stay in `PRESETS`, so invitations already made with one keep working. */
+const RETIRED: readonly PresetId[] = ["traditional-golden-caller", "ran-poruwa"];
+/** The designs people can see and choose. */
+export const OFFERED: readonly PresetId[] = PRESETS.filter((preset) => !RETIRED.includes(preset));
+
 /** What a card celebrates. Every design belongs to exactly one, so a card never crosses from one to the other. */
 export const OCCASIONS = ["wedding", "birthday"] as const;
 export type Occasion = (typeof OCCASIONS)[number];
@@ -25,7 +30,7 @@ export function occasionOf(card: { preset: PresetId }): Occasion {
 /** What the two people named on a card are to it. They are also the two roles someone managing it can take. */
 export const ROLE_NAMES: Record<Occasion, readonly [string, string]> = { wedding: ["Bride", "Groom"], birthday: ["Birthday person", "Host"] };
 
-export const presetsFor = (occasion: Occasion): PresetId[] => PRESETS.filter((preset) => occasionOf({ preset }) === occasion);
+export const presetsFor = (occasion: Occasion): PresetId[] => OFFERED.filter((preset) => occasionOf({ preset }) === occasion);
 
 /** Who the day is for, as typed: the couple, or the one whose birthday it is. */
 export function honourees(card: { preset: PresetId; name1: string; name2: string }): string[] {

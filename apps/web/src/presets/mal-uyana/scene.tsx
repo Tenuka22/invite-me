@@ -12,12 +12,45 @@ import "./mal.css";
  * each sheet, so nothing on a sheet may move by itself: the whole sheet does.
  */
 
-/** The wall and the arched niche in it, with the sky at its back. */
+/** Flowers over the arch, thick at the shoulders and thinner towards the middle and down the sides, in units of the niche. */
+const CLIMBERS = Array.from({ length: 34 }, (_, i) => {
+  const t = i / 33;
+  const a = Math.max(0, (t - 0.32) / 0.68) * 1.12;
+  const [x, y] = t < 0.32 ? [-5, 300 - (t / 0.32) * 150] : [175 - Math.cos(a) * 181, 150 - Math.sin(a) * 156];
+  const thick = 0.5 + 0.75 * Math.sin(Math.PI * Math.min(1, 0.12 + t * 0.95));
+  return { x: x + Math.sin(i * 4.7) * 8, y: y + Math.cos(i * 3.1) * 8, size: thick * (0.8 + (i % 4) * 0.16), fill: ["#fffaf0", "#f0bfb0", "#fbe3d6", "#f3a896"][i % 4]!, turn: i * 53 };
+});
+function Climbers() {
+  return (
+    <>
+      {CLIMBERS.map(({ x, y, size, turn }, i) => (
+        <path key={i} d="M0 0C-7-6-7-18 0-26C7-18 7-6 0 0Z" transform={`translate(${x} ${y}) rotate(${turn}) scale(${0.55 + size * 0.5})`} fill={i % 2 ? "#7f9669" : "#5f7d50"} />
+      ))}
+      {CLIMBERS.map(({ x, y, size, fill }, i) => (
+        <Flower key={i} x={x} y={y} size={size} fill={fill} />
+      ))}
+    </>
+  );
+}
+
+/** The green wall, and the stone doorway in it with the sky beyond: the way in through the house on the front. */
 export function MalBack() {
   return (
     <>
       <i className="mal-wall" />
-      <i className="mal-niche" />
+      <div className="mal-niche">
+        <svg viewBox="0 0 350 320" className="mal-climbers">
+          <path d="M160-17H190L185 17H165Z" className="mal-key" />
+          <g className="mal-shade">
+            <g filter="url(#mal-paper)" stroke="#fffaf0" strokeWidth={0.8}>
+              <Climbers />
+              <g transform="translate(350) scale(-1 1)">
+                <Climbers />
+              </g>
+            </g>
+          </g>
+        </svg>
+      </div>
     </>
   );
 }

@@ -71,6 +71,11 @@ function PaperCover({ card, name, locale, onReveal, className, demo, page, openi
     const pageDocument = page ? page.current?.contentDocument : document;
     const box = root.current;
     if (!pageDocument || !box) return;
+    // Its entrance is over: what the cover uncovers is the whole card, and it is measured where it stands.
+    for (const move of pageDocument.getAnimations()) {
+      const target = move.effect instanceof Object && "target" in move.effect ? (move.effect.target as Element | null) : null;
+      if (target?.closest(".stage") && Number.isFinite(Number(move.effect?.getComputedTiming().endTime))) move.finish();
+    }
     const { clientWidth: w, clientHeight: h } = box;
     const k = Math.min(w / 390, h / 780);
     const found: (HTMLElement | SVGElement)[] = [];

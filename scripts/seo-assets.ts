@@ -10,7 +10,7 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 
-import { PRESETS as DESIGNS } from "../packages/api/src/invites/card";
+import { OFFERED as DESIGNS } from "../packages/api/src/invites/card";
 import { NO_GUEST, sampleCard } from "../apps/web/src/presets/sample";
 import { FIELD, SWATCHES } from "../apps/web/src/presets/swatches";
 import { HOME_DESCRIPTION, QUESTIONS, SITE_URL } from "../apps/web/src/lib/seo";
@@ -106,7 +106,7 @@ for (const id of DESIGNS) {
 }
 
 const shares: Record<string, string> = {
-  home: share("Invitations, one link per family.", "Send on WhatsApp. See who is coming.", phone("traditional-golden-caller", 612, 70, 0.66, -8) + phone("nelum", 926, 70, 0.66, 8) + phone("palace-doors", 752, 28, 0.75), MAROON, 82),
+  home: share("Invitations, one link per family.", "Send on WhatsApp. See who is coming.", phone("mal-uyana", 612, 70, 0.66, -8) + phone("nelum", 926, 70, 0.66, 8) + phone("palace-doors", 752, 28, 0.75), MAROON, 82),
   designs: share(`${designs.length} designs. Try every one.`, "See each card exactly as your guests will.", phone("sanni-tiles", 580, 110, 0.55, -13) + phone("mayura-raathri", 1004, 110, 0.55, 13) + phone("poppy-press", 672, 66, 0.62, -6) + phone("ran-poruwa", 886, 66, 0.62, 6) + phone("beira-dusk", 762, 30, 0.72), "#12392a", 82),
   // Shown for private links, so it names nobody.
   invited: share("You're invited.", "Open your invitation and tell them if you're coming.", araliya("right:-60px;top:-40px;width:460px") + lamp("right:270px;bottom:-30px;height:600px"), MAROON, 110),
@@ -171,14 +171,14 @@ for (const { id } of designs) {
 // The home page's sample cards, as pictures: the guest's view and the three printed papers.
 const homeCards = [
   { name: "home-guest", path: "/preview/sanni-tiles?lite=1", height: 693, party: null },
-  { name: "home-print-a4", path: "/preview/traditional-golden-caller?print=1", height: 552, party: NO_GUEST },
-  { name: "home-print-a5", path: "/preview/traditional-golden-caller?print=1", height: 552, party: null },
-  { name: "home-print-a6", path: "/preview/traditional-golden-caller?print=1", height: 552, party: { ...NO_GUEST, displayName: "Aunty Kumari", ageGroup: "elder", seats: 1 } },
+  { name: "home-print-a4", path: "/preview/mal-uyana?print=1", height: 552, party: NO_GUEST },
+  { name: "home-print-a5", path: "/preview/mal-uyana?print=1", height: 552, party: null },
+  { name: "home-print-a6", path: "/preview/mal-uyana?print=1", height: 552, party: { ...NO_GUEST, displayName: "Aunty Kumari", ageGroup: "elder", seats: 1 } },
 ];
 for (const { name, path, height, party } of homeCards) {
   // The preview page asks for its content; with none sent it shows the sample family.
   const send = party
-    ? `<script>addEventListener("message",(e)=>{if(e.data?.type==="invite-preview-ready")e.source.postMessage({type:"invite-preview",card:${JSON.stringify(sampleCard("traditional-golden-caller"))},party:${JSON.stringify(party)}},location.origin)})</script>`
+    ? `<script>addEventListener("message",(e)=>{if(e.data?.type==="invite-preview-ready")e.source.postMessage({type:"invite-preview",card:${JSON.stringify(sampleCard("mal-uyana"))},party:${JSON.stringify(party)}},location.origin)})</script>`
     : "";
   const html = `<body style="margin:0">${send}<iframe src="${path}" style="display:block;border:0;width:390px;height:${height}px;transform:scale(2);transform-origin:0 0"></iframe>`;
   await Bun.write(join(PUBLIC, "thumbs", `${name}.webp`), await poster(name, html, 780, height * 2, 780));

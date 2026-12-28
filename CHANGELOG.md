@@ -21,10 +21,10 @@ entries are grouped by the period they describe. The format follows
 
 ### Changed
 
-- Traditional Golden Caller stands in a niche of cut paper, three scalloped arches deep, with araliya and lotus up its sides. Invitations that already use it get the new look, in the colours and stones they chose.
+- Traditional Golden Caller and Ran Poruwa are no longer offered. Invitations already made with them keep working.
 - Arrangements goes in order: the hall, the tables with how many sit at each, then a table for every guest. It opens on the step you are at.
-- Every design has a front of its own, and opens the way its idea asks: the card slides up in front of a Kandyan bride, garden and palace doors swing and you walk in, the sun sets behind the hall, cloth is rolled up, tiles turn over, a car drives off down its street. What is on the front travels to its place on the card, so nothing fades or shows twice. Field, Kite, Bloom and Handa open from the closed card their maker drew. Invitations with no opening chosen get their design's own.
-- Mal Uyana's garden moves: trees and flowers sway, lanterns glow, the water glints, birds and butterflies pass. Its paper has a grain and lit edges.
+- Every design has a front of its own, and opens the way its idea asks: garden and palace doors open and you walk in, the sun sets behind the hall, cloth is rolled up, a tiled wall comes apart, a car drives off down its street. What is on the front travels to its place on the card, so nothing fades or shows twice. Field, Kite, Bloom and Handa open from the closed card their maker drew. Invitations with no opening chosen get their design's own.
+- Mal Uyana is seen through a stone doorway grown over with flowers, with the names on the sky. Its trees and flowers sway, lanterns glow, the water glints, birds and butterflies pass, and its paper has a grain and lit edges.
 - The print page asks what to print first, shows the paper sizes side by side, and lists guests with their answers.
 - The code for a guest's link is larger, so it is easier to scan.
 - A few replies are shown as a small bunch of betel instead of a nearly empty dish. After the day, the overview no longer asks you to add guests.
@@ -33,7 +33,7 @@ entries are grouped by the period they describe. The format follows
 
 ### Added
 
-- Mal Uyana, a wedding design of cut paper: a garden, a pavilion and the couple come into a niche sheet by sheet, and their names hang on a banner from two bows.
+- Mal Uyana, a wedding design of cut paper: a garden, a pavilion and the couple, through a flowered doorway.
 - Google and GitHub open the same account when they share your email address. If they don't, connect the other one from your profile, where you can also disconnect it.
 - A new logo, app icon, patterns and pictures, in one folder with a guide: [brand/](brand/README.md).
 - The Designs page has a world for each occasion: blossom, oil lamps and a butterfly for weddings, bunting and balloons you can pop for birthdays. Switching slides one out and the other in.

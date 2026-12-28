@@ -1,4 +1,4 @@
-import { PRESETS as PRESET_IDS, type PresetId } from "@invite-me/api/invites/card";
+import { OFFERED, type PresetId } from "@invite-me/api/invites/card";
 import { buttonStyles } from "@invite-me/ui/components";
 import { cn } from "@invite-me/ui/lib/utils";
 import { Link } from "@tanstack/react-router";
@@ -11,7 +11,7 @@ import { PRESETS } from "@/presets";
 import { sampleCard } from "@/presets/sample";
 import { fieldFor } from "@/presets/thumbs";
 
-const COUNT = PRESET_IDS.length;
+const COUNT = OFFERED.length;
 const HALF = Math.floor(COUNT / 2);
 /** Degrees between two cards of the fan, whose pivot lies 4.3 card heights below their top edge. */
 const STEP = 8.6;
@@ -73,7 +73,7 @@ export function DesignCarousel() {
   const [held, setHeld] = useState(false);
   const dragged = useRef(false);
   const fan = useMotionValue(0);
-  const id = PRESET_IDS[active]!;
+  const id = OFFERED[active]!;
   const turns = playing && !still;
 
   const go = (steps: number) => setActive((now) => mod(now + steps));
@@ -129,7 +129,7 @@ export function DesignCarousel() {
       >
         <div aria-hidden className="absolute inset-x-0 bottom-0 top-[38%] transition-colors duration-700" style={{ backgroundColor: fieldFor(id) }} />
         <motion.ul className="absolute inset-0" style={{ rotate: fan, transformOrigin: `50% calc(var(--top) + ${PIVOT})` }}>
-          {PRESET_IDS.map((other, i) => {
+          {OFFERED.map((other, i) => {
             const offset = mod(i - active + HALF) - HALF;
             return <FanCard key={other} id={other} offset={offset} onPick={() => go(offset)} />;
           })}

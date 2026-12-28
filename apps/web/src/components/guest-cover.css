@@ -26,6 +26,10 @@
   overflow: clip;
   backface-visibility: hidden;
 }
+/* What travels is drawn past the edge too, and that part must be there when it moves in. */
+.guest-clasp {
+  overflow: visible;
+}
 .guest-cover[data-open] .guest-layer {
   will-change: transform;
 }
@@ -65,9 +69,7 @@
   transform-origin: 100% 50%;
 }
 [data-way="sanni-tiles"] .guest-layer {
-  --n: calc(var(--i) * 12.5%);
-  clip-path: inset(var(--n) 0 calc(87.4% - var(--n)) 0);
-  transform-origin: 50% calc(var(--n) + 6.25%);
+  clip-path: inset(0 calc(74.9% - var(--i) * 25%) 0 calc(var(--i) * 25%));
 }
 [data-way="book"] .guest-layer {
   transform-origin: 0 50%;
@@ -91,9 +93,25 @@
       animation: cover-roller var(--then) 150ms var(--ease) both;
     }
   }
+  /* The doors slide into the wall and you walk through. */
+  &[data-way="palace-doors"] {
+    .guest-layer:nth-of-type(1) {
+      --go: cover-aside-left;
+      --then: 2600ms;
+    }
+    .guest-layer:nth-of-type(2) {
+      --go: cover-aside-right;
+      --then: 2600ms;
+    }
+    .guest-layer:nth-of-type(3) {
+      --go: cover-walk;
+      --wait: 1000ms;
+      transform-origin: 50% 55%;
+    }
+  }
   /* The doors swing in and you walk through. */
-  &:is([data-way="mal-uyana"], [data-way="palace-doors"]) {
-    --post: 155;
+  &[data-way="mal-uyana"] {
+    --post: 107;
     .guest-layer:nth-of-type(-n + 2) {
       --then: 1300ms;
     }
@@ -111,18 +129,21 @@
       transform-origin: 50% 62%;
     }
   }
-  &[data-way="mal-uyana"] {
-    --post: 107;
-  }
-  /* The sun goes down to the hall and takes the light with it, and the clouds open one after another. */
+  /* The sun sets behind the clouds, then they open one after another. */
   &[data-way="beira-dusk"] {
-    .guest-layer:not(.guest-clasp) {
+    .guest-layer {
       --go: cover-walk;
-      --wait: calc(var(--i) * 190ms);
+      --wait: calc(550ms + var(--i) * 110ms);
       transform-origin: 50% 40%;
     }
     .guest-layer:nth-of-type(1) {
       --go: cover-down;
+      --wait: 650ms;
+    }
+    .guest-layer:nth-of-type(2) {
+      --go: cover-down;
+      --then: 1300ms;
+      --wait: 0ms;
     }
   }
   /* The block goes back to its corner and the cloth is rolled up from its hem. */
@@ -133,11 +154,16 @@
       animation: cover-roller var(--then) 250ms var(--ease) both;
     }
   }
-  /* Row after row of the wall turns over. */
-  &[data-way="sanni-tiles"] .guest-layer {
-    --go: cover-tile;
-    --then: 950ms;
-    --wait: calc(var(--i) * 170ms);
+  /* The wall comes apart in columns, one up, the next down. */
+  &[data-way="sanni-tiles"] {
+    .guest-layer {
+      --go: cover-up;
+      --then: 1500ms;
+      --wait: calc(var(--i) * 110ms);
+    }
+    .guest-layer:nth-of-type(even) {
+      --go: cover-down;
+    }
   }
   /* The band is drawn off, then the two panels open like a card. */
   &[data-way="poppy-press"] {
@@ -290,6 +316,23 @@
     transform: translateY(104%);
   }
 }
+/* First as far as the leaf is wide, into the wall; then on, so nothing of it is left when the wall has gone by. */
+@keyframes cover-aside-left {
+  50% {
+    transform: translateX(calc(var(--k) * -206));
+  }
+  to {
+    transform: translateX(-120cqw);
+  }
+}
+@keyframes cover-aside-right {
+  50% {
+    transform: translateX(calc(var(--k) * 206));
+  }
+  to {
+    transform: translateX(120cqw);
+  }
+}
 @keyframes cover-in-left {
   to {
     transform: rotateY(98deg);
@@ -332,11 +375,6 @@
   }
   to {
     transform: translateY(-100cqh);
-  }
-}
-@keyframes cover-tile {
-  to {
-    transform: rotateX(92deg);
   }
 }
 @keyframes cover-clink {

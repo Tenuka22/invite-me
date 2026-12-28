@@ -34,7 +34,7 @@ import tail from "@/presets/mayura-raathri/art/tail.webp";
 import butterfly from "@/presets/nelum/art/butterfly.webp";
 import lotusLeaves from "@/presets/nelum/art/leaves.webp";
 import lotus from "@/presets/nelum/art/lotus.webp";
-import { type ArchShape, DoorLeaf, Doorway } from "@/presets/palace-doors/doorway";
+import { type ArchShape, Doorway } from "@/presets/palace-doors/doorway";
 import poppyFan from "@/presets/poppy-press/art/fan.webp";
 import poppyOpen from "@/presets/poppy-press/art/open.webp";
 import poppyPaper from "@/presets/poppy-press/art/paper.webp";
@@ -319,10 +319,40 @@ function Bride({ silk }: { silk: string }) {
   );
 }
 
+/** One leaf of the palace doors: plain panels, and half of the plate the letters are on. */
+const PalaceLeaf = () => (
+  <>
+    <rect x={-20} y={-900} width={215.500} height={2600} className="pw-door" />
+    {[[60, 210], [510, 190], [-170, 200], [730, 190]].map(([y, h]) => (
+      <g key={y} fill="none">
+        <rect x={44} y={y} width={126} height={h} className="pw-edge" strokeWidth={2.4} />
+        <rect x={53} y={y! + 9} width={108} height={h! - 18} className="pw-edge" strokeWidth={0.8} />
+      </g>
+    ))}
+    <path d="M191-900V1700" className="pw-edge" strokeWidth={2.4} />
+    <clipPath id="gc-half"><rect x={-20} y={-900} width={215.500} height={2600} /></clipPath>
+    <g clipPath="url(#gc-half)">
+      <circle cx={195} cy={390} r={104} className="pw-ground" />
+      <circle cx={195} cy={390} r={104} className="pw-edge" strokeWidth={4} />
+      <circle cx={195} cy={390} r={95} fill="none" stroke="#fff0bf" strokeWidth={4} strokeDasharray="0.1 14.92" strokeLinecap="round" />
+    </g>
+    <circle cx={172} cy={540} r={11} fill="none" stroke="#f3d58b" strokeWidth={4} />
+  </>
+);
+
 /* ---- Bloom: one poppy, petal by petal ---- */
 
 const PETAL = "M0 14C-52-6-128-86-120-160C-112-206-82-196-60-214C-34-236-14-214 4-220C30-232 52-204 78-206C112-206 126-168 118-138C108-78 48-4 0 14Z";
 const PETALS = [0, 120, 240, 60, 180, 300];
+
+/** Nelum's plant and its butterflies, on the front. */
+const PLANT = {
+  leaves: { x: -127, y: 262, w: 606, h: 404 },
+  small: { x: -85, y: 549, w: 187, h: 187 },
+  flower: { x: 15, y: 339, w: 360, h: 360 },
+  near: { x: 306, y: 74, w: 60, h: 68 },
+  far: { x: 30, y: 218, w: 34, h: 48 },
+};
 
 const CHEERS = import.meta.glob<string>("../presets/cheers/art/*.webp", { eager: true, import: "default", query: "?url" });
 
@@ -352,7 +382,7 @@ const COVERS: Record<PresetId, (look: Card["look"]) => Cover> = {
     words: [180, "#5d7049"],
     letters: [218, 42, "#3f4c30"],
   }),
-  // Sheets of sky, one behind the other, down to the sun. It goes down to where it stands behind the hall.
+  // Sheets of sky, one behind the other, down to the sun. It sets behind them before they open.
   "beira-dusk": (look) => {
     const sky = by(look, "hour", {
       golden: ["#5c2418", "#843a20", "#ad5528", "#d27a35", "#eda04a", "#fbc970", "#7a2c14"],
@@ -364,6 +394,7 @@ const COVERS: Record<PresetId, (look: Card["look"]) => Cover> = {
     return {
       layers: [
         <Fragment key="back"><Sheet fill={sky[4]} /><Weave src={beiraPaper} size={84} opacity={0.4} blend="hard-light" /></Fragment>,
+        <circle key="sun" cx={195} cy={312} r={86} fill={sky[5]} className="cover-raised" />,
         ...[3, 2, 1, 0].map((i) => (
           <g key={i} className="cover-raised">
             <path d={`M-3000-3000H3390V3780H-3000Z${cloud(i)}`} fillRule="evenodd" fill={sky[i]} />
@@ -385,10 +416,8 @@ const COVERS: Record<PresetId, (look: Card["look"]) => Cover> = {
           </g>
         )),
       ],
-      clasp: <circle cx={195} cy={312} r={86} fill={sky[5]} className="cover-raised" />,
       button: sky[2],
-      lands: { on: ".bd-plane-sun use", from: { x: 109, y: 226, w: 172, h: 172 } },
-      printed: 4,
+      printed: 5,
       font: "Gloock",
       words: [50, "#ffe9c4"],
       letters: [98, 46, "#fff4de"],
@@ -420,11 +449,11 @@ const COVERS: Record<PresetId, (look: Card["look"]) => Cover> = {
       letters: [496, 68, ink],
     };
   },
-  // A wall of tiles, eight rows, with a mask over the plate.
+  // A wall of tiles in four columns, with a mask over the plate.
   "sanni-tiles": (look) => {
     const clay = look.palette === "clay";
     return {
-      cut: 8,
+      cut: 4,
       layers: [
         <Fragment key="wall">
           {across(390, -1560, 1950).flatMap((x) => [-292.5, 0, 292.5, 585].map((y) => <Pic key={`${x}${y}`} src={clay ? tilesClay : tilesTeal} x={x} y={y} w={390.4} h={292.9} />))}
@@ -496,15 +525,15 @@ const COVERS: Record<PresetId, (look: Card["look"]) => Cover> = {
     const tone = `pw-${look.backdrop ?? "ivory"}`;
     return {
       layers: [
-        <g key="left" className={tone}><svg x={17} y={-30} width={178} height={860}><DoorLeaf /></svg></g>,
-        <g key="right" className={tone} transform={MIRROR}><svg x={17} y={-30} width={178} height={860}><DoorLeaf /></svg></g>,
+        <g key="left" className={tone}><PalaceLeaf /></g>,
+        <g key="right" className={tone} transform={MIRROR}><PalaceLeaf /></g>,
         <g key="wall" className={tone}><svg width={390} height={200} overflow="visible"><Doorway shape={(look.arch ?? "palace") as ArchShape} /></svg></g>,
       ],
       printed: "halves",
       button: by(look, "backdrop", { ivory: "#7a2331", rose: "#84323f", midnight: "#1f2a52", emerald: "#18463a" }, "ivory"),
       font: "DM Serif Display",
-      words: [382, "#f0cf86"],
-      letters: [432, 48, "#ffe6ac"],
+      words: [366, "#f0cf86"],
+      letters: [424, 56, "#ffe6ac"],
     };
   },
   // A poruwa: a carved arch on its pillars over a stepped platform, with silk hung behind it.
@@ -570,14 +599,20 @@ const COVERS: Record<PresetId, (look: Card["look"]) => Cover> = {
         {[[590, 440, 560, 1], [290, 400, 520, 0], [270, 330, 380, 0], [130, 540, 560, 1], [258, -150, 380, 0], [590, -130, 420, 1]].map(([x, y, w, f]) => <Pic key={x! * 7 + y!} src={lotusLeaves} x={x!} y={y!} w={w!} h={w! / 1.5} flip={!!f} turn={y! < 0 ? 192 : 0} />)}
       </Fragment>,
     ],
-    clasp: <g className="cover-raised"><Pic src={lotus} x={15} y={316} w={360} h={360} /></g>,
-    lands: { on: 'img[src*="/lotus"]', from: { x: 15, y: 316, w: 360, h: 360 } },
-    more: [{ art: <Pic src={butterfly} x={302} y={112} w={62} h={71} turn={18} />, lands: { on: 'img[src*="/butterfly"]', from: { x: 302, y: 112, w: 62, h: 71 } } }],
+    // The card's plant, twice as near. It moves as one, so all of it is here.
+    clasp: <Pic src={lotusLeaves} {...PLANT.leaves} />,
+    lands: { on: 'img[src*="/leaves"]', from: PLANT.leaves },
+    more: [
+      { art: <Pic src={lotus} {...PLANT.small} />, lands: { on: 'img[src*="/lotus"]', side: "left", from: PLANT.small } },
+      { art: <Pic src={lotus} {...PLANT.flower} />, lands: { on: 'img[src*="/lotus"]', from: PLANT.flower } },
+      { art: <Pic src={butterfly} {...PLANT.near} turn={18} />, lands: { on: 'img[src*="/butterfly"]', side: "right", from: PLANT.near } },
+      { art: <Pic src={butterfly} {...PLANT.far} turn={-20} />, lands: { on: 'img[src*="/butterfly"]', side: "left", from: PLANT.far } },
+    ],
     printed: 0,
     button: "#a8506a",
     font: "Pinyon Script",
-    words: [196, "#ffe3da"],
-    letters: [274, 80, "#fff3ea"],
+    words: [104, "#ffe3da"],
+    letters: [184, 80, "#fff3ea"],
   }),
   // His tail spread over the night. He and it are the card's own, close up.
   "mayura-raathri": () => ({

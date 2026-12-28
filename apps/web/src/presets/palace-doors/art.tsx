@@ -113,8 +113,8 @@ export function PalaceGuestPage(props: GuestPageProps) {
 
         <div className="pd-view">
           <HallPicture backdrop={look.backdrop!} />
-          {/* The lamps start again from dark when the doors are opened, these or the cover's. */}
-          <HallLights key={String(open || props.autoplay)} />
+          {/* A tap on the doors starts the lamps again from dark. */}
+          <HallLights key={String(open)} />
         </div>
 
         <section className="pd-when">

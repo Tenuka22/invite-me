@@ -1,4 +1,4 @@
-import { type PresetId, occasionOf, presetsFor } from "@invite-me/api/invites/card";
+import { OFFERED, type PresetId, occasionOf, presetsFor } from "@invite-me/api/invites/card";
 import { cn } from "@invite-me/ui/lib/utils";
 import { useQuery } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
@@ -18,7 +18,6 @@ import { SWATCHES } from "@/presets/thumbs";
 import { Button, Dialog, DialogContent, EmptyState, SearchField } from "@invite-me/ui/components";
 
 /** The designs are bundled with the app, so listing them needs no request. There is always at least one. */
-const IDS = Object.keys(PRESETS) as [PresetId, ...PresetId[]];
 
 /** A design and the colours picked for it. Choosing another design starts from that design's default colours. */
 export type DesignPick = { preset: PresetId; look: Look };
@@ -30,7 +29,7 @@ export function startPath(choice: DesignPick) {
 
 /** Lower-case text a search matches against: the name, the blurb and every look choice. */
 const INDEX = Object.fromEntries(
-  IDS.map((id) => {
+  OFFERED.map((id) => {
     const preset = PRESETS[id];
     const looks = preset.lookOptions.flatMap((o) => o.choices.flatMap((c) => [c.value, c.label]));
     return [id, [preset.name, preset.blurb, ...looks].join(" ").toLowerCase()];
@@ -192,7 +191,7 @@ export function TemplatePicker({
  */
 export function NewInvitationDialog({ open, onOpenChange, signedIn }: { open: boolean; onOpenChange: (open: boolean) => void; signedIn: boolean }) {
   const navigate = useNavigate();
-  const [picked, setPicked] = useState<DesignPick>({ preset: IDS[0], look: {} });
+  const [picked, setPicked] = useState<DesignPick>({ preset: OFFERED[0]!, look: {} });
   const [chosen, setChosen] = useState<DesignPick | null>(null);
 
   // Closing drops the questions, so the next open starts on the design list.
