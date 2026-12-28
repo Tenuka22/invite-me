@@ -1,11 +1,13 @@
 # Changelog
 
-All notable changes to invite-me are listed here. The project has no tagged releases yet, so
-entries are grouped by the period they describe. The format follows
+All notable changes to invite-me are listed here. Entries are grouped by release, and work from
+before the first tag by the period it describes. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Conventional Commits](CONTRIBUTING.md#commit-messages).
 
 ## Unreleased
+
+## 0.1.0 - 2026-12-28
 
 ### Security
 
