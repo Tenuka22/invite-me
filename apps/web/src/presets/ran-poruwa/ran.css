@@ -77,7 +77,8 @@
   stroke-dasharray: 16 40;
   animation:
     rp-fall 1200ms linear infinite,
-    rp-late 1s 1100ms steps(1) backwards;
+    /* `both`, so it can still be wound back when the cover lands: a finished one that holds nothing is gone. */
+    rp-late 1s 1100ms steps(1) both;
 }
 @keyframes rp-fall {
   to {

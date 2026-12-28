@@ -68,6 +68,8 @@ export type Landing = {
   from: { x: number; y: number; w: number; h: number } | string;
   /** What to keep out of sight until it lands, if more than the thing itself. */
   hide?: string;
+  /** It lands with its entrance done. Otherwise what moves in it, such as water it pours, starts then. */
+  done?: true;
 };
 
 type Cover = {
@@ -292,9 +294,16 @@ const PLANT = {
   leaves: { x: -127, y: 262, w: 606, h: 404 },
   small: { x: -85, y: 549, w: 187, h: 187 },
   flower: { x: 15, y: 339, w: 360, h: 360 },
-  near: { x: 306, y: 74, w: 60, h: 68 },
-  far: { x: 30, y: 218, w: 34, h: 48 },
+  // Turned as the card's two are at rest: `--tilt` in nelum/scene.tsx.
+  near: { x: 306, y: 78, w: 60, h: 60, turn: -18 },
+  far: { x: 30, y: 225, w: 34, h: 34, turn: 20 },
 };
+/** The upright box round a turned picture, which is what the card's own copy is measured by. */
+function round({ x, y, w, h, turn }: { x: number; y: number; w: number; h: number; turn: number }) {
+  const [cos, sin] = [Math.cos((turn * Math.PI) / 180), Math.abs(Math.sin((turn * Math.PI) / 180))];
+  const [across, down] = [w * cos + h * sin, h * cos + w * sin];
+  return { x: x + (w - across) / 2, y: y + (h - down) / 2, w: across, h: down };
+}
 
 const CHEERS = import.meta.glob<string>("../presets/cheers/art/*.webp", { eager: true, import: "default", query: "?url" });
 
@@ -430,7 +439,7 @@ const COVERS: Record<PresetId, (look: Card["look"]) => Cover> = {
     const ink = coral ? "#1c2748" : "#a50f2b";
     return {
       printed: 0,
-      lands: { on: ".cp-block .bp-body", hide: ".cp-block", from: ".bp-body" },
+      lands: { on: ".cp-block .bp-body", hide: ".cp-block", done: true, from: ".bp-body" },
       layers: [
         <Fragment key="cloth">
           <Sheet fill={coral ? "#f09d8d" : "#f3e5c8"} />
@@ -582,8 +591,8 @@ const COVERS: Record<PresetId, (look: Card["look"]) => Cover> = {
     more: [
       { art: <Pic src={lotus} {...PLANT.small} />, lands: { on: 'img[src*="/lotus"]', side: "left", from: PLANT.small } },
       { art: <Pic src={lotus} {...PLANT.flower} />, lands: { on: 'img[src*="/lotus"]', from: PLANT.flower } },
-      { art: <Pic src={butterfly} {...PLANT.near} turn={18} />, lands: { on: 'img[src*="/butterfly"]', side: "right", from: PLANT.near } },
-      { art: <Pic src={butterfly} {...PLANT.far} turn={-20} />, lands: { on: 'img[src*="/butterfly"]', side: "left", from: PLANT.far } },
+      { art: <Pic src={butterfly} {...PLANT.near} />, lands: { on: 'img[src*="/butterfly"]', side: "right", from: round(PLANT.near) } },
+      { art: <Pic src={butterfly} {...PLANT.far} />, lands: { on: 'img[src*="/butterfly"]', side: "left", from: round(PLANT.far) } },
     ],
     printed: 0,
     button: "#a8506a",
@@ -591,23 +600,21 @@ const COVERS: Record<PresetId, (look: Card["look"]) => Cover> = {
     words: [104, "#ffe3da"],
     letters: [184, 80, "#fff3ea"],
   }),
-  // His tail spread over the night. He and it are the card's own, close up.
+  // His tail spread over the night, between the two sprays. All of them are the card's own, close up.
   "mayura-raathri": () => ({
     layers: [
       <Fragment key="night">
         <Sheet fill="#0a1230" />
         <Stars />
-        <Pic src={araliya} x={-40} y={-60} w={180} h={180} />
-        <Pic src={araliya} x={250} y={-60} w={180} h={180} flip />
       </Fragment>,
     ],
-    clasp: (
-      <>
-        <Pic src={tail} x={-105} y={236} w={600} h={400} />
-        <g className="cover-raised"><Pic src={peacock} x={10} y={293} w={353} h={353} /></g>
-      </>
-    ),
-    lands: { on: 'img[src*="/tail"]', from: { x: -105, y: 236, w: 600, h: 400 } },
+    clasp: <Pic src={tail} x={-105} y={236} w={600} h={400} />,
+    lands: { on: ".may-tail > img", from: { x: -105, y: 236, w: 600, h: 400 } },
+    more: [
+      { art: <Pic src={peacock} x={10} y={293} w={353} h={353} />, lands: { on: ".may-bird > img", from: { x: 10, y: 293, w: 353, h: 353 } } },
+      { art: <Pic src={araliya} x={-40} y={-60} w={180} h={180} />, lands: { on: ".may-araliya > img", side: "left", from: { x: -40, y: -60, w: 180, h: 180 } } },
+      { art: <Pic src={araliya} x={250} y={-60} w={180} h={180} flip />, lands: { on: ".may-araliya > img", side: "right", from: { x: 250, y: -60, w: 180, h: 180 } } },
+    ],
     printed: 0,
     button: "#1d3a7c",
     font: "Italiana",

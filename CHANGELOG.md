@@ -20,6 +20,10 @@ entries are grouped by the period they describe. The format follows
 - Field's veil no longer stops and jumps, and the couple no longer blink, when a font arrives while the card opens.
 - The card no longer drops and springs back while its cover opens, most visible with Golden Caller's couple.
 - In Beira Dusk the town, the trees and the hall rise out of the lake again instead of popping up.
+- Mayura Raathri opens with one peacock and one set of flowers, which settle on the card without a jump, and the night lifts off the words softly.
+- Ceylon Block Print's block stays where it lands instead of jumping back to print a second time.
+- Nelum's lotus and butterflies settle on the card at their own size and tilt.
+- Ran Poruwa's water no longer glints before it is poured.
 - On the designs page a card glides to its own page without a flash, and going back lands on the design you left, in your colours.
 
 ### Changed

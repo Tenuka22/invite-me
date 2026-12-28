@@ -41,6 +41,9 @@ export function GuestCover({ card, name, locale, onReveal, className, demo = fal
 
 const noop = () => {};
 
+/** What an animation moves. The page may be in a frame, whose classes are not this window's, so `instanceof` can't tell. */
+const movedBy = (move: Animation) => (move.effect as KeyframeEffect | null)?.target ?? null;
+
 function PaperCover({ card, name, locale, onReveal, className, demo, page, opening }: { card: Card; name: string; locale?: string; onReveal?: () => void; page?: RefObject<HTMLIFrameElement | null>; className?: string; demo: boolean; opening: Exclude<Opening, "envelope" | "none"> }) {
   const root = useRef<HTMLDivElement>(null);
   const [stage, setStage] = useState<"closed" | "opening" | "gone">("closed");
@@ -65,6 +68,8 @@ function PaperCover({ card, name, locale, onReveal, className, demo, page, openi
   const [ways, setWays] = useState<readonly CSSProperties[]>([]);
   /** The card's own copies of what is on its way to them. Out of sight until it arrives, so there is only ever one. */
   const likes = useRef<readonly (HTMLElement | SVGElement)[]>([]);
+  /** What moves them there, held still until then. */
+  const held = useRef<readonly Animation[]>([]);
   const [landed, setLanded] = useState(false);
   /** Finds where each thing goes when it is needed, since the page fits itself to its words. */
   const measure = () => {
@@ -73,16 +78,22 @@ function PaperCover({ card, name, locale, onReveal, className, demo, page, openi
     if (!pageDocument || !box) return;
     // Its entrance is over: what the cover uncovers is the whole card, and it is measured where it stands.
     for (const move of pageDocument.getAnimations()) {
-      const target = move.effect instanceof Object && "target" in move.effect ? (move.effect.target as Element | null) : null;
-      if (target?.closest(".stage") && Number.isFinite(Number(move.effect?.getComputedTiming().endTime))) move.finish();
+      if (movedBy(move)?.closest(".stage") && Number.isFinite(Number(move.effect?.getComputedTiming().endTime))) move.finish();
     }
     const { clientWidth: w, clientHeight: h } = box;
     const k = Math.min(w / 390, h / 780);
     const found: (HTMLElement | SVGElement)[] = [];
+    const starts: (HTMLElement | SVGElement)[] = [];
+    const still: Animation[] = [];
+    const rest = (move: Animation) => {
+      move.pause();
+      move.currentTime = 0;
+      still.push(move);
+    };
     setWays(
       movers.map(({ lands }) => {
         if (!lands) return {};
-        const { on, side, from, hide } = lands;
+        const { on, side, from, hide, done } = lands;
         const [like] = [...pageDocument.querySelectorAll<HTMLElement | SVGElement>(on)]
           .filter((el) => !box.contains(el))
           .map((el) => ({ el, to: el.getBoundingClientRect() }))
@@ -91,10 +102,10 @@ function PaperCover({ card, name, locale, onReveal, className, demo, page, openi
         if (!like) return {};
         const twin = (hide && like.el.closest<HTMLElement>(hide)) || like.el;
         found.push(twin);
-        // What turns there stands as it does on the cover until it is landed on, and is measured standing so.
-        for (const move of twin.getAnimations({ subtree: true })) {
-          move.pause();
-          move.currentTime = 0;
+        if (!done) starts.push(twin);
+        // It may sway, or stand in something that does. It is measured at rest, and starts from there once it is landed on.
+        for (const move of pageDocument.getAnimations()) {
+          if (movedBy(move)?.contains(like.el) && move.effect?.getComputedTiming().endTime === Number.POSITIVE_INFINITY) rest(move);
         }
         const to = like.el.getBoundingClientRect();
         const own = typeof from === "string" ? box.querySelector(from)?.getBoundingClientRect() : undefined;
@@ -113,7 +124,10 @@ function PaperCover({ card, name, locale, onReveal, className, demo, page, openi
       }),
     );
     for (const el of found) el.style.visibility = "hidden";
+    // What turns there stands as it does on the cover until it is landed on.
+    for (const el of starts) for (const move of el.getAnimations({ subtree: true })) rest(move);
     likes.current = found;
+    held.current = still;
   };
   const halves = own && cover.printed === "halves";
   const drawings = cover.layers.map((layer, i) => (
@@ -134,11 +148,10 @@ function PaperCover({ card, name, locale, onReveal, className, demo, page, openi
     // In step with `cover-roll`, which takes the front away behind the card's upper edge.
     const rising = over.map((el) => el.animate([{ translate: `0 ${box!.clientHeight}px` }, { translate: "0 0" }], { ...(cover.last ? { duration: 900, delay: LAND_MS } : { duration: LAND_MS, delay: 150 }), easing: "cubic-bezier(0.65, 0, 0.35, 1)", fill: "backwards" }));
     const show = () => {
-      for (const el of likes.current) {
-        el.style.visibility = "";
-        for (const move of el.getAnimations({ subtree: true })) move.play();
-      }
+      for (const el of likes.current) el.style.visibility = "";
+      for (const move of held.current) move.play();
       likes.current = [];
+      held.current = [];
     };
     const land = window.setTimeout(() => {
       show();

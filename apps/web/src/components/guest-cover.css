@@ -232,8 +232,13 @@
       --go: cover-right;
     }
   }
-  &:is([data-way="mayura-raathri"], [data-way="jambu"]) .guest-layer:nth-of-type(1) {
+  &[data-way="jambu"] .guest-layer:nth-of-type(1) {
     --go: cover-up;
+    --wait: 200ms;
+  }
+  /* The night lifts like a mist, and he and the sprays go to their places on the card. */
+  &[data-way="mayura-raathri"] .guest-layer:nth-of-type(1) {
+    --go: cover-lift;
     --wait: 200ms;
   }
   &:is([data-way="podi-aliya"], [data-way="papare"]) .guest-layer:nth-of-type(1) {
@@ -302,6 +307,21 @@
 }
 
 /* The gilt edge of the card, and its shadow on her. */
+
+/* The night thins out below its foot, so it passes over the words without an edge. */
+[data-way="mayura-raathri"] .guest-layer:nth-of-type(1) {
+  overflow: visible;
+}
+[data-way="mayura-raathri"] .guest-layer:nth-of-type(1) .guest-sheet {
+  overflow: hidden;
+}
+[data-way="mayura-raathri"] .guest-layer:nth-of-type(1)::after {
+  content: "";
+  position: absolute;
+  inset: calc(100% - 1px) 0 auto;
+  height: 45cqh;
+  background: linear-gradient(#0a1230, rgb(10 18 48 / 0.74) 30%, rgb(10 18 48 / 0.26) 70%, transparent);
+}
 
 /* The water has a surface when it falls: a row of ripples along its top. */
 [data-way="nelum"] .guest-layer:nth-of-type(1) {
@@ -381,6 +401,11 @@
 @keyframes cover-up {
   to {
     transform: translateY(-104%);
+  }
+}
+@keyframes cover-lift {
+  to {
+    transform: translateY(-148%);
   }
 }
 @keyframes cover-down {
