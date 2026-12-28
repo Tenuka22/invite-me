@@ -32,35 +32,13 @@ export function honourees(card: { preset: PresetId; name1: string; name2: string
   return occasionOf(card) === "birthday" ? [card.name1] : [card.name1, card.name2];
 }
 
-/** How the guest's cover opens. Missing means the design's own default, see `openingOf`. */
-export const OPENINGS = ["doors", "book", "lift", "envelope", "none"] as const;
+/** How the guest's cover opens. `own` is the way made for the design, and what a card without a choice gets. */
+export const OPENINGS = ["own", "doors", "book", "lift", "envelope", "none"] as const;
 export type Opening = (typeof OPENINGS)[number];
 
 /** Calm background music a guest may switch on from the page; missing means off. */
 export const MUSIC = ["off", "pads", "bells", "flute", "drums"] as const;
 export type Music = (typeof MUSIC)[number];
-
-/** Never the envelope: that hides the design. */
-const DEFAULT_OPENING: Record<PresetId, Opening> = {
-  "traditional-golden-caller": "doors",
-  "mal-uyana": "doors",
-  "beira-dusk": "lift",
-  "ceylon-block-print": "book",
-  "sanni-tiles": "doors",
-  "poppy-press": "book",
-  "palace-doors": "doors",
-  "ran-poruwa": "doors",
-  nelum: "lift",
-  "mayura-raathri": "doors",
-  field: "lift",
-  kite: "lift",
-  bloom: "lift",
-  handa: "book",
-  jambu: "book",
-  cheers: "book",
-  bow: "doors",
-  "little-racer": "lift",
-};
 
 /** Every field a card can hold. `cardSchema` adds the rules that depend on the occasion. */
 export const cardFields = z.object({
@@ -121,8 +99,8 @@ export const cardSchema = cardFields.superRefine((card, context) => {
 export type Card = z.infer<typeof cardSchema>;
 
 /** The opening a guest sees: the host's choice, or the design's own when the card has none. */
-export function openingOf(card: Pick<Card, "preset" | "opening">): Opening {
-  return card.opening ?? DEFAULT_OPENING[card.preset];
+export function openingOf(card: Pick<Card, "opening">): Opening {
+  return card.opening ?? "own";
 }
 
 /** The music a guest may switch on. Saved Beira Dusk cards with its old "offer music" look keep the same music. */

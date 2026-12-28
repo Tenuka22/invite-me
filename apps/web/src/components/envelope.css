@@ -102,18 +102,15 @@
 
 /* The whole screen before an invitation: one envelope on a quiet table. */
 .envelope-scene {
-  transition:
-    opacity 900ms cubic-bezier(0.4, 0, 0.2, 1),
-    scale 900ms cubic-bezier(0.4, 0, 0.2, 1);
+  transition: translate 900ms cubic-bezier(0.6, 0, 0.3, 1);
 }
-/* The card comes towards the guest and becomes the page. */
+/* The table is drawn away downwards from the card that lies under it. */
 .envelope-scene[data-leaving] {
-  opacity: 0;
-  scale: 1.35;
+  translate: 0 104%;
 }
 @media (prefers-reduced-motion: reduce) {
-  .envelope-scene[data-leaving] {
-    scale: none;
+  .envelope-scene {
+    transition: none;
   }
 }
 .envelope-scene .envelope {

@@ -1,11 +1,15 @@
-import type { CSSProperties, ReactNode } from "react";
+import { type CSSProperties, type ReactNode, useRef } from "react";
 
+import butterfly from "../nelum/art/butterfly.webp";
+import { useParallax } from "../parallax";
 import { at } from "../scene";
 import "./mal.css";
 
 /*
  * Every sheet is drawn on the same 390 x 300 piece of the card, from y = 510 to its foot at 810, and stands a little in
- * front of the one before. A sheet has a pale cut edge and throws its shadow on what is behind it (mal.css).
+ * front of the one before. A sheet has a pale cut edge and throws its shadow on what is behind it (mal.css). `#mal-paper` gives
+ * it the grain and the raised, lit edge of real card; grain and shadow are drawn once into
+ * each sheet, so nothing on a sheet may move by itself: the whole sheet does.
  */
 
 /** The wall and the arched niche in it, with the sky at its back. */
@@ -18,12 +22,41 @@ export function MalBack() {
   );
 }
 
-/** One sheet of paper: which way it comes in (in card units) and when. */
-function Sheet({ name, x = 0, y = 0, wait, children }: { name: string; x?: number; y?: number; wait: number; children: ReactNode }) {
+/** One sheet of paper: which way it comes in (in card units), when, and how near it stands, which is how far it slides as the guest looks round it. */
+function Sheet({ name, x = 0, y = 0, wait, depth, children }: { name: string; x?: number; y?: number; wait: number; depth: number; children: ReactNode }) {
   return (
-    <div className={`sc-at mal-sheet mal-${name}`} style={at(0, 510, 390, 300, { "--fx": x, "--fy": y, "--in": `${wait}s` })}>
-      <svg viewBox="0 510 390 300">{children}</svg>
+    <div data-depth={depth} className={`sc-at mal-sheet mal-${name}`} style={at(0, 510, 390, 300, { "--fx": x, "--fy": y, "--in": `${wait}s` })}>
+      <svg viewBox="0 510 390 300" className="mal-idle">
+        <g className="mal-shade">
+          <g filter="url(#mal-paper)">{children}</g>
+        </g>
+      </svg>
     </div>
+  );
+}
+
+/** Light from the top left on card stock: the grain all over, and a bright line where the cut edge turns to it. */
+function PaperFilter() {
+  return (
+    <svg width={0} height={0} className="mal-defs">
+      <radialGradient id="mal-glow">
+        <stop offset="0.2" stopColor="#ffd27a" stopOpacity={0.85} />
+        <stop offset="1" stopColor="#ffd27a" stopOpacity={0} />
+      </radialGradient>
+      <filter id="mal-paper" x="-5%" y="-5%" width="110%" height="110%" colorInterpolationFilters="sRGB">
+        <feTurbulence type="fractalNoise" baseFrequency={0.95} numOctaves={2} seed={7} result="noise" />
+        <feDiffuseLighting in="noise" surfaceScale={0.42} diffuseConstant={1.16} lightingColor="#fffaf0" result="grain">
+          <feDistantLight azimuth={235} elevation={58} />
+        </feDiffuseLighting>
+        <feBlend in="SourceGraphic" in2="grain" mode="multiply" result="card" />
+        <feGaussianBlur in="SourceAlpha" stdDeviation={1.3} result="soft" />
+        <feSpecularLighting in="soft" surfaceScale={2.4} specularConstant={0.5} specularExponent={14} lightingColor="#fff4dc" result="shine">
+          <feDistantLight azimuth={235} elevation={42} />
+        </feSpecularLighting>
+        <feComposite in="card" in2="shine" operator="arithmetic" k1={0} k2={1} k3={0.42} k4={0} result="lit" />
+        <feComposite in="lit" in2="SourceAlpha" operator="in" />
+      </filter>
+    </svg>
   );
 }
 
@@ -113,12 +146,14 @@ function Couple() {
       <path d="M206 668C199 671 198 680 199 690L200 717H229L230 690C231 680 230 671 223 668L215 672Z" fill="#efe5d3" />
       <path d="M211 669L215 684 219 669 215 672Z" fill="#fffdf8" />
       <path d="M215 684V716M209 700h-5M221 700h5" className="mal-line" />
+      <path d="M203 690C206 700 205 710 204 716M226 690C224 700 225 710 226 716M208 722V752M222 722V752" className="mal-line" />
       <path d="M224 671C231 676 234 690 232 706L227 707C227 694 225 686 221 680Z" fill="#e6dac5" />
       <path d="M205 672C198 682 194 692 189 700L193 704C200 698 206 690 209 681Z" fill="#e6dac5" />
       <path d="M212 660h6v10h-6Z" fill="#b98463" />
       <path d="M207 651C207 643 222 643 222 652C222 660 219 664 214 664C209 664 207 659 207 651Z" fill="#c69170" />
       <path d="M206 652C203 640 214 637 219 640C226 641 225 651 222 655C221 649 217 647 211 647C208 648 207 650 206 652Z" fill="#3b2b22" />
       <circle cx={222} cy={679} r={2} fill="#d98f86" strokeWidth={0.5} />
+      <path d="M209 652.500q1.400 1 2.800 0M216 652.500q1.400 1 2.800 0M211.500 658q2.400 1.800 4.800 0" className="mal-face" />
       {/* Bride */}
       <path d="M172 700C168 724 160 742 146 758C160 763 184 763 193 760C191 738 190 718 188 700Z" fill="#fffaf0" />
       <path d="M172 676C163 700 156 730 136 757C142 760 150 761 156 759C168 738 174 712 178 684Z" fill="#fff3e4" />
@@ -129,6 +164,8 @@ function Couple() {
       <path d="M177 664h6v10h-6Z" fill="#b98463" />
       <path d="M173 656C173 648 187 647 187 656C187 664 184 668 180 668C176 668 173 663 173 656Z" fill="#cf9a78" />
       <path d="M187 654C187 645 176 643 171 649C164 648 162 658 168 661C171 662 173 660 173 657C176 655 181 651 187 654Z" fill="#33241d" />
+      <path d="M175.500 656.500q1.300 1 2.600 0M182 656.500q1.300 1 2.600 0M178 662q2 1.600 4 0" className="mal-face" />
+      <circle cx={180.300} cy={653} r={0.9} fill="#c0934c" stroke="none" />
       <Flower x={167} y={655} size={0.42} fill="#fffaf0" />
       <Flower x={171} y={649} size={0.34} fill="#f3cdbf" />
       <path d="M176 673C178 677 183 677 185 673" className="mal-line is-gold" />
@@ -140,42 +177,63 @@ function Couple() {
   );
 }
 
-/** Where a petal starts, how far it drifts, and when. */
+/** Where a petal starts, when, and how long it falls. */
 const PETALS = [
-  [70, 0, 11],
-  [128, 4.5, 9],
-  [232, 2, 12],
-  [298, 6, 10],
-  [338, 8.5, 13],
+  [54, 0, 11], [92, 3.2, 13], [128, 6.5, 9], [170, 1.4, 14], [214, 8, 11], [232, 2.6, 12], [270, 5, 10], [298, 9.4, 12], [322, 0.8, 13], [344, 7, 11],
+] as const;
+/** Paper lanterns on threads from the branches: across, where the thread is tied, how long it is, and size. */
+const LANTERNS = [
+  [48, 566, 34, 0.9],
+  [88, 588, 22, 0.66],
+  [344, 560, 36, 0.86],
+  [306, 590, 20, 0.62],
 ] as const;
 
 export function MalScene() {
+  const box = useRef<HTMLDivElement>(null);
+  useParallax(box, false);
   return (
-    <div className="mal-box">
-      <Sheet name="hills" y={26} wait={0.5}>
+    <div ref={box} className="mal-box">
+      <PaperFilter />
+      <i className="mal-rays" />
+      {/* Three birds cross behind the trees. */}
+      <div className="sc-at mal-birds" style={at(-40, 548, 60, 30)}>
+        <svg viewBox="0 0 60 30">
+          {["M4 12", "M26 5", "M42 17"].map((from) => (
+            <path key={from} d={`${from}q4-6 7 0q3-6 7 0`} />
+          ))}
+        </svg>
+      </div>
+      <Sheet name="hills" y={26} wait={0.5} depth={0.15}>
         <path d="M0 690C40 664 74 672 108 684C150 652 196 654 232 680C272 658 330 656 390 688V810H0Z" fill="#c3cbbb" />
         <path d="M0 708C60 688 120 700 176 702C240 690 320 690 390 706V810H0Z" fill="#aebda1" />
       </Sheet>
-      <Sheet name="lake" y={30} wait={0.7}>
+      <Sheet name="lake" y={30} wait={0.7} depth={0.3}>
         <path d="M0 716C90 710 300 710 390 716V810H0Z" fill="#c5d6da" />
-        <path d="M92 726h44M250 724h52M168 735h36M286 740h40M60 742h50" className="mal-glint" />
         <path d="M0 752C100 738 290 738 390 752V810H0Z" fill="#c9cfa4" />
       </Sheet>
-      <Sheet name="trees" x={-90} wait={0.95}>
+      {["M92 726h44M250 724h52M168 735h36M286 738h40", "M150 722h30M214 730h48M108 736h38M30 731h40"].map((lines, i) => (
+        <div key={lines} className="sc-at mal-glint" style={at(0, 716, 390, 24, { "--i": i })}>
+          <svg viewBox="0 716 390 24">
+            <path d={lines} />
+          </svg>
+        </div>
+      ))}
+      <Sheet name="trees" x={-90} wait={0.95} depth={0.75}>
         <Tree />
       </Sheet>
-      <Sheet name="trees" x={90} wait={1.05}>
+      <Sheet name="trees" x={90} wait={1.05} depth={0.75}>
         <g transform={flip}>
           <Tree />
         </g>
       </Sheet>
-      <Sheet name="floor" y={70} wait={1.3}>
+      <Sheet name="floor" y={70} wait={1.3} depth={0.5}>
         <path d="M66 772C66 754 324 754 324 772V786C324 804 66 804 66 786Z" fill="#dccfb9" />
         <path d="M66 772C66 754 324 754 324 772C324 790 66 790 66 772Z" fill="#f3ead9" />
         <path d="M88 760C88 746 302 746 302 760V766C302 780 88 780 88 766Z" fill="#e2d6c1" />
         <path d="M88 760C88 746 302 746 302 760C302 774 88 774 88 760Z" fill="#fbf4e6" />
       </Sheet>
-      <Sheet name="house" y={-210} wait={1.6}>
+      <Sheet name="house" y={-210} wait={1.6} depth={0.5}>
         {COLUMNS.map((x, i) => (
           <g key={x} transform={i === 1 || i === 2 ? "translate(0 -4)" : undefined}>
             <path d={`M${x} 644h11l-1 108h-9Z`} fill={i === 1 || i === 2 ? "#e4d8c4" : "#fbf4e6"} />
@@ -191,7 +249,7 @@ export function MalScene() {
         <path d="M110 636.500H280" className="mal-line" />
         <path d="M195 541C193 546 190 548 190 552C190 556 192 558 195 558C198 558 200 556 200 552C200 548 197 546 195 541Z" fill="#e2c07a" />
       </Sheet>
-      <Sheet name="garland" y={-30} wait={2.2}>
+      <Sheet name="garland" y={-30} wait={2.2} depth={0.6}>
         {GARLAND.map(({ x, y }, i) => (
           <path key={x} d={`M${x} ${y}q${i % 2 ? 7 : -7} 1 ${i % 2 ? 9 : -9} 9q-7 1 ${i % 2 ? -9 : 9} -9Z`} fill="#8fa47e" strokeWidth={0.6} />
         ))}
@@ -199,19 +257,37 @@ export function MalScene() {
           <Flower key={flower.x} {...flower} />
         ))}
       </Sheet>
-      <Sheet name="couple" y={60} wait={2.5}>
+      <Sheet name="couple" y={60} wait={2.5} depth={0.85}>
         <g transform="translate(-39 -152) scale(1.2)">
           <Couple />
         </g>
       </Sheet>
-      <Sheet name="bed" x={-110} y={30} wait={2}>
+      <Sheet name="bed" x={-110} y={30} wait={2} depth={1.4}>
         <Bed />
       </Sheet>
-      <Sheet name="bed" x={110} y={30} wait={2.1}>
+      <Sheet name="bed" x={110} y={30} wait={2.1} depth={1.4}>
         <g transform={flip}>
           <Bed />
         </g>
       </Sheet>
+      {LANTERNS.map(([x, tied, drop, size], i) => (
+        <div key={x} className="sc-at mal-lantern" style={at(x - 12, tied, 24, drop + 30, { "--i": i })}>
+          <svg viewBox={`0 0 24 ${drop + 30}`}>
+            <path d={`M12 0V${drop}`} stroke="#b99a6b" strokeWidth={0.7} />
+            <g transform={`translate(12 ${drop}) scale(${size})`}>
+              <circle cy={13} r={30} fill="url(#mal-glow)" stroke="none" className="mal-glow" />
+              <path d="M-5 0H5L12 9V18L5 27H-5L-12 18V9Z" fill="#ffe9bd" stroke="#fffaf0" />
+              <path d="M-4 0L-6 13L-4 27M4 0L6 13L4 27M-12 13.500H12" fill="none" stroke="#d9b06a" strokeWidth={0.7} />
+              <path d="M0 27V35M-2 35H2" stroke="#c0934c" strokeWidth={1} />
+            </g>
+          </svg>
+        </div>
+      ))}
+      {[[44, 690, 22, 0], [268, 700, 17, 2.4]].map(([x, y, size, wait]) => (
+        <div key={x} className="sc-at mal-fly" style={at(x!, y!, size!, size!, { "--in": `${3.4 + wait!}s` })}>
+          <img src={butterfly} alt="" draggable={false} />
+        </div>
+      ))}
       {PETALS.map(([x, wait, time]) => (
         <i key={x} className="sc-at mal-petal" style={{ ...at(x, 440, 9, 9), "--in": `${3 + wait}s`, "--time": `${time}s` } as CSSProperties} />
       ))}

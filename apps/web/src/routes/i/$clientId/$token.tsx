@@ -72,20 +72,24 @@ function GuestLoader({ input }: { input: LinkInput }) {
 
 type OpenProps = { input: LinkInput; party: GuestPartyView & { rsvp: string }; card: CardData };
 
-/** Their envelope first. Someone coming back with an answer given has opened it before, and goes straight in. */
+/** Their cover first, with the card already under it. Someone coming back with an answer given has opened it before, and goes straight in. */
 function Sealed(props: OpenProps) {
   const [sealed] = useState(props.party.rsvp === "pending" && openingOf(props.card) !== "none");
   const [open, setOpen] = useState(!sealed);
   const reveal = useCallback(() => setOpen(true), []);
   return (
     <>
-      {open ? <Open {...props} /> : null}
+      {/* Out of reach until it is uncovered: only looked at, not yet opened. */}
+      <div inert={!open}>
+        <Open {...props} opened={open} autoplay={sealed && open} />
+      </div>
       {sealed ? <GuestCover card={props.card} name={props.party.displayName} locale={props.party.locale} onReveal={reveal} /> : null}
     </>
   );
 }
 
-function Open({ input, party, card }: OpenProps) {
+/** `opened` once the guest has uncovered it; `autoplay` when their tap on the cover should also open a card that opens on a tap. */
+function Open({ input, party, card, opened, autoplay }: OpenProps & { opened: boolean; autoplay: boolean }) {
   const recordOpen = useMutation(orpc.invite.recordOpen.mutationOptions());
   const counted = useRef(false);
   const queryClient = useQueryClient();
@@ -110,10 +114,10 @@ function Open({ input, party, card }: OpenProps) {
 
   // One open per page view.
   useEffect(() => {
-    if (counted.current) return;
+    if (!opened || counted.current) return;
     counted.current = true;
     recordOpen.mutate(input);
-  }, [input, recordOpen]);
+  }, [input, opened, recordOpen]);
 
   // The answer may have been given since on another phone, or the link turned off by the host.
   const latestAnswer = useCallback(async () => {
@@ -131,9 +135,10 @@ function Open({ input, party, card }: OpenProps) {
         pending={rsvp.isPending ? rsvp.variables?.status : undefined}
         onAnswer={(status, headCount) => rsvp.mutate(status === "yes" ? { ...input, status, headCount } : { ...input, status })}
         answerError={rsvp.error?.message ?? null}
-        latestAnswer={latestAnswer}
+        latestAnswer={opened ? latestAnswer : undefined}
+        autoplay={autoplay}
       />
-      <GuestMusic piece={musicOf(card)} locale={party.locale} />
+      {opened ? <GuestMusic piece={musicOf(card)} locale={party.locale} /> : null}
     </>
   );
 }

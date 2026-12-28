@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import { z } from "zod";
 
 import { PRESETS } from "@/presets";
-import { NO_GUEST, SAMPLE_PARTY, sampleCard } from "@/presets/sample";
+import { NO_GUEST, SAMPLE_PARTY, sampleCard, triedCard, triedWords } from "@/presets/sample";
 import { THUMBS, swatchOption } from "@/presets/thumbs";
 
 /**
@@ -15,7 +15,7 @@ import { THUMBS, swatchOption } from "@/presets/thumbs";
 export const Route = createFileRoute("/preview/$preset")({
   // Drawn in the browser only: every preview frame is a request, and rendering art on the server costs CPU.
   ssr: false,
-  validateSearch: z.object({ lite: z.coerce.boolean().optional(), print: z.coerce.boolean().optional(), poster: z.coerce.boolean().optional(), variant: z.string().optional(), look: z.record(z.string(), z.string()).optional() }),
+  validateSearch: triedWords.extend({ lite: z.coerce.boolean().optional(), print: z.coerce.boolean().optional(), poster: z.coerce.boolean().optional(), variant: z.string().optional(), look: z.record(z.string(), z.string()).optional() }),
   head: () => ({ meta: [{ title: "Preview" }, { name: "robots", content: "noindex, nofollow" }] }),
   beforeLoad: ({ params }) => {
     if (!(PRESET_IDS as readonly string[]).includes(params.preset)) throw notFound();
@@ -39,20 +39,24 @@ async function draw({ id, scale }: { id: number; scale: number }) {
 
 function Preview() {
   const id = Route.useParams().preset as PresetId;
-  const { lite: liteParam, print, look, poster, variant } = Route.useSearch();
+  const { lite: liteParam, print, look, poster, variant, ...words } = Route.useSearch();
   const lite = liteParam || print;
   const [answer, setAnswer] = useState("pending");
   const [draft, setDraft] = useState<Card | null>(null);
   const [guest, setGuest] = useState<typeof SAMPLE_PARTY | null>(null);
   const [fromParent, setFromParent] = useState(false);
   const [plays, setPlays] = useState(0);
+  const [playing, setPlaying] = useState(false);
 
   useEffect(() => {
     let heard = false;
     const hello = () => window.parent?.postMessage({ type: "invite-preview-ready" }, window.location.origin);
     const onMessage = (e: MessageEvent) => {
       if (e.origin !== window.location.origin) return;
-      if (e.data?.type === "invite-preview-play") setPlays((n) => n + 1);
+      if (e.data?.type === "invite-preview-play") {
+        setPlaying(true);
+        if (e.data.afresh) setPlays((n) => n + 1);
+      }
       if (e.data?.type === "invite-preview-draw") void draw(e.data as { id: number; scale: number });
       if (e.data?.type !== "invite-preview") return;
       setDraft(e.data.card as Card);
@@ -78,12 +82,12 @@ function Preview() {
     );
   }
 
-  const card = draft ?? sampleCard(id, look);
+  const card = draft ?? triedCard(id, look ?? {}, words);
   const { GuestPage } = PRESETS[card.preset] ?? PRESETS[id];
   // A card sent by its owner is the truth: no guest means no guest, not a sample one. Only a page
   // that nothing has spoken to (the design catalogue) borrows the sample so the card looks alive.
   const party = fromParent ? (guest ?? NO_GUEST) : SAMPLE_PARTY;
-  // The parent asks for a play once it has uncovered this page. Starting afresh lets the opening be seen from its first frame,
+  // The parent asks for a play once it has uncovered this page. Starting afresh, when there was no cover, lets the opening be seen from its first frame,
   // and designs that open on a tap open by themselves.
-  return <GuestPage key={plays} card={card} party={party} answer={answer} lite={lite} print={print} autoplay={plays > 0} onAnswer={(s) => setAnswer(s)} />;
+  return <GuestPage key={plays} card={card} party={party} answer={answer} lite={lite} print={print} autoplay={playing} onAnswer={(s) => setAnswer(s)} />;
 }

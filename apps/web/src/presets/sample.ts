@@ -1,5 +1,6 @@
 import { parseHall, placeHall, placeOf } from "@invite-me/api/invites/hall";
 import { defaultCard, occasionOf, type PresetId } from "@invite-me/api/invites/card";
+import { z } from "zod";
 
 /** Sample content for previews, labelled as such: a future date so the countdown runs, and a Colombo pin for the map. */
 export function sampleCard(preset: PresetId, look: Record<string, string> = {}) {
@@ -12,6 +13,20 @@ export function sampleCard(preset: PresetId, look: Record<string, string> = {}) 
     mapsUrl: "https://maps.google.com/?q=6.9295,79.8433",
     venueGeo: { lat: 6.9295, lng: 79.8433 },
   };
+}
+
+/** What somebody may type to see a design with their own words. All of it travels in the page's address. */
+export const triedWords = z.object({
+  name1: z.string().trim().min(1).max(40).optional().catch(undefined),
+  name2: z.string().trim().min(1).max(40).optional().catch(undefined),
+  date: z.iso.date().optional().catch(undefined),
+});
+export type TriedWords = z.infer<typeof triedWords>;
+
+/** The sample card with whatever was typed put in its place. */
+export function triedCard(preset: PresetId, look: Record<string, string>, { name1, name2, date }: TriedWords) {
+  const card = sampleCard(preset, look);
+  return { ...card, name1: name1 ?? card.name1, name2: card.name2 && (name2 ?? card.name2), date: date ?? card.date };
 }
 
 /** The card with nobody chosen: no greeting, no seats, and a blank write-on line when printed. */

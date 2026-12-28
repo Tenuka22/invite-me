@@ -1,9 +1,10 @@
 import { PRESETS as PRESET_IDS, type PresetId, occasionOf, presetsFor } from "@invite-me/api/invites/card";
-import { buttonStyles, SegmentedControl } from "@invite-me/ui/components";
+import { Button, DatePicker, Field, Input, SegmentedControl, buttonStyles } from "@invite-me/ui/components";
+import { toast } from "@invite-me/ui/components/toast";
 import { cn } from "@invite-me/ui/lib/utils";
 import { Link, createFileRoute, notFound } from "@tanstack/react-router";
-import { Maximize2, Monitor, RotateCcw, Smartphone } from "lucide-react";
-import { type CSSProperties, useMemo, useState } from "react";
+import { Link2, Maximize2, Monitor, RotateCcw, Smartphone } from "lucide-react";
+import { type CSSProperties, useEffect, useMemo, useState } from "react";
 import { z } from "zod";
 
 import { BackLink } from "@/components/back-link";
@@ -11,6 +12,7 @@ import { HostShell } from "@/components/host-shell";
 import { startPath } from "@/components/new-invitation-dialog";
 import { InvitationThumb } from "@/components/invitation-thumb";
 import { breadcrumbs, ogImage, pageHead } from "@/lib/seo";
+import { titleCase } from "@/components/invitation-card";
 import { LiveDesign, type Screen } from "@/components/live-design";
 import { PublicPageSkeleton } from "@/components/skeletons";
 import { LAID_OVER } from "@/lib/layout";
@@ -19,13 +21,13 @@ import { PRESETS } from "@/presets";
 import { ArtCredit } from "@/presets/art-credit";
 import type { Look } from "@/presets/look";
 import { LookPicker } from "@/presets/look-picker";
-import { sampleCard } from "@/presets/sample";
+import { type TriedWords, sampleCard, triedCard, triedWords } from "@/presets/sample";
 import { SWATCHES, fieldFor } from "@/presets/thumbs";
 
 /** One design, working, with its colours to try. Open to everyone. */
 export const Route = createFileRoute("/designs/$preset")({
-  // The colours picked in the gallery, so the design opens in them.
-  validateSearch: z.object({ look: z.record(z.string(), z.string()).optional().catch(undefined) }),
+  // The colours, names and date being tried, so a link opens the design just as it was left.
+  validateSearch: triedWords.extend({ look: z.record(z.string(), z.string()).optional().catch(undefined) }),
   beforeLoad: ({ params }) => {
     if (!(PRESET_IDS as readonly string[]).includes(params.preset)) throw notFound();
     return loadVisitor();
@@ -83,11 +85,35 @@ const neighbour = (id: PresetId, step: number) => {
 
 /** The design works on a stage in its own colour, across the whole window, with every control on one line under it. */
 function DesignPage({ id, signedIn }: { id: PresetId; signedIn: boolean }) {
-  const [look, setLook] = useState<Look>(Route.useSearch().look ?? {});
+  const search = Route.useSearch();
+  const navigate = Route.useNavigate();
+  const [look, setLook] = useState<Look>(search.look ?? {});
+  /** As typed. The card gets what is left of it once it is tidied. */
+  const [typed, setTyped] = useState({ name1: search.name1 ?? "", name2: search.name2 ?? "", date: search.date ?? "" });
+  const words = useMemo((): TriedWords => triedWords.parse(typed), [typed]);
+  const wedding = occasionOf({ preset: id }) === "wedding";
+  // The address follows, a moment after the last key: browsers refuse one that changes with every letter.
+  useEffect(() => {
+    const timer = setTimeout(() => void navigate({ search: { ...words, look: Object.keys(look).length ? look : undefined }, replace: true, resetScroll: false }), 350);
+    return () => clearTimeout(timer);
+  }, [words, look, navigate]);
   const [screen, setScreen] = useState<Screen>("phone");
   const [run, setRun] = useState(0);
-  const card = useMemo(() => sampleCard(id, look), [id, look]);
-  const { name, blurb, lookOptions, maker } = PRESETS[id];
+  const card = useMemo(() => triedCard(id, look, words), [id, look, words]);
+  const { name, blurb, lookOptions, maker, supports } = PRESETS[id];
+  const sample = sampleCard(id);
+  const written = !supports || supports(card);
+  async function copyLink() {
+    const url = new URL(window.location.pathname, window.location.origin);
+    for (const [key, value] of Object.entries(words)) if (value) url.searchParams.set(key, value);
+    if (Object.keys(look).length) url.searchParams.set("look", JSON.stringify(look));
+    try {
+      await navigator.clipboard.writeText(url.href);
+      toast.success("Link copied");
+    } catch {
+      toast.error("Couldn't copy the link", { description: "Copy it from the address bar instead." });
+    }
+  }
   const phone = screen === "phone";
   return (
     <>
@@ -108,11 +134,12 @@ function DesignPage({ id, signedIn }: { id: PresetId; signedIn: boolean }) {
                 key={step}
                 to="/designs/$preset"
                 params={{ preset: other }}
+                search={words}
                 resetScroll={false}
                 aria-label={`Try ${PRESETS[other].name}`}
                 className={cn("group absolute top-1/2 w-(--side) -translate-y-1/2 transition-transform duration-(--duration-slow) hover:-translate-y-[53%] max-md:hidden", place, tall)}
               >
-                <InvitationThumb card={sampleCard(other)} size="lg" className="w-full" />
+                <InvitationThumb card={triedCard(other, {}, occasionOf({ preset: other }) === "wedding" && PRESETS[other].supports?.(card) === false ? {} : words)} size="lg" className="w-full" />
               </Link>
             );
           })}
@@ -141,14 +168,32 @@ function DesignPage({ id, signedIn }: { id: PresetId; signedIn: boolean }) {
                 Use this design
               </Link>
             )}
-            <Link to="/preview/$preset" params={{ preset: id }} search={{ look }} target="_blank" className={buttonStyles({ variant: "secondary", size: "lg" })}>
+            <Link to="/preview/$preset" params={{ preset: id }} search={{ ...words, look }} target="_blank" className={buttonStyles({ variant: "secondary", size: "lg" })}>
               <Maximize2 className="size-5" strokeWidth={1.75} aria-hidden /> Full screen
             </Link>
           </div>
           <ArtCredit preset={id} className="max-w-[60ch] text-pretty text-label text-text-muted" />
         </div>
         <div className="grid gap-6">
-        {lookOptions.length ? <LookPicker options={lookOptions} look={look} onChange={setLook} swatches={SWATCHES[id]} className="lg:gap-4" /> : null}
+        <form className="grid gap-4" onSubmit={(event) => event.preventDefault()}>
+          <h2 className="font-ceremony text-title leading-tight">See it with your names</h2>
+          <div className={cn("grid gap-3", wedding && "sm:grid-cols-2")}>
+            <Field label={wedding ? "Bride" : "Name"}>
+              <Input value={typed.name1} maxLength={40} placeholder={titleCase(sample.name1)} autoComplete="off" onChange={(e) => setTyped({ ...typed, name1: e.target.value })} />
+            </Field>
+            {wedding ? (
+              <Field label="Groom">
+                <Input value={typed.name2} maxLength={40} placeholder={titleCase(sample.name2)} autoComplete="off" onChange={(e) => setTyped({ ...typed, name2: e.target.value })} />
+              </Field>
+            ) : null}
+          </div>
+          <DatePicker label="Date" value={typed.date} onChange={(date) => setTyped({ ...typed, date })} />
+          {written ? null : <p role="status" className="text-label text-text-muted">{name} has no letters for these names. Try them in English.</p>}
+          <Button variant="secondary" className="justify-self-start" icon={<Link2 className="size-5" strokeWidth={1.75} aria-hidden />} onClick={() => void copyLink()}>
+            Copy link to this look
+          </Button>
+        </form>
+        {lookOptions.length ? <LookPicker options={lookOptions} look={look} onChange={setLook} swatches={SWATCHES[id]} className="lg:gap-4" /> : <p className="text-label text-text-muted">{name} comes in this one set of colours.</p>}
         <div className="grid gap-2">
           <SegmentedControl aria-label="Screen to preview on" value={screen} onValueChange={(value) => setScreen(value as Screen)} options={SCREENS} />
           <button
@@ -158,7 +203,7 @@ function DesignPage({ id, signedIn }: { id: PresetId; signedIn: boolean }) {
           >
             <RotateCcw className="size-4 transition-transform duration-(--duration-slow) group-active:-rotate-180" strokeWidth={2} aria-hidden /> Play again
           </button>
-          <p className="px-2 text-label text-text-muted">Sample names. Nothing is sent.</p>
+          <p className="px-2 text-label text-text-muted">Only a preview. Nothing is sent or saved.</p>
         </div>
         </div>
       </div>

@@ -221,7 +221,7 @@ export const GROUPS: readonly CardGroup[] = [
   },
 ];
 
-/** Five ways the invitation can open, each shown as the card's own cover. Pointing at one opens it a little. */
+/** The ways the invitation can open, each shown as the card's own cover. Pointing at one opens it a little. */
 function OpeningPicker({ draft, onPick }: { draft: Card; onPick: (value: Opening) => void }) {
   const current = openingOf(draft);
   return (

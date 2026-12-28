@@ -21,7 +21,8 @@ entries are grouped by the period they describe. The format follows
 
 - Traditional Golden Caller stands in a niche of cut paper, three scalloped arches deep, with araliya and lotus up its sides. Invitations that already use it get the new look, in the colours and stones they chose.
 - Arrangements goes in order: the hall, the tables with how many sit at each, then a table for every guest. It opens on the step you are at.
-- Every invitation opens from a sheet of paper with a window onto its design. The paper moves away, the design comes forward and turns into the page, with no gap between.
+- Every design has its own closed cover and its own way of opening: palace doors swing, a stage curtain is drawn, cloth is rolled up, tiles flip over, a peacock's tail sweeps the night away, a fruit is cut in two. The real card is seen through the cover from the start, so nothing jumps or shows twice. Invitations with no opening chosen get their design's own.
+- Mal Uyana's garden moves: trees and flowers sway, lanterns glow, the water glints, birds and butterflies pass. Its paper has a grain and lit edges.
 - The print page asks what to print first, shows the paper sizes side by side, and lists guests with their answers.
 - The code for a guest's link is larger, so it is easier to scan.
 - A few replies are shown as a small bunch of betel instead of a nearly empty dish. After the day, the overview no longer asks you to add guests.
@@ -40,7 +41,8 @@ entries are grouped by the period they describe. The format follows
 - A hall map with its own full-window editor: up to six floors, a square room you extend by pulling its walls or building on, as many entrances as the hall has, and stage, poruwa, dance floor, buffet, stairs and more to drag into place. Arrangements shows the finished map.
 - Make your tables in Arrangements, all at once, then seat families by dragging them, by pressing, or all in one go. Guests you add are given a table with room.
 - Print many cards at once: any guests you tick and up to 100 blank ones, two or four to a page if you like.
-- Every design has its own closed cover. Choose how it opens: doors, book, lift, envelope, or no cover.
+- Try any design with your own names, date and colours before you sign in, and copy a link that opens it just like that.
+- Choose how an invitation opens: the design's own way, doors, book, lift, envelope, or no cover.
 - Music for every design. Guests switch it on themselves.
 - More about the venue: hall, address, parking, directions, dress code, phone, and a second venue.
 - Each invitation has its own desk: the card and its tabs stay beside you while you move between overview, guests, arrangements, print and family tag.

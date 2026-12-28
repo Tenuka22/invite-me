@@ -61,16 +61,18 @@ export function LiveDesign({ card, name, party = SAMPLE_PARTY, screen, run = 0, 
     return () => window.removeEventListener("message", onReady);
   }, [card, party, page]);
 
-  // Openings are short, so they start when the page is uncovered, not while the cover still hides it.
-  const revealed = opened === page || openingOf(card) === "none";
+  const covered = openingOf(card) !== "none";
+  // Under a cover the page is already seen, so it goes on from where it is; one that opens on a tap now opens by itself. Without
+  // a cover it starts afresh, so its opening is seen from the first frame.
+  const revealed = opened === page || !covered;
   useEffect(() => {
-    if (ready === page && revealed) frame.current?.contentWindow?.postMessage({ type: "invite-preview-play" }, window.location.origin);
-  }, [ready, page, revealed]);
+    if (ready === page && revealed) frame.current?.contentWindow?.postMessage({ type: "invite-preview-play", afresh: !covered }, window.location.origin);
+  }, [ready, page, revealed, covered]);
 
   return (
     <div ref={box} className={cn("relative w-full overflow-hidden", className)} style={{ aspectRatio: `${w} / ${h}`, backgroundColor: `color-mix(in oklab, ${fieldFor(card.preset, card.look)} 80%, black)` }}>
       {/* Isolated, so none of the poster's own layers can rise above the live page; gone once that page covers it. */}
-      <div aria-hidden className={cn("absolute inset-0 isolate grid place-items-center transition-opacity delay-(--duration-slow) duration-(--duration-slow)", ready === page && "opacity-0")}>
+      <div aria-hidden className={cn("absolute inset-0 isolate grid place-items-center transition-opacity delay-(--duration-slow) duration-(--duration-slow)", (covered || ready === page) && "opacity-0")}>
         <InvitationThumb card={card} size="lg" className="h-full w-auto max-w-none" />
       </div>
       <iframe

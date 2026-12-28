@@ -51,12 +51,11 @@ describe("opening and music", () => {
     const parsed = cardSchema.parse(DEFAULT_CARD);
     expect(parsed.opening).toBeUndefined();
     expect(parsed.music).toBeUndefined();
-    expect(openingOf({ preset: "palace-doors", opening: undefined })).toBe("doors");
-    expect(openingOf({ preset: "nelum", opening: undefined })).toBe("lift");
+    expect(openingOf({ opening: undefined })).toBe("own");
   });
 
   test("a host's opening wins over the design's default", () => {
-    expect(openingOf({ preset: "palace-doors", opening: "none" })).toBe("none");
+    expect(openingOf({ opening: "none" })).toBe("none");
   });
 
   test("unknown openings and music are refused", () => {
