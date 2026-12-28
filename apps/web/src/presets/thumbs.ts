@@ -20,6 +20,7 @@ import { HandaThumb } from "./handa/thumb";
 import { JambuThumb } from "./jambu/thumb";
 import { CheersThumb } from "./cheers/thumb";
 import { RibbonThumb } from "./ribbon-cake/thumb";
+import { PapareThumb } from "./papare/thumb";
 import { AliyaThumb } from "./podi-aliya/thumb";
 import { BowThumb } from "./bow/thumb";
 import { LittleRacerThumb } from "./little-racer/thumb";
@@ -53,6 +54,7 @@ export const THUMBS: Record<PresetId, ComponentType<ThumbArtProps>> = {
   "little-racer": LittleRacerThumb,
   "ribbon-cake": RibbonThumb,
   "podi-aliya": AliyaThumb,
+  papare: PapareThumb,
 };
 
 export { SWATCHES };

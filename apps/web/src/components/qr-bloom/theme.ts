@@ -45,6 +45,7 @@ const BLOSSOMS: Record<PresetId, Blossom> = {
   "little-racer": "rose",
   "ribbon-cake": "peony",
   "podi-aliya": "peony",
+  papare: "peony",
 };
 
 const rgbOf = (hex: string): Rgb => [1, 3, 5].map((i) => Number.parseInt(hex.slice(i, i + 2), 16)) as Rgb;

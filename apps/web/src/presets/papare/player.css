@@ -1,0 +1,139 @@
+/* The papare man's colours. */
+.pp-figure {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+.pp-gold {
+  fill: #ffbe26;
+}
+.pp-gold-lit {
+  fill: #ffe07a;
+}
+.pp-gold-deep {
+  fill: #d98407;
+}
+.pp-throat {
+  fill: #2a0f5c;
+}
+.pp-skin {
+  fill: #a8663d;
+}
+.pp-skin-dark {
+  fill: #864b2a;
+}
+.pp-cheek {
+  fill: #b97448;
+}
+.pp-blush {
+  fill: #e0704f;
+  opacity: 0.6;
+}
+.pp-hair {
+  fill: #1b0f1e;
+}
+.pp-shirt {
+  fill: #0fb5a6;
+}
+.pp-shirt-dark {
+  fill: #0a8f86;
+}
+.pp-shirt-lit {
+  fill: #3fd3c2;
+}
+.pp-flower,
+.pp-white {
+  fill: #fff6e0;
+}
+.pp-straw {
+  fill: #ffe3a0;
+}
+.pp-pink {
+  fill: #ff4f86;
+}
+.pp-sky {
+  fill: #54c8ff;
+}
+.pp-lime {
+  fill: #c9ee4a;
+}
+.pp-line,
+.pp-line-soft,
+.pp-brow,
+.pp-weave,
+.pp-tube,
+.pp-glint,
+.pp-arm,
+.pp-far-arm,
+.pp-sleeve,
+.pp-far-sleeve,
+.pp-finger,
+.pp-cuff,
+.pp-streamers path {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.pp-line {
+  stroke: #1b0f1e;
+  stroke-width: 3.4;
+}
+.pp-line-soft {
+  stroke: #864b2a;
+  stroke-width: 2.6;
+}
+.pp-brow {
+  stroke: #1b0f1e;
+  stroke-width: 5;
+}
+.pp-weave {
+  stroke: #dba843;
+  stroke-width: 2.6;
+}
+.pp-tube {
+  stroke: #ffbe26;
+  stroke-width: 9;
+}
+.pp-glint {
+  stroke: #fff3c4;
+  stroke-width: 4;
+}
+.pp-arm {
+  stroke: #a8663d;
+  stroke-width: 34;
+}
+.pp-far-arm {
+  stroke: #864b2a;
+  stroke-width: 26;
+}
+.pp-sleeve {
+  stroke: #0fb5a6;
+  stroke-width: 62;
+}
+.pp-far-sleeve {
+  stroke: #0a8f86;
+  stroke-width: 44;
+}
+.pp-finger {
+  stroke: #a8663d;
+  stroke-width: 13;
+}
+.pp-cuff {
+  stroke: #3fd3c2;
+  stroke-width: 9;
+}
+.pp-streamers path {
+  stroke-width: 9;
+}
+.pp-streamers .pp-pink {
+  stroke: #ff4f86;
+}
+.pp-streamers .pp-white {
+  stroke: #fff6e0;
+}
+.pp-streamers .pp-sky {
+  stroke: #54c8ff;
+}
+.pp-streamers .pp-lime {
+  stroke: #c9ee4a;
+}

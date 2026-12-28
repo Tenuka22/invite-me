@@ -236,12 +236,12 @@
     --go: cover-up;
     --wait: 200ms;
   }
-  &[data-way="podi-aliya"] .guest-layer:nth-of-type(1) {
+  &:is([data-way="podi-aliya"], [data-way="papare"]) .guest-layer:nth-of-type(1) {
     --go: cover-up;
     --wait: 350ms;
   }
-  /* The words go up before the ribbon they are written on becomes a thin one. */
-  &[data-way="ribbon-cake"] text {
+  /* The words go up before what they are written on becomes small. */
+  &:is([data-way="ribbon-cake"], [data-way="papare"]) text {
     animation: cover-words 1300ms cubic-bezier(0.6, 0, 0.9, 0.5) both;
   }
   /* One more knock, left against right, and everyone draws back to their place as the paper under them goes up. */
@@ -322,6 +322,18 @@
 @keyframes cover-land {
   to {
     transform: translate(var(--dx, 0), var(--dy, 0)) scale(var(--sx, 1), var(--sy, 1));
+  }
+}
+[data-open] .pp-turns {
+  animation: cover-turn-away var(--first) var(--ease) both;
+}
+/* Ends as `BELL` in papare/player.tsx. */
+@keyframes cover-turn-away {
+  25% {
+    transform: rotate(-48deg) scale(1, 1);
+  }
+  to {
+    transform: rotate(-48deg) scale(0.34, 1);
   }
 }
 @keyframes cover-words {

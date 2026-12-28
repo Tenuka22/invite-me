@@ -34,6 +34,8 @@ import { CheersGuestPage } from "./cheers/art";
 import { LOOK_OPTIONS as CHEERS_LOOK, PRESET_NAME as CHEERS_NAME } from "./cheers/config";
 import { RibbonGuestPage } from "./ribbon-cake/art";
 import { LOOK_OPTIONS as RIBBON_LOOK, PRESET_NAME as RIBBON_NAME } from "./ribbon-cake/config";
+import { PapareGuestPage } from "./papare/art";
+import { LOOK_OPTIONS as PAPARE_LOOK, PRESET_NAME as PAPARE_NAME } from "./papare/config";
 import { AliyaGuestPage } from "./podi-aliya/art";
 import { LOOK_OPTIONS as ALIYA_LOOK, PRESET_NAME as ALIYA_NAME } from "./podi-aliya/config";
 import { BowGuestPage } from "./bow/art";
@@ -172,6 +174,13 @@ export const PRESETS: Record<PresetId, Preset> = {
     blurb: "Hand-drawn friends raise a glass, a teacup and a king coconut, all in one ink. Tap for a toast.",
     lookOptions: CHEERS_LOOK,
     GuestPage: withLocale(CheersGuestPage),
+  },
+  papare: {
+    name: PAPARE_NAME,
+    maker: TENUKA,
+    blurb: "A papare man blows his trumpet so the whole street knows whose birthday it is. Tap and he blows again.",
+    lookOptions: PAPARE_LOOK,
+    GuestPage: withLocale(PapareGuestPage),
   },
   "ribbon-cake": {
     name: RIBBON_NAME,

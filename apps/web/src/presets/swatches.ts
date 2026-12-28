@@ -49,6 +49,7 @@ export const SWATCHES: Record<PresetId, Record<string, readonly string[]>> = {
   "little-racer": {},
   "ribbon-cake": {},
   "podi-aliya": {},
+  papare: {},
 };
 
 /** The field behind a design that has one set of colours, or whose first set would hide the card on its own colour. */
@@ -69,4 +70,5 @@ export const FIELD: Partial<Record<PresetId, string>> = {
   "little-racer": "#24365c",
   "ribbon-cake": "#e8246a",
   "podi-aliya": "#2d63d8",
+  papare: "#e6386f",
 };

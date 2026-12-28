@@ -54,6 +54,7 @@ const TONE: Record<PresetId, string> = {
   "little-racer": "#f7f0df",
   "ribbon-cake": "#0b4f57",
   "podi-aliya": "#ffc926",
+  papare: "#4a1d96",
 };
 
 /**

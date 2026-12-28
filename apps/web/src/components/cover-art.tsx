@@ -46,6 +46,7 @@ import poppySide from "@/presets/poppy-press/art/side.webp";
 import faces from "@/presets/sanni-tiles/glaze/faces.webp";
 import tilesClay from "@/presets/sanni-tiles/glaze/tiles-clay.webp";
 import tilesTeal from "@/presets/sanni-tiles/glaze/tiles-teal.webp";
+import { BellMouth } from "@/presets/papare/player";
 import { RIBBONS } from "@/presets/ribbon-cake/parts";
 import { AGE, Age } from "@/presets/podi-aliya/parts";
 import { KENDI, Kendi } from "@/presets/ran-poruwa/pour";
@@ -776,6 +777,17 @@ const COVERS: Record<PresetId, (look: Card["look"]) => Cover> = {
       letters: [172, 108, ink],
     };
   },
+  // Straight into the mouth of the trumpet, with the name inside it. It turns away and is the bell of his trumpet.
+  papare: () => ({
+    printed: "clasp",
+    layers: [<Sheet key="street" fill="#4a1d96" />],
+    clasp: <BellMouth className="pp-turns" x={-55} y={140} width={500} height={500} />,
+    lands: { on: ".pp-bell", hide: ".pp-blast", from: { x: -55, y: 140, w: 500, h: 500 } },
+    button: "#e6386f",
+    font: "Rakkas",
+    words: [332, "#e2d3ff"],
+    letters: [432, 116, "#ffcf45"],
+  }),
   // The ribbons of the cake, as large as the screen. They come together into the cake on the card.
   "ribbon-cake": () => {
     // The first and the last go on past the sheet, for screens taller than it.

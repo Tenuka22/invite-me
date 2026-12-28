@@ -1,0 +1,124 @@
+/* Papare: brass on violet, and paper in every loud colour. */
+.tone-papare {
+  --st-round: 999px;
+  --st-bg: #4a1d96;
+  --st-ink: #fff6e0;
+  --st-muted: #e2d3ff;
+  --st-accent: #ff4f86;
+  --st-on-accent: #2a0a1c;
+  --st-line: #7a50c4;
+  --st-gold: #ffbe26;
+  --st-gold-text: #ffd45e;
+  --st-font: Rakkas, "Gemunu Libre", var(--si), sans-serif;
+  --st-body: Barlow;
+  --st-map: grayscale(0.3);
+}
+.by-papare {
+  --by-text: Barlow;
+  --em: 0.46;
+  --column: 350;
+  --name-max: 128;
+  --name-line: 0.95;
+  font-weight: 500;
+  padding-top: calc(var(--u) * 24);
+}
+.by-papare .by-words {
+  justify-content: flex-start;
+  padding-bottom: calc(var(--u) * 352);
+}
+.by-papare .by-name {
+  color: #ffcf45;
+}
+.by-papare .by-line p {
+  font-size: calc(var(--body) * 1.8);
+  line-height: 1;
+  color: #ff86ac;
+}
+.by-papare .by-line {
+  margin-bottom: calc(var(--u) * 5);
+}
+/* The drawing is 430 by 450; its lowest part goes behind the buttons. */
+.pp-scene {
+  position: absolute;
+  bottom: 0;
+  left: calc(50% - var(--u) * 195);
+  width: calc(var(--u) * 390);
+  height: calc(var(--u) * 352);
+}
+.pp-man {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: calc(var(--u) * 402);
+  aspect-ratio: 430 / 450;
+  transform-origin: 30% 90%;
+}
+.pp-blast {
+  position: absolute;
+  inset: 0;
+}
+.pp-bell {
+  position: absolute;
+  left: 59.81%;
+  top: 17%;
+  width: 28.84%;
+}
+.pp-puff {
+  transform-origin: 102px 149px;
+}
+.pp-streamers path {
+  stroke-dasharray: 1 1.1;
+}
+/* The paper shoots out of the trumpet, from where the bits of it lie back to there. */
+[data-live] .pp-streamers path {
+  animation: pp-shoot 900ms 100ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+[data-live] .pp-paper rect {
+  animation: pp-fly 900ms 100ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+@keyframes pp-shoot {
+  from {
+    stroke-dashoffset: 1.06;
+  }
+}
+@keyframes pp-fly {
+  from {
+    translate: var(--home);
+  }
+}
+[data-live] .pp-puff {
+  animation: pp-breathe 3.2s 2.4s ease-in-out infinite;
+}
+@keyframes pp-breathe {
+  50% {
+    transform: scale(1.1);
+  }
+}
+.by-papare.by-still .by-words {
+  padding-top: calc(var(--u) * 10);
+  padding-bottom: calc(var(--u) * 396);
+}
+
+@container stage (min-aspect-ratio: 5/4) {
+  .by-papare .by-words {
+    width: 44cqw;
+    margin: 0 4cqw 0 auto;
+    justify-content: center;
+    padding-bottom: 0;
+  }
+  .pp-scene {
+    left: 0;
+    height: calc(var(--u) * 470);
+    bottom: -5.5rem;
+  }
+  .pp-man {
+    width: calc(var(--u) * 450);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pp-puff,
+  .pp-streamers path,
+  .pp-paper rect {
+    animation: none !important;
+  }
+}
