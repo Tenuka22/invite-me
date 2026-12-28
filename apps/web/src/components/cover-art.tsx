@@ -68,6 +68,8 @@ type Cover = {
   lands?: Landing;
   /** Other things that the front and the card share, each going to its own place. */
   more?: readonly { art: ReactNode; lands: Landing }[];
+  /** What the card is made of, when it slides up in front of the closed front, which stays as it is. */
+  rises?: string;
   /** Which drawing the letters are written on; or the first two, which part between them; or the clasp. */
   printed: number | "halves" | "clasp";
   /** The colour of the "Open" button. */
@@ -253,8 +255,6 @@ function GardenHouse() {
 
 /* ---- Golden Caller: the bride herself, in what the card is dressed in ---- */
 
-/** Where her headpiece is. The card's own is the same drawing at full size, and she comes closer until the two are one. */
-const BROW = { x: 111, y: 152, w: 168, h: 73.2 };
 function Bride({ silk }: { silk: string }) {
   return (
     <>
@@ -306,6 +306,8 @@ function Bride({ silk }: { silk: string }) {
           {[-8, -4, 0, 4, 8].map((dx) => <circle key={dx} cx={x + dx} cy={311} r={2.2} fill="#f6dc95" />)}
         </g>
       ))}
+      <clipPath id="gc-head"><ellipse cx={195} cy={236} rx={86} ry={116} /></clipPath>
+      <g clipPath="url(#gc-head)"><svg x={111} y={152} width={168} height={73.2} overflow="visible"><Headpiece /></svg></g>
       <clipPath id="gc-neck"><path d="M112 380H278V640H112Z" /></clipPath>
       <g clipPath="url(#gc-neck)"><svg x={78} y={414} width={234} height={114}><Necklaces /></svg></g>
       <svg x={147} y={458} width={96} height={96}><Padakkam /></svg>
@@ -330,13 +332,7 @@ const COVERS: Record<PresetId, (look: Card["look"]) => Cover> = {
     const worn = `kb-${look.backdrop ?? "ivory"} ${{ sapphire: "kb-sapphire", pearl: "kb-pearl-stones" }[look.gem ?? ""] ?? "kb-ruby"}`;
     return {
       layers: [<g key="bride" className={worn}><Bride silk={silk} /></g>],
-      clasp: (
-        <g className={worn}>
-          <clipPath id="gc-head"><ellipse cx={195} cy={236} rx={86} ry={116} /></clipPath>
-          <g clipPath="url(#gc-head)"><svg x={BROW.x} y={BROW.y} width={BROW.w} height={BROW.h} overflow="visible"><Headpiece /></svg></g>
-        </g>
-      ),
-      lands: { on: ".ga-head", from: BROW },
+      rises: ".ga, .stage-bar",
       printed: 0,
       button: "#741a2a",
       font: "Playfair Display",

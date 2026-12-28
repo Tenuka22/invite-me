@@ -23,7 +23,7 @@ entries are grouped by the period they describe. The format follows
 
 - Traditional Golden Caller stands in a niche of cut paper, three scalloped arches deep, with araliya and lotus up its sides. Invitations that already use it get the new look, in the colours and stones they chose.
 - Arrangements goes in order: the hall, the tables with how many sit at each, then a table for every guest. It opens on the step you are at.
-- Every design has a front of its own, and opens the way its idea asks: a Kandyan bride comes close until her headpiece is the card's, garden and palace doors swing and you walk in, the sun sets behind the hall, cloth is rolled up, tiles turn over, a car drives off down its street. What is on the front travels to its place on the card, so nothing fades or shows twice. Field, Kite, Bloom and Handa open from the closed card their maker drew. Invitations with no opening chosen get their design's own.
+- Every design has a front of its own, and opens the way its idea asks: the card slides up in front of a Kandyan bride, garden and palace doors swing and you walk in, the sun sets behind the hall, cloth is rolled up, tiles turn over, a car drives off down its street. What is on the front travels to its place on the card, so nothing fades or shows twice. Field, Kite, Bloom and Handa open from the closed card their maker drew. Invitations with no opening chosen get their design's own.
 - Mal Uyana's garden moves: trees and flowers sway, lanterns glow, the water glints, birds and butterflies pass. Its paper has a grain and lit edges.
 - The print page asks what to print first, shows the paper sizes side by side, and lists guests with their answers.
 - The code for a guest's link is larger, so it is easier to scan.

@@ -108,6 +108,10 @@ function PaperCover({ card, name, locale, onReveal, className, demo, page, openi
     const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const uncover = window.setTimeout(() => reveal.current?.(), still || Front ? 0 : UNCOVER_MS);
     const gone = window.setTimeout(() => setStage("gone"), still ? 0 : GONE_MS);
+    const box = root.current;
+    const over = own && !still && cover.rises && box ? [...((page ? page.current?.contentDocument : document)?.querySelectorAll(cover.rises) ?? [])] : [];
+    // In step with `cover-roll`, which takes the front away behind the card's upper edge.
+    const rising = over.map((el) => el.animate([{ translate: `0 ${box!.clientHeight}px` }, { translate: "0 0" }], { duration: LAND_MS, delay: 150, easing: "cubic-bezier(0.65, 0, 0.35, 1)", fill: "backwards" }));
     const show = () => {
       for (const el of likes.current) el.style.visibility = "";
     };
@@ -117,10 +121,12 @@ function PaperCover({ card, name, locale, onReveal, className, demo, page, openi
     }, still ? 0 : LAND_MS);
     return () => {
       show();
+      for (const move of rising) move.cancel();
       window.clearTimeout(land);
       window.clearTimeout(uncover);
       window.clearTimeout(gone);
     };
+    // biome-ignore lint/correctness/useExhaustiveDependencies: a change to the card must not start the opening again
   }, [stage, Front]);
 
   if (stage === "gone") return null;

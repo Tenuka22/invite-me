@@ -83,10 +83,13 @@
     animation: var(--undo, cover-land) var(--first) var(--ease) both;
   }
 
-  /* She comes close until her headpiece is the card's, and bows out from under it. */
+  /* She stays where she is, and the card slides up in front of her (`rises` in guest-cover.tsx). */
   &[data-way="traditional-golden-caller"] .guest-layer:nth-of-type(1) {
-    --go: cover-down;
-    --wait: 350ms;
+    --go: cover-roll;
+    --wait: 150ms;
+    &::after {
+      animation: cover-roller var(--then) 150ms var(--ease) both;
+    }
   }
   /* The doors swing in and you walk through. */
   &:is([data-way="mal-uyana"], [data-way="palace-doors"]) {
@@ -233,6 +236,16 @@
   inset: auto 0 0;
   height: 7cqh;
   background: linear-gradient(rgb(40 20 8 / 0.5), transparent 14% 22%, rgb(255 250 235 / 0.55) 42%, transparent 62%, rgb(40 20 8 / 0.55)), #e4d3b0;
+  transform: translateY(100%);
+}
+
+/* The gilt edge of the card, and its shadow on her. */
+[data-way="traditional-golden-caller"] .guest-layer:nth-of-type(1)::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 22px;
+  background: linear-gradient(transparent, rgb(20 4 8 / 0.5) 18px, #e3ba62 18px);
   transform: translateY(100%);
 }
 
