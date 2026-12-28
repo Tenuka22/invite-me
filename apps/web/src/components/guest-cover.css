@@ -149,24 +149,20 @@
       --wait: 600ms;
     }
   }
-  /* The curtain is gathered to the sides, swans and all, the pelmet goes up, and the arch is the card's. */
+  /* The silk goes up, the platform down, and the arch, the swans and the lamps are the card's. */
   &[data-way="ran-poruwa"] {
     .guest-layer:nth-of-type(1) {
-      --go: cover-gather-left;
-      transform-origin: 0 20%;
+      --go: cover-up;
+      --wait: 350ms;
     }
     .guest-layer:nth-of-type(2) {
-      --go: cover-gather-right;
-      transform-origin: 100% 20%;
-    }
-    .guest-layer:nth-of-type(3) {
-      --go: cover-up;
+      --go: cover-down;
     }
   }
-  /* The leaves drift apart and the flower floats to its place. */
+  /* The leaves drift apart, the water falls, and the flower goes down with it to its place. */
   &[data-way="nelum"] {
     .guest-layer:nth-of-type(1) {
-      --go: cover-up;
+      --go: cover-down;
       --wait: 350ms;
     }
     .guest-layer:nth-of-type(2) {
@@ -240,7 +236,22 @@
   transform: translateY(100%);
 }
 
-/* To the same thing on the card: `landing` in guest-cover.tsx measures it. */
+/* The water has a surface when it falls: a row of ripples along its top. */
+[data-way="nelum"] .guest-layer:nth-of-type(1) {
+  overflow: visible;
+}
+[data-way="nelum"] .guest-layer:nth-of-type(1) .guest-sheet {
+  overflow: hidden;
+}
+[data-way="nelum"] .guest-layer:nth-of-type(1)::before {
+  content: "";
+  position: absolute;
+  inset: -15px 0 auto;
+  height: 16px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='16'%3E%3Cpath d='M0 16V9q24-14 48 0t48 0V16Z' fill='%233b7d70'/%3E%3Cpath d='M0 9q24-14 48 0t48 0' fill='none' stroke='%23d9f0e4' stroke-width='2'/%3E%3C/svg%3E") repeat-x;
+}
+
+/* To the same thing on the card: `measure` in guest-cover.tsx measures it. */
 @keyframes cover-land {
   to {
     transform: translate(var(--dx, 0), var(--dy, 0)) scale(var(--sx, 1), var(--sy, 1));
@@ -313,22 +324,6 @@
 @keyframes cover-tile {
   to {
     transform: rotateX(92deg);
-  }
-}
-@keyframes cover-gather-left {
-  60% {
-    transform: scaleX(0.3) skewY(-5deg);
-  }
-  to {
-    transform: translateX(-60%) scaleX(0.18) skewY(-8deg);
-  }
-}
-@keyframes cover-gather-right {
-  60% {
-    transform: scaleX(0.3) skewY(5deg);
-  }
-  to {
-    transform: translateX(60%) scaleX(0.18) skewY(8deg);
   }
 }
 @keyframes cover-clink {

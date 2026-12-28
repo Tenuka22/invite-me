@@ -40,6 +40,7 @@ import poppyOpen from "@/presets/poppy-press/art/open.webp";
 import poppyPaper from "@/presets/poppy-press/art/paper.webp";
 import poppySide from "@/presets/poppy-press/art/side.webp";
 import arch from "@/presets/ran-poruwa/art/arch.webp";
+import ranLamp from "@/presets/ran-poruwa/art/lamp.webp";
 import swan from "@/presets/ran-poruwa/art/swan.webp";
 import faces from "@/presets/sanni-tiles/glaze/faces.webp";
 import tilesClay from "@/presets/sanni-tiles/glaze/tiles-clay.webp";
@@ -52,6 +53,9 @@ import { Headpiece, Necklaces, Padakkam } from "@/presets/traditional-golden-cal
  * too, and goes to its place there while the others open, each design in its own way (guest-cover.css, by design).
  */
 
+/** What a thing on the front becomes: the largest `on` of the card, or the outermost on one `side`. `from` is where it is on the drawing. */
+export type Landing = { on: string; side?: "left" | "right"; from: { x: number; y: number; w: number; h: number } };
+
 type Cover = {
   /** The drawings, from the back to the front. */
   layers: readonly ReactNode[];
@@ -60,8 +64,10 @@ type Cover = {
   clasp?: ReactNode;
   /** The card has a closed front of its own, which comes open by itself: only the "Open" button is laid over it. The drawings here are then for the host's other openings. */
   front?: (props: { card: Card }) => ReactNode;
-  /** The same thing on the card itself: the clasp goes there as the rest opens. `from` is where it is on the drawing. */
-  lands?: { on: string; from: { x: number; y: number; w: number; h: number } };
+  /** The same thing on the card itself: the clasp goes there as the rest opens. */
+  lands?: Landing;
+  /** Other things that the front and the card share, each going to its own place. */
+  more?: readonly { art: ReactNode; lands: Landing }[];
   /** Which drawing the letters are written on; or the first two, which part between them; or the clasp. */
   printed: number | "halves" | "clasp";
   /** The colour of the "Open" button. */
@@ -505,61 +511,77 @@ const COVERS: Record<PresetId, (look: Card["look"]) => Cover> = {
       letters: [432, 48, "#ffe6ac"],
     };
   },
-  // The curtain of a stage, and the gold arch before it.
-  "ran-poruwa": () => ({
-    layers: [
-      ...["", MIRROR].map((side) => (
-        <g key={side} transform={side || undefined}>
-          <rect x={-3000} y={-3000} width={3195.5} height={6780} fill="#7d1016" />
-          <g style={{ clipPath: "inset(0 calc(100% - 3195.500px) 0 0)" }}><Folds every={39} /></g>
-          <rect x={-3000} y={640} width={3195.5} height={12} fill="#d9a94e" />
-          {across(9, -900, 192).map((x) => <path key={x} d={`M${x} 652v26`} stroke={x % 2 ? "#e9c26b" : "#b98230"} strokeWidth={4.5} strokeLinecap="round" />)}
-          <rect x={-3000} y={690} width={3195.5} height={3000} fill="#2a0507" />
-          <Pic src={swan} x={2} y={424} w={196} h={196} />
-        </g>
-      )),
-      <Fragment key="arch">
-        <rect x={-3000} y={-3000} width={6390} height={3052} fill="#4b080c" />
-        {across(78, -1560, 1950).map((x) => (
-          <g key={x}>
-            <path d={`M${x} 40h78v26c-14 40-64 40-78 0Z`} fill="#6b0c12" stroke="#d9a94e" strokeWidth={2} />
-            <circle cx={x + 39} cy={104} r={5} fill="#e9c26b" />
-          </g>
-        ))}
-      </Fragment>,
-    ],
-    clasp: <image href={arch} x={-46} y={52} width={482} height={321} className="cover-raised" />,
-    lands: { on: ".ran-arch", from: { x: -46, y: 52, w: 482, h: 321 } },
-    printed: "halves",
-    button: "#8a1218",
-    font: "Cinzel",
-    words: [292, "#f3d58b"],
-    letters: [364, 62, "#f9e2a6"],
-  }),
-  // A pond grown over with leaves, and one flower.
+  // A poruwa: a carved arch on its pillars over a stepped platform, with silk hung behind it.
+  "ran-poruwa": () => {
+    const swans = { left: { x: 28, y: 396, w: 172, h: 172 }, right: { x: 190, y: 396, w: 172, h: 172 } };
+    const lamps = { left: { x: -40, y: 492, w: 150, h: 225 }, right: { x: 280, y: 492, w: 150, h: 225 } };
+    return {
+      layers: [
+        <Fragment key="silk">
+          <Sheet fill="#8f141c" />
+          {across(60).flatMap((x, i) => across(84, -300, 1000).filter((y) => Math.abs(x - 180) > 100 || Math.abs(y + (i % 2) * 42 - 300) > 70).map((y) => <path key={`${x}${y}`} d="M0-15C7-8 7-2 0 3C-7-2-7-8 0-15ZM-3 4C-13 5-15-2-14-8C-7-8-3-3-3 4ZM3 4C13 5 15-2 14-8C7-8 3-3 3 4ZM0 5L3 10L0 15L-3 10Z" transform={`translate(${x + 15} ${y + (i % 2) * 42})`} fill="#e3ab4c" opacity={0.5} />))}
+          <Folds every={97.5} strength={0.75} />
+          <rect x={-1600} y={690} width={3600} height={700} fill="#4b080c" />
+          <Ink src={panel} x={0} y={694} w={98} h={82} every={98} fill="#e3ab4c" />
+        </Fragment>,
+        <Fragment key="platform">
+          <linearGradient id="gc-step" x2="0" y2="1"><stop offset="0" stopColor="#f8dd95" /><stop offset="0.45" stopColor="#d59f3e" /><stop offset="1" stopColor="#8a5a1a" /></linearGradient>
+          {/* The arch's own carved feet, one on another, make the pillars. */}
+          {[0, 1, 2].flatMap((i) => [false, true].map((right) => (
+            <g key={`${i}${right}`} transform={right ? MIRROR : undefined}>
+              <svg x={0} y={292 + i * 92} width={62} height={96} viewBox="14 478 172 262" preserveAspectRatio="none"><image href={arch} width={1110} height={740} /></svg>
+            </g>
+          )))}
+          {[[14, 562, 362, 46], [-6, 606, 402, 48], [-28, 652, 446, 62]].map(([x, y, w, h]) => (
+            <g key={y} className="cover-raised">
+              <rect x={x} y={y} width={w} height={h} fill="#6d0d14" />
+              <clipPath id={`gc-step${y}`}><rect x={x} y={y! + 8} width={w} height={h! - 14} /></clipPath>
+              <g clipPath={`url(#gc-step${y})`}><Ink src={panel} x={0} y={y! + 2} w={49} h={h! - 4} every={49} fill="#e9b553" /></g>
+              <rect x={x! - 5} y={y} width={w! + 10} height={8} rx={2} fill="url(#gc-step)" />
+              <rect x={x} y={y! + h! - 6} width={w} height={6} fill="url(#gc-step)" />
+            </g>
+          ))}
+          <ellipse cx={195} cy={566} rx={150} ry={7} fill="#2a0507" opacity={0.45} />
+        </Fragment>,
+      ],
+      clasp: <image href={arch} x={-6} y={28} width={402} height={268} className="cover-raised" />,
+      lands: { on: ".ran-arch", from: { x: -6, y: 28, w: 402, h: 268 } },
+      more: (["left", "right"] as const).flatMap((side) => [
+        { art: <Pic src={swan} {...swans[side]} flip={side === "right"} />, lands: { on: ".ran-swan img", side, from: swans[side] } },
+        { art: <Pic src={ranLamp} {...lamps[side]} />, lands: { on: ".ran-lamp img", side, from: lamps[side] } },
+      ]),
+      printed: 0,
+      button: "#8a1218",
+      font: "Cinzel",
+      words: [262, "#ffe0a0"],
+      letters: [336, 62, "#ffe9b8"],
+    };
+  },
+  // A pond grown over with leaves, and one flower. The water falls until it is the card's lake.
   nelum: () => ({
     foot: true,
     layers: [
       <Fragment key="water">
-        <linearGradient id="gc-pond" x2="0" y2="1"><stop offset="0.45" stopColor="#f7d9cf" /><stop offset="0.49" stopColor="#efc3bb" /><stop offset="0.56" stopColor="#8fa79a" /></linearGradient>
+        <linearGradient id="gc-pond" gradientUnits="userSpaceOnUse" x1={0} x2={0} y1={0} y2={780}><stop offset="0" stopColor="#3b7d70" /><stop offset="0.5" stopColor="#25605a" /><stop offset="1" stopColor="#143f3f" /></linearGradient>
         <rect {...FAR} fill="url(#gc-pond)" />
-        {[560, 596, 636, 690, 744].map((y, i) => <path key={y} d={`M${-1400 + i * 37} ${y}H1800`} stroke="#fff" strokeOpacity={0.4} strokeWidth={1.6} strokeDasharray="80 150" strokeLinecap="round" />)}
+        {across(74, -40, 800).map((y, i) => <path key={y} d={`M${-1500 + ((i * 97) % 160)} ${y}q40 -9 80 0t80 0`} stroke="#bfe3d3" strokeOpacity={0.4} strokeWidth={1.8} fill="none" strokeLinecap="round" />)}
+        {across(210, -1500, 1900).flatMap((x, i) => [40, 190, 300, 470].map((y, k) => <path key={`${x}${y}`} d={`M${x + ((i + k * 3) % 5) * 22} ${y + (i % 3) * 14}q22-7 44 0t44 0`} stroke="#cdebdd" strokeOpacity={0.34} strokeWidth={1.7} fill="none" strokeLinecap="round" />))}
       </Fragment>,
       <Fragment key="left">
-        {[[-760, 440, 560, 0], [-420, 400, 520, 1], [-300, 520, 560, 0], [-250, 330, 380, 1]].map(([x, y, w, f]) => <Pic key={x} src={lotusLeaves} x={x!} y={y!} w={w!} h={w! / 1.5} flip={!!f} />)}
+        {[[-760, 440, 560, 0], [-420, 400, 520, 1], [-250, 330, 380, 1], [-300, 520, 560, 0], [-250, -150, 380, 1], [-620, -130, 420, 0]].map(([x, y, w, f]) => <Pic key={x! * 7 + y!} src={lotusLeaves} x={x!} y={y!} w={w!} h={w! / 1.5} flip={!!f} turn={y! < 0 ? 168 : 0} />)}
       </Fragment>,
       <Fragment key="right">
-        {[[590, 440, 560, 1], [290, 400, 520, 0], [130, 540, 560, 1], [270, 330, 380, 0]].map(([x, y, w, f]) => <Pic key={x} src={lotusLeaves} x={x!} y={y!} w={w!} h={w! / 1.5} flip={!!f} />)}
-        <Pic src={butterfly} x={290} y={92} w={64} h={64} turn={24} />
+        {[[590, 440, 560, 1], [290, 400, 520, 0], [270, 330, 380, 0], [130, 540, 560, 1], [258, -150, 380, 0], [590, -130, 420, 1]].map(([x, y, w, f]) => <Pic key={x! * 7 + y!} src={lotusLeaves} x={x!} y={y!} w={w!} h={w! / 1.5} flip={!!f} turn={y! < 0 ? 192 : 0} />)}
       </Fragment>,
     ],
-    clasp: <Pic src={lotus} x={5} y={296} w={380} h={380} />,
-    lands: { on: 'img[src*="/lotus"]', from: { x: 5, y: 296, w: 380, h: 380 } },
+    clasp: <g className="cover-raised"><Pic src={lotus} x={15} y={316} w={360} h={360} /></g>,
+    lands: { on: 'img[src*="/lotus"]', from: { x: 15, y: 316, w: 360, h: 360 } },
+    more: [{ art: <Pic src={butterfly} x={302} y={112} w={62} h={71} turn={18} />, lands: { on: 'img[src*="/butterfly"]', from: { x: 302, y: 112, w: 62, h: 71 } } }],
     printed: 0,
     button: "#a8506a",
     font: "Pinyon Script",
-    words: [130, "#8a4a55"],
-    letters: [214, 84, "#6b2438"],
+    words: [196, "#ffe3da"],
+    letters: [274, 80, "#fff3ea"],
   }),
   // His tail spread over the night. He and it are the card's own, close up.
   "mayura-raathri": () => ({

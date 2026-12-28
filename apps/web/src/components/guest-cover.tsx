@@ -2,7 +2,7 @@ import { type Card, type Opening, openingOf } from "@invite-me/api/invites/card"
 import { cn } from "@invite-me/ui/lib/utils";
 import { type CSSProperties, Fragment, type ReactNode, type RefObject, useEffect, useRef, useState } from "react";
 
-import { CoverSheet, CoverTitle, coverFor } from "@/components/cover-art";
+import { CoverSheet, CoverTitle, type Landing, coverFor } from "@/components/cover-art";
 import { Envelope, EnvelopeScene, WORDS } from "@/components/envelope";
 import { invitationTitle } from "@/components/invitation-card";
 import { InvitationThumb } from "@/components/invitation-thumb";
@@ -21,6 +21,8 @@ export const OPENING_LABEL: Record<Opening, string> = {
 /** The page is told once the clasp is off and the rest begins to open; the cover is taken away when it is out of sight. */
 const UNCOVER_MS = 600;
 const GONE_MS = 3200;
+/** When what travels has arrived: `--first` in guest-cover.css. */
+const LAND_MS = 1900;
 
 /**
  * The closed invitation the guest meets first. Its opening is the host's choice, or the design's own.
@@ -55,28 +57,43 @@ function PaperCover({ card, name, locale, onReveal, className, demo, page, openi
     <>
       {cover.layers.map((layer, i) => <Fragment key={i}>{layer}</Fragment>)}
       {cover.clasp}
+      {cover.more?.map(({ art }, i) => <Fragment key={i}>{art}</Fragment>)}
       {title}
     </>
   );
-  /** Where the clasp has to go to lie on its like on the page: measured when it is needed, since the page fits itself to its words. */
-  const landing = (): CSSProperties => {
-    const { lands, foot } = cover;
+  const movers: readonly { art: ReactNode; lands?: Landing }[] = own && !Front ? [...(cover.clasp ? [{ art: cover.clasp, lands: cover.lands }] : []), ...(cover.more ?? [])] : [];
+  const [ways, setWays] = useState<readonly CSSProperties[]>([]);
+  /** The card's own copies of what is on its way to them. Out of sight until it arrives, so there is only ever one. */
+  const likes = useRef<readonly (HTMLElement | SVGElement)[]>([]);
+  const [landed, setLanded] = useState(false);
+  /** Finds where each thing goes when it is needed, since the page fits itself to its words. */
+  const measure = () => {
     const pageDocument = page ? page.current?.contentDocument : document;
     const box = root.current;
-    if (!own || !lands || !pageDocument || !box) return {};
-    const [to] = [...pageDocument.querySelectorAll(lands.on)]
-      .filter((el) => !box.contains(el))
-      .map((el) => el.getBoundingClientRect())
-      .sort((a, b) => b.width * b.height - a.width * a.height);
-    if (!to?.width) return {};
+    if (!pageDocument || !box) return;
     const { clientWidth: w, clientHeight: h } = box;
     const k = Math.min(w / 390, h / 780);
-    const { from } = lands;
-    const x = w / 2 + (from.x + from.w / 2 - 195) * k;
-    const y = foot ? h - (780 - from.y - from.h / 2) * k : h / 2 + (from.y + from.h / 2 - 390) * k;
-    return { "--from": `${x}px ${y}px`, "--dx": `${to.x + to.width / 2 - x}px`, "--dy": `${to.y + to.height / 2 - y}px`, "--sx": to.width / (from.w * k), "--sy": to.height / (from.h * k) } as CSSProperties;
+    const found: (HTMLElement | SVGElement)[] = [];
+    setWays(
+      movers.map(({ lands }) => {
+        if (!lands) return {};
+        const { on, side, from } = lands;
+        const [like] = [...pageDocument.querySelectorAll<HTMLElement | SVGElement>(on)]
+          .filter((el) => !box.contains(el))
+          .map((el) => ({ el, to: el.getBoundingClientRect() }))
+          .filter(({ to }) => to.width > 0)
+          .sort((a, b) => (side ? (side === "left" ? a.to.x - b.to.x : b.to.x - a.to.x) : b.to.width * b.to.height - a.to.width * a.to.height));
+        if (!like) return {};
+        found.push(like.el);
+        const { to } = like;
+        const x = w / 2 + (from.x + from.w / 2 - 195) * k;
+        const y = cover.foot ? h - (780 - from.y - from.h / 2) * k : h / 2 + (from.y + from.h / 2 - 390) * k;
+        return { "--from": `${x}px ${y}px`, "--dx": `${to.x + to.width / 2 - x}px`, "--dy": `${to.y + to.height / 2 - y}px`, "--sx": to.width / (from.w * k), "--sy": to.height / (from.h * k) } as CSSProperties;
+      }),
+    );
+    for (const el of found) el.style.visibility = "hidden";
+    likes.current = found;
   };
-  const [land, setLand] = useState<CSSProperties>({});
   const halves = own && cover.printed === "halves";
   const drawings = cover.layers.map((layer, i) => (
     <Fragment key={i}>
@@ -91,7 +108,16 @@ function PaperCover({ card, name, locale, onReveal, className, demo, page, openi
     const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const uncover = window.setTimeout(() => reveal.current?.(), still || Front ? 0 : UNCOVER_MS);
     const gone = window.setTimeout(() => setStage("gone"), still ? 0 : GONE_MS);
+    const show = () => {
+      for (const el of likes.current) el.style.visibility = "";
+    };
+    const land = window.setTimeout(() => {
+      show();
+      setLanded(true);
+    }, still ? 0 : LAND_MS);
     return () => {
+      show();
+      window.clearTimeout(land);
       window.clearTimeout(uncover);
       window.clearTimeout(gone);
     };
@@ -103,7 +129,6 @@ function PaperCover({ card, name, locale, onReveal, className, demo, page, openi
     <div
       lang={locale === "si" ? "si" : "en"}
       ref={root}
-      style={land}
       data-way={own ? card.preset : opening}
       data-cut={own ? (cover.cut === 2 ? "halves" : undefined) : opening === "doors" ? "halves" : undefined}
       data-open={open || undefined}
@@ -123,18 +148,20 @@ function PaperCover({ card, name, locale, onReveal, className, demo, page, openi
           </CoverSheet>
         </section>
       ))}
-      {own && !Front && cover.clasp ? (
-        <section aria-hidden className="guest-layer guest-clasp">
-          <CoverSheet foot={cover.foot}>
-            {cover.clasp}
-            {cover.printed === "clasp" ? title : null}
-          </CoverSheet>
-        </section>
-      ) : null}
+      {movers.map(({ art, lands }, i) =>
+        landed && lands ? null : (
+          <section key={i} aria-hidden className="guest-layer guest-clasp" style={ways[i]}>
+            <CoverSheet foot={cover.foot}>
+              {art}
+              {cover.printed === "clasp" ? title : null}
+            </CoverSheet>
+          </section>
+        ),
+      )}
       {demo ? null : (
         // The whole cover opens it; the label says whose it is and shows where to press.
         <button type="button" onClick={() => {
-            setLand(landing());
+            measure();
             setStage("opening");
           }} disabled={open} aria-label={`${words.from(invitationTitle(card))}. ${words.button}`} className={cn("group absolute inset-0 grid cursor-pointer items-end justify-items-center px-5 outline-none transition-transform duration-500 ease-in", Front ? "pb-[max(0.5rem,env(safe-area-inset-bottom))]" : "pb-[max(0.9rem,env(safe-area-inset-bottom))]", open && "translate-y-32")}>
           <span className="flex max-w-full items-center gap-4 rounded-full bg-[#fdf9ee] py-1.5 pl-6 pr-1.5 text-[#12392a] shadow-overlay outline-offset-4 outline-white group-focus-visible:outline-2">
