@@ -21,6 +21,8 @@ export const OPENING_LABEL: Record<Opening, string> = {
 /** The page is told once the clasp is off and the rest begins to open; the cover is taken away when it is out of sight. */
 const UNCOVER_MS = 600;
 const GONE_MS = 3200;
+/** The longest a tap waits for the card to be drawn before the cover opens all the same. */
+const WAIT_MS = 10_000;
 /** How long what travels takes: `--first` in guest-cover.css. What rises with the card keeps step with it. */
 const LAND_MS = 1900;
 
@@ -47,6 +49,8 @@ const movedBy = (move: Animation) => (move.effect as KeyframeEffect | null)?.tar
 function PaperCover({ card, name, locale, onReveal, className, demo, page, opening }: { card: Card; name: string; locale?: string; onReveal?: () => void; page?: RefObject<HTMLIFrameElement | null>; className?: string; demo: boolean; opening: Exclude<Opening, "envelope" | "none"> }) {
   const root = useRef<HTMLDivElement>(null);
   const [stage, setStage] = useState<"closed" | "opening" | "gone">("closed");
+  /** The guest has tapped; the cover opens as soon as there is a card to uncover. */
+  const [tapped, setTapped] = useState(false);
   // The reveal callback may change identity while the cover moves; it must not restart the timers.
   const reveal = useRef(onReveal);
   reveal.current = onReveal;
@@ -80,6 +84,8 @@ function PaperCover({ card, name, locale, onReveal, className, demo, page, openi
     for (const move of pageDocument.getAnimations()) {
       if (movedBy(move)?.closest(".stage") && Number.isFinite(Number(move.effect?.getComputedTiming().endTime))) move.finish();
     }
+    // The card may have been fitted while its entrance was still moving things. It fits itself again, at rest.
+    pageDocument.defaultView?.dispatchEvent(new Event("resize"));
     const { clientWidth: w, clientHeight: h } = box;
     const k = Math.min(w / 390, h / 780);
     const found: (HTMLElement | SVGElement)[] = [];
@@ -129,6 +135,34 @@ function PaperCover({ card, name, locale, onReveal, className, demo, page, openi
     likes.current = found;
     held.current = still;
   };
+  /** Whether the card is drawn, with the pictures of everything the cover's own things travel to. Without them they have nowhere to go. */
+  const ready = () => {
+    const pageDocument = page ? page.current?.contentDocument : document;
+    if (!pageDocument?.querySelector(".stage-art > *")) return false;
+    return movers.every(
+      ({ lands }) =>
+        !lands ||
+        [...pageDocument.querySelectorAll(lands.on)].some(
+          (el) => !root.current?.contains(el) && el.getBoundingClientRect().width > 0 && [el, ...el.querySelectorAll("img")].every((picture) => !("complete" in picture) || picture.complete),
+        ),
+    );
+  };
+  useEffect(() => {
+    if (!tapped) return;
+    const until = performance.now() + WAIT_MS;
+    let next = 0;
+    const look = () => {
+      if (!ready() && performance.now() < until) {
+        next = requestAnimationFrame(look);
+        return;
+      }
+      measure();
+      setStage("opening");
+    };
+    look();
+    return () => cancelAnimationFrame(next);
+    // biome-ignore lint/correctness/useExhaustiveDependencies: the tap alone starts the wait
+  }, [tapped]);
   const halves = own && cover.printed === "halves";
   const drawings = cover.layers.map((layer, i) => (
     <Fragment key={i}>
@@ -215,11 +249,8 @@ function PaperCover({ card, name, locale, onReveal, className, demo, page, openi
       )}
       {demo ? null : (
         // The whole cover opens it; the label says whose it is and shows where to press.
-        <button type="button" onClick={() => {
-            measure();
-            setStage("opening");
-          }} disabled={open} aria-label={`${words.from(invitationTitle(card))}. ${words.button}`} className={cn("group absolute inset-0 grid cursor-pointer items-end justify-items-center px-5 outline-none transition-transform duration-500 ease-in", Front ? "pb-[max(0.5rem,env(safe-area-inset-bottom))]" : "pb-[max(0.9rem,env(safe-area-inset-bottom))]", open && "translate-y-32")}>
-          <span className="flex max-w-full items-center gap-4 rounded-full bg-[#fdf9ee] py-1.5 pl-6 pr-1.5 text-[#12392a] shadow-overlay outline-offset-4 outline-white group-focus-visible:outline-2">
+        <button type="button" onClick={() => setTapped(true)} disabled={tapped} aria-busy={tapped && !open} aria-label={`${words.from(invitationTitle(card))}. ${words.button}`} className={cn("group absolute inset-0 grid cursor-pointer items-end justify-items-center px-5 outline-none transition-transform duration-500 ease-in", Front ? "pb-[max(0.5rem,env(safe-area-inset-bottom))]" : "pb-[max(0.9rem,env(safe-area-inset-bottom))]", open && "translate-y-32")}>
+          <span className={cn("flex max-w-full items-center gap-4 rounded-full bg-[#fdf9ee] py-1.5 pl-6 pr-1.5 text-[#12392a] shadow-overlay outline-offset-4 outline-white group-focus-visible:outline-2", tapped && !open && "animate-pulse motion-reduce:animate-none")}>
             <span className="min-w-0 truncate font-ceremony text-lead">{name}</span>
             <span className={cn("inline-flex shrink-0 items-center rounded-full px-6 text-body font-bold", Front ? "min-h-10" : "min-h-12")} style={{ background: cover.button, color: "#fffaf0" }}>{words.button}</span>
           </span>

@@ -23,7 +23,8 @@ entries are grouped by the period they describe. The format follows
 - Mayura Raathri opens with one peacock and one set of flowers, which settle on the card without a jump, and the night lifts off the words softly.
 - Ceylon Block Print's block stays where it lands instead of jumping back to print a second time.
 - Nelum's lotus and butterflies settle on the card at their own size and tilt.
-- Ran Poruwa's water no longer glints before it is poured.
+- Ran Poruwa's water no longer glints before it is poured, and its jug lands where the card holds it.
+- Tapping "Open" before the card has loaded waits for it, so nothing on the cover is left with nowhere to go.
 - Poppy Press's band leaves the card instead of lying across the names and date for three seconds.
 - What travels from a cover to its card arrives before the card's own copy takes its place, also on slow phones.
 - On the designs page a card glides to its own page without a flash, and going back lands on the design you left, in your colours.
