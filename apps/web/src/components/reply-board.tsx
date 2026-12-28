@@ -21,9 +21,10 @@ const NUDGE_STATUSES: readonly GuestStatus[] = ["awaiting", "not-opened", "not-s
 /**
  * Who is coming to one invitation, on Home and on the invitation itself: the count
  * and the families, on one sheet. It reads as full with one family or a hundred.
- * `onSend` puts the families who haven't answered first, each with their link one tap away.
+ * `onSend` puts the families who haven't answered first, each with their link one tap away. Once the day is `past`
+ * there is nobody left to ask, so it only shows who came.
  */
-export function ReplyBoard({ eventId, onSend }: { eventId: string; onSend?: (party: PartyView) => void }) {
+export function ReplyBoard({ eventId, onSend, past = false }: { eventId: string; onSend?: (party: PartyView) => void; past?: boolean }) {
   const parties = useParties(eventId);
   const share = useGuestShare(eventId);
   const [adding, setAdding] = useState(false);
@@ -33,7 +34,7 @@ export function ReplyBoard({ eventId, onSend }: { eventId: string; onSend?: (par
   const active = useMemo(() => (parties.data ?? []).filter((p) => !p.revoked).sort((a, b) => (b.lastOpenedAt ?? b.createdAt) - (a.lastOpenedAt ?? a.createdAt)), [parties.data]);
   if (parties.isPending) return <RepliesSkeleton />;
 
-  const pending = onSend ? active.filter((p) => NUDGE_STATUSES.includes(guestStatus(p))) : [];
+  const pending = onSend && !past ? active.filter((p) => NUDGE_STATUSES.includes(guestStatus(p))) : [];
   const nudging = pending.length > 0;
   const rows = (nudging ? pending : active).slice(0, SHOWN_FAMILIES);
 
@@ -76,18 +77,20 @@ export function ReplyBoard({ eventId, onSend }: { eventId: string; onSend?: (par
               onLift={setLifted}
               onPick={setAnswering}
               action={(party) =>
-                party.offline || party.rsvp !== "pending" ? null : (
+                past || party.offline || party.rsvp !== "pending" ? null : (
                   <Button variant="accent" size="icon" aria-label={`Send ${party.displayName} their link`} onClick={() => (onSend ?? ((to: PartyView) => void share.send(to)))(party)}>
                     <Send className="size-5" strokeWidth={1.75} aria-hidden />
                   </Button>
                 )
               }
             />
-            <div className="mt-3 border-t border-border pt-5">
-              <Button className="w-full" icon={<Plus className="size-5" aria-hidden />} onClick={() => setAdding(true)}>
-            Add guests
-          </Button>
-            </div>
+            {past ? null : (
+              <div className="mt-3 border-t border-border pt-5">
+                <Button className="w-full" icon={<Plus className="size-5" aria-hidden />} onClick={() => setAdding(true)}>
+                  Add guests
+                </Button>
+              </div>
+            )}
           </section>
         </div>
       )}

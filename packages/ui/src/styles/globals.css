@@ -527,17 +527,6 @@
 }
 
 /* ---------------------------------------------------------------- motion */
-/* The landing sheaf: each leaf rests at --a, drawn in by --open (scroll) and leaned by --lean (pointer). */
-.sheaf-leaf {
-  transform-origin: 0 0;
-  transform: rotate(calc(var(--a) * var(--open, 1) + var(--lean, 0deg) * var(--k, 1)));
-  animation: sheaf-open 1.4s cubic-bezier(0.2, 0.9, 0.25, 1) var(--wait, 0ms) backwards;
-}
-@keyframes sheaf-open {
-  from {
-    transform: rotate(0deg) scale(0.6);
-  }
-}
 /* The landing word comes up letter by letter. */
 .letter-rise {
   display: inline-block;

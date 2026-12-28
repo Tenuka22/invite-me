@@ -40,7 +40,8 @@ function LinkContent({ party, onCopy }: { party: PartyView; onCopy: (party: Part
       }
     >
       <div className="grid grid-cols-[minmax(0,1fr)] justify-items-center gap-3">
-        <div className="grid w-full max-w-76 gap-3 rounded-xl p-4 text-center shadow-raised transition-colors" style={{ background: theme?.field ?? "var(--sunken)", color: theme?.onField } as CSSProperties}>
+        {/* As wide as the dialog, so a phone reads it from across a table; never so tall that part of it is out of sight. */}
+        <div className="grid w-full max-w-[max(17rem,calc(100svh-24rem))] gap-3 rounded-xl p-3 text-center shadow-raised transition-colors" style={{ background: theme?.field ?? "var(--sunken)", color: theme?.onField } as CSSProperties}>
           <p className="truncate font-ceremony text-title leading-tight">{card ? invitationTitle(card) : "\u00a0"}</p>
           {failed ? <p className="text-label">The code couldn't be drawn. Copy the link instead.</p> : <QrBloom bloom={bloom} label={`QR code for ${party.displayName}'s link`} />}
           <p className="break-words font-semibold leading-tight">For {party.displayName}</p>

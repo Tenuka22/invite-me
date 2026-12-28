@@ -34,13 +34,13 @@ function burst(event: MouseEvent<HTMLElement>, kind: "petal" | "paper") {
   }
 }
 
-/** Strands of blossom hanging from the top: distance from its edge, how many flowers, and when it drops in. */
-const STRANDS = [
-  [1.5, 9, 0.1],
-  [5.5, 6, 0.25],
-  [9.5, 11, 0.4],
-  [13.5, 5, 0.55],
+/** Sprays of araliya hanging in the top corners: distance from the edge (%), width (of the largest) and when each drops in. */
+const SPRAYS = [
+  [-2, 1, 0.1],
+  [9, 0.68, 0.3],
 ] as const;
+/** Four of the wicks round the lamp's dish, across its picture (%). */
+const WICKS = [37.4, 42.3, 57.4, 61.6] as const;
 /** Falling petals: where across the page, how long the fall takes and when it starts. */
 const PETALS = [
   [7, 13, 0],
@@ -55,22 +55,13 @@ function Wedding() {
   const [dark, setDark] = useState<readonly number[]>([]);
   return (
     <>
-      {(["left", "right"] as const).map((side) => (
-        <div key={side} className={`oc-strands is-${side}`}>
-          {STRANDS.map(([at, count, delay]) => (
-            <span key={at} className="oc-strand" style={vars({ [side]: `${at}%`, "--in": `${delay}s` })}>
-              {Array.from({ length: count }, (_, i) => (
-                <i key={i} />
-              ))}
-            </span>
-          ))}
-        </div>
-      ))}
-      {(["left", "right"] as const).map((side, i) => (
-        <button key={side} type="button" tabIndex={-1} aria-hidden className={`oc-spray is-${side} oc-pop`} style={vars({ "--in": `${0.5 + i * 0.15}s` })} onClick={(event) => burst(event, "petal")}>
-          <img src={araliya} alt="" draggable={false} />
-        </button>
-      ))}
+      {(["left", "right"] as const).flatMap((side) =>
+        SPRAYS.map(([at, size, delay]) => (
+          <button key={`${side}${at}`} type="button" tabIndex={-1} aria-hidden className="oc-spray" style={vars({ [side]: `${at}%`, "--size": size, "--in": `${delay}s` })} onClick={(event) => burst(event, "petal")}>
+            <img src={araliya} alt="" draggable={false} />
+          </button>
+        )),
+      )}
       {(["left", "right"] as const).map((side, i) => (
         <button
           key={side}
@@ -82,7 +73,9 @@ function Wedding() {
           onClick={() => setDark((now) => (now.includes(i) ? now.filter((n) => n !== i) : [...now, i]))}
         >
           <img src={lamp} alt="" draggable={false} />
-          <i />
+          {WICKS.map((x, k) => (
+            <i key={x} style={vars({ left: `${x}%`, "--k": k })} />
+          ))}
         </button>
       ))}
       <img src={butterfly} alt="" className="oc-butterfly" draggable={false} />

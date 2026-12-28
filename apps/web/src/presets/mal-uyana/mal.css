@@ -1,0 +1,251 @@
+.tone-mal {
+  --st-round: 1.25rem;
+  --st-bg: #ece0cd;
+  --st-ink: #46382b;
+  --st-muted: #5b4b3b;
+  --st-accent: #55694a;
+  --st-on-accent: #fffaf0;
+  --st-line: #d8c8ae;
+  --st-gold: #a4783f;
+  --st-gold-text: #775328;
+  --st-font: "Crimson Pro", "Noto Serif Sinhala", Georgia, serif;
+  --st-map: sepia(0.25) saturate(0.8);
+}
+.sc-mal {
+  --em: 0.46;
+  --head: 46;
+  --foot: 806;
+  --show: 272;
+  --wide: 400;
+  /* The niche, in the units of the scene: its width, and where its floor is above the foot of the card. */
+  --niche: calc(var(--su) * 350);
+  --floor: var(--bar-h, 6rem);
+  --middle: 50%;
+  font-family: var(--st-font);
+  font-weight: 500;
+}
+.is-lite .sc-mal,
+.sc-mal.sc-still {
+  --floor: calc(var(--u) * 14);
+}
+.is-lite .sc-mal {
+  padding-bottom: var(--floor);
+}
+.sc-mal.sc-still .sc-art {
+  bottom: var(--floor);
+}
+
+/* ---- The wall and its niche: light from the top left, so the left side of the hollow is in shade ---- */
+.mal-wall {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(115deg, #f6ecdc, #eadcc6 60%, #dccbb1);
+}
+.mal-niche {
+  position: absolute;
+  left: calc(var(--middle) - var(--niche) / 2);
+  top: calc(var(--su) * 16);
+  bottom: var(--floor);
+  width: var(--niche);
+  border-radius: 50% 50% 0 0 / calc(var(--su) * 150) calc(var(--su) * 150) 0 0;
+  background: linear-gradient(#fbf3e6, #fbeee1 38%, #f8dccb 68%, #f5cdb9 86%);
+  box-shadow:
+    0 0 0 calc(var(--su) * 5) #f8efdf,
+    0 0 0 calc(var(--su) * 6) #cdb898,
+    calc(var(--su) * 3) calc(var(--su) * 5) calc(var(--su) * 12) calc(var(--su) * 5) rgb(110 80 45 / 0.35),
+    inset calc(var(--su) * 9) calc(var(--su) * 10) calc(var(--su) * 18) rgb(104 74 42 / 0.42),
+    inset calc(var(--su) * -3) 0 calc(var(--su) * 8) rgb(104 74 42 / 0.2);
+}
+
+/* ---- The sheets, kept inside the niche ---- */
+.mal-box {
+  position: absolute;
+  inset: calc(var(--su) * -500) 0 calc(var(--su) * 38);
+  clip-path: inset(0 calc(var(--su) * 20));
+}
+.mal-box > .sc-at {
+  top: calc(var(--su) * (var(--y) + 500));
+}
+/* The jambs shade the sheets nearest to them. */
+.mal-box::after {
+  content: "";
+  position: absolute;
+  inset: calc(var(--su) * 980) calc(var(--su) * 20) 0;
+  background: linear-gradient(90deg, rgb(84 58 32 / 0.34), transparent 9% 96%, rgb(84 58 32 / 0.18));
+  mask-image: linear-gradient(transparent, #000 25%);
+}
+.mal-sheet {
+  filter: drop-shadow(calc(var(--su) * 1) calc(var(--su) * 1.5) calc(var(--su) * 0.8) rgb(82 58 34 / 0.38)) drop-shadow(calc(var(--su) * 3) calc(var(--su) * 5) calc(var(--su) * 5) rgb(82 58 34 / 0.26));
+  animation:
+    sc-show 500ms var(--in) ease-out both,
+    mal-slide 1.1s var(--in) cubic-bezier(0.2, 0.85, 0.25, 1) both;
+}
+.mal-sheet > svg {
+  overflow: visible;
+  stroke: #fffaf0;
+  stroke-width: 1.1;
+  stroke-linejoin: round;
+}
+@keyframes mal-slide {
+  from {
+    translate: calc(var(--su) * var(--fx)) calc(var(--su) * var(--fy));
+  }
+}
+.mal-hills {
+  opacity: 0.86;
+}
+.mal-line,
+.mal-vein path {
+  fill: none;
+  stroke: rgb(120 94 62 / 0.42);
+  stroke-width: 0.7;
+}
+.mal-vein path {
+  stroke: rgb(72 92 58 / 0.4);
+}
+.mal-line.is-gold {
+  stroke: #c0934c;
+  stroke-width: 0.9;
+}
+.mal-glint {
+  stroke: #f7fbfb;
+  stroke-width: 1.4;
+  stroke-linecap: round;
+}
+.mal-petal {
+  border-radius: 80% 0 80% 0;
+  background: #fff6ea;
+  box-shadow: 1px 2px 2px rgb(82 58 34 / 0.25);
+  opacity: 0;
+  animation: mal-fall var(--time) var(--in) linear infinite;
+}
+@keyframes mal-fall {
+  0% {
+    opacity: 0;
+  }
+  10%,
+  80% {
+    opacity: 0.9;
+  }
+  50% {
+    translate: calc(var(--su) * 22) calc(var(--su) * 170);
+  }
+  100% {
+    opacity: 0;
+    translate: calc(var(--su) * -8) calc(var(--su) * 340);
+    rotate: 520deg;
+  }
+}
+
+/* ---- The banner: a sheet hung from two bows ---- */
+.sc-mal :is(.sc-names, .sc-poster-names) {
+  position: relative;
+  font-family: "Pinyon Script", "Noto Serif Sinhala", cursive;
+  font-weight: 400;
+}
+.sc-mal .sc-names {
+  width: calc(var(--u) * 270 / var(--fit, 1));
+  margin-block: calc(var(--u) * 10) calc(var(--u) * 6);
+  padding: calc(var(--u) * 14) calc(var(--u) * 14) calc(var(--u) * 16);
+  font-size: min(calc(var(--u) * 58), calc(var(--u) * 236 / (var(--len) * 0.5)));
+  line-height: 0.95;
+}
+.sc-mal .sc-names,
+.sc-mal .sc-poster {
+  border-radius: 3px 3px 50% 50% / 3px 3px 7px 7px;
+  background: linear-gradient(170deg, #fffdf6, #fbf1e0 70%, #efe0c8);
+  box-shadow:
+    0 1px 0 #fff inset,
+    1px 2px 2px rgb(82 58 34 / 0.3),
+    4px 8px 14px rgb(82 58 34 / 0.28);
+}
+.sc-mal .sc-names {
+  animation:
+    sc-show 500ms 1.1s ease-out both,
+    mal-hang 1.2s 1.1s cubic-bezier(0.25, 1.35, 0.4, 1) both;
+}
+@keyframes mal-hang {
+  from {
+    translate: 0 calc(var(--u) * -50);
+  }
+}
+.sc-mal :is(.sc-names, .sc-poster)::before,
+.sc-mal :is(.sc-names, .sc-poster)::after {
+  content: "";
+  position: absolute;
+  top: calc(var(--u) * -15);
+  left: calc(var(--u) * -17);
+  width: calc(var(--u) * 42);
+  height: calc(var(--u) * 45);
+  background: url("./bow.svg") center / contain no-repeat;
+  filter: drop-shadow(1px 3px 2px rgb(60 50 40 / 0.35));
+  animation: none;
+}
+.sc-mal :is(.sc-names, .sc-poster)::after {
+  left: auto;
+  right: calc(var(--u) * -17);
+  scale: -1 1;
+}
+.sc-mal .sc-names i {
+  font-size: 0.62em;
+  font-style: normal;
+  line-height: 0.95;
+  color: var(--st-gold-text);
+}
+.sc-mal .sc-poster {
+  inset-inline: 15%;
+}
+.sc-mal :is(.sc-hosts, .sc-when) {
+  width: calc(var(--u) * 276 / var(--fit, 1));
+}
+.sc-mal .sc-date {
+  font-size: calc(var(--body) * 1.16);
+}
+.sc-mal .sc-poster-date {
+  font-size: max(12px, 6.6cqw);
+}
+
+/* ---- Computer screens: the niche fills the left, the words stand on the wall beside it ---- */
+@container stage (min-aspect-ratio: 5/4) {
+  .sc-mal {
+    --middle: 24cqw;
+    --floor: calc(var(--su) * 26);
+  }
+  .sc-mal .sc-art {
+    left: 1cqw;
+    bottom: var(--floor);
+  }
+  .stage .sc-mal .sc-names {
+    width: auto;
+    max-width: calc(48 * var(--cqw) / var(--fit, 1));
+    padding-inline: calc(var(--u) * 34);
+  }
+}
+
+/* The buttons are folded from the garden's green paper; the round ones are tied in blue. */
+.stage.tone-mal .stage-cta {
+  font-family: "Crimson Pro", var(--si), Georgia, serif;
+  font-size: 1.45rem;
+  font-weight: 500;
+}
+.stage.tone-mal :is(.stage-cta, .stage-more) {
+  border: 0;
+  background: none;
+  box-shadow: none;
+  filter: drop-shadow(0 5px 7px rgb(82 58 34 / 0.34));
+}
+.stage.tone-mal :is(.stage-cta, .stage-more)::before {
+  content: "";
+  background: linear-gradient(150deg, #6d8460, #55694a 60%, #485b3f);
+}
+.stage.tone-mal .stage-cta::after {
+  content: "";
+  inset: 4px;
+  border: 1px solid rgb(255 250 240 / 0.55);
+}
+.stage.tone-mal .stage-more {
+  color: #2f4a66;
+}
+.stage.tone-mal .stage-more::before {
+  background: linear-gradient(150deg, #dbe7f1, #a9c4dc);
+}

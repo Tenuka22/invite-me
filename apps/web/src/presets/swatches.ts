@@ -11,6 +11,7 @@ export const SWATCHES: Record<PresetId, Record<string, readonly string[]>> = {
     sapphire: ["#1d4b9a"],
     pearl: ["#fdf8ec"],
   },
+  "mal-uyana": {},
   "palace-doors": {
     ivory: ["#fbf6e9", "#7a2331"],
     rose: ["#fdf1ef", "#a14a58"],
@@ -52,4 +53,20 @@ export const SWATCHES: Record<PresetId, Record<string, readonly string[]>> = {
   },
   bow: {},
   "little-racer": {},
+};
+
+/** The field behind a design that has one set of colours, or whose first set would hide the card on its own colour. */
+export const FIELD: Partial<Record<PresetId, string>> = {
+  "mal-uyana": "#55694a",
+  "palace-doors": "#cf9f45",
+  "ran-poruwa": "#d9a94e",
+  nelum: "#d98b96",
+  "mayura-raathri": "#1f6b5c",
+  field: "#ffb347",
+  kite: "#0b3f78",
+  bloom: "#c8402a",
+  handa: "#0d1c38",
+  jambu: "#9c1022",
+  bow: "#d9718f",
+  "little-racer": "#24365c",
 };

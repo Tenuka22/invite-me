@@ -8,6 +8,7 @@ import { SanniThumb } from "./sanni-tiles/thumb";
 import { PoppyThumb } from "./poppy-press/thumb";
 import { PalaceThumb } from "./palace-doors/thumb";
 import { RanThumb } from "./ran-poruwa/thumb";
+import { MalThumb } from "./mal-uyana/thumb";
 import { NelumThumb } from "./nelum/thumb";
 import { MayuraThumb } from "./mayura-raathri/thumb";
 import { FieldThumb } from "./field/thumb";
@@ -21,12 +22,13 @@ import { LittleRacerThumb } from "./little-racer/thumb";
 import { OG_VERSION } from "@/lib/og-version";
 import { PRESETS } from "./index";
 import { type Look, resolveLook } from "./look";
-import { SWATCHES } from "./swatches";
+import { FIELD, SWATCHES } from "./swatches";
 import type { ThumbArtProps } from "./thumb-text";
 
 /** Static poster art for each preset, used by the invitation thumbnail. */
 export const THUMBS: Record<PresetId, ComponentType<ThumbArtProps>> = {
   "traditional-golden-caller": GoldenThumb,
+  "mal-uyana": MalThumb,
   "beira-dusk": BeiraThumb,
   "ceylon-block-print": CeylonThumb,
   "sanni-tiles": SanniThumb,
@@ -43,21 +45,6 @@ export const THUMBS: Record<PresetId, ComponentType<ThumbArtProps>> = {
   cheers: CheersThumb,
   bow: BowThumb,
   "little-racer": LittleRacerThumb,
-};
-
-/** The field behind a design that has one set of colours, or whose first set would hide the card on its own colour. */
-const FIELD: Partial<Record<PresetId, string>> = {
-  "palace-doors": "#cf9f45",
-  "ran-poruwa": "#d9a94e",
-  nelum: "#d98b96",
-  "mayura-raathri": "#1f6b5c",
-  field: "#ffb347",
-  kite: "#0b3f78",
-  bloom: "#c8402a",
-  handa: "#0d1c38",
-  jambu: "#9c1022",
-  bow: "#d9718f",
-  "little-racer": "#24365c",
 };
 
 export { SWATCHES };

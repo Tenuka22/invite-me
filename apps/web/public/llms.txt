@@ -7,10 +7,11 @@ Made by Tenuka Omaljith (https://tenu22.dev). Source code: https://github.com/Te
 ## Pages
 
 - [Home](https://invite-me.tenu22.dev/): what it does and how replies are counted
-- [Designs](https://invite-me.tenu22.dev/designs): all 17 designs, each with a live preview
+- [Designs](https://invite-me.tenu22.dev/designs): all 18 designs, each with a live preview
 - [Privacy policy](https://invite-me.tenu22.dev/privacy): what is stored, who can see it, and how to delete it
 - [Terms of use](https://invite-me.tenu22.dev/terms): your content, private links, and acceptable use
-- [Traditional Golden Caller](https://invite-me.tenu22.dev/designs/traditional-golden-caller): A Kandyan bride's jewellery: the sun and moon, and seven necklaces that swing. Designed by Tenuka Omaljith.
+- [Traditional Golden Caller](https://invite-me.tenu22.dev/designs/traditional-golden-caller): A Kandyan bride's jewellery in a niche of cut paper: the sun and moon, and seven necklaces that swing. Designed by Tenuka Omaljith.
+- [Mal Uyana](https://invite-me.tenu22.dev/designs/mal-uyana): A garden of cut paper builds itself in a niche, sheet by sheet, round a couple in white. Designed by Tenuka Omaljith.
 - [Beira Dusk](https://invite-me.tenu22.dev/designs/beira-dusk): Beira Lake in cut paper, with Seema Malaka lit at sunset. Tap the water to float a lamp. Designed by Tenuka Omaljith.
 - [Ceylon Block Print](https://invite-me.tenu22.dev/designs/ceylon-block-print): A pair of hansa stamped on handloom from a carved teak block, left aligned. Designed by Tenuka Omaljith.
 - [Sanni Tiles](https://invite-me.tenu22.dev/designs/sanni-tiles): Raised names on a glazed tile wall. Tap a tile to find the carved face behind it. Designed by Tenuka Omaljith.

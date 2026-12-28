@@ -20,7 +20,7 @@ Shared pieces you can reuse:
 
 - `presets/types.ts`: `GuestPageProps` (the card, the party, the reply state and the `lite` and `print` flags) and `Preset`.
 - `presets/stage.tsx` and `stage.css`: the stage that holds a guest page, including the floating action bar.
-- `presets/scene.tsx` and `scene.css`: `SceneCard` and `SceneThumb`, the frame of the painted designs (`ran-poruwa`, `nelum`, `mayura-raathri`). Words above, a scene of moving picture layers below; a design supplies the layers, colours and fonts.
+- `presets/scene.tsx` and `scene.css`: `SceneCard` and `SceneThumb`, the frame of the painted designs (`ran-poruwa`, `nelum`, `mayura-raathri`) and of `mal-uyana`. Words above, a scene of moving picture layers below; a design supplies the layers, colours and fonts.
 - `presets/fit.ts`: `useFit`, which keeps the card on one screen.
 - `presets/thumb-text.ts`: `thumbText`, which sizes names in thumbnails.
 - `presets/look.ts`: `LookOption` and `resolveLook`, which fill defaults and drop unknown values.

@@ -16,7 +16,7 @@ export const Route = createFileRoute("/_auth/invitations/$id/arrangements")({
 
 function ArrangementsPage() {
   const { id } = Route.useParams();
-  const { view = "guests" } = Route.useSearch();
+  const { view } = Route.useSearch();
   const navigate = Route.useNavigate();
   return (
     <WorkspacePage title="Arrangements" line="Give every family a table." action={<ArrangementActions eventId={id} />} sheet={false}>

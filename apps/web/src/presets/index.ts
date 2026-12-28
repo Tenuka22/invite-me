@@ -14,6 +14,8 @@ import { PalaceGuestPage } from "./palace-doors/art";
 import { LOOK_OPTIONS as PALACE_LOOK, PRESET_NAME as PALACE_NAME } from "./palace-doors/config";
 import { RanGuestPage } from "./ran-poruwa/art";
 import { LOOK_OPTIONS as RAN_LOOK, PRESET_NAME as RAN_NAME } from "./ran-poruwa/config";
+import { MalGuestPage } from "./mal-uyana/art";
+import { LOOK_OPTIONS as MAL_LOOK, PRESET_NAME as MAL_NAME } from "./mal-uyana/config";
 import { NelumGuestPage } from "./nelum/art";
 import { LOOK_OPTIONS as NELUM_LOOK, PRESET_NAME as NELUM_NAME } from "./nelum/config";
 import { MayuraGuestPage } from "./mayura-raathri/art";
@@ -44,9 +46,16 @@ export const PRESETS: Record<PresetId, Preset> = {
   "traditional-golden-caller": {
     name: GOLDEN_NAME,
     maker: TENUKA,
-    blurb: "A Kandyan bride's jewellery: the sun and moon, and seven necklaces that swing.",
+    blurb: "A Kandyan bride's jewellery in a niche of cut paper: the sun and moon, and seven necklaces that swing.",
     lookOptions: GOLDEN_LOOK,
     GuestPage: withLocale(GoldenGuestPage),
+  },
+  "mal-uyana": {
+    name: MAL_NAME,
+    maker: TENUKA,
+    blurb: "A garden of cut paper builds itself in a niche, sheet by sheet, round a couple in white.",
+    lookOptions: MAL_LOOK,
+    GuestPage: withLocale(MalGuestPage),
   },
   "beira-dusk": {
     name: BEIRA_NAME,

@@ -10,10 +10,9 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 
-import shapes from "../brand/source/shapes.json";
 import { PRESETS as DESIGNS } from "../packages/api/src/invites/card";
 import { NO_GUEST, sampleCard } from "../apps/web/src/presets/sample";
-import { SWATCHES } from "../apps/web/src/presets/swatches";
+import { FIELD, SWATCHES } from "../apps/web/src/presets/swatches";
 import { HOME_DESCRIPTION, QUESTIONS, SITE_URL } from "../apps/web/src/lib/seo";
 
 const WEB = resolve(import.meta.dir, "../apps/web");
@@ -66,39 +65,58 @@ const assets = join(DIST, "client/assets");
 const stylesheet = readdirSync(assets).find((file) => /^index-.*\.css$/.test(file) && readFileSync(join(assets, file), "utf8").includes("Anek Latin"));
 if (!stylesheet) throw new Error("No built stylesheet. Run the web build first.");
 
-const lockup = readFileSync(join(WEB, "../../brand/logo/horizontal/horizontal-betel.svg"), "utf8").replace("<svg ", '<svg height="58" ');
-/** Betel leaves round a dish, tips out, and four more inside with their tips to the middle. */
-const dish = [
-  ...Array.from({ length: 8 }, (_, i) => `<path transform="rotate(${i * 45}) translate(0 -51) scale(.41)" d="${shapes.leafRibbed}" fill="#12392a"/>`),
-  ...Array.from({ length: 4 }, (_, i) => `<path transform="rotate(${i * 90}) translate(0 -37) rotate(180) scale(.31)" d="${shapes.leafRibbed}" fill="#2e7d3a"/>`),
-].join("");
+const [PAPER, INK] = ["#fdf9ee", "#12392a"];
+const lockup = (colour: "betel" | "paper") => readFileSync(join(WEB, `../../brand/logo/horizontal/horizontal-${colour}.svg`), "utf8").replace("<svg ", '<svg height="58" ');
+const picture = (file: string) => `data:image/webp;base64,${readFileSync(join(WEB, "src/presets", file)).toString("base64")}`;
+/** What stands on the Designs page: araliya from the top corner and an oil lamp. */
+const araliya = (style: string) => `<img src="${picture("mayura-raathri/art/araliya.webp")}" style="position:absolute;${style}">`;
+const lamp = (style: string) => `<img src="${picture("ran-poruwa/art/lamp.webp")}" style="position:absolute;${style}">`;
+const MAROON = "#802c3a";
+/** Pale words on a deep colour, dark ones on a light one. */
+const isDeep = (hex: string) => {
+  const [r, g, b] = [1, 3, 5].map((i) => Number.parseInt(hex.slice(i, i + 2), 16));
+  return 0.299 * r! + 0.587 * g! + 0.114 * b! < 150;
+};
 
-/** A design drawn by the app itself at `width`x`height`, then shrunk into place. */
+/** Each design as the app draws it on a phone and on a computer, photographed on its own so that a blank one is noticed and taken again. */
+const shots = new Map<string, string>();
+/** Such a picture, shrunk into place. */
 function screen(id: string, width: number, height: number, left: number, top: number, scale: number, tilt = 0) {
-  return `<div style="position:absolute;left:${left}px;top:${top}px;width:${width * scale}px;height:${height * scale}px;overflow:hidden;transform:rotate(${tilt}deg);box-shadow:0 18px 40px rgb(0 0 0/.3)"><iframe src="/preview/${id}?lite=1" style="border:0;width:${width}px;height:${height}px;transform:scale(${scale});transform-origin:0 0"></iframe></div>`;
+  return `<img src="${shots.get(`${id}-${width}`)}" style="position:absolute;left:${left}px;top:${top}px;width:${width * scale}px;height:${height * scale}px;transform:rotate(${tilt}deg);box-shadow:0 24px 60px rgb(0 0 0/.42)">`;
 }
 const phone = (id: string, left: number, top: number, scale: number, tilt = 0) => screen(id, 390, 844, left, top, scale, tilt);
 
 function share(title: string, line: string, art: string, background: string, size: number) {
-  return `<!doctype html><link rel="stylesheet" href="/assets/${stylesheet}"><body style="margin:0;width:1200px;height:630px;overflow:hidden;background:${background};color:#12392a;position:relative">
-<div style="position:absolute;left:64px;top:52px">${lockup}</div>
-<div style="position:absolute;left:64px;top:150px;bottom:56px;width:540px;display:flex;flex-direction:column;justify-content:center;gap:26px">
+  const deep = isDeep(background);
+  return `<!doctype html><link rel="stylesheet" href="/assets/${stylesheet}"><body style="margin:0;width:1200px;height:630px;overflow:hidden;background:radial-gradient(circle at 72% 40%,color-mix(in oklab,${background} 84%,white),${background} 45%,color-mix(in oklab,${background} 78%,black));color:${deep ? PAPER : INK};position:relative">
+${art}<div style="position:absolute;left:64px;top:52px">${lockup(deep ? "paper" : "betel")}</div>
+<div style="position:absolute;left:64px;top:150px;bottom:56px;width:500px;display:flex;flex-direction:column;justify-content:center;gap:26px">
 <div style="font:800 ${size}px/0.95 'Anek Latin Variable';letter-spacing:-.02em;font-stretch:80%">${title}</div>
-<div style="font:600 29px/1.35 'Manrope Variable',sans-serif">${line}</div></div>${art}</body>`;
-}
-
-const shares: Record<string, string> = {
-  home: share("Invitations, one link per family.", "Send on WhatsApp. See who is coming.", phone("traditional-golden-caller", 630, 90, 0.56, -7) + phone("nelum", 950, 90, 0.56, 7) + phone("palace-doors", 780, 56, 0.62), "#cfe08a", 82),
-  designs: share(`${designs.length} designs. Try every one.`, "See each card exactly as your guests will.", phone("sanni-tiles", 610, 110, 0.48, -12) + phone("mayura-raathri", 1010, 110, 0.48, 12) + phone("poppy-press", 710, 80, 0.53, -5) + phone("ran-poruwa", 900, 80, 0.53, 5) + phone("beira-dusk", 800, 60, 0.6), "#cfe08a", 82),
-  // Shown for private links, so it names nobody.
-  invited: share("You're invited.", "Open your invitation and tell them if you're coming.", `<svg viewBox="-96 -96 192 192" style="position:absolute;left:640px;top:65px;width:500px">${dish}</svg>`, "#f4f8e9", 110),
-};
-for (const { id, name, blurb } of designs) {
-  // The computer layout with the phone one over its corner.
-  shares[id] = share(name, blurb, screen(id, 1440, 900, 606, 148, 0.318) + phone(id, 1022, 128, 0.44, 4), "#f4f8e9", name.length > 14 ? 80 : 104);
+<div style="font:600 29px/1.35 'Manrope Variable',sans-serif">${line}</div></div></body>`;
 }
 
 const profile = mkdtempSync(join(tmpdir(), "seo-assets-"));
+// The first visit to a preview loads its code, which can outlast the browser's patience and leave the card blank.
+for (const id of DESIGNS) await (await fetch(`${origin}/preview/${id}?lite=1`)).text();
+for (const id of DESIGNS) {
+  for (const [width, height] of [[390, 844], [1440, 900]] as const) {
+    const html = `<body style="margin:0"><iframe src="/preview/${id}?lite=1" style="display:block;border:0;width:${width}px;height:${height}px"></iframe>`;
+    shots.set(`${id}-${width}`, `data:image/webp;base64,${Buffer.from(await poster(`${id}-${width}`, html, width, height, width)).toString("base64")}`);
+  }
+}
+
+const shares: Record<string, string> = {
+  home: share("Invitations, one link per family.", "Send on WhatsApp. See who is coming.", phone("traditional-golden-caller", 612, 70, 0.66, -8) + phone("nelum", 926, 70, 0.66, 8) + phone("palace-doors", 752, 28, 0.75), MAROON, 82),
+  designs: share(`${designs.length} designs. Try every one.`, "See each card exactly as your guests will.", phone("sanni-tiles", 580, 110, 0.55, -13) + phone("mayura-raathri", 1004, 110, 0.55, 13) + phone("poppy-press", 672, 66, 0.62, -6) + phone("ran-poruwa", 886, 66, 0.62, 6) + phone("beira-dusk", 762, 30, 0.72), "#12392a", 82),
+  // Shown for private links, so it names nobody.
+  invited: share("You're invited.", "Open your invitation and tell them if you're coming.", araliya("right:-60px;top:-40px;width:460px") + lamp("right:270px;bottom:-30px;height:600px"), MAROON, 110),
+};
+for (const { id, name, blurb } of designs) {
+  // On the design's own colour, as its page is: the computer layout running off the edge, with the phone one in front.
+  const field = FIELD[id] ?? Object.values(SWATCHES[id])[0]!.at(-1)!;
+  shares[id] = share(name, blurb, screen(id, 1440, 900, 760, 96, 0.49) + phone(id, 604, 36, 0.66, -4), field, name.length > 14 ? 80 : 104);
+}
+
 async function capture(path: string, html: string, width: number, height: number) {
   pages.set(path, html);
   const file = join(profile, "shot.png");
@@ -114,9 +132,6 @@ async function capture(path: string, html: string, width: number, height: number
   if (!existsSync(file)) throw new Error(`The browser drew nothing for ${path}`);
   return new Bun.Image(await Bun.file(file).bytes()).resize(width, height);
 }
-
-// The first visit to a preview loads its code, which can outlast the browser's patience and leave the card blank.
-for (const id of DESIGNS) await (await fetch(`${origin}/preview/${id}?lite=1`)).text();
 
 mkdirSync(join(PUBLIC, "og"), { recursive: true });
 for (const [name, html] of Object.entries(shares)) {

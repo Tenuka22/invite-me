@@ -1,5 +1,5 @@
 import { type Hall, type PlacedTable, floorTitle, nextLabel, placeHall, tablesFor } from "@invite-me/api/invites/hall";
-import { DEFAULT_TABLE_SEATS, MAX_TABLES, MAX_TABLE_SEATS, MIN_TABLE_SEATS, TABLE_SHAPES, type Table as HallTable, autoSeat, labelKey, seatsTaken } from "@invite-me/api/invites/seating";
+import { MAX_TABLES, MAX_TABLE_SEATS, MIN_TABLE_SEATS, TABLE_SHAPES, type Table as HallTable, autoSeat, labelKey, seatsTaken } from "@invite-me/api/invites/seating";
 import type { PartyView } from "@invite-me/api/invites/store";
 import { Button, Dialog, DialogClose, DialogContent, EmptyState, FilterChips, NumberField, SearchField, SegmentedControl, Table, TableBody, TableCell, TableHead, TableHeader, TableRow, type TableSort, buttonStyles } from "@invite-me/ui/components";
 import { WIDE, useMediaQuery } from "@invite-me/ui/lib/hooks/use-media-query";
@@ -24,8 +24,8 @@ function about(party: PartyView, couple: Couple | null) {
   return [peopleCount(seatsTaken(party)), whoseGuest(party.side, couple), answer].filter(Boolean).join(", ");
 }
 
-/** Who sits where, three ways: every guest with their table, those without one first; the tables with who is at them; and the hall to look at. */
-export function SeatingPlan({ eventId, hall, parties, changes: { change, undo, said }, view }: { eventId: string; hall: Hall; parties: PartyView[]; changes: ReturnType<typeof useHallChanges>; view: "guests" | "tables" | "map" }) {
+/** The seating in the order it is made: the hall, the tables in it and how many sit at each, then a table for every guest. */
+export function SeatingPlan({ eventId, hall, parties, changes: { change, undo, said }, view, onView }: { eventId: string; hall: Hall; parties: PartyView[]; changes: ReturnType<typeof useHallChanges>; view: "guests" | "tables" | "map"; onView: (view: "guests" | "tables" | "map") => void }) {
   const couple = useCouple(eventId);
   const [query, setQuery] = useState("");
   const [familyId, setFamilyId] = useState<string | null>(null);
@@ -44,7 +44,7 @@ export function SeatingPlan({ eventId, hall, parties, changes: { change, undo, s
   const like = useMemo(() => usualTable(tables), [tables]);
   const missing = useMemo(() => (tables.length > 0 && plan.leftOut.length > 0 ? tablesFor(tables, parties, like).slice(tables.length) : []), [tables, parties, plan, like]);
 
-  if (guests.length === 0) {
+  if (view === "guests" && guests.length === 0) {
     return (
       <Sheet>
         <EmptyState
@@ -71,7 +71,6 @@ export function SeatingPlan({ eventId, hall, parties, changes: { change, undo, s
   const addTable = () => {
     const table = newTable();
     setTables([...tables, table], `Added ${table.label}.`);
-    return table;
   };
   /** A family too big for the usual table gets one its own size. */
   const seatAtNew = (party: PartyView) => {
@@ -79,12 +78,27 @@ export function SeatingPlan({ eventId, hall, parties, changes: { change, undo, s
     void change({ hall: placeHall({ ...placed, tables: [...tables, table] }), moves: [{ id: party.id, label: table.label }], said: `${party.displayName} at ${table.label}, a new table.` });
   };
 
-  if (tables.length === 0) {
-    return <FirstTables eventId={eventId} parties={parties} people={people} onMake={(made) => setTables(made, `Made ${made.length} tables.`)} />;
+  if (view === "guests" && tables.length === 0) {
+    return (
+      <Sheet>
+        <EmptyState title="Make your tables first" description={`You have ${peopleCount(people)} to seat.`} action={<Button onClick={() => onView("tables")}>Make tables</Button>} />
+      </Sheet>
+    );
   }
+  const chairs = tables.reduce((sum, t) => sum + t.seats, 0);
+  const used = seated.filter((s) => s.taken > 0).length;
+  const [title, line] =
+    view === "map"
+      ? ["Your hall", "Set the room, the stage and the doors. You can change them at any time."]
+      : view === "tables"
+        ? tables.length === 0
+          ? ["How many tables?", people > 0 ? `You have ${peopleCount(people)} to seat.` : "You can add more later."]
+          : [`${tables.length === 1 ? "1 table" : `${tables.length} tables`}, ${seatCount(chairs)}`, people > 0 ? `You have ${peopleCount(people)} to seat.` : "Choose how many sit at each."]
+        : waiting.length === 0
+          ? ["Everyone has a table", `${peopleCount(people)} at ${used === 1 ? "1 table" : `${used} tables`}`]
+          : [`${families(waiting.length)} to seat`, `${sitting} of ${peopleCount(people)} seated`];
 
   const needle = query.trim().toLowerCase();
-  const used = seated.filter((s) => s.taken > 0).length;
   const family = guests.find((p) => p.id === familyId) ?? null;
   const open = seated.find((s) => s.table.id === tableId) ?? null;
 
@@ -98,10 +112,10 @@ export function SeatingPlan({ eventId, hall, parties, changes: { change, undo, s
       <div className="grid gap-4">
         <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
           <div className="mr-auto">
-            <h2 className="font-ceremony text-heading leading-tight">{waiting.length === 0 ? "Everyone has a table" : `${families(waiting.length)} to seat`}</h2>
-            <p className="text-text-muted">{waiting.length === 0 ? `${peopleCount(people)} at ${used === 1 ? "1 table" : `${used} tables`}` : `${sitting} of ${peopleCount(people)} seated`}</p>
+            <h2 className="font-ceremony text-heading leading-tight">{title}</h2>
+            <p className="text-text-muted">{line}</p>
           </div>
-          {view === "map" || guests.length < SEARCH_FROM ? null : (
+          {view === "map" || tables.length === 0 || guests.length < SEARCH_FROM ? null : (
             <SearchField
               className="w-full md:w-72"
               hideLabel
@@ -113,20 +127,20 @@ export function SeatingPlan({ eventId, hall, parties, changes: { change, undo, s
               countText={(n) => `${n} found`}
             />
           )}
-          {missing.length > 0 || plan.placed.length > 0 ? (
+          {view !== "map" && (missing.length > 0 || (view === "guests" && plan.placed.length > 0)) ? (
             <div className="flex flex-wrap gap-2 max-sm:w-full max-sm:[&>*]:flex-1">
               {missing.length > 0 ? (
-                <Button variant={plan.placed.length > 0 ? "secondary" : "primary"} onClick={() => setTables([...tables, ...missing], `Added ${missing.length === 1 ? "1 table" : `${missing.length} tables`}.`)}>
+                <Button variant={view === "tables" || plan.placed.length > 0 ? "secondary" : "primary"} onClick={() => setTables([...tables, ...missing], `Added ${missing.length === 1 ? "1 table" : `${missing.length} tables`}.`)}>
                   Add {missing.length} more {missing.length === 1 ? "table" : "tables"}
                 </Button>
               ) : null}
-              {plan.placed.length > 0 ? (
+              {view === "guests" && plan.placed.length > 0 ? (
                 <Button onClick={() => move(plan.placed.map(({ partyId, label }) => ({ id: partyId, label })), `Seated ${families(plan.placed.length)}.`)}>Seat everyone for me</Button>
               ) : null}
             </div>
           ) : null}
         </div>
-        {waiting.length > 0 ? (
+        {view === "guests" && waiting.length > 0 ? (
           <div aria-hidden className="h-2 overflow-hidden rounded-full bg-sunken">
             <span className="block h-full rounded-full bg-betel transition-[width] duration-(--duration-slow)" style={{ width: `${(100 * sitting) / Math.max(people, 1)}%` }} />
           </div>
@@ -134,7 +148,10 @@ export function SeatingPlan({ eventId, hall, parties, changes: { change, undo, s
       </div>
 
       {view === "map" ? (
-        <HallView eventId={eventId} hall={placed} seated={seated} onOpen={setTableId} />
+        <>
+          <HallView eventId={eventId} hall={placed} seated={seated} onOpen={setTableId} />
+          <NextStep onPress={() => onView("tables")}>Next: tables</NextStep>
+        </>
       ) : view === "guests" ? (
         waitingShown.length + seatedShown.length === 0 ? (
           <p className="text-text-muted">No guest has that name.</p>
@@ -156,14 +173,29 @@ export function SeatingPlan({ eventId, hall, parties, changes: { change, undo, s
             ) : null}
           </>
         )
+      ) : tables.length === 0 ? (
+        <FirstTables parties={parties} onMake={(made) => setTables(made, `Made ${made.length === 1 ? "1 table" : `${made.length} tables`}.`)} />
       ) : (
         <>
-          <TablesList seated={searched} floors={placed.floors.length > 1 ? new Map(placed.floors.map((f) => [f.id, floorTitle(placed, f)])) : null} needle={needle} onOpen={setTableId} />
+          {tables.length > 1 && !needle ? (
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-md bg-sunken px-4 py-3">
+              <p className="font-semibold">Seats at every table</p>
+              <NumberField label="Seats at every table" value={like.seats} onValueChange={(seats) => setTables(tables.map((t) => ({ ...t, seats })), `Every table has ${seatCount(seats)}.`, { tag: "seats:all" })} min={MIN_TABLE_SEATS} max={MAX_TABLE_SEATS} />
+            </div>
+          ) : null}
+          <TablesList
+            seated={searched}
+            floors={placed.floors.length > 1 ? new Map(placed.floors.map((f) => [f.id, floorTitle(placed, f)])) : null}
+            needle={needle}
+            onOpen={setTableId}
+            onSeats={(table, seats) => setTables(tables.map((t) => (t.id === table.id ? { ...t, seats } : t)), `${table.label} has ${seatCount(seats)}.`, { tag: `seats:${table.id}`, last: table.id })}
+          />
           {needle ? null : (
-            <Button variant="secondary" className="justify-self-start max-sm:w-full" disabled={tables.length >= MAX_TABLES} icon={<Plus className="size-5" strokeWidth={1.75} aria-hidden />} onClick={() => setTableId(addTable().id)}>
+            <Button variant="secondary" className="justify-self-start max-sm:w-full" disabled={tables.length >= MAX_TABLES} icon={<Plus className="size-5" strokeWidth={1.75} aria-hidden />} onClick={addTable}>
               Add a table
             </Button>
           )}
+          <NextStep onPress={() => onView("guests")}>Next: seat your guests</NextStep>
         </>
       )}
 
@@ -273,8 +305,8 @@ function Families({ guests, needle = "", className }: { guests: readonly PartyVi
 const PILL: Record<Fill, string> = { empty: "bg-sunken", room: "bg-young text-betel", full: "bg-betel text-white", over: "bg-danger-soft text-danger" };
 const FreePill = ({ spot }: { spot: Seated }) => <span className={cn("inline-block whitespace-nowrap rounded-full px-3 py-1 text-label font-semibold", PILL[fillOf(spot)])}>{freeWords(spot.free)}</span>;
 
-/** A table as a row to press: what it looks like, who is there and what is free. */
-function TableLine({ spot, floor, needle, disabled, onPress }: { spot: Seated; floor?: string; needle?: string; disabled?: boolean; onPress: () => void }) {
+/** A table as a row to press: what it looks like, who is there and what is free. `children` go under it, outside the press. */
+function TableLine({ spot, floor, needle, disabled, onPress, children }: { spot: Seated; floor?: string; needle?: string; disabled?: boolean; onPress: () => void; children?: ReactNode }) {
   const { table, guests, taken } = spot;
   return (
     <li>
@@ -293,6 +325,7 @@ function TableLine({ spot, floor, needle, disabled, onPress }: { spot: Seated; f
           <Families guests={guests} needle={needle} className="flex-col" />
         </span>
       </button>
+      {children}
     </li>
   );
 }
@@ -306,8 +339,9 @@ const SHOW: { value: Fill | "all"; label: string }[] = [
   { value: "over", label: "Too many" },
 ];
 
-/** Every table: a real table on a wide screen, rows on a phone. */
-function TablesList({ seated, floors, needle, onOpen }: { seated: Seated[]; /** Names of the floors, or null when there is only one. */ floors: ReadonlyMap<string, string> | null; needle: string; onOpen: (tableId: string) => void }) {
+/** Every table, with its number of seats to change on the spot: a real table on a wide screen, rows on a phone. */
+function TablesList({ seated, floors, needle, onOpen, onSeats }: { seated: Seated[]; /** Names of the floors, or null when there is only one. */ floors: ReadonlyMap<string, string> | null; needle: string; onOpen: (tableId: string) => void; onSeats: (table: PlacedTable, seats: number) => void }) {
+  const seatsField = ({ table }: Seated) => <NumberField label={`Seats at ${table.label}`} value={table.seats} onValueChange={(seats) => onSeats(table, seats)} min={MIN_TABLE_SEATS} max={MAX_TABLE_SEATS} />;
   const wide = useMediaQuery(WIDE);
   const [show, setShow] = useState<Fill | "all">("all");
   const [sort, setSort] = useState<{ by: "name" | "free"; down: boolean }>({ by: "name", down: false });
@@ -334,9 +368,7 @@ function TablesList({ seated, floors, needle, onOpen }: { seated: Seated[]; /** 
               </TableHead>
               <TableHead className="bg-surface">Who sits there</TableHead>
               {floors ? <TableHead className="w-32 bg-surface">Floor</TableHead> : null}
-              <TableHead numeric className="w-24 bg-surface">
-                Seats
-              </TableHead>
+              <TableHead className="w-64 bg-surface">Seats</TableHead>
               <TableHead className="w-32 bg-surface" {...head("free")}>
                 Free
               </TableHead>
@@ -362,9 +394,7 @@ function TablesList({ seated, floors, needle, onOpen }: { seated: Seated[]; /** 
                   <Families guests={spot.guests} needle={needle} />
                 </TableCell>
                 {floors ? <TableCell className="break-words text-label">{floors.get(spot.table.floor)}</TableCell> : null}
-                <TableCell numeric>
-                  {spot.taken} / {spot.table.seats}
-                </TableCell>
+                <TableCell onClick={(event) => event.stopPropagation()}>{seatsField(spot)}</TableCell>
                 <TableCell>
                   <FreePill spot={spot} />
                 </TableCell>
@@ -375,7 +405,9 @@ function TablesList({ seated, floors, needle, onOpen }: { seated: Seated[]; /** 
       ) : (
         <ul aria-label="Tables" className="grid grid-cols-[minmax(0,1fr)] [&>li]:border-b [&>li]:border-border">
           {rows.map((spot) => (
-            <TableLine key={spot.table.id} spot={spot} floor={floors?.get(spot.table.floor)} needle={needle} onPress={() => onOpen(spot.table.id)} />
+            <TableLine key={spot.table.id} spot={spot} floor={floors?.get(spot.table.floor)} needle={needle} onPress={() => onOpen(spot.table.id)}>
+              <div className="pb-4 pl-16">{seatsField(spot)}</div>
+            </TableLine>
           ))}
         </ul>
       )}
@@ -433,26 +465,35 @@ function Rows({ label, empty, children }: { label: string; empty: string; childr
   );
 }
 
-/** Before there are tables: one question, and how many tables the answer makes. */
-function FirstTables({ eventId, parties, people, onMake }: { eventId: string; parties: PartyView[]; people: number; onMake: (tables: HallTable[]) => void }) {
-  const [seats, setSeats] = useState(DEFAULT_TABLE_SEATS);
-  const made = useMemo(() => tablesFor([], parties, { seats, shape: "round" }), [parties, seats]);
+/** On to the next step, at the end of the one before. */
+function NextStep({ onPress, children }: { onPress: () => void; children: ReactNode }) {
   return (
-    <Sheet>
-      <div className="grid gap-1">
-        <h2 className="font-ceremony text-heading leading-tight">How many sit at one table?</h2>
-        <p className="text-text-muted">You have {peopleCount(people)} to seat. Ask your hall if you aren't sure; you can change it later.</p>
-      </div>
-      <NumberField label="Seats at each table" value={seats} onValueChange={setSeats} min={2} max={MAX_TABLE_SEATS} />
-      <div className="flex flex-wrap gap-3 max-sm:[&>*]:w-full">
-        <Button size="lg" onClick={() => onMake(made)}>
-          Make {made.length} {made.length === 1 ? "table" : "tables"}
-        </Button>
-        <Link to="/invitations/$id/hall" params={{ id: eventId }} className={buttonStyles({ variant: "secondary", size: "lg" })}>
-          Draw the hall first
-        </Link>
-      </div>
-    </Sheet>
+    <div className="flex justify-end border-t border-border pt-5">
+      <Button size="lg" className="max-sm:w-full" onClick={onPress}>
+        {children}
+      </Button>
+    </div>
+  );
+}
+
+/** Before there are tables: only how many. It starts at as many as the guests need; the seats at each are set once they are there. */
+function FirstTables({ parties, onMake }: { parties: PartyView[]; onMake: (tables: HallTable[]) => void }) {
+  const needed = useMemo(() => tablesFor([], parties, usualTable([])), [parties]);
+  const [chosen, setChosen] = useState<number | null>(null);
+  const count = chosen ?? Math.max(1, needed.length);
+  const make = () => {
+    const made = needed.slice(0, count);
+    while (made.length < count) made.push({ id: crypto.randomUUID(), label: nextLabel(made), ...usualTable([]) });
+    onMake(made);
+  };
+  return (
+    <div className="grid justify-items-start gap-5">
+      <NumberField label="Tables" value={count} onValueChange={setChosen} min={1} max={MAX_TABLES} />
+      <Button size="lg" className="max-sm:w-full" onClick={make}>
+        Make {count === 1 ? "1 table" : `${count} tables`}
+      </Button>
+      <p className="text-label text-text-muted">Next you choose how many sit at each one.</p>
+    </div>
   );
 }
 

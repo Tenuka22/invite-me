@@ -5,7 +5,7 @@ import { useState } from "react";
 
 import { useGuestShare } from "@/components/guest-share";
 import { invitationDate, invitationTitle } from "@/components/invitation-card";
-import { daysLabel, venueLine } from "@/components/invitation-tile";
+import { daysLabel, daysUntil, venueLine } from "@/components/invitation-tile";
 import { WorkspacePage } from "@/components/workspace-frame";
 import { PartnerDialog } from "@/components/partner-dialog";
 import { ReplyBoard } from "@/components/reply-board";
@@ -28,7 +28,7 @@ function Overview() {
   return (
     <WorkspacePage sheet={false} title={card ? daysLabel(card.date) : <Line className="w-56" />} line={card ? [invitationDate(card), venueLine(card)].filter(Boolean).join(", ") : <Line className="w-72" />}>
       <div className="grid gap-4">
-        <ReplyBoard eventId={id} onSend={(party) => void share.send(party)} />
+        <ReplyBoard eventId={id} onSend={(party) => void share.send(party)} past={card !== undefined && daysUntil(card.date) < 0} />
         <div className="grid gap-4 xl:has-[>:nth-child(2)]:grid-cols-2">
           <TogetherPanel eventId={id} onInvite={(next) => {
               setPlace(next);

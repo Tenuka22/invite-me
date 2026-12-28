@@ -33,6 +33,7 @@ export const CARD_ASPECT = 9 / 16;
 /** Static tone behind each design until its artwork has booted. Standard cards show the design's poster on top of it. */
 const TONE: Record<PresetId, string> = {
   "traditional-golden-caller": "oklch(0.95 0.03 88)",
+  "mal-uyana": "#ece0cd",
   "beira-dusk": "#1d3a4e",
   "ceylon-block-print": "oklch(0.93 0.025 75)",
   "sanni-tiles": "#0c6b71",

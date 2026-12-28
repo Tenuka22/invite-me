@@ -8,7 +8,7 @@ import { useEffect, useMemo } from "react";
 
 import { HallOnPaper } from "@/components/hall-view";
 import { SeatingPlan } from "@/components/seating-plan";
-import { ArrangementsSkeleton } from "@/components/skeletons";
+import { ARRANGEMENT_STEPS, ArrangementsSkeleton } from "@/components/skeletons";
 import { type CsvRow, downloadCsv } from "@/lib/csv";
 import { type Couple, RELATION_LABELS, seatCount, useCouple } from "@/lib/guest-labels";
 import { seatingOf } from "@/lib/hall-seats";
@@ -89,10 +89,10 @@ export function ArrangementActions({ eventId }: { eventId: string }) {
   );
 }
 
-export const ARRANGEMENT_VIEWS = ["guests", "tables", "map"] as const;
+export const ARRANGEMENT_VIEWS = ["map", "tables", "guests"] as const;
 export type ArrangementView = (typeof ARRANGEMENT_VIEWS)[number];
 
-export function FinalArrangements({ eventId, view, onView }: { eventId: string; view: ArrangementView; onView: (view: ArrangementView) => void }) {
+export function FinalArrangements({ eventId, view: asked, onView }: { eventId: string; /** Left out, it opens on the step that comes next. */ view?: ArrangementView; onView: (view: ArrangementView) => void }) {
   const parties = useParties(eventId);
   const hall = useHall(eventId);
   const changes = useHallChanges(eventId);
@@ -115,27 +115,16 @@ export function FinalArrangements({ eventId, view, onView }: { eventId: string; 
       />
     );
   }
-  if (!parties.data || !hall.data || !paper) return <ArrangementsSkeleton view={view} />;
+  if (!parties.data || !hall.data || !paper) return <ArrangementsSkeleton view={asked ?? "guests"} />;
 
   const data = arrange(parties.data);
+  const view = asked ?? (hall.data.tables.length === 0 ? "map" : "guests");
 
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] [-webkit-print-color-adjust:exact] [print-color-adjust:exact] gap-4 print:gap-6">
       <Headcount data={data} />
-      {hall.data.tables.length > 0 ? (
-        <SegmentedControl
-          aria-label="Show"
-          value={view}
-          onValueChange={(next) => onView(next as ArrangementView)}
-          options={[
-            { value: "guests", label: "Guests" },
-            { value: "tables", label: "Tables" },
-            { value: "map", label: "Hall map" },
-          ]}
-          className="max-w-md print:hidden"
-        />
-      ) : null}
-      <SeatingPlan eventId={eventId} hall={hall.data} parties={parties.data} changes={changes} view={view} />
+      <SegmentedControl aria-label="Step" value={view} onValueChange={(next) => onView(next as ArrangementView)} options={ARRANGEMENT_STEPS} className="max-w-md print:hidden" />
+      <SeatingPlan eventId={eventId} hall={hall.data} parties={parties.data} changes={changes} view={view} onView={onView} />
       <HallOnPaper hall={paper} seated={seatingOf(paper.tables, parties.data).seated} />
       <SeatingList data={data} />
     </div>

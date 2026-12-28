@@ -8,7 +8,7 @@ const line = (max: number) => z.string().max(max);
 export const HOST_MODES = ["parents", "parent", "families", "host", "none"] as const;
 export type HostMode = (typeof HOST_MODES)[number];
 
-export const PRESETS = ["traditional-golden-caller", "beira-dusk", "ceylon-block-print", "sanni-tiles", "poppy-press", "palace-doors", "ran-poruwa", "nelum", "mayura-raathri", "field", "kite", "bloom", "handa", "jambu", "cheers", "bow", "little-racer"] as const;
+export const PRESETS = ["traditional-golden-caller", "mal-uyana", "beira-dusk", "ceylon-block-print", "sanni-tiles", "poppy-press", "palace-doors", "ran-poruwa", "nelum", "mayura-raathri", "field", "kite", "bloom", "handa", "jambu", "cheers", "bow", "little-racer"] as const;
 export type PresetId = (typeof PRESETS)[number];
 
 /** What a card celebrates. Every design belongs to exactly one, so a card never crosses from one to the other. */
@@ -43,6 +43,7 @@ export type Music = (typeof MUSIC)[number];
 /** Never the envelope: that hides the design. */
 const DEFAULT_OPENING: Record<PresetId, Opening> = {
   "traditional-golden-caller": "doors",
+  "mal-uyana": "doors",
   "beira-dusk": "lift",
   "ceylon-block-print": "book",
   "sanni-tiles": "doors",

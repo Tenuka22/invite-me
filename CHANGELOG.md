@@ -17,8 +17,20 @@ entries are grouped by the period they describe. The format follows
 
 - A guest's answer can't be lost when their invitation is opened on another phone at the same moment.
 
+### Changed
+
+- Traditional Golden Caller stands in a niche of cut paper, three scalloped arches deep, with araliya and lotus up its sides. Invitations that already use it get the new look, in the colours and stones they chose.
+- Arrangements goes in order: the hall, the tables with how many sit at each, then a table for every guest. It opens on the step you are at.
+- Every invitation opens from a sheet of paper with a window onto its design. The paper moves away, the design comes forward and turns into the page, with no gap between.
+- The print page asks what to print first, shows the paper sizes side by side, and lists guests with their answers.
+- The code for a guest's link is larger, so it is easier to scan.
+- A few replies are shown as a small bunch of betel instead of a nearly empty dish. After the day, the overview no longer asks you to add guests.
+- The Designs page has araliya and oil lamps with a flame on each wick, and its cards go round, so there is always one on either side.
+- Pictures shown when a link is shared use each design's own colour.
+
 ### Added
 
+- Mal Uyana, a wedding design of cut paper: a garden, a pavilion and the couple come into a niche sheet by sheet, and their names hang on a banner from two bows.
 - Google and GitHub open the same account when they share your email address. If they don't, connect the other one from your profile, where you can also disconnect it.
 - A new logo, app icon, patterns and pictures, in one folder with a guide: [brand/](brand/README.md).
 - The Designs page has a world for each occasion: blossom, oil lamps and a butterfly for weddings, bunting and balloons you can pop for birthdays. Switching slides one out and the other in.

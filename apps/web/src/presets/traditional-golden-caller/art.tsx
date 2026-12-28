@@ -15,6 +15,7 @@ import { TimeRange } from "../time-range";
 import type { GuestPageProps } from "../types";
 import { resolveLook } from "./config";
 import { HANG, Headpiece, Necklaces, Padakkam } from "./jewellery";
+import { Paper } from "./paper";
 import { useSway } from "./sway";
 import "./art.css";
 
@@ -76,7 +77,7 @@ function DatePendant({ iso }: { iso: string }) {
 }
 
 /**
- * The invitation is dressed as a Kandyan bride: the nalalpatiya with its sun and moon across the top, and
+ * A niche of cut paper, dressed as a Kandyan bride: the nalalpatiya with its sun and moon across the top, and
  * the seven necklaces under the couple's names, ending in a pendant that carries the date. The necklaces are
  * laid on one by one, swing when brushed, and dance when the guest says yes.
  */
@@ -109,6 +110,7 @@ export function GoldenGuestPage(props: GuestPageProps) {
         data-age={party.ageGroup ?? "adult"}
         aria-label={party.displayName ? c.invitationFor(party.displayName) : c.invitation}
       >
+        <Paper />
         <div className="ga-head">
           <Headpiece />
           <Headpiece broad />

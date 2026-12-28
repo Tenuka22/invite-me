@@ -16,7 +16,7 @@
 
 ## What it does
 
-- **Seventeen designs.** Thirteen for weddings and four for birthdays, each with its own opening: necklaces that swing, doors that open on a lamplit hall, lamps you float on Beira Lake, a cake with a candle for every year.
+- **Eighteen designs.** Fourteen for weddings and four for birthdays, each with its own opening: necklaces that swing, doors that open on a lamplit hall, lamps you float on Beira Lake, a cake with a candle for every year.
 - **English or Sinhala.** Choose the language of each guest's page.
 - **A private link for every family.** Guests open it from WhatsApp, see who invited them and how many seats they have, and answer yes, maybe or no. No app and no account.
 - **One leaf, one seat.** In Sri Lanka, close family are traditionally invited with a sheaf of betel leaves. Here each seat is a leaf, and it changes as the family answers.
@@ -91,7 +91,7 @@ do not open a public issue.
 
 | Design | Built by |
 |---|---|
-| Traditional Golden Caller, Beira Dusk, Ceylon Block Print, Sanni Tiles, Poppy Press, Palace Doors, Jambu, Cheers, Bow, Little Racer | [Tenuka Omaljith](https://tenu22.dev) |
+| Traditional Golden Caller, Mal Uyana, Beira Dusk, Ceylon Block Print, Sanni Tiles, Poppy Press, Palace Doors, Jambu, Cheers, Bow, Little Racer | [Tenuka Omaljith](https://tenu22.dev) |
 | Ran Poruwa, Nelum, Mayura Raathri | [Avishka Madushan](https://github.com/avishkamadushan4338) |
 | Field, Kite, Bloom, Handa | [Sethun](https://www.instagram.com/designedbysethun/) |
 

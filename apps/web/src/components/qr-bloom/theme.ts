@@ -25,6 +25,7 @@ export type QrTheme = {
 const BLOSSOMS: Record<PresetId, Blossom> = {
   "traditional-golden-caller": "rose",
   "palace-doors": "rose",
+  "mal-uyana": "rose",
   "beira-dusk": "peony",
   "ceylon-block-print": "peony",
   "sanni-tiles": "peony",

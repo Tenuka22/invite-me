@@ -30,7 +30,17 @@ import {
   usePages,
 } from "@invite-me/ui/components";
 
-const SIZE_OPTIONS = (Object.keys(SIZES) as SizeId[]).map((s) => ({ value: s, label: s.toUpperCase() }));
+const SIZE_IDS = Object.keys(SIZES) as SizeId[];
+const COVER_OPTIONS: { value: Covers; label: string }[] = [
+  { value: "none", label: "Cards" },
+  { value: "too", label: "Both" },
+  { value: "only", label: "Covers" },
+];
+const COVER_LINES: Record<Covers, string> = {
+  none: "The invitation, one for each guest.",
+  too: "The invitation, and a cover with the guest's name.",
+  only: "Only the covers, with each guest's name.",
+};
 const DIRECTION_OPTIONS = [
   { value: "portrait", label: "Portrait", icon: <RectangleVertical className="size-5" aria-hidden /> },
   { value: "landscape", label: "Landscape", icon: <RectangleHorizontal className="size-5" aria-hidden /> },
@@ -140,8 +150,7 @@ export function PrintStudio({ invitationId, guestId, active = true, inDialog = f
   const [landscape, setLandscape] = useState(false);
   const [marks, setMarks] = useState(false);
   const [perPageChoice, setPerPageChoice] = useState<PerPage>(1);
-  const [withCovers, setWithCovers] = useState(false);
-  const [coversOnly, setCoversOnly] = useState(false);
+  const [covers, setCovers] = useState<Covers>("none");
   const [choice, setChoice] = useState<Choice>(() => (guestId ? { ids: new Set([guestId]) } : EVERYONE));
   /** Null until the host sets it: then it is one blank card when there are no guests, and none when there are. */
   const [blanksChoice, setBlanksChoice] = useState<number | null>(null);
@@ -172,7 +181,6 @@ export function PrintStudio({ invitationId, guestId, active = true, inDialog = f
 
   const card = invitation.data?.card;
   const people = guests.data ?? [];
-  const covers: Covers = !withCovers ? "none" : coversOnly ? "only" : "too";
   const perPage = perPageOptions(size, landscape).includes(perPageChoice) ? perPageChoice : 1;
   const layout = useMemo(() => layoutFor({ size, landscape, marks, perPage }), [size, landscape, marks, perPage]);
   const blanks = blanksChoice ?? (people.length ? 0 : 1);
@@ -218,7 +226,6 @@ export function PrintStudio({ invitationId, guestId, active = true, inDialog = f
   const summary = summaryOf(items.length, { size, perPage, covers });
   const pictures = items.length * (covers === "too" ? 2 : 1);
   const canPrint = Boolean(card) && items.length > 0;
-  const { w: trimW, h: trimH } = trimOf(size, landscape);
 
   function toggle(id: string, on: boolean) {
     const next = new Set(chosen);
@@ -310,11 +317,11 @@ export function PrintStudio({ invitationId, guestId, active = true, inDialog = f
   return (
     <div className="@container">
       {/* A flex column, not a grid: in a grid the preview could only stick within its own row. */}
-      <div className="flex flex-col gap-6 @xl:grid @xl:grid-cols-[minmax(0,1fr)_17rem] @xl:items-start @xl:gap-8 @3xl:grid-cols-[minmax(0,1fr)_21rem]">
-        <div className={cn("z-1 grid min-w-0 gap-2 py-2 @xl:py-0 [@media(min-height:36rem)]:sticky", inDialog ? "top-0 bg-surface-raised" : "top-14 bg-surface md:top-24")}>
+      <div className="flex flex-col gap-6 @xl:grid @xl:grid-cols-[minmax(0,1fr)_17rem] @xl:items-start @xl:gap-8 @3xl:grid-cols-[minmax(0,1fr)_23rem]">
+        <div className={cn("z-1 grid min-w-0 gap-2 rounded-lg bg-sunken p-3 @xl:p-5 [@media(min-height:36rem)]:sticky", inDialog ? "top-0" : "top-14 md:top-24")}>
           {spreads.length ? (
             <>
-              <SheetPreview card={card} layout={layout} spreads={spreads} spread={current} onSpread={setShownSpread} className={cn("h-[30svh] min-h-44", inDialog ? "@xl:h-[min(50svh,28rem)]" : "@xl:h-[calc(100svh-26.5rem)]")} />
+              <SheetPreview card={card} layout={layout} spreads={spreads} spread={current} onSpread={setShownSpread} className={cn("h-[30svh] min-h-44", inDialog ? "@xl:h-[min(50svh,28rem)]" : "@xl:h-[calc(100svh-25rem)] @xl:min-h-80")} />
               <div className="flex min-h-11 items-center justify-center gap-3 text-label text-text-muted">
                 {spreads.length > 1 ? <Button variant="secondary" size="icon" aria-label="Previous sheet" disabled={current === 0} onClick={() => setShownSpread(current - 1)} icon={<ChevronLeft className="size-5" aria-hidden />} /> : null}
                 <p aria-live="polite" className="line-clamp-2 min-w-0 text-center tabular-nums">
@@ -328,25 +335,35 @@ export function PrintStudio({ invitationId, guestId, active = true, inDialog = f
           )}
         </div>
 
-        <div className="grid min-w-0 gap-8">
+        <div className="grid min-w-0 gap-6 [&>section+section]:border-t [&>section+section]:border-border [&>section+section]:pt-6">
+          <section aria-labelledby="print-what" className="grid gap-3">
+            <h2 id="print-what" className="font-ceremony text-title leading-tight">
+              What to print
+            </h2>
+            <SegmentedControl aria-label="What to print" value={covers} onValueChange={(v) => setCovers(v as Covers)} options={COVER_OPTIONS} />
+            <p className="text-label text-text-muted">{COVER_LINES[covers]}</p>
+            {covers === "none" ? null : <CoverHelp covers={covers} perPage={perPage} wide={layout.pageW > layout.pageH} />}
+          </section>
+
           <section aria-labelledby="print-who" className="grid gap-3">
             <h2 id="print-who" className="font-ceremony text-title leading-tight">
               Who gets one
             </h2>
             {people.length > 0 ? (
               <>
-                <FilterChips aria-label="Quick pick" value={pick} onValueChange={(value) => setChoice({ pick: value })} options={picks} />
-                <p aria-live="polite" className="text-label text-text-muted">
-                  {picked.length} of {people.length} {people.length === 1 ? "guest" : "guests"} chosen
-                </p>
-                <Collapsible label="Choose by name" defaultOpen={people.length <= OPEN_LIST}>
+                {/* One guest is a tick on or off; groups to pick from only help with more. */}
+                {people.length > 1 ? <FilterChips aria-label="Quick pick" density="compact" value={pick} onValueChange={(value) => setChoice({ pick: value })} options={picks} /> : null}
+                <Collapsible label={`${picked.length} of ${people.length} ${people.length === 1 ? "guest" : "guests"} chosen`} defaultOpen={people.length <= OPEN_LIST}>
                   {people.length > SEARCH_LIST ? <SearchField label="Find a guest" hideLabel value={query} onValueChange={setQuery} placeholder="Find a name" /> : null}
                   {people.length > GUEST_ROWS ? <Checkbox checked={onlyChosen} onCheckedChange={setOnlyChosen} label="Show only chosen guests" className="border-b border-border" /> : null}
-                  <div ref={top} className="grid scroll-mt-24 gap-1">
+                  <div ref={top} className="grid scroll-mt-24 divide-y divide-border rounded-md border border-border">
                     {rows.map((p) => (
-                      <Checkbox key={p.id} checked={chosen.has(p.id)} onCheckedChange={(on) => toggle(p.id, on)} label={`${p.displayName}, ${STATUS[guestStatus(p)].label.toLowerCase()}`} />
+                      <div key={p.id} className="flex items-center gap-3 px-3">
+                        <Checkbox checked={chosen.has(p.id)} onCheckedChange={(on) => toggle(p.id, on)} label={p.displayName} className="min-h-12 min-w-0 flex-1 break-words" />
+                        <span className="shrink-0 text-label text-text-muted">{STATUS[guestStatus(p)].label}</span>
+                      </div>
                     ))}
-                    {rows.length === 0 ? <p className="text-label text-text-muted">{query.trim() ? `No guest called “${query.trim()}” here.` : "Nobody chosen yet."}</p> : null}
+                    {rows.length === 0 ? <p className="p-3 text-label text-text-muted">{query.trim() ? `No guest called “${query.trim()}” here.` : "Nobody chosen yet."}</p> : null}
                   </div>
                   <Pager {...pager} noun="guests" />
                   {unseen.length > 0 ? (
@@ -368,26 +385,11 @@ export function PrintStudio({ invitationId, guestId, active = true, inDialog = f
             </div>
           </section>
 
-          <section aria-labelledby="print-what" className="grid gap-3">
-            <h2 id="print-what" className="font-ceremony text-title leading-tight">
-              What to print
-            </h2>
-            <Switch checked={withCovers} onCheckedChange={setWithCovers} label="Print covers too" description="A front for each card, with the guest's name." />
-            {withCovers ? (
-              <>
-                <Checkbox checked={coversOnly} onCheckedChange={setCoversOnly} label="Covers only, no cards" />
-                <CoverHelp covers={covers} perPage={perPage} wide={layout.pageW > layout.pageH} />
-              </>
-            ) : null}
-          </section>
-
           <section aria-labelledby="print-paper" className="grid gap-4">
             <h2 id="print-paper" className="font-ceremony text-title leading-tight">
               Paper
             </h2>
-            <Field label="Card size" description={`${trimW} by ${trimH} mm`}>
-              <SegmentedControl aria-label="Card size" value={size} onValueChange={(v) => setSize(v as SizeId)} options={SIZE_OPTIONS} />
-            </Field>
+            <SizePicker size={size} landscape={landscape} onSize={setSize} />
             <Field label="Direction">
               <SegmentedControl aria-label="Direction" value={landscape ? "landscape" : "portrait"} onValueChange={(v) => setLandscape(v === "landscape")} options={DIRECTION_OPTIONS} />
             </Field>
@@ -422,6 +424,34 @@ export function PrintStudio({ invitationId, guestId, active = true, inDialog = f
       </div>
       {inDialog ? null : <FlowBar>{actions}</FlowBar>}
     </div>
+  );
+}
+
+/** The paper sizes, drawn beside each other at one scale, so A6 looks as small as it is. */
+function SizePicker({ size, landscape, onSize }: { size: SizeId; landscape: boolean; onSize: (size: SizeId) => void }) {
+  return (
+    <fieldset className="grid min-w-0 gap-2">
+      <legend className="mb-2 text-label font-medium">Card size</legend>
+      <div className="grid grid-cols-3 gap-2">
+        {SIZE_IDS.map((id) => {
+          const { w, h } = trimOf(id, landscape);
+          return (
+            <label key={id} className="grid cursor-pointer justify-items-center gap-2 rounded-md border border-border px-1 py-3 text-center transition-colors hover:bg-sunken has-checked:border-betel has-checked:bg-young has-checked:text-betel has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-focus-ring">
+              <input type="radio" name="print-size" value={id} checked={id === size} onChange={() => onSize(id)} className="sr-only" />
+              <span aria-hidden className="grid h-15 place-items-end">
+                <span className="block rounded-[2px] border border-current bg-white" style={{ width: w / 5, height: h / 5 }} />
+              </span>
+              <span>
+                <span className="block font-semibold">{id.toUpperCase()}</span>
+                <span className="block text-caption tabular-nums">
+                  {w} × {h} mm
+                </span>
+              </span>
+            </label>
+          );
+        })}
+      </div>
+    </fieldset>
   );
 }
 

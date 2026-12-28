@@ -4,6 +4,7 @@ import "@fontsource/playfair-display/latin-600.css";
 import { type NameFace, type ThumbArtProps, thumbText } from "../thumb-text";
 import { resolveLook } from "./config";
 import { Headpiece, Necklaces, Padakkam } from "./jewellery";
+import { Paper } from "./paper";
 
 /** Word colours on each paper, the same as the card's tone. The jewellery takes its own from the `kb-*` classes. */
 const INK: Record<string, { names: string; amp: string; date: string }> = {
@@ -22,9 +23,10 @@ export function GoldenThumb({ card, size }: ThumbArtProps) {
   const { name1, name2, date, nameStyle } = thumbText(card, size, FACE);
   return (
     <div
-      className={`kb-${look.backdrop} ${STONES[look.gem!]} absolute inset-0 overflow-hidden`}
+      className={`kb-${look.backdrop} ${STONES[look.gem!]} gp-poster absolute inset-0 isolate overflow-hidden`}
       style={{ background: "var(--paper)", color: ink.names, fontFamily: '"Playfair Display", Georgia, serif' }}
     >
+      <Paper />
       <Headpiece />
       <p className="absolute inset-x-[8%] grid content-center text-center font-semibold" style={{ ...nameStyle, top: "21%", bottom: "42%", lineHeight: 0.9, letterSpacing: "-0.02em" }}>
         <span>

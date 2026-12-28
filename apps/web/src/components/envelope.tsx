@@ -47,11 +47,11 @@ export function Envelope({ card, name, open = false, className }: { card: Card; 
 
 /** From the tap: the flap lifts, the card rises, and the page takes over. */
 const REVEAL_MS = 1500;
-const LEAVE_MS = 420;
+const LEAVE_MS = 900;
 
 export const WORDS = {
-  en: { from: (couple: string) => `An invitation from ${couple}`, open: "Open your invitation", button: "Open" },
-  si: { from: (couple: string) => `${couple} වෙතින් ආරාධනාවක්`, open: "ඔබගේ ආරාධනා පත විවෘත කරන්න", button: "විවෘත කරන්න" },
+  en: { invited: "You are invited", from: (couple: string) => `An invitation from ${couple}`, open: "Open your invitation", button: "Open" },
+  si: { invited: "ඔබට ආරාධනා", from: (couple: string) => `${couple} වෙතින් ආරාධනාවක්`, open: "ඔබගේ ආරාධනා පත විවෘත කරන්න", button: "විවෘත කරන්න" },
 } as const;
 
 /**

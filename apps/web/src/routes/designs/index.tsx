@@ -154,8 +154,8 @@ function Designs({ occasion }: { occasion: Occasion }) {
   );
 }
 
-/** Places in the mosaic that take two columns. With thirteen designs these three fill every row, in two columns and in four. */
-const WIDE = new Set([0, 5, 10]);
+/** Places in the mosaic that take two columns. With fourteen designs these two fill every row, in two columns and in four. */
+const WIDE = new Set([0, 9]);
 
 /** A design as a block of its own colour, its card rising out of the lower edge. A wide one fans out its other colourings. */
 function DesignTile({ id, wide, look, onLook }: { id: PresetId; wide: boolean; look: Look; onLook: (look: Look) => void }) {

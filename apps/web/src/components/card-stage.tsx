@@ -11,7 +11,11 @@ import { Tilt } from "@/components/tilt";
 /** Cards drawn either side of the one in front. */
 const NEAR = 3;
 /** More cards than this and the dots under them are too small to press. */
-const DOTS = 13;
+const DOTS = 14;
+/** From this many cards the row goes round, so there is always one on either side. */
+const LOOP_FROM = 4;
+/** The shorter way round from one card to another; `round` is 0 for a row with ends. */
+const away = (from: number, round: number) => (round === 0 ? from : from - Math.round(from / round) * round);
 
 export type StageItem = { id: string; label: string; card: Card; /** Lets the card glide to the page it opens. */ transition?: string };
 
@@ -23,20 +27,23 @@ export function CardStage({ items, at, onShow, onOpen }: { items: readonly Stage
   const start = useRef(0);
   const dragged = useRef(false);
   const stage = useRef<HTMLDivElement>(null);
+  const round = items.length >= LOOP_FROM ? items.length : 0;
+  const near = round ? Math.min(NEAR, Math.floor((round - 1) / 2)) : NEAR;
 
   useEffect(() => {
+    const to = position.get() + away(at - position.get(), round);
     if (still) {
-      position.set(at);
+      position.set(to);
       return;
     }
-    const move = animate(position, at, SPRING_PANEL);
+    const move = animate(position, to, SPRING_PANEL);
     return () => move.stop();
-  }, [at, position, still]);
+  }, [at, position, round, still]);
 
   const show = (index: number) => {
-    const next = Math.min(items.length - 1, Math.max(0, index));
+    const next = round ? ((index % round) + round) % round : Math.min(items.length - 1, Math.max(0, index));
     // Let go near where it was: nothing changes, so nothing above would bring it back.
-    if (next === at) animate(position, at, SPRING_PANEL);
+    if (next === at) animate(position, position.get() + away(at - position.get(), round), SPRING_PANEL);
     else onShow(next);
   };
   function onKeyDown(event: KeyboardEvent) {
@@ -70,11 +77,12 @@ export function CardStage({ items, at, onShow, onOpen }: { items: readonly Stage
           className="relative h-[clamp(19rem,46svh,30rem)] touch-pan-y cursor-grab select-none rounded-xl outline-current outline-offset-4 active:cursor-grabbing"
         >
           {items.map((item, i) =>
-            Math.abs(i - at) > NEAR ? null : (
+            Math.abs(away(i - at, round)) > near ? null : (
               <StageCard
                 key={item.id}
                 item={item}
                 index={i}
+                round={round}
                 position={position}
                 front={i === at}
                 onPress={() => {
@@ -88,8 +96,8 @@ export function CardStage({ items, at, onShow, onOpen }: { items: readonly Stage
         </motion.div>
         {items.length > 1 ? (
           <>
-            <Step side="left" disabled={at === 0} onClick={() => show(at - 1)} />
-            <Step side="right" disabled={at === items.length - 1} onClick={() => show(at + 1)} />
+            <Step side="left" disabled={!round && at === 0} onClick={() => show(at - 1)} />
+            <Step side="right" disabled={!round && at === items.length - 1} onClick={() => show(at + 1)} />
           </>
         ) : null}
       </div>
@@ -107,13 +115,13 @@ export function CardStage({ items, at, onShow, onOpen }: { items: readonly Stage
 }
 
 /** One card on the stage. It turns, sinks and steps back as it leaves the front. */
-function StageCard({ item, index, position, front, onPress }: { item: StageItem; index: number; position: MotionValue<number>; front: boolean; onPress: () => void }) {
-  const away = useTransform(position, (p) => index - p);
-  const x = useTransform(away, (d) => `${Math.sign(d) * (1 - Math.pow(0.8, Math.abs(d))) * 390}%`);
-  const scale = useTransform(away, (d) => Math.max(0.55, 1 - Math.abs(d) * 0.17));
-  const rotate = useTransform(away, (d) => Math.max(-3, Math.min(3, d)) * 3.5);
-  const y = useTransform(away, (d) => Math.min(3, Math.abs(d)) * 14);
-  const zIndex = useTransform(away, (d) => 20 - Math.round(Math.abs(d) * 2));
+function StageCard({ item, index, round, position, front, onPress }: { item: StageItem; index: number; /** How many cards go round, or 0. */ round: number; position: MotionValue<number>; front: boolean; onPress: () => void }) {
+  const off = useTransform(position, (p) => away(index - p, round));
+  const x = useTransform(off, (d) => `${Math.sign(d) * (1 - Math.pow(0.8, Math.abs(d))) * 390}%`);
+  const scale = useTransform(off, (d) => Math.max(0.55, 1 - Math.abs(d) * 0.17));
+  const rotate = useTransform(off, (d) => Math.max(-3, Math.min(3, d)) * 3.5);
+  const y = useTransform(off, (d) => Math.min(3, Math.abs(d)) * 14);
+  const zIndex = useTransform(off, (d) => 20 - Math.round(Math.abs(d) * 2));
   const art = <InvitationThumb card={item.card} size="md" className="w-full" />;
   return (
     <div className="pointer-events-none absolute inset-0 grid place-items-center">

@@ -1,72 +1,132 @@
-/* The closed cover: the design's own poster, opened by one tap. The frame is sized from the box it sits in,
-   so the same cover fits a phone, a computer, and a small tile in the card editor. */
+/* The closed cover: a sheet of heavy paper over the whole screen, with a window onto the design. One tap moves the paper
+   away, the design comes forward, and its picture dissolves into the real page, which has started underneath. Everything is
+   sized from the box it sits in, so the same cover fits a phone, a computer and a small tile in the card editor. */
 .guest-cover {
+  --stock: color-mix(in oklab, var(--field) 7%, #fbf6ec);
+  --ink: color-mix(in oklab, var(--field) 55%, #3d3524);
+  --move: 1700ms cubic-bezier(0.62, 0.02, 0.2, 1);
   container-type: size;
+  perspective: 1800px;
+}
+
+/* The design behind the paper. Small at first, so the window shows most of it. */
+.guest-scene {
+  position: absolute;
+  inset: 0;
   display: grid;
-  /* The room left under the card is where the family's name lies, so it covers none of the design. */
-  place-items: start center;
-  transition: background-color 500ms var(--ease-out);
+  place-items: center;
+  overflow: hidden;
+  background: var(--field);
+  transition: opacity 750ms 1050ms ease-in-out;
 }
-.guest-cover[data-open] {
-  background-color: transparent !important;
+.guest-scene > .guest-picture {
+  /* As tall as the box: its sides may run past a phone's, never the other way round. */
+  width: 56.25cqh;
+  justify-self: center;
+  margin-inline: -50cqw;
+  max-width: none;
+  scale: 0.6;
+  transform-origin: 50% 27%;
+  transition: scale var(--move);
 }
 
-.guest-frame {
-  position: relative;
-  width: min(100cqw, calc((100cqh - 5.5rem) * 9 / 16));
-  aspect-ratio: 9 / 16;
-  perspective: 1400px;
-}
-
-.guest-face {
+.guest-paper {
   position: absolute;
   inset: 0;
   overflow: hidden;
-  /* Turned past its edge it is gone, so nobody reads the names backwards. */
+  /* Turned past its edge it is gone, so nobody reads the letters backwards. */
   backface-visibility: hidden;
-  transition: transform 900ms var(--ease-out), opacity 900ms var(--ease-out);
+  transition: transform var(--move);
+  will-change: transform;
+}
+.guest-paper > svg {
+  position: absolute;
+  inset: 0;
+  width: 100cqw;
+  height: 100cqh;
+  overflow: visible;
+}
+/* The paper darkens as it turns from the light. */
+.guest-paper::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgb(40 28 12 / 0.45), rgb(40 28 12 / 0.1));
+  opacity: 0;
+  transition: opacity var(--move);
+}
+.guest-stock {
+  fill: var(--stock);
+}
+.guest-spray {
+  fill: color-mix(in oklab, var(--ink) 34%, var(--stock));
+  stroke: color-mix(in oklab, var(--ink) 75%, var(--stock));
+  stroke-width: 0.8;
+}
+.guest-rose {
+  fill: color-mix(in oklab, var(--stock) 88%, white);
+}
+.guest-invited,
+.guest-letters {
+  fill: var(--ink);
+  font-family: "Playfair Display", "Abhaya Libre", serif;
+  text-anchor: middle;
+}
+.guest-invited {
+  font-size: 17px;
+  font-style: italic;
+}
+.guest-letters {
+  font-size: 46px;
 }
 
-/* Doors: two copies of the poster, each showing one half, swing away on their outer edges. */
-.guest-cover[data-opening="doors"] .guest-face[data-half="left"] {
-  transform-origin: left center;
-  clip-path: inset(0 50% 0 0);
+/* Doors: two leaves, hinged on the outer edges. */
+.guest-paper[data-half="left"] {
+  right: 50%;
+  transform-origin: 0 50%;
+  box-shadow: 1px 0 0 rgb(60 45 20 / 0.25);
 }
-.guest-cover[data-opening="doors"] .guest-face[data-half="right"] {
-  transform-origin: right center;
-  clip-path: inset(0 0 0 50%);
+.guest-paper[data-half="right"] {
+  left: 50%;
+  transform-origin: 100% 50%;
+}
+.guest-paper[data-half="right"] > svg {
+  left: -50cqw;
+}
+.guest-paper[data-half="right"]::after {
+  scale: -1 1;
+}
+/* Book: one sheet, turned on its left edge like a page. */
+.guest-cover[data-opening="book"] .guest-paper {
+  transform-origin: 0 50%;
 }
 
-/* Book: the cover turns on its left edge like a page. */
-.guest-cover[data-opening="book"] .guest-face {
-  transform-origin: left center;
+.guest-cover:is([data-open], [data-demo]:hover) .guest-picture {
+  scale: 1;
 }
-
-.guest-cover:is([data-open], [data-demo]:hover)[data-opening="doors"] .guest-face[data-half="left"] {
-  transform: rotateY(-112deg);
+.guest-cover:is([data-open], [data-demo]:hover) .guest-paper::after {
+  opacity: 1;
 }
-.guest-cover:is([data-open], [data-demo]:hover)[data-opening="doors"] .guest-face[data-half="right"] {
-  transform: rotateY(112deg);
+.guest-cover:is([data-open], [data-demo]:hover) .guest-paper[data-half="left"],
+.guest-cover:is([data-open], [data-demo]:hover)[data-opening="book"] .guest-paper {
+  transform: rotateY(-108deg);
 }
-.guest-cover:is([data-open], [data-demo]:hover)[data-opening="book"] .guest-face {
-  transform: rotateY(-105deg);
+.guest-cover:is([data-open], [data-demo]:hover) .guest-paper[data-half="right"] {
+  transform: rotateY(108deg);
 }
-.guest-cover:is([data-open], [data-demo]:hover)[data-opening="lift"] .guest-face {
-  transform: translateY(-110%) rotate(-3deg);
+/* Lift: the sheet is drawn up and off, its foot swinging a little towards the guest. */
+.guest-cover:is([data-open], [data-demo]:hover)[data-opening="lift"] .guest-paper {
+  transform: translateY(-104%) rotateX(-14deg);
+}
+/* A tile keeps showing its picture: there is no page under it. */
+.guest-cover[data-open] .guest-scene {
   opacity: 0;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .guest-face {
-    transition: opacity 300ms;
+  .guest-paper,
+  .guest-scene,
+  .guest-scene > .guest-picture {
+    transition: none;
   }
-  .guest-cover:is([data-open], [data-demo]:hover) .guest-face {
-    transform: none !important;
-    opacity: 0;
-  }
-}
-
-/* A tile in the editor is all card: there is no name to leave room for. */
-.guest-cover[data-demo] .guest-frame {
-  width: 100cqw;
 }

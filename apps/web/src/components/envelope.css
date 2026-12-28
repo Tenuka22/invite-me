@@ -102,10 +102,19 @@
 
 /* The whole screen before an invitation: one envelope on a quiet table. */
 .envelope-scene {
-  transition: opacity 420ms var(--ease-out);
+  transition:
+    opacity 900ms cubic-bezier(0.4, 0, 0.2, 1),
+    scale 900ms cubic-bezier(0.4, 0, 0.2, 1);
 }
+/* The card comes towards the guest and becomes the page. */
 .envelope-scene[data-leaving] {
   opacity: 0;
+  scale: 1.35;
+}
+@media (prefers-reduced-motion: reduce) {
+  .envelope-scene[data-leaving] {
+    scale: none;
+  }
 }
 .envelope-scene .envelope {
   transition: scale 600ms var(--ease-out);

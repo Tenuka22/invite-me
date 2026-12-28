@@ -1,6 +1,4 @@
 import { cn } from "@invite-me/ui/lib/utils";
-import { motion, useMotionTemplate, useReducedMotion, useScroll, useSpring, useTransform } from "motion/react";
-import { type CSSProperties, useEffect } from "react";
 
 import { FLAT, HEPPUWA_DEPTH, Heppuwa, TALL } from "@/components/heppuwa";
 import { mark, tile as markTile } from "../../../../brand/source/shapes.json";
@@ -75,6 +73,11 @@ function lay(total: number): Place[] {
   return places.sort((a, b) => a.layer - b.layer || Math.sin(b.round) - Math.sin(a.round));
 }
 
+/** Up to this many leaves would leave the dish looking empty, so they are held in a bunch instead. */
+const BUNCH_MAX = 8;
+/** One leaf of a bunch: all from one stem, spread wider the more there are. */
+const bunched = (i: number, total: number) => `rotate(${((i - (total - 1) / 2) * Math.min(34, 150 / Math.max(total - 1, 1))).toFixed(2)})`;
+
 /** Puts the leaf drawing on that place, seen from where the dish is seen. */
 function laid({ out, round, rise, high }: Place) {
   const [x, z] = [Math.cos(round), Math.sin(round)];
@@ -88,7 +91,7 @@ const ORDER = ["coming", "maybe", "declined", "waiting"] as const;
 export type Owned = { id: string; counts: LeafCounts };
 
 /**
- * Betel laid in its heppuwa, one leaf per seat. With `owners` each leaf knows its family: `lifted` slides theirs out of the pile,
+ * Betel laid in its heppuwa, one leaf per seat; only a few are a bunch in the hand. With `owners` each leaf knows its family: `lifted` slides theirs out of the pile,
  * and `onLift` and `onPick` report the pointer. The names are always listed beside it, so it stays a picture to a
  * screen reader.
  */
@@ -96,6 +99,7 @@ export function Sheaf({ counts, label, only, owners, lifted, onLift, onPick, cla
   const leaves = ORDER.flatMap((state) =>
     owners ? owners.flatMap((o) => Array.from({ length: o.counts[state] }, () => ({ state, id: o.id as string | null }))) : Array.from({ length: counts[state] }, () => ({ state, id: null as string | null })),
   );
+  const bunch = leaves.length <= BUNCH_MAX;
   const places = lay(leaves.length);
   const top = places.at(0)?.high ?? 0;
   const reach = Math.max(6, places.at(-1)?.out ?? 0) + TIP;
@@ -106,15 +110,17 @@ export function Sheaf({ counts, label, only, owners, lifted, onLift, onPick, cla
   // Drawn from the bottom of the pile up, and in each ring from the far side to ours.
   const drawn = leaves.map((leaf, i) => ({ ...leaf, place: places[i]!, i })).reverse();
   return (
-    <svg role="img" aria-label={label} viewBox={`${-wide} ${-above} ${2 * wide} ${above + HEPPUWA_DEPTH * dish}`} onPointerLeave={onLift ? () => onLift(null) : undefined} className={cn("block h-auto w-full overflow-visible", className)}>
-      <g transform={`scale(${dish})`}>
-        <Heppuwa />
-      </g>
+    <svg role="img" aria-label={label} viewBox={bunch ? "-170 -170 340 210" : `${-wide} ${-above} ${2 * wide} ${above + HEPPUWA_DEPTH * dish}`} onPointerLeave={onLift ? () => onLift(null) : undefined} className={cn("block h-auto w-full overflow-visible", className)}>
+      {bunch ? null : (
+        <g transform={`scale(${dish})`}>
+          <Heppuwa />
+        </g>
+      )}
       {drawn.map((leaf) => {
         const up = lifted != null && lifted === leaf.id;
         const back = (only && only !== leaf.state) || (lifted != null && !up);
         return (
-          <g key={leaf.i} transform={laid(leaf.place)}>
+          <g key={leaf.i} transform={bunch ? bunched(leaf.i, leaves.length) : laid(leaf.place)}>
             {/* Keyed by its answer, so a reply that changes makes its leaf come up again. */}
             <g key={leaf.state} className="leaf-pop" style={{ animationDelay: `${Math.min(leaf.i * 16, 600)}ms` }}>
               <g
@@ -134,50 +140,6 @@ export function Sheaf({ counts, label, only, owners, lifted, onLift, onPick, cla
         );
       })}
     </svg>
-  );
-}
-
-const HERO_ROWS = [
-  { count: 18, radius: 300, spread: 82, scale: 1.3, lean: 1 },
-  { count: 14, radius: 190, spread: 80, scale: 1.3, lean: 0.7 },
-  { count: 8, radius: 84, spread: 74, scale: 1.25, lean: 0.4 },
-];
-
-/** The full, overlapping sheaf. It opens on load, leans towards the pointer and folds as the page scrolls. Decorative. */
-export function HeroSheaf({ className }: { className?: string }) {
-  const still = useReducedMotion();
-  const { scrollY } = useScroll();
-  const open = useSpring(useTransform(scrollY, [0, 700], [1, 0.5]), { stiffness: 120, damping: 24 });
-  const lean = useSpring(0, { stiffness: 50, damping: 12 });
-  const leanDeg = useMotionTemplate`${lean}deg`;
-  useEffect(() => {
-    if (still) return;
-    const follow = (event: PointerEvent) => {
-      if (event.pointerType === "mouse") lean.set((event.clientX / window.innerWidth - 0.5) * 16);
-    };
-    window.addEventListener("pointermove", follow, { passive: true });
-    return () => window.removeEventListener("pointermove", follow);
-  }, [still, lean]);
-  return (
-    <motion.svg
-      viewBox="-460 -460 920 520"
-      aria-hidden
-      className={cn("block overflow-visible", className)}
-      style={still ? undefined : ({ "--open": open, "--lean": leanDeg } as CSSProperties)}
-    >
-      {HERO_ROWS.flatMap((row, r) =>
-        Array.from({ length: row.count }, (_, i) => {
-          const angle = -row.spread + (2 * row.spread * i) / (row.count - 1);
-          return (
-            <g key={`${row.radius}-${i}`} className="sheaf-leaf" style={{ "--a": `${angle.toFixed(2)}deg`, "--k": row.lean, "--wait": `${(2 - r) * 140 + Math.round(Math.abs(angle) * 3)}ms` } as CSSProperties}>
-              <g transform={`translate(0 ${-row.radius}) scale(${row.scale})`}>
-                <LeafArt state="coming" />
-              </g>
-            </g>
-          );
-        }),
-      )}
-    </motion.svg>
   );
 }
 

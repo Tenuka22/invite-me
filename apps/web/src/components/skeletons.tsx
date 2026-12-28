@@ -8,7 +8,7 @@ import type { CSSProperties, ReactNode } from "react";
 
 import { ActionBar, ActionLabel, actionStyles } from "@/components/action-bar";
 import { BackLink } from "@/components/back-link";
-import { BrandMark, HeroSheaf, Leaf, Sheaf, Sprig } from "@/components/betel";
+import { BrandMark, Leaf, Sheaf, Sprig } from "@/components/betel";
 import { Brand } from "@/components/brand";
 import { FlowBar, HostShell } from "@/components/host-shell";
 import { invitationDate, invitationTitle } from "@/components/invitation-card";
@@ -450,17 +450,18 @@ export function TagEntrySkeleton() {
   );
 }
 
-const VIEWS = [
-  { value: "guests", label: "Guests" },
-  { value: "tables", label: "Tables" },
-  { value: "map", label: "Hall map" },
+/** The order the seating is made in. */
+export const ARRANGEMENT_STEPS = [
+  { value: "map", label: "1. Hall" },
+  { value: "tables", label: "2. Tables" },
+  { value: "guests", label: "3. Guests" },
 ];
 
 /** Stands in for the seating: how far it has come, then every family with its table, or the hall. */
 export function ArrangementsSkeleton({ view }: { view: string }) {
   return (
     <Busy label="Loading the hall" className="grid grid-cols-[minmax(0,1fr)] gap-4 print:hidden">
-      <SegmentedControl aria-label="Show" value={view} onValueChange={noop} options={VIEWS} className="max-w-md" />
+      <SegmentedControl aria-label="Step" value={view} onValueChange={noop} options={ARRANGEMENT_STEPS} className="max-w-md" />
       <div className="grid grid-cols-[minmax(0,1fr)] gap-5 rounded-xl bg-surface px-4 py-5 shadow-rest sm:p-6">
         <div className="grid gap-4">
           <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
@@ -504,16 +505,20 @@ export function PrintSkeleton({ inDialog = false }: { inDialog?: boolean }) {
   const heading = "font-ceremony text-title leading-tight";
   return (
     <div className="@container">
-      <Busy label="Loading the print preview" className="flex flex-col gap-6 @xl:grid @xl:grid-cols-[minmax(0,1fr)_17rem] @xl:items-start @xl:gap-8 @3xl:grid-cols-[minmax(0,1fr)_21rem]">
-        <div className="grid min-w-0 gap-2 py-2 @xl:py-0">
-          <div className={cn("grid h-[30svh] min-h-44 place-items-center", inDialog ? "@xl:h-[min(50svh,28rem)]" : "@xl:h-[calc(100svh-26.5rem)]")}>
+      <Busy label="Loading the print preview" className="flex flex-col gap-6 @xl:grid @xl:grid-cols-[minmax(0,1fr)_17rem] @xl:items-start @xl:gap-8 @3xl:grid-cols-[minmax(0,1fr)_23rem]">
+        <div className="grid min-w-0 gap-2 rounded-lg bg-sunken p-3 @xl:p-5">
+          <div className={cn("grid h-[30svh] min-h-44 place-items-center", inDialog ? "@xl:h-[min(50svh,28rem)]" : "@xl:h-[calc(100svh-25rem)] @xl:min-h-80")}>
             <BlankCard className="aspect-[148/210] h-full" />
           </div>
           <div className="flex min-h-11 items-center justify-center text-label">
             <Line className="w-40" />
           </div>
         </div>
-        <div className="grid min-w-0 gap-8">
+        <div className="grid min-w-0 gap-6 [&>section+section]:border-t [&>section+section]:border-border [&>section+section]:pt-6">
+          <section className="grid gap-3">
+            <h2 className={heading}>What to print</h2>
+            <Skeleton className="h-13 rounded-md" />
+          </section>
           <section className="grid gap-3">
             <h2 className={heading}>Who gets one</h2>
             <div className="flex flex-wrap gap-2">
@@ -533,13 +538,9 @@ export function PrintSkeleton({ inDialog = false }: { inDialog?: boolean }) {
               <Skeleton className="h-12 w-36 rounded-full" />
             </div>
           </section>
-          <section className="grid gap-3">
-            <h2 className={heading}>What to print</h2>
-            <Skeleton className="h-20 rounded-md" />
-          </section>
           <section className="grid gap-4">
             <h2 className={heading}>Paper</h2>
-            <FieldSkeleton />
+            <Skeleton className="h-32 rounded-md" />
             <FieldSkeleton />
           </section>
         </div>
@@ -1096,7 +1097,7 @@ export function SignInArt() {
       <div className="absolute left-[8%] top-[10%]">
         <PeopleGroup names={["Silva family", "Aunty Nirmala", "Uncle Ranjith", "Kasun & Dilini", "Perera family"]} size={84} max={5} />
       </div>
-      <HeroSheaf className="absolute bottom-[-4vw] left-1/2 w-[max(62vw,90svh)] -translate-x-1/2" />
+      <Sheaf counts={{ ...NO_REPLY, waiting: 0, coming: 44 }} label="" className="absolute bottom-[7%] left-[8%] max-h-[66%] w-[84%]" />
     </div>
   );
 }
