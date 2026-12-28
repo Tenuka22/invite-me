@@ -1,13 +1,14 @@
-/* The closed cover: a sheet of the design's own material over the whole screen, with a hole in it. The real card is already
-   under it and is seen through the hole, so nothing is swapped when the sheet goes. Sized from the box it sits in, so the same
-   cover fits a phone, a computer and a small tile in the card editor. */
+/* The closed invitation: a stack of drawings over the whole screen, the real card under it. Nothing here fades. The clasp is a thing
+   the card has too: it travels to its place there and becomes it. The rest slides, swings, folds or rolls out of its way. Everything is sized from the box it
+   sits in, so the same cover fits a phone, a computer and a small tile in the card editor. */
 .guest-cover {
-  --time: 2000ms;
-  --ease: cubic-bezier(0.62, 0.02, 0.2, 1);
-  /* The middle of the hole, which every cover has at about this height. */
-  --eye: 50% 32%;
+  /* One unit of the drawings, for hinges that stand inside them. */
+  --k: min(100cqw / 390, 100cqh / 780);
+  --first: 1900ms;
+  --then: 1900ms;
+  --ease: cubic-bezier(0.65, 0, 0.35, 1);
   container-type: size;
-  perspective: 1800px;
+  perspective: 1600px;
 }
 /* A tile has no card under it, so it shows the design's picture. */
 .guest-scene {
@@ -18,16 +19,14 @@
   width: 100%;
   max-width: none;
 }
-/* One piece of the sheet. All of them fill the cover; `clip-path` says which part each one shows. */
-.guest-paper {
+.guest-layer {
   position: absolute;
   inset: 0;
-  overflow: hidden;
-  /* Turned past its edge it is gone, so nobody reads the letters backwards. */
+  /* The drawings run on for thousands of units. Unclipped, every layer would take that much graphics memory. */
+  overflow: clip;
   backface-visibility: hidden;
-  transition-property: transform, opacity, clip-path, --swept;
-  transition-duration: var(--time);
-  transition-timing-function: var(--ease);
+}
+.guest-cover[data-open] .guest-layer {
   will-change: transform;
 }
 .guest-sheet {
@@ -46,7 +45,7 @@
   font-style: italic;
 }
 .cover-raised {
-  filter: drop-shadow(0 1.5px 1px rgb(20 10 5 / 0.35)) drop-shadow(1px 5px 6px rgb(20 10 5 / 0.28));
+  filter: drop-shadow(0 1.5px 1px rgb(20 10 5 / 0.35)) drop-shadow(1px 5px 6px rgb(20 10 5 / 0.32));
 }
 /* Grey relief over the ink that lies under it. */
 .cover-pressed {
@@ -56,260 +55,299 @@
   mix-blend-mode: hard-light;
 }
 
-/* ---- Cuts into two, four and six ---- */
-.guest-cover:is([data-method="curtain"], [data-method="drape"], [data-method="gate"], [data-method="doors"], [data-method="clink"]) .guest-paper:nth-of-type(1) {
+/* ---- One sheet cut into pieces ---- */
+[data-cut="halves"] .guest-layer:nth-of-type(1) {
   clip-path: inset(0 50% 0 0);
   transform-origin: 0 50%;
 }
-.guest-cover:is([data-method="curtain"], [data-method="drape"], [data-method="gate"], [data-method="doors"], [data-method="clink"]) .guest-paper:nth-of-type(2) {
+[data-cut="halves"] .guest-layer:nth-of-type(2) {
   clip-path: inset(0 0 0 50%);
   transform-origin: 100% 50%;
 }
-.guest-cover[data-method="unwrap"] .guest-paper:nth-of-type(1) {
-  clip-path: inset(0 0 58% 0);
+[data-way="sanni-tiles"] .guest-layer {
+  --n: calc(var(--i) * 12.5%);
+  clip-path: inset(var(--n) 0 calc(87.4% - var(--n)) 0);
+  transform-origin: 50% calc(var(--n) + 6.25%);
 }
-.guest-cover[data-method="unwrap"] .guest-paper:nth-of-type(2) {
-  clip-path: inset(42% 0 0 0);
-}
-.guest-cover[data-method="slice"] .guest-paper:nth-of-type(1) {
-  clip-path: polygon(0 0, 100% 0, 100% 22%, 0 78%);
-}
-.guest-cover[data-method="slice"] .guest-paper:nth-of-type(2) {
-  clip-path: polygon(0 78%, 100% 22%, 100% 100%, 0 100%);
-}
-.guest-cover[data-method="petals"] .guest-paper:nth-of-type(1) {
-  clip-path: polygon(0 0, 100% 0, 50% 45%);
-  transform-origin: 50% 0;
-}
-.guest-cover[data-method="petals"] .guest-paper:nth-of-type(2) {
-  clip-path: polygon(100% 0, 100% 100%, 50% 45%);
-  transform-origin: 100% 50%;
-}
-.guest-cover[data-method="petals"] .guest-paper:nth-of-type(3) {
-  clip-path: polygon(0 100%, 50% 45%, 100% 100%);
-  transform-origin: 50% 100%;
-}
-.guest-cover[data-method="petals"] .guest-paper:nth-of-type(4) {
-  clip-path: polygon(0 0, 50% 45%, 0 100%);
+[data-way="book"] .guest-layer {
   transform-origin: 0 50%;
-}
-.guest-cover[data-method="tiles"] .guest-paper {
-  --n: calc(var(--i) * 100% / 6);
-  clip-path: inset(var(--n) 0 calc(100% * 5 / 6 - var(--n)) 0);
-  transform-origin: 50% calc(var(--n) + 100% / 12);
-  transition-duration: 900ms;
-  transition-delay: calc(var(--i) * 130ms);
-}
-.guest-cover[data-method="book"] .guest-paper {
-  transform-origin: 0 50%;
-}
-.guest-cover:is([data-method="through"], [data-method="blossom"]) .guest-paper {
-  transform-origin: var(--eye);
 }
 
-.guest-cover[data-method="roll"] .guest-paper {
-  clip-path: inset(0);
+/* ---- Openings ---- */
+.guest-cover:is([data-open], [data-demo]:hover) {
+  .guest-layer {
+    animation: var(--go, none) var(--then) var(--wait, 0ms) var(--ease) both;
+  }
+  .guest-clasp {
+    transform-origin: var(--from, 50% 50%);
+    animation: var(--undo, cover-land) var(--first) var(--ease) both;
+  }
+
+  /* She comes close until her headpiece is the card's, and bows out from under it. */
+  &[data-way="traditional-golden-caller"] .guest-layer:nth-of-type(1) {
+    --go: cover-down;
+    --wait: 350ms;
+  }
+  /* The doors swing in and you walk through. */
+  &:is([data-way="mal-uyana"], [data-way="palace-doors"]) {
+    --post: 155;
+    .guest-layer:nth-of-type(-n + 2) {
+      --then: 1300ms;
+    }
+    .guest-layer:nth-of-type(1) {
+      --go: cover-in-left;
+      transform-origin: calc(50cqw - var(--k) * var(--post)) 50%;
+    }
+    .guest-layer:nth-of-type(2) {
+      --go: cover-in-right;
+      transform-origin: calc(50cqw + var(--k) * var(--post)) 50%;
+    }
+    .guest-layer:nth-of-type(3) {
+      --go: cover-walk;
+      --wait: 1100ms;
+      transform-origin: 50% 62%;
+    }
+  }
+  &[data-way="mal-uyana"] {
+    --post: 107;
+  }
+  /* The sun goes down to the hall and takes the light with it, and the clouds open one after another. */
+  &[data-way="beira-dusk"] {
+    .guest-layer:not(.guest-clasp) {
+      --go: cover-walk;
+      --wait: calc(var(--i) * 190ms);
+      transform-origin: 50% 40%;
+    }
+    .guest-layer:nth-of-type(1) {
+      --go: cover-down;
+    }
+  }
+  /* The block goes back to its corner and the cloth is rolled up from its hem. */
+  &[data-way="ceylon-block-print"] .guest-layer:nth-of-type(1) {
+    --go: cover-roll;
+    --wait: 250ms;
+    &::after {
+      animation: cover-roller var(--then) 250ms var(--ease) both;
+    }
+  }
+  /* Row after row of the wall turns over. */
+  &[data-way="sanni-tiles"] .guest-layer {
+    --go: cover-tile;
+    --then: 950ms;
+    --wait: calc(var(--i) * 170ms);
+  }
+  /* The band is drawn off, then the two panels open like a card. */
+  &[data-way="poppy-press"] {
+    --undo: cover-right;
+    --first: 1000ms;
+    .guest-layer:nth-of-type(1) {
+      --go: cover-out-left;
+      --wait: 600ms;
+    }
+    .guest-layer:nth-of-type(2) {
+      --go: cover-out-right;
+      --wait: 600ms;
+    }
+  }
+  /* The curtain is gathered to the sides, swans and all, the pelmet goes up, and the arch is the card's. */
+  &[data-way="ran-poruwa"] {
+    .guest-layer:nth-of-type(1) {
+      --go: cover-gather-left;
+      transform-origin: 0 20%;
+    }
+    .guest-layer:nth-of-type(2) {
+      --go: cover-gather-right;
+      transform-origin: 100% 20%;
+    }
+    .guest-layer:nth-of-type(3) {
+      --go: cover-up;
+    }
+  }
+  /* The leaves drift apart and the flower floats to its place. */
+  &[data-way="nelum"] {
+    .guest-layer:nth-of-type(1) {
+      --go: cover-up;
+      --wait: 350ms;
+    }
+    .guest-layer:nth-of-type(2) {
+      --go: cover-left;
+    }
+    .guest-layer:nth-of-type(3) {
+      --go: cover-right;
+    }
+  }
+  &:is([data-way="mayura-raathri"], [data-way="jambu"]) .guest-layer:nth-of-type(1) {
+    --go: cover-up;
+    --wait: 200ms;
+  }
+  /* They clink, and each glass is lowered. */
+  &[data-way="cheers"] {
+    .guest-layer:nth-of-type(1) {
+      --go: cover-up;
+      --wait: 750ms;
+    }
+    .guest-layer:nth-of-type(2) {
+      --go: cover-clink;
+      --then: 2400ms;
+      --side: -1;
+    }
+    .guest-layer:nth-of-type(3) {
+      --go: cover-clink;
+      --then: 2400ms;
+      --side: 1;
+    }
+  }
+  /* The bow goes up to where the card wears it, and the wrapping comes off to both sides. */
+  &[data-way="bow"] {
+    .guest-layer:nth-of-type(1) {
+      --go: cover-left;
+      --wait: 400ms;
+    }
+    .guest-layer:nth-of-type(2) {
+      --go: cover-right;
+      --wait: 400ms;
+    }
+  }
+  /* The car drives on and its street goes by. */
+  &[data-way="little-racer"] .guest-layer:nth-of-type(1) {
+    --go: cover-left;
+    --wait: 250ms;
+  }
+
+  /* What a host may choose instead, for any design. */
+  &[data-way="doors"] {
+    .guest-layer:nth-of-type(1) {
+      --go: cover-out-left;
+    }
+    .guest-layer:nth-of-type(2) {
+      --go: cover-out-right;
+    }
+  }
+  &[data-way="book"] .guest-layer {
+    --go: cover-out-left;
+  }
+  &[data-way="lift"] .guest-layer {
+    --go: cover-up;
+  }
 }
-/* The part already taken up, a roll as thick as an arm, riding up with the hem. */
-.guest-cover[data-method="roll"] .guest-paper::after {
+/* The part of the cloth already taken up. */
+[data-way="ceylon-block-print"] .guest-layer:nth-of-type(1)::after {
   content: "";
   position: absolute;
   inset: auto 0 0;
   height: 7cqh;
   background: linear-gradient(rgb(40 20 8 / 0.5), transparent 14% 22%, rgb(255 250 235 / 0.55) 42%, transparent 62%, rgb(40 20 8 / 0.55)), #e4d3b0;
-  opacity: 0;
-  transition: transform var(--time) var(--ease), opacity 200ms;
+  transform: translateY(100%);
 }
 
-/* ---- Cut away in place, from the hole outwards ---- */
-@property --swept {
-  syntax: "<number>";
-  inherits: false;
-  initial-value: 0;
-}
-/* Moonlight: a soft round edge that spreads. */
-.guest-cover[data-method="moon"] .guest-paper {
-  mask-image: radial-gradient(circle at var(--eye), transparent calc(var(--swept) * 150cqmax - 24cqmax), #000 calc(var(--swept) * 150cqmax));
-}
-/* A peacock's tail: from the foot, straight up and out to both sides. */
-.guest-cover[data-method="fan"] .guest-paper {
-  mask-image: conic-gradient(from calc(var(--swept) * -100deg) at 50% 96%, transparent calc(var(--swept) * 200deg), #000 calc(var(--swept) * 200deg + 1deg));
-}
-
-/* ---- Where each goes. A tile in the editor opens while it is pointed at. ---- */
-.guest-cover:is([data-open], [data-demo]:hover) {
-  &:is([data-method="gate"], [data-method="doors"]) .guest-paper:nth-of-type(1),
-  &[data-method="book"] .guest-paper {
-    transform: rotateY(-108deg);
-  }
-  &:is([data-method="gate"], [data-method="doors"]) .guest-paper:nth-of-type(2) {
-    transform: rotateY(108deg);
-  }
-  /* A veil drawn to both sides. */
-  &[data-method="curtain"] .guest-paper:nth-of-type(1) {
-    transform: translateX(-52%);
-  }
-  &[data-method="curtain"] .guest-paper:nth-of-type(2) {
-    transform: translateX(52%);
-  }
-  /* A stage curtain, gathered into its folds. */
-  &[data-method="drape"] .guest-paper:nth-of-type(1) {
-    transform: scaleX(0.1) skewY(-9deg) translateX(-110%);
-  }
-  &[data-method="drape"] .guest-paper:nth-of-type(2) {
-    transform: scaleX(0.1) skewY(9deg) translateX(110%);
-  }
-  &[data-method="lift"] .guest-paper {
-    transform: translateY(-104%) rotateX(-14deg);
-  }
-  &[data-method="through"] .guest-paper {
-    transform: scale(7);
-    opacity: 0;
-    transition-timing-function: cubic-bezier(0.6, 0, 0.75, 0.4), cubic-bezier(0.9, 0, 1, 0.6);
-  }
-  &[data-method="blossom"] .guest-paper {
-    transform: scale(6) rotate(50deg);
-    opacity: 0;
-    transition-timing-function: cubic-bezier(0.55, 0, 0.7, 0.45), cubic-bezier(0.9, 0, 1, 0.6);
-  }
-  /* Cloth taken up from its hem. */
-  &[data-method="roll"] .guest-paper {
-    clip-path: inset(0 0 100% 0);
-  }
-  &[data-method="roll"] .guest-paper::after {
-    transform: translateY(-100cqh);
-    opacity: 1;
-  }
-  &[data-method="tiles"] .guest-paper {
-    transform: rotateX(92deg);
-  }
-  &[data-method="petals"] .guest-paper:nth-of-type(1) {
-    transform: rotateX(105deg);
-  }
-  &[data-method="petals"] .guest-paper:nth-of-type(2) {
-    transform: rotateY(105deg);
-    transition-delay: 120ms;
-  }
-  &[data-method="petals"] .guest-paper:nth-of-type(3) {
-    transform: rotateX(-105deg);
-    transition-delay: 240ms;
-  }
-  &[data-method="petals"] .guest-paper:nth-of-type(4) {
-    transform: rotateY(-105deg);
-    transition-delay: 360ms;
-  }
-  &[data-method="sink"] .guest-paper {
-    transform: translateY(103%);
-    transition-timing-function: cubic-bezier(0.5, 0, 0.6, 1);
-  }
-  &:is([data-method="moon"], [data-method="fan"]) .guest-paper {
-    --swept: 1;
-  }
-  &[data-method="slice"] .guest-paper:nth-of-type(1) {
-    transform: translate(-46%, -86%) rotate(-10deg);
-  }
-  &[data-method="slice"] .guest-paper:nth-of-type(2) {
-    transform: translate(46%, 86%) rotate(-10deg);
-  }
-  &[data-method="unwrap"] .guest-paper:nth-of-type(1) {
-    transform: translateY(-60%) rotate(-5deg);
-    transition-delay: 220ms;
-  }
-  &[data-method="unwrap"] .guest-paper:nth-of-type(2) {
-    transform: translateY(75%) rotate(3deg);
-    transition-delay: 220ms;
+/* To the same thing on the card: `landing` in guest-cover.tsx measures it. */
+@keyframes cover-land {
+  to {
+    transform: translate(var(--dx, 0), var(--dy, 0)) scale(var(--sx, 1), var(--sy, 1));
   }
 }
-/* Movements with more than one beat. */
-.guest-cover[data-open] {
-  &[data-method="wind"] .guest-paper {
-    animation: cover-wind var(--time) ease-in both;
-  }
-  &[data-method="fly"] .guest-paper {
-    animation: cover-fly var(--time) ease-in both;
-  }
-  &[data-method="tow"] .guest-paper {
-    animation: cover-tow var(--time) ease-in both;
-  }
-  &[data-method="tow"] .cover-car {
-    animation: cover-rev 0.12s 6 alternate ease-in-out;
-  }
-  &[data-method="clink"] .guest-paper:nth-of-type(1) {
-    animation: cover-clink var(--time) ease-in-out both;
-    --way: -1;
-  }
-  &[data-method="clink"] .guest-paper:nth-of-type(2) {
-    animation: cover-clink var(--time) ease-in-out both;
-    --way: 1;
+@keyframes cover-left {
+  to {
+    transform: translateX(-104%);
   }
 }
-.guest-cover[data-demo]:hover {
-  &[data-method="wind"] .guest-paper {
-    transform: translate(115%, -30%) rotate(24deg);
-  }
-  &[data-method="fly"] .guest-paper {
-    transform: translate(60%, -125%) rotate(20deg);
-  }
-  &[data-method="tow"] .guest-paper {
+@keyframes cover-right {
+  to {
     transform: translateX(104%);
   }
-  &[data-method="clink"] .guest-paper:nth-of-type(1) {
-    transform: translateX(-52%) rotate(-9deg);
-  }
-  &[data-method="clink"] .guest-paper:nth-of-type(2) {
-    transform: translateX(52%) rotate(9deg);
-  }
 }
-@keyframes cover-wind {
-  22% {
-    transform: translate(-3%, 1%) rotate(-2.5deg) skewX(3deg);
-  }
-  100% {
-    transform: translate(125%, -45%) rotate(32deg) skewX(-10deg);
-  }
-}
-@keyframes cover-fly {
-  25% {
-    transform: translate(-2%, 3%) rotate(-4deg);
-  }
-  60% {
-    transform: translate(22%, -48%) rotate(12deg) scale(0.86);
-  }
-  100% {
-    transform: translate(80%, -170%) rotate(-10deg) scale(0.5);
-  }
-}
-@keyframes cover-tow {
-  38% {
-    transform: translateX(-1.5%);
-  }
-  100% {
-    transform: translateX(106%);
-  }
-}
-@keyframes cover-rev {
+@keyframes cover-up {
   to {
-    transform: translateY(-2px);
+    transform: translateY(-104%);
+  }
+}
+@keyframes cover-down {
+  to {
+    transform: translateY(104%);
+  }
+}
+@keyframes cover-in-left {
+  to {
+    transform: rotateY(98deg);
+  }
+}
+@keyframes cover-in-right {
+  to {
+    transform: rotateY(-98deg);
+  }
+}
+@keyframes cover-out-left {
+  to {
+    transform: rotateY(-102deg);
+  }
+}
+@keyframes cover-out-right {
+  to {
+    transform: rotateY(102deg);
+  }
+}
+@keyframes cover-walk {
+  from {
+    animation-timing-function: cubic-bezier(0.6, 0, 0.9, 0.5);
+  }
+  to {
+    transform: scale(8);
+  }
+}
+@keyframes cover-roll {
+  from {
+    clip-path: inset(0);
+  }
+  to {
+    clip-path: inset(0 0 100% 0);
+  }
+}
+@keyframes cover-roller {
+  from {
+    transform: none;
+  }
+  to {
+    transform: translateY(-100cqh);
+  }
+}
+@keyframes cover-tile {
+  to {
+    transform: rotateX(92deg);
+  }
+}
+@keyframes cover-gather-left {
+  60% {
+    transform: scaleX(0.3) skewY(-5deg);
+  }
+  to {
+    transform: translateX(-60%) scaleX(0.18) skewY(-8deg);
+  }
+}
+@keyframes cover-gather-right {
+  60% {
+    transform: scaleX(0.3) skewY(5deg);
+  }
+  to {
+    transform: translateX(60%) scaleX(0.18) skewY(8deg);
   }
 }
 @keyframes cover-clink {
-  20% {
-    transform: rotate(calc(var(--way) * 3deg)) translateX(calc(var(--way) * 6%));
+  12% {
+    transform: translateX(calc(var(--side) * 4%));
   }
-  38% {
-    transform: rotate(calc(var(--way) * -2deg));
+  22% {
+    transform: translateX(calc(var(--side) * -1%));
   }
-  48% {
-    transform: rotate(calc(var(--way) * 1deg)) translateX(calc(var(--way) * 2%));
+  32% {
+    transform: none;
   }
-  100% {
-    transform: translateX(calc(var(--way) * 56%)) rotate(calc(var(--way) * 10deg));
+  to {
+    transform: translate(calc(var(--side) * 20%), 80%);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .guest-paper {
-    transition: none !important;
+  .guest-cover .guest-layer {
     animation: none !important;
   }
 }

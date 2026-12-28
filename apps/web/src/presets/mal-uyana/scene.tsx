@@ -36,7 +36,7 @@ function Sheet({ name, x = 0, y = 0, wait, depth, children }: { name: string; x?
 }
 
 /** Light from the top left on card stock: the grain all over, and a bright line where the cut edge turns to it. */
-function PaperFilter() {
+export function PaperFilter() {
   return (
     <svg width={0} height={0} className="mal-defs">
       <radialGradient id="mal-glow">
@@ -96,7 +96,7 @@ function Tree() {
 const COLUMNS = [112, 146, 233, 267] as const;
 
 /** A flower seen from the front: petals round a heart. */
-function Flower({ x, y, size, fill, heart = "#e2b45f" }: { x: number; y: number; size: number; fill: string; heart?: string }) {
+export function Flower({ x, y, size, fill, heart = "#e2b45f" }: { x: number; y: number; size: number; fill: string; heart?: string }) {
   return (
     <g transform={`translate(${x} ${y}) scale(${size})`} strokeWidth={1 / size}>
       {[0, 72, 144, 216, 288].map((turn) => (

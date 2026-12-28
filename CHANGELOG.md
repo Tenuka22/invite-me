@@ -17,11 +17,13 @@ entries are grouped by the period they describe. The format follows
 
 - A guest's answer can't be lost when their invitation is opened on another phone at the same moment.
 
+- Field's veil no longer stops and jumps, and the couple no longer blink, when a font arrives while the card opens.
+
 ### Changed
 
 - Traditional Golden Caller stands in a niche of cut paper, three scalloped arches deep, with araliya and lotus up its sides. Invitations that already use it get the new look, in the colours and stones they chose.
 - Arrangements goes in order: the hall, the tables with how many sit at each, then a table for every guest. It opens on the step you are at.
-- Every design has its own closed cover and its own way of opening: palace doors swing, a stage curtain is drawn, cloth is rolled up, tiles flip over, a peacock's tail sweeps the night away, a fruit is cut in two. The real card is seen through the cover from the start, so nothing jumps or shows twice. Invitations with no opening chosen get their design's own.
+- Every design has a front of its own, and opens the way its idea asks: a Kandyan bride comes close until her headpiece is the card's, garden and palace doors swing and you walk in, the sun sets behind the hall, cloth is rolled up, tiles turn over, a car drives off down its street. What is on the front travels to its place on the card, so nothing fades or shows twice. Field, Kite, Bloom and Handa open from the closed card their maker drew. Invitations with no opening chosen get their design's own.
 - Mal Uyana's garden moves: trees and flowers sway, lanterns glow, the water glints, birds and butterflies pass. Its paper has a grain and lit edges.
 - The print page asks what to print first, shows the paper sizes side by side, and lists guests with their answers.
 - The code for a guest's link is larger, so it is easier to scan.

@@ -669,7 +669,8 @@ async function build({ root, el, layout, words }: Parameters<Design["build"]>[0]
   const cwS = cw * k;
   const chS = ch * k;
   resize(cp!, cwS * DS, chS * DS);
-  cp!.style.cssText = `left:${cx * k}px;top:${cy * k + oy}px;width:${cwS}px;height:${chS}px;transform-origin:45% 100%`;
+  // One by one: a card built again while the couple run in must not show them at rest for a frame.
+  Object.assign(cp!.style, { left: `${cx * k}px`, top: `${cy * k + oy}px`, width: `${cwS}px`, height: `${chS}px`, transformOrigin: "45% 100%" });
   const drawVeil = veil(cp!, cim);
 
   // The closed cover: names, a bow, the date.

@@ -27,8 +27,17 @@ void main() {
   gl_FragColor = texture2D(picture, uv);
 }`;
 
+type DrawVeil = (t: number, strength: number) => void;
+/**
+ * The frame of each canvas. The card is built again when a font arrives late, often while the couple run in: made anew, the
+ * old frame would draw with the new one's program and the veil would stop dead, then jump.
+ */
+const frames = new WeakMap<HTMLCanvasElement, DrawVeil>();
+
 /** Draws `image` to fill `canvas` and returns the frame: `wind` 0 is the picture at rest. */
-export function veil(canvas: HTMLCanvasElement, image: HTMLImageElement) {
+export function veil(canvas: HTMLCanvasElement, image: HTMLImageElement): DrawVeil {
+  const known = frames.get(canvas);
+  if (known) return known;
   // The buffer is kept so that the PDF maker can read the card back.
   const gl = canvas.getContext("webgl2", { premultipliedAlpha: true, preserveDrawingBuffer: true });
   if (!gl) {
@@ -36,6 +45,23 @@ export function veil(canvas: HTMLCanvasElement, image: HTMLImageElement) {
     canvas.getContext("2d")?.drawImage(image, 0, 0, canvas.width, canvas.height);
     return () => {};
   }
+  let at = mesh(gl, image);
+  // A phone short of graphics memory takes it back; without this the couple would be gone for good.
+  canvas.addEventListener("webglcontextlost", (event) => event.preventDefault());
+  canvas.addEventListener("webglcontextrestored", () => (at = mesh(gl, image)));
+  const draw: DrawVeil = (t, strength) => {
+    gl.viewport(0, 0, canvas.width, canvas.height);
+    gl.uniform1f(at.time, t);
+    gl.uniform1f(at.wind, strength);
+    gl.clear(gl.COLOR_BUFFER_BIT);
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, at.count);
+  };
+  frames.set(canvas, draw);
+  return draw;
+}
+
+/** Puts the picture and the sheet it lies on into the graphics card. */
+function mesh(gl: WebGL2RenderingContext, image: HTMLImageElement) {
   const program = gl.createProgram();
   for (const [type, source] of [
     [gl.VERTEX_SHADER, VERTEX],
@@ -70,11 +96,5 @@ export function veil(canvas: HTMLCanvasElement, image: HTMLImageElement) {
 
   const time = gl.getUniformLocation(program, "time");
   const wind = gl.getUniformLocation(program, "wind");
-  gl.viewport(0, 0, canvas.width, canvas.height);
-  return (t: number, strength: number) => {
-    gl.uniform1f(time, t);
-    gl.uniform1f(wind, strength);
-    gl.clear(gl.COLOR_BUFFER_BIT);
-    gl.drawArrays(gl.TRIANGLE_STRIP, 0, corners.length / 2);
-  };
+  return { time, wind, count: corners.length / 2 };
 }

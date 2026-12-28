@@ -245,7 +245,12 @@ function Art({ design, words, buttons, mode, openedAt, thumb = false }: ArtProps
   useEffect(() => {
     // A face can arrive after the build measured with a stand-in: General Sans from Fontshare, or a Sinhala or Tamil
     // face the browser only fetched once those letters were drawn.
-    const reload = () => setFaces((n) => n + 1);
+    // Only a face the card is written in: a page has others, and building again in the middle of the opening shows.
+    const reload = ({ fontfaces }: FontFaceSetLoadEvent) => {
+      const used = new Set([...root.current!.querySelectorAll("*")].map((el) => getComputedStyle(el).fontFamily));
+      if (fontfaces.some(({ family }) => [...used].some((stack) => stack.includes(family.replaceAll('"', "")))))
+        setFaces((n) => n + 1);
+    };
     document.fonts.addEventListener("loadingdone", reload);
     return () => document.fonts.removeEventListener("loadingdone", reload);
   }, []);
@@ -418,14 +423,14 @@ const NO_BUTTONS: Buttons = {
 };
 
 /**
- * The finished card at poster size, standing still, without its buttons: the same picture a guest gets once the
+ * The card at poster size, finished unless `closed`, standing still, without its buttons: the same picture a guest gets once the
  * card is open, as the other designs' posters show their card.
  */
-export function SethunThumb({ card, design }: { card: Card; design: Design }) {
+export function SethunThumb({ card, design, closed = false }: { card: Card; design: Design; closed?: boolean }) {
   const words = useMemo(() => wordsFor(card, NOBODY, true), [card]);
   return (
     <div className="sx sx-thumb" aria-hidden>
-      <Art design={design} words={words} buttons={NO_BUTTONS} mode="still" openedAt={null} thumb />
+      <Art design={design} words={words} buttons={NO_BUTTONS} mode={closed ? "cover" : "still"} openedAt={null} thumb />
     </div>
   );
 }

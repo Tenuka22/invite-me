@@ -2,6 +2,7 @@ import "@fontsource/dm-serif-display/latin-400.css";
 import "@fontsource/dm-serif-display/latin-400-italic.css";
 import "@fontsource/lora/latin-400.css";
 import "@fontsource/lora/latin-600.css";
+import { openingOf } from "@invite-me/api/invites/card";
 import { type CSSProperties, useRef, useState } from "react";
 
 import { mapsLinkFor } from "../calendar";
@@ -82,6 +83,8 @@ export function PalaceGuestPage(props: GuestPageProps) {
   const request = calm(host.lines, "sentence");
   const longest = Math.max(...names.flatMap((name, i) => name.split(" ").map((word, k) => nameUnits(word) + (i === 1 && k === 0 ? 2 : 0))));
   const [open, setOpen] = useState(false);
+  // The cover has these doors too; behind it a second pair would open.
+  const doors = look.opening !== "none" && openingOf(card) === "none";
   const saidYes = useJustSaidYes(props.answer);
   const root = useRef<HTMLElement>(null);
   useFit(root, ".pd-hosts, .pd-when", limits, [card, party.displayName, party.ageGroup, lite, locale]);
@@ -90,7 +93,7 @@ export function PalaceGuestPage(props: GuestPageProps) {
     <GuestStage {...props} toneClass={`tone-golden-${look.backdrop} tone-palace`}>
       <article
         ref={root}
-        className={`pd pw-${look.backdrop} ${open || look.opening === "none" ? "is-open" : ""} ${saidYes ? "is-yes" : ""}`}
+        className={`pd pw-${look.backdrop} ${open || !doors ? "is-open" : ""} ${saidYes ? "is-yes" : ""}`}
         data-age={party.ageGroup ?? "adult"}
         aria-label={party.displayName ? c.invitationFor(party.displayName) : c.invitation}
       >
@@ -110,8 +113,8 @@ export function PalaceGuestPage(props: GuestPageProps) {
 
         <div className="pd-view">
           <HallPicture backdrop={look.backdrop!} />
-          {/* A tap on the doors starts the lamps again from dark. */}
-          <HallLights key={String(open)} />
+          {/* The lamps start again from dark when the doors are opened, these or the cover's. */}
+          <HallLights key={String(open || props.autoplay)} />
         </div>
 
         <section className="pd-when">
@@ -154,7 +157,7 @@ export function PalaceGuestPage(props: GuestPageProps) {
 
         <div className="pd-wall">
           <div className="pd-door">
-            {lite || look.opening === "none" ? null : (
+            {lite || !doors ? null : (
               <div className="pd-leaves">
                 <div className="pd-leaf pd-leaf-left">
                   <DoorLeaf />

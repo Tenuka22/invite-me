@@ -4,6 +4,7 @@ import type { PartyView } from "@invite-me/api/invites/store";
 import { cn } from "@invite-me/ui/lib/utils";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 
+import { coverFor } from "@/components/cover-art";
 import { GuestCover } from "@/components/guest-cover";
 import { InvitationThumb } from "@/components/invitation-thumb";
 import { SAMPLE_PARTY } from "@/presets/sample";
@@ -62,6 +63,8 @@ export function LiveDesign({ card, name, party = SAMPLE_PARTY, screen, run = 0, 
   }, [card, party, page]);
 
   const covered = openingOf(card) !== "none";
+  // A card that is shut by itself must not be seen open first.
+  const ownFront = openingOf(card) === "own" && coverFor(card).front !== undefined;
   // Under a cover the page is already seen, so it goes on from where it is; one that opens on a tap now opens by itself. Without
   // a cover it starts afresh, so its opening is seen from the first frame.
   const revealed = opened === page || !covered;
@@ -72,7 +75,7 @@ export function LiveDesign({ card, name, party = SAMPLE_PARTY, screen, run = 0, 
   return (
     <div ref={box} className={cn("relative w-full overflow-hidden", className)} style={{ aspectRatio: `${w} / ${h}`, backgroundColor: `color-mix(in oklab, ${fieldFor(card.preset, card.look)} 80%, black)` }}>
       {/* Isolated, so none of the poster's own layers can rise above the live page; gone once that page covers it. */}
-      <div aria-hidden className={cn("absolute inset-0 isolate grid place-items-center transition-opacity delay-(--duration-slow) duration-(--duration-slow)", (covered || ready === page) && "opacity-0")}>
+      <div aria-hidden className={cn("absolute inset-0 isolate grid place-items-center transition-opacity delay-(--duration-slow) duration-(--duration-slow)", (ready === page || ownFront) && "opacity-0")}>
         <InvitationThumb card={card} size="lg" className="h-full w-auto max-w-none" />
       </div>
       <iframe
@@ -86,7 +89,7 @@ export function LiveDesign({ card, name, party = SAMPLE_PARTY, screen, run = 0, 
       {/* Laid out at the size of the screen, like the page under it, then scaled with it. */}
       {scale > 0 ? (
         <div className={cn("absolute left-0 top-0 origin-top-left", opened === page && "pointer-events-none")} style={{ width: w, height: h, transform: `scale(${scale})` }}>
-          <GuestCover key={`${page}-${openingOf(card)}`} card={card} name={party.displayName} locale={party.locale} onReveal={reveal} className="absolute inset-0" />
+          <GuestCover key={`${page}-${openingOf(card)}`} card={card} name={party.displayName} locale={party.locale} onReveal={reveal} page={frame} className="absolute inset-0" />
         </div>
       ) : null}
     </div>
