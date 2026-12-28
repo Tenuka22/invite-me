@@ -1,0 +1,148 @@
+/* Ribbon Cake: sweet colours on deep sea green. The scene is 390 by 360 units. */
+.tone-ribbon-cake {
+  --st-round: 999px;
+  --st-bg: #0b4f57;
+  --st-ink: #fff6e2;
+  --st-muted: #cfe9e2;
+  --st-accent: #ff8fb3;
+  --st-on-accent: #3d0b21;
+  --st-line: #3b7d82;
+  --st-gold: #ffd34f;
+  --st-gold-text: #ffd34f;
+  --st-font: Rakkas, "Gemunu Libre", var(--si), sans-serif;
+  --st-body: Barlow;
+  --st-map: grayscale(0.3);
+}
+.rc-figure {
+  position: absolute;
+  left: 0;
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+.rc-scene {
+  position: absolute;
+  bottom: 0;
+  left: calc(50% - var(--u) * 195);
+  width: calc(var(--u) * 390);
+  height: calc(var(--u) * 360);
+}
+.rc-candles {
+  top: 0;
+}
+.rc-wax,
+.rc-figure-back {
+  font: 400 142px Rakkas, serif;
+}
+.rc-wax {
+  fill: url("#rc-wax");
+  stroke: #fffaf0;
+  stroke-width: 5;
+  paint-order: stroke;
+}
+.rc-figure-back {
+  fill: #fffaf0;
+  stroke: #fffaf0;
+  stroke-width: 11;
+  stroke-linejoin: round;
+}
+.rc-wick,
+.rc-smoke,
+.rc-stalk {
+  fill: none;
+  stroke-linecap: round;
+}
+.rc-wick {
+  stroke: #fffaf0;
+  stroke-width: 4;
+}
+.rc-smoke {
+  stroke-linecap: butt;
+  stroke: #cfe9e2;
+  stroke-width: 4;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+.rc-stalk {
+  stroke: #84cf9f;
+  stroke-width: 2.6;
+}
+.rc-flame {
+  transform-origin: 0 -8px;
+}
+[data-live] .rc-flame {
+  animation: rc-flicker 1.7s ease-in-out infinite;
+}
+[data-live] g:nth-of-type(even) > g > .rc-flame {
+  animation-delay: -0.8s;
+}
+@keyframes rc-flicker {
+  30% {
+    transform: skewX(5deg) scaleY(1.07);
+  }
+  65% {
+    transform: skewX(-5deg) scaleY(0.94);
+  }
+}
+.rc-ribbon {
+  position: absolute;
+  left: 10%;
+  width: 80%;
+  height: 10.1%;
+}
+.rc-ribbon[data-ribbon="3"] {
+  border-radius: 0 0 calc(var(--u) * 6) calc(var(--u) * 6);
+}
+.rc-icing {
+  top: 42.4%;
+}
+.rc-stand {
+  bottom: 0;
+  transform: translateY(26%);
+}
+.by-ribbon-cake {
+  --by-text: Barlow;
+  --em: 0.46;
+  --column: 344;
+  --name-max: 96;
+  --name-line: 0.86;
+  font-weight: 500;
+  padding-top: calc(var(--u) * 24);
+}
+.by-ribbon-cake .by-words {
+  justify-content: flex-start;
+  padding-bottom: calc(var(--u) * 366);
+}
+.by-ribbon-cake .by-name {
+  color: #ffd34f;
+}
+.by-ribbon-cake .by-line p {
+  font-size: calc(var(--body) * 1.7);
+  line-height: 1.05;
+  color: #ff9dbd;
+}
+.by-ribbon-cake.by-still .by-words {
+  padding-top: calc(var(--u) * 10);
+  padding-bottom: calc(var(--u) * 400);
+}
+.by-still .rc-scene {
+  bottom: calc(var(--u) * 26);
+}
+
+@container stage (min-aspect-ratio: 5/4) {
+  .by-ribbon-cake .by-words {
+    width: 44cqw;
+    margin: 0 4cqw 0 auto;
+    justify-content: center;
+    padding-bottom: 0;
+  }
+  .rc-scene {
+    left: calc(25cqw - var(--u) * 195);
+    bottom: calc(var(--u) * 30);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rc-flame {
+    animation: none;
+  }
+}

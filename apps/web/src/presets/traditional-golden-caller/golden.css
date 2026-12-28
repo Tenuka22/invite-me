@@ -1,0 +1,97 @@
+/* Traditional Golden Caller: flat cut paper in three colours and gold (couple.css), the couple as large as the card allows. */
+.tone-golden {
+  --st-round: 0.5rem;
+  --st-bg: var(--gd-wall);
+  --st-ink: var(--gd-pale);
+  --st-muted: color-mix(in oklab, var(--gd-pale) 86%, var(--gd-wall));
+  --st-accent: var(--gd-gold);
+  --st-on-accent: #24130a;
+  --st-line: color-mix(in oklab, var(--gd-pale) 30%, var(--gd-wall));
+  --st-gold: var(--gd-gold);
+  --st-gold-text: var(--gd-gold);
+  --st-font: "Abhaya Libre", var(--si), Georgia, serif;
+  --st-map: sepia(0.35) saturate(0.8);
+}
+.sc-golden {
+  --em: 0.5;
+  --head: 26;
+  --foot: 790;
+  --show: 320;
+  --wide: 460;
+  font-family: var(--st-font);
+  font-weight: 500;
+}
+.gd-hills {
+  position: absolute;
+  inset: auto 0 0;
+  width: 100%;
+  height: 46%;
+}
+.sc-golden .sc-names {
+  font-family: "Viaoda Libre", var(--si), serif;
+  font-size: min(calc(var(--u) * 78), calc(var(--u) * 350 / (var(--len) * 0.5)));
+  font-weight: 400;
+  line-height: 0.92;
+  color: var(--gd-gold);
+}
+.sc-golden .sc-names i {
+  font-size: 0.5em;
+  font-style: normal;
+  line-height: 0.8;
+  color: var(--gd-pale);
+}
+.sc-golden :is(.sc-host, .sc-date, .sc-venue) {
+  font-weight: 700;
+}
+.sc-golden .sc-date {
+  font-size: calc(var(--body) * 1.22);
+}
+.sc-golden .sc-poster-names {
+  font-family: "Viaoda Libre", var(--si), serif;
+  font-weight: 400;
+  color: var(--gd-gold);
+}
+.sc-golden .sc-poster-names i {
+  color: var(--gd-pale);
+}
+.sc-golden .sc-poster-date {
+  color: var(--gd-pale);
+}
+/* They breathe: a slow lean into each other, no more. */
+.gd-nilame,
+.gd-lamissi {
+  transform-origin: 40% 100%;
+  animation: gd-lean 6s 3s ease-in-out infinite;
+}
+.gd-lamissi {
+  --lean: -0.7deg;
+  transform-origin: 60% 100%;
+}
+@keyframes gd-lean {
+  50% {
+    rotate: var(--lean, 0.7deg);
+  }
+}
+@container stage (min-aspect-ratio: 5/4) {
+  .sc-golden {
+    --foot: 846;
+  }
+  .sc-golden .gd-hills {
+    height: 60%;
+  }
+}
+.stage.tone-golden .stage-cta {
+  font-family: "Abhaya Libre", var(--si), serif;
+  font-size: 1.45rem;
+  font-weight: 700;
+}
+.stage.tone-golden .stage-more {
+  background: var(--gd-pale);
+  color: #24130a;
+}
+@media (prefers-reduced-motion: reduce) {
+  .gd-nilame,
+  .gd-lamissi {
+    animation: none;
+  }
+}

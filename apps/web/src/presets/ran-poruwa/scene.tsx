@@ -1,64 +1,54 @@
-import type { CSSProperties } from "react";
-
 import { at } from "../scene";
-import arch from "./art/arch.webp";
-import lamp from "./art/lamp.webp";
-import swan from "./art/swan.webp";
-import "./ran.css";
+import { BOWL, Bowl, HANDS, Hands, KENDI, Kendi } from "./pour";
 
-/** Petals fall down the two sides, clear of the words: across (% of the card), start (s), size. */
-const PETALS = Array.from(
-  { length: 14 },
-  (_, i) =>
-    ({
-      "--left": `${i % 2 ? 4 + ((i * 11) % 64) / 3.9 : 79 + ((i * 13) % 62) / 3.9}%`,
-      "--top": `${5 + ((i * 53) % 240) / 8.4}%`,
-      "--s": `${(i % 7) * 0.6 + 0.05}s`,
-      "--size": 4 + (i % 3) * 2,
-    }) as CSSProperties,
-);
+/** One unit of the drawing on the card. */
+const S = 0.84;
+const LEFT = 195 - 195 * S;
+const TOP = 508;
+const place = (x: number, y: number, { w, h }: { w: number; h: number }) => at(LEFT + x * S, TOP + y * S, w * S, h * S);
 
-export function RanBack() {
+/** A row of petals, as turned on a lacquered post. */
+export function LacBand({ id }: { id: string }) {
   return (
-    <>
-      <i className="ran-lacquer" />
-      <img src={arch} alt="" className="ran-arch" draggable={false} />
-      {PETALS.map((style, i) => (
-        <i key={i} className="ran-petal" style={style} />
-      ))}
-    </>
+    <svg className="rp-lac" width="100%" height="100%">
+      <pattern id={id} width={26} height={34} patternUnits="userSpaceOnUse">
+        <rect width={26} height={34} fill="#1c1213" />
+        <rect width={26} height={4} fill="#f2b632" />
+        <rect y={27} width={26} height={7} fill="#f2b632" />
+        <path d="M13 6C20 12 21 19 13 25C5 19 6 12 13 6Z" fill="#f2b632" />
+        <path d="M13 11C16 15 16 18 13 21C10 18 10 15 13 11Z" fill="#b3251b" />
+        <path d="M0 8C5 13 5 19 0 25M26 8C21 13 21 19 26 25" fill="none" stroke="#f2b632" strokeWidth={2.4} />
+      </pattern>
+      <rect width="100%" height={34} fill={`url(#${id})`} />
+    </svg>
   );
 }
 
-/** Two brass lamps with two flames each, and the pair of hansa between them. */
+/** Water poured from a golden kendi over the two little fingers that have just been tied together. */
 export function RanScene() {
   return (
     <>
-      {[-22, 292].map((x, side) => (
-        <div key={x} className="sc-at ran-lamp" style={at(x, 660, 120, 180)}>
-          <img src={lamp} alt="" draggable={false} />
-          {[46, 74].map((fx, k) => (
-            <i
-              key={fx}
-              className="ran-flame"
-              style={{ "--fx": fx, "--i": side * 2 + k + 1 } as CSSProperties}
-            >
-              <svg viewBox="0 0 12 22" aria-hidden>
-                <path
-                  d="M6 0C8 6 12 10 12 15C12 19 9 22 6 22C3 22 0 19 0 15C0 10 4 6 6 0Z"
-                  fill="#ffc85c"
-                />
-                <ellipse cx="6" cy="16" rx="2.5" ry="4" fill="#fff6d8" />
-              </svg>
-            </i>
-          ))}
+      <div className="rp-pour">
+        <div className="sc-at rp-kendi" style={place(198, -4, KENDI)}>
+          <Kendi tilt="poured" />
         </div>
-      ))}
-      {[70, 192].map((x, i) => (
-        <div key={x} className="sc-at ran-swan" style={at(x, 700, 128, 128, { "--k": i ? -1 : 1 })}>
-          <img src={swan} alt="" draggable={false} />
-        </div>
-      ))}
+        <svg viewBox="0 0 390 300" className="sc-at" style={place(0, 0, { w: 390, h: 300 })}>
+          <path className="rp-water" pathLength={1} d="M200 64C192 90 195 120 195 282" />
+          <path className="rp-glint" d="M200 66C192 92 195 122 195 280" />
+        </svg>
+      </div>
+      <div className="sc-at" style={place(110, 270, BOWL)}>
+        <Bowl />
+      </div>
+      <div className="sc-at" style={place(0, 112, HANDS)}>
+        <Hands />
+      </div>
     </>
   );
 }
+
+export const RanBack = () => (
+  <div className="rp-top">
+    <LacBand id="rp-top" />
+  </div>
+);

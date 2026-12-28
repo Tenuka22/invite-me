@@ -32,10 +32,18 @@ import { JambuGuestPage } from "./jambu/art";
 import { LOOK_OPTIONS as JAMBU_LOOK, PRESET_NAME as JAMBU_NAME } from "./jambu/config";
 import { CheersGuestPage } from "./cheers/art";
 import { LOOK_OPTIONS as CHEERS_LOOK, PRESET_NAME as CHEERS_NAME } from "./cheers/config";
+import { RibbonGuestPage } from "./ribbon-cake/art";
+import { LOOK_OPTIONS as RIBBON_LOOK, PRESET_NAME as RIBBON_NAME } from "./ribbon-cake/config";
+import { AliyaGuestPage } from "./podi-aliya/art";
+import { LOOK_OPTIONS as ALIYA_LOOK, PRESET_NAME as ALIYA_NAME } from "./podi-aliya/config";
 import { BowGuestPage } from "./bow/art";
 import { LOOK_OPTIONS as BOW_LOOK, PRESET_NAME as BOW_NAME } from "./bow/config";
 import { LittleRacerGuestPage } from "./little-racer/art";
 import { LOOK_OPTIONS as LITTLE_RACER_LOOK, PRESET_NAME as LITTLE_RACER_NAME } from "./little-racer/config";
+import { DumbaraGuestPage } from "./dumbara/art";
+import { LOOK_OPTIONS as DUMBARA_LOOK, PRESET_NAME as DUMBARA_NAME } from "./dumbara/config";
+import { SandakadaGuestPage } from "./sandakada/art";
+import { LOOK_OPTIONS as SANDAKADA_LOOK, PRESET_NAME as SANDAKADA_NAME } from "./sandakada/config";
 import { namesIn, SINHALA, TAMIL } from "./sethun/card";
 import { withLocale } from "./copy";
 import { AVISHKA, SETHUN, TENUKA } from "./makers";
@@ -46,9 +54,23 @@ export const PRESETS: Record<PresetId, Preset> = {
   "traditional-golden-caller": {
     name: GOLDEN_NAME,
     maker: TENUKA,
-    blurb: "A Kandyan bride's jewellery in a niche of cut paper: the sun and moon, and seven necklaces that swing.",
+    blurb: "A Nilame and a Kandyan bride in cut paper, forehead to forehead before the hills of Kandy.",
     lookOptions: GOLDEN_LOOK,
     GuestPage: withLocale(GoldenGuestPage),
+  },
+  dumbara: {
+    name: DUMBARA_NAME,
+    maker: TENUKA,
+    blurb: "Your names woven thread by thread into a Dumbara cloth, among elephants, birds and lozenges.",
+    lookOptions: DUMBARA_LOOK,
+    GuestPage: withLocale(DumbaraGuestPage),
+  },
+  sandakada: {
+    name: SANDAKADA_NAME,
+    maker: TENUKA,
+    blurb: "The carved moonstone at the door, which you step over together. Its rings of elephants and hansa turn.",
+    lookOptions: SANDAKADA_LOOK,
+    GuestPage: withLocale(SandakadaGuestPage),
   },
   "mal-uyana": {
     name: MAL_NAME,
@@ -94,8 +116,8 @@ export const PRESETS: Record<PresetId, Preset> = {
   },
   "ran-poruwa": {
     name: RAN_NAME,
-    maker: AVISHKA,
-    blurb: "A pair of gold hansa bow to each other between lit oil lamps, under a makara arch.",
+    maker: TENUKA,
+    blurb: "Two little fingers tied on the poruwa, and water poured over them from a golden kendi.",
     lookOptions: RAN_LOOK,
     GuestPage: withLocale(RanGuestPage),
   },
@@ -150,6 +172,20 @@ export const PRESETS: Record<PresetId, Preset> = {
     blurb: "Hand-drawn friends raise a glass, a teacup and a king coconut, all in one ink. Tap for a toast.",
     lookOptions: CHEERS_LOOK,
     GuestPage: withLocale(CheersGuestPage),
+  },
+  "ribbon-cake": {
+    name: RIBBON_NAME,
+    maker: TENUKA,
+    blurb: "The pink, green and yellow ribbon cake of every birthday at home, with the age for candles. Tap to blow them out.",
+    lookOptions: RIBBON_LOOK,
+    GuestPage: withLocale(RibbonGuestPage),
+  },
+  "podi-aliya": {
+    name: ALIYA_NAME,
+    maker: TENUKA,
+    blurb: "A baby elephant in his perahera cloth balances the age on his trunk. Tap and he tosses it up.",
+    lookOptions: ALIYA_LOOK,
+    GuestPage: withLocale(AliyaGuestPage),
   },
   bow: {
     name: BOW_NAME,

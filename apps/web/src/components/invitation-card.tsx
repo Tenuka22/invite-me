@@ -32,14 +32,16 @@ export const CARD_ASPECT = 9 / 16;
 
 /** Static tone behind each design until its artwork has booted. Standard cards show the design's poster on top of it. */
 const TONE: Record<PresetId, string> = {
-  "traditional-golden-caller": "oklch(0.95 0.03 88)",
-  "mal-uyana": "#ece0cd",
+  "traditional-golden-caller": "#0e3d30",
+  dumbara: "#f4e7c9",
+  sandakada: "#eaa62c",
+  "mal-uyana": "#5a7550",
   "beira-dusk": "#1d3a4e",
   "ceylon-block-print": "oklch(0.93 0.025 75)",
   "sanni-tiles": "#0c6b71",
   "poppy-press": "oklch(0.85 0.025 65)",
   "palace-doors": "oklch(0.4 0.12 15)",
-  "ran-poruwa": "#4a0e12",
+  "ran-poruwa": "#b3251b",
   nelum: "#f8f0e6",
   "mayura-raathri": "#0b1430",
   field: "#a4c9e4",
@@ -50,6 +52,8 @@ const TONE: Record<PresetId, string> = {
   cheers: "#f7cfd6",
   bow: "#f9dbe1",
   "little-racer": "#f7f0df",
+  "ribbon-cake": "#0b4f57",
+  "podi-aliya": "#ffc926",
 };
 
 /**

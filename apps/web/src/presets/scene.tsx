@@ -61,6 +61,13 @@ function limits(el: HTMLElement) {
   };
 }
 
+const Drawn = ({ name, children }: { name: string; children: ReactNode }) => (
+  <>
+    <span className="sr-only">{name}</span>
+    <span aria-hidden>{children}</span>
+  </>
+);
+
 export type SceneProps = GuestPageProps & {
   /** Sets the `sc-<design>` and `tone-<design>` classes. */
   design: string;
@@ -70,6 +77,8 @@ export type SceneProps = GuestPageProps & {
   joiner: "&" | "and";
   /** `numbers` sets the date large as 24 · 04 · 2027 under the weekday. */
   dateStyle?: "line" | "numbers";
+  /** Draws a name instead of setting it as text. The name itself stays for screen readers. */
+  drawName?: (name: string, which: 1 | 2) => ReactNode;
   /** What fills the whole card behind the words. */
   back: ReactNode;
   /** The layers of the scene, placed with `at`. */
@@ -81,6 +90,7 @@ export function SceneCard({
   greeting,
   joiner,
   dateStyle = "line",
+  drawName,
   back,
   art,
   ...props
@@ -148,11 +158,11 @@ export function SceneCard({
           style={{ "--len": Math.max(longest, 6), "--row": row } as CSSProperties}
         >
           <span lang={langOf(names[0])} style={enter(1.3)}>
-            {names[0]}
+            {drawName ? <Drawn name={names[0]}>{drawName(names[0], 1)}</Drawn> : names[0]}
           </span>{" "}
           <i style={enter(1.6)}>{joiner === "and" ? c.nameJoin : joiner}</i>{" "}
           <span lang={langOf(names[1])} style={enter(1.9)}>
-            {names[1]}
+            {drawName ? <Drawn name={names[1]}>{drawName(names[1], 2)}</Drawn> : names[1]}
           </span>
         </h1>
 
@@ -217,6 +227,7 @@ export function SceneThumb({
   face,
   dateTop,
   joiner,
+  drawName,
   back,
   art,
 }: ThumbArtProps & {
@@ -224,6 +235,7 @@ export function SceneThumb({
   face: NameFace;
   /** Fraction of the card's height. */ dateTop: number;
   joiner: string;
+  drawName?: SceneProps["drawName"];
   back: ReactNode;
   art: ReactNode;
 }) {
@@ -237,7 +249,7 @@ export function SceneThumb({
       </div>
       <p className="sc-poster" style={{ top: `${top * 100}%`, height: `${(bottom - top) * 100}%` }}>
         <span className="sc-poster-names" style={{ ...nameStyle, lineHeight: face.lineHeight }}>
-          {name1} <i>{joiner}</i> {name2}
+          {drawName ? drawName(name1, 1) : name1} <i>{joiner}</i> {drawName ? drawName(name2, 2) : name2}
         </span>
       </p>
       <p className="sc-poster-date" style={{ top: `${dateTop * 100}%` }}>

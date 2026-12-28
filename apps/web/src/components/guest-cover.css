@@ -51,6 +51,14 @@
 .cover-raised {
   filter: drop-shadow(0 1.5px 1px rgb(20 10 5 / 0.35)) drop-shadow(1px 5px 6px rgb(20 10 5 / 0.32));
 }
+/* The card's own carved block, laid on the cloth at the right. */
+.gc-block {
+  --c: calc(var(--k) * 128);
+}
+.gc-block > .bp-block {
+  left: calc(50% + var(--k) * 46);
+  top: calc(50% - var(--k) * 112);
+}
 /* Grey relief over the ink that lies under it. */
 .cover-pressed {
   isolation: isolate;
@@ -75,6 +83,12 @@
   transform-origin: 0 50%;
 }
 
+/* Thirteen threads, a rib of the cloth each. */
+[data-way="dumbara"] .guest-layer {
+  --n: calc(var(--i) * 100% / 13);
+  clip-path: inset(var(--n) 0 calc(100% * 12 / 13 - var(--n) - 1px) 0);
+}
+
 /* ---- Openings ---- */
 .guest-cover:is([data-open], [data-demo]:hover) {
   .guest-layer {
@@ -85,12 +99,25 @@
     animation: var(--undo, cover-land) var(--first) var(--ease) both;
   }
 
-  /* She stays where she is, and the card slides up in front of her (`rises` in guest-cover.tsx). */
-  &[data-way="traditional-golden-caller"] .guest-layer:nth-of-type(1) {
-    --go: cover-roll;
-    --wait: 150ms;
-    &::after {
-      animation: cover-roller var(--then) 150ms var(--ease) both;
+  /* The threads are drawn out, one to her side, the next to his. */
+  &[data-way="dumbara"] {
+    .guest-layer {
+      --go: cover-left;
+      --then: 1300ms;
+      --wait: calc(var(--i) * 65ms);
+    }
+    .guest-layer:nth-of-type(even) {
+      --go: cover-right;
+    }
+  }
+  /* The wall goes up, and the stone down to the threshold, its rings turning until they stand. */
+  &[data-way="sandakada"] {
+    .guest-layer:nth-of-type(1) {
+      --go: cover-up;
+      --wait: 250ms;
+    }
+    .sk-spin {
+      animation: cover-spin var(--first) var(--ease) both;
     }
   }
   /* The doors slide into the wall and you walk through. */
@@ -182,11 +209,15 @@
   &[data-way="ran-poruwa"] {
     .guest-layer:nth-of-type(1) {
       --go: cover-up;
-      --wait: 350ms;
+      --wait: 250ms;
     }
-    .guest-layer:nth-of-type(2) {
-      --go: cover-down;
+    .rp-tips {
+      animation: cover-tip 1100ms 800ms var(--ease) both;
     }
+  }
+  &[data-way="traditional-golden-caller"] .guest-layer:nth-of-type(1) {
+    --go: cover-up;
+    --wait: 250ms;
   }
   /* The leaves drift apart, the water falls, and the flower goes down with it to its place. */
   &[data-way="nelum"] {
@@ -205,21 +236,26 @@
     --go: cover-up;
     --wait: 200ms;
   }
-  /* They clink, and each glass is lowered. */
+  &[data-way="podi-aliya"] .guest-layer:nth-of-type(1) {
+    --go: cover-up;
+    --wait: 350ms;
+  }
+  /* The words go up before the ribbon they are written on becomes a thin one. */
+  &[data-way="ribbon-cake"] text {
+    animation: cover-words 1300ms cubic-bezier(0.6, 0, 0.9, 0.5) both;
+  }
+  /* One more knock, left against right, and everyone draws back to their place as the paper under them goes up. */
   &[data-way="cheers"] {
     .guest-layer:nth-of-type(1) {
       --go: cover-up;
-      --wait: 750ms;
+      --wait: 500ms;
     }
-    .guest-layer:nth-of-type(2) {
-      --go: cover-clink;
-      --then: 2400ms;
-      --side: -1;
-    }
-    .guest-layer:nth-of-type(3) {
-      --go: cover-clink;
-      --then: 2400ms;
+    .guest-clasp {
+      --undo: cover-toast;
       --side: 1;
+    }
+    .guest-clasp:nth-of-type(odd) {
+      --side: -1;
     }
   }
   /* The bow goes up to where the card wears it, and the wrapping comes off to both sides. */
@@ -266,14 +302,6 @@
 }
 
 /* The gilt edge of the card, and its shadow on her. */
-[data-way="traditional-golden-caller"] .guest-layer:nth-of-type(1)::after {
-  content: "";
-  position: absolute;
-  inset: auto 0 0;
-  height: 22px;
-  background: linear-gradient(transparent, rgb(20 4 8 / 0.5) 18px, #e3ba62 18px);
-  transform: translateY(100%);
-}
 
 /* The water has a surface when it falls: a row of ripples along its top. */
 [data-way="nelum"] .guest-layer:nth-of-type(1) {
@@ -294,6 +322,38 @@
 @keyframes cover-land {
   to {
     transform: translate(var(--dx, 0), var(--dy, 0)) scale(var(--sx, 1), var(--sy, 1));
+  }
+}
+@keyframes cover-words {
+  to {
+    transform: translateY(-7000px);
+  }
+}
+@keyframes cover-toast {
+  12% {
+    transform: translate(calc(var(--side) * var(--k) * -10), calc(var(--k) * 4));
+    animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.6);
+  }
+  22% {
+    transform: translate(calc(var(--side) * var(--k) * 5), calc(var(--k) * -4));
+    animation-timing-function: var(--ease);
+  }
+  to {
+    transform: translate(var(--dx, 0), var(--dy, 0)) scale(var(--sx, 1), var(--sy, 1));
+  }
+}
+/* Round the lip, where the water leaves it. */
+.rp-tips {
+  transform-origin: 8px 66px;
+}
+@keyframes cover-tip {
+  to {
+    transform: rotate(-42deg);
+  }
+}
+@keyframes cover-spin {
+  from {
+    transform: rotate(calc(var(--way) * -90deg));
   }
 }
 @keyframes cover-left {
@@ -375,20 +435,6 @@
   }
   to {
     transform: translateY(-100cqh);
-  }
-}
-@keyframes cover-clink {
-  12% {
-    transform: translateX(calc(var(--side) * 4%));
-  }
-  22% {
-    transform: translateX(calc(var(--side) * -1%));
-  }
-  32% {
-    transform: none;
-  }
-  to {
-    transform: translate(calc(var(--side) * 20%), 80%);
   }
 }
 

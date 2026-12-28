@@ -3,6 +3,8 @@ import type { ComponentType } from "react";
 
 import { CeylonThumb } from "./ceylon-block-print/thumb";
 import { BeiraThumb } from "./beira-dusk/thumb";
+import { DumbaraThumb } from "./dumbara/thumb";
+import { SandakadaThumb } from "./sandakada/thumb";
 import { GoldenThumb } from "./traditional-golden-caller/thumb";
 import { SanniThumb } from "./sanni-tiles/thumb";
 import { PoppyThumb } from "./poppy-press/thumb";
@@ -17,6 +19,8 @@ import { BloomThumb } from "./bloom/thumb";
 import { HandaThumb } from "./handa/thumb";
 import { JambuThumb } from "./jambu/thumb";
 import { CheersThumb } from "./cheers/thumb";
+import { RibbonThumb } from "./ribbon-cake/thumb";
+import { AliyaThumb } from "./podi-aliya/thumb";
 import { BowThumb } from "./bow/thumb";
 import { LittleRacerThumb } from "./little-racer/thumb";
 import { OG_VERSION } from "@/lib/og-version";
@@ -28,6 +32,8 @@ import type { ThumbArtProps } from "./thumb-text";
 /** Static poster art for each preset, used by the invitation thumbnail. */
 export const THUMBS: Record<PresetId, ComponentType<ThumbArtProps>> = {
   "traditional-golden-caller": GoldenThumb,
+  dumbara: DumbaraThumb,
+  sandakada: SandakadaThumb,
   "mal-uyana": MalThumb,
   "beira-dusk": BeiraThumb,
   "ceylon-block-print": CeylonThumb,
@@ -45,6 +51,8 @@ export const THUMBS: Record<PresetId, ComponentType<ThumbArtProps>> = {
   cheers: CheersThumb,
   bow: BowThumb,
   "little-racer": LittleRacerThumb,
+  "ribbon-cake": RibbonThumb,
+  "podi-aliya": AliyaThumb,
 };
 
 export { SWATCHES };

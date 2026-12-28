@@ -1,44 +1,23 @@
 import { type Look, type LookOption, resolveLook as resolveWith } from "../look";
 
-export type { Look };
-
 export const PRESET_NAME = "Traditional Golden Caller";
 
-/** What a host can change about the golden caller card. */
+/** The colour behind the couple. His velvet and their stones are chosen to stand out from it. */
 export const LOOK_OPTIONS = [
   {
     key: "backdrop",
-    label: "Card colour",
-    default: "ivory",
+    label: "Colours",
+    default: "emerald",
     choices: [
-      { value: "ivory", label: "Ivory" },
-      { value: "rose", label: "Rose" },
-      { value: "midnight", label: "Midnight" },
-      { value: "emerald", label: "Emerald" },
-    ],
-  },
-  {
-    key: "gem",
-    label: "Stones",
-    default: "ruby",
-    choices: [
-      { value: "ruby", label: "Ruby" },
-      { value: "sapphire", label: "Sapphire" },
-      { value: "pearl", label: "Pearl" },
-    ],
-  },
-  {
-    key: "strands",
-    label: "Necklaces",
-    default: "seven",
-    choices: [
-      { value: "seven", label: "All seven" },
-      { value: "three", label: "Light three" },
+      { value: "emerald", label: "Hill green" },
+      { value: "rose", label: "Betel red" },
+      { value: "midnight", label: "Night blue" },
     ],
   },
 ] as const satisfies readonly LookOption[];
 
-/** Golden caller look with defaults filled in. */
-export function resolveLook(raw: Look | undefined): Look {
-  return resolveWith(LOOK_OPTIONS, raw);
+/** The class in couple.css for a look, with the default filled in. */
+export function coloursOf(raw: Look | undefined): string {
+  const { backdrop } = resolveWith(LOOK_OPTIONS, raw);
+  return backdrop === "rose" ? "gd-betel" : backdrop === "midnight" ? "gd-night" : "gd-green";
 }

@@ -21,7 +21,9 @@ entries are grouped by the period they describe. The format follows
 
 ### Changed
 
-- Traditional Golden Caller and Ran Poruwa are no longer offered. Invitations already made with them keep working.
+- Traditional Golden Caller is drawn anew: a Nilame and a Kandyan bride, forehead to forehead before the hills. Ran Poruwa too: water poured from a golden kendi over two tied fingers. Invitations made with them show the new pictures.
+- Bow and Little Racer are no longer offered. Invitations already made with them keep working.
+- Cheers opens with everyone knocking glasses, and each hand draws back to its place.
 - Arrangements goes in order: the hall, the tables with how many sit at each, then a table for every guest. It opens on the step you are at.
 - Every design has a front of its own, and opens the way its idea asks: garden and palace doors open and you walk in, the sun sets behind the hall, cloth is rolled up, a tiled wall comes apart, a car drives off down its street. What is on the front travels to its place on the card, so nothing fades or shows twice. Field, Kite, Bloom and Handa open from the closed card their maker drew. Invitations with no opening chosen get their design's own.
 - Mal Uyana is seen through a stone doorway grown over with flowers, with the names on the sky. Its trees and flowers sway, lanterns glow, the water glints, birds and butterflies pass, and its paper has a grain and lit edges.
@@ -33,6 +35,10 @@ entries are grouped by the period they describe. The format follows
 
 ### Added
 
+- Dumbara, a wedding design with the names woven thread by thread into a Dumbara cloth, in three colours. It opens by drawing out its threads.
+- Sandakada, a wedding design with the carved moonstone of a temple door, in three colours. Its rings turn, and it opens by laying the stone at the threshold.
+- Ribbon Cake, a birthday design: the layered ribbon cake with the age for candles, which go out when you tap.
+- Podi Aliya, a birthday design: a baby elephant balances the age on his trunk and tosses it when you tap.
 - Mal Uyana, a wedding design of cut paper: a garden, a pavilion and the couple, through a flowered doorway.
 - Google and GitHub open the same account when they share your email address. If they don't, connect the other one from your profile, where you can also disconnect it.
 - A new logo, app icon, patterns and pictures, in one folder with a guide: [brand/](brand/README.md).

@@ -158,6 +158,9 @@
 /* ---- Block ---- */
 .bp-block {
   --d: calc(var(--c) * 0.27);
+  --rest: translate3d(9%, 2%, 0) rotateX(15deg) rotateY(-12deg) rotateZ(-5deg) scale(1);
+  --near: translate(11%, 6%) rotate(-5deg);
+  --far: translate(14%, 13%) rotate(-5deg);
   position: absolute;
   width: calc(var(--c) * 1.12);
   aspect-ratio: 520 / 411;

@@ -91,7 +91,7 @@ do not open a public issue.
 
 | Design | Built by |
 |---|---|
-| Traditional Golden Caller, Mal Uyana, Beira Dusk, Ceylon Block Print, Sanni Tiles, Poppy Press, Palace Doors, Jambu, Cheers, Bow, Little Racer | [Tenuka Omaljith](https://tenu22.dev) |
+| Traditional Golden Caller, Dumbara, Sandakada, Mal Uyana, Beira Dusk, Ceylon Block Print, Sanni Tiles, Poppy Press, Palace Doors, Jambu, Cheers, Ribbon Cake, Podi Aliya, Bow, Little Racer | [Tenuka Omaljith](https://tenu22.dev) |
 | Ran Poruwa, Nelum, Mayura Raathri | [Avishka Madushan](https://github.com/avishkamadushan4338) |
 | Field, Kite, Bloom, Handa | [Sethun](https://www.instagram.com/designedbysethun/) |
 

@@ -20,7 +20,7 @@ Shared pieces you can reuse:
 
 - `presets/types.ts`: `GuestPageProps` (the card, the party, the reply state and the `lite` and `print` flags) and `Preset`.
 - `presets/stage.tsx` and `stage.css`: the stage that holds a guest page, including the floating action bar.
-- `presets/scene.tsx` and `scene.css`: `SceneCard` and `SceneThumb`, the frame of the painted designs (`ran-poruwa`, `nelum`, `mayura-raathri`) and of `mal-uyana`. Words above, a scene of moving picture layers below; a design supplies the layers, colours and fonts.
+- `presets/scene.tsx` and `scene.css`: `SceneCard` and `SceneThumb`, the frame of the painted designs (`ran-poruwa`, `nelum`, `mayura-raathri`) and of `mal-uyana`, `sandakada` and `dumbara`. Words above, a scene of moving picture layers below; a design supplies the layers, colours and fonts.
 - `presets/fit.ts`: `useFit`, which keeps the card on one screen.
 - `presets/thumb-text.ts`: `thumbText`, which sizes names in thumbnails.
 - `presets/look.ts`: `LookOption` and `resolveLook`, which fill defaults and drop unknown values.
@@ -43,7 +43,7 @@ The API lists every preset for the template picker (`invitations.templates`) and
 
 1. Pick an id in kebab case, for example `my-design`. Add it to `PRESETS` in `packages/api/src/invites/card.ts`.
 2. Create `apps/web/src/presets/my-design/` with `config.ts`, `art.tsx`, `thumb.tsx` and your CSS.
-   Copy `sanni-tiles/` or `traditional-golden-caller/` as a starting point, and rename the exports.
+   Copy `sandakada/` or `sanni-tiles/` as a starting point, and rename the exports.
 3. Register the preset in `presets/index.ts` and `presets/thumbs.ts`.
 4. Run `bun run check-types`. Missing records show up as type errors.
 5. Preview it at `/preview/my-design` (the window size of the design) and `/prototype/my-design`.

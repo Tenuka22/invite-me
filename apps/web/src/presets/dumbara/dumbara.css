@@ -1,0 +1,191 @@
+/* Dumbara: --dye-k, --dye-r and --dye-y are the dyes, --dye-c the undyed thread. One stitch is 5 units of the card. */
+.dm-madder {
+  --dye-k: #1c1512;
+  --dye-c: #f4e7c9;
+  --dye-r: #b2212b;
+  --dye-y: #e5a01c;
+}
+.dm-indigo {
+  --dye-k: #1d2a5e;
+  --dye-c: #f5ead2;
+  --dye-r: #c9452a;
+  --dye-y: #eaa722;
+}
+.dm-leaf {
+  --dye-k: #1d3d2b;
+  --dye-c: #f2ead0;
+  --dye-r: #a8431d;
+  --dye-y: #dd9f2a;
+}
+.dm-k {
+  fill: var(--dye-k);
+}
+.dm-c {
+  fill: var(--dye-c);
+}
+.dm-r {
+  fill: var(--dye-r);
+}
+.dm-y {
+  fill: var(--dye-y);
+}
+/* What is between the stitches is in their shade. */
+.dm-ground {
+  fill: color-mix(in oklab, var(--dye-c) 80%, #3a2a14);
+}
+.tone-dumbara {
+  --st-round: 0;
+  --st-bg: var(--dye-c);
+  --st-ink: var(--dye-k);
+  --st-muted: color-mix(in oklab, var(--dye-k) 82%, var(--dye-c));
+  --st-accent: var(--dye-r);
+  --st-on-accent: var(--dye-c);
+  --st-line: color-mix(in oklab, var(--dye-k) 30%, var(--dye-c));
+  --st-gold: var(--dye-r);
+  --st-gold-text: var(--dye-r);
+  --st-font: "Gemunu Libre", var(--si), sans-serif;
+  --st-map: sepia(0.3) saturate(0.8);
+}
+.sc-dumbara {
+  --em: 0.6;
+  --head: 112;
+  --foot: 760;
+  --show: 128;
+  --wide: 420;
+  font-family: var(--st-font);
+  font-weight: 500;
+}
+.dm-plain {
+  position: absolute;
+  inset: 0;
+  background-color: var(--dye-c);
+  background-image:
+    repeating-linear-gradient(rgb(80 55 20 / 0.11) 0 1px, transparent 1px calc(var(--u) * 2.5)),
+    repeating-linear-gradient(90deg, rgb(80 55 20 / 0.07) 0 1px, transparent 1px calc(var(--u) * 5));
+}
+.dm-selvedge {
+  position: absolute;
+  inset: 0;
+  border-inline: calc(var(--u) * 10) solid var(--dye-k);
+  box-shadow:
+    inset calc(var(--u) * 5) 0 0 var(--dye-c),
+    inset calc(var(--u) * -5) 0 0 var(--dye-c),
+    inset calc(var(--u) * 10) 0 0 var(--dye-r),
+    inset calc(var(--u) * -10) 0 0 var(--dye-r);
+}
+.dm-head {
+  position: absolute;
+  inset: 0 0 auto;
+  height: calc(var(--u) * 95);
+}
+.dm-head > svg {
+  position: absolute;
+  left: calc(50% - var(--u) * 195);
+  width: calc(var(--u) * 390);
+  height: 100%;
+  overflow: visible;
+}
+.dm-foot > svg {
+  overflow: visible;
+}
+
+/* ---- The names fill the width of the cloth ---- */
+.sc-dumbara .sc-names {
+  width: calc(var(--u) * 330 / var(--fit, 1));
+  gap: calc(var(--u) * 7);
+  margin-block: calc(var(--u) * 6);
+}
+.sc-dumbara .sc-names > span,
+.sc-dumbara .sc-names > span > span:not(.sr-only) {
+  display: block;
+  width: 100%;
+}
+.dm-name {
+  display: block;
+  width: 100%;
+  max-height: calc(var(--u) * 86);
+}
+.sc-dumbara .sc-names i {
+  font-family: Eczar, "Gemunu Libre", serif;
+  font-size: calc(var(--u) * 40);
+  font-style: normal;
+  font-weight: 800;
+  line-height: 0.8;
+  color: var(--dye-k);
+}
+.sc-dumbara .sc-greeting {
+  font-weight: 700;
+}
+.sc-dumbara .sc-host,
+.sc-dumbara .sc-venue,
+.sc-dumbara .sc-date {
+  font-weight: 700;
+}
+.sc-dumbara .sc-date {
+  font-size: calc(var(--body) * 1.3);
+  line-height: 1.15;
+}
+.sc-dumbara .sc-poster-names {
+  display: grid !important;
+  gap: 3cqw;
+  justify-items: center;
+  width: 80cqw;
+  overflow: visible !important;
+}
+.sc-dumbara .sc-poster-names .dm-name {
+  max-height: 27cqw;
+}
+.sc-dumbara .sc-poster-names i {
+  font-family: Eczar, serif;
+  font-size: 7cqw;
+  line-height: 0.8;
+  color: var(--dye-r);
+}
+.sc-dumbara .sc-poster-date {
+  font-size: max(12px, 7cqw);
+  font-weight: 700;
+  color: var(--dye-k);
+}
+
+@container stage (min-aspect-ratio: 5/4) {
+  /* The panel hangs from the top edge. */
+  .sc-dumbara .sc-scene {
+    top: calc(var(--su) * -600);
+  }
+  .sc-dumbara .dm-head {
+    display: none;
+  }
+  .sc-dumbara .sc-art {
+    overflow: hidden;
+    background: var(--dye-c);
+  }
+  .stage .sc-dumbara .sc-names,
+  .stage .sc-dumbara .sc-names[data-row] {
+    display: grid;
+    grid-auto-flow: row;
+    width: calc(40 * var(--cqw) / var(--fit, 1));
+  }
+  .dm-name {
+    max-height: calc(var(--u) * 78);
+  }
+}
+
+/* The buttons are cut from the same cloth: square, with a stitched edge. */
+.stage.tone-dumbara .stage-cta {
+  font-family: "Gemunu Libre", var(--si), sans-serif;
+  font-size: 1.45rem;
+  font-weight: 700;
+}
+.stage.tone-dumbara :is(.stage-cta, .stage-more) {
+  border: 0;
+  border-radius: 0;
+  box-shadow: 0 0 0 4px var(--dye-c), 0 0 0 7px var(--dye-k);
+}
+.stage.tone-dumbara .stage-cta {
+  background: var(--dye-r);
+  color: var(--dye-c);
+}
+.stage.tone-dumbara .stage-more {
+  background: var(--dye-y);
+  color: var(--dye-k);
+}

@@ -1,0 +1,113 @@
+/* Flat colours of Kandyan lacquer: red, yellow, black and cream. */
+.rp-figure {
+  overflow: visible;
+}
+.rp-gold {
+  fill: #f2b632;
+}
+.rp-gold-deep {
+  fill: #cf8a1a;
+}
+.rp-gem {
+  fill: #a71a22;
+}
+.rp-spout,
+.rp-spout-lit,
+.rp-cut,
+.rp-bead,
+.rp-thread,
+.rp-ring,
+.rp-bangle,
+.rp-bangle-red,
+.rp-knuckle,
+.rp-his-finger,
+.rp-his-thumb,
+.rp-hers-thumb,
+.rp-hers-finger {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.rp-spout {
+  stroke: #cf8a1a;
+  stroke-width: 15;
+}
+.rp-spout-lit {
+  stroke: #f2b632;
+  stroke-width: 9;
+}
+.rp-cut {
+  stroke: #7c1118;
+  stroke-width: 3;
+}
+.rp-cut-fill {
+  fill: #7c1118;
+}
+.rp-his {
+  fill: #a5673e;
+}
+.rp-his-thumb {
+  stroke: #7d4929;
+  stroke-width: 19;
+}
+.rp-his-finger {
+  stroke: #a5673e;
+  stroke-width: 18;
+}
+.rp-hers {
+  fill: #c98a5c;
+}
+.rp-hers-thumb {
+  stroke: #a2683f;
+  stroke-width: 15;
+}
+.rp-hers-finger {
+  stroke: #c98a5c;
+  stroke-width: 15;
+}
+.rp-nail {
+  fill: #e0b08c;
+}
+.rp-paint {
+  fill: #a71a22;
+}
+.rp-knuckle {
+  stroke: #7d4929;
+  stroke-width: 2.4;
+}
+.rp-velvet {
+  fill: #1c1213;
+}
+.rp-silk {
+  fill: #fff3da;
+}
+.rp-bead {
+  stroke: #f2b632;
+  stroke-width: 5;
+  stroke-dasharray: 0.1 9;
+}
+.rp-ring {
+  stroke: #f2b632;
+  stroke-width: 5;
+}
+.rp-bangle {
+  stroke: #f2b632;
+  stroke-width: 9;
+}
+.rp-bangle-red {
+  stroke: #7c1118;
+  stroke-width: 6;
+}
+.rp-thread {
+  stroke: #fffaf0;
+  stroke-width: 4;
+}
+.rp-water {
+  fill: none;
+  stroke: #dff3f4;
+  stroke-width: 9;
+  stroke-linecap: round;
+}
+.rp-water-lit {
+  fill: #dff3f4;
+}

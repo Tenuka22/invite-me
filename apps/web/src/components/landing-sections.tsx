@@ -41,7 +41,7 @@ function StartAction() {
 
 /** Cards dealt on the opening screen, each to a family by name. */
 const DEALT: { id: PresetId; family: string }[] = [
-  { id: "mal-uyana", family: "Silva family" },
+  { id: "traditional-golden-caller", family: "Silva family" },
   { id: "nelum", family: "Aunty Nirmala" },
   { id: "beira-dusk", family: "Kasun & Dilini" },
   { id: "palace-doors", family: "Perera family" },

@@ -24,6 +24,8 @@ export type QrTheme = {
 
 const BLOSSOMS: Record<PresetId, Blossom> = {
   "traditional-golden-caller": "rose",
+  dumbara: "rose",
+  sandakada: "lily",
   "palace-doors": "rose",
   "mal-uyana": "rose",
   "beira-dusk": "peony",
@@ -41,6 +43,8 @@ const BLOSSOMS: Record<PresetId, Blossom> = {
   cheers: "peony",
   bow: "peony",
   "little-racer": "rose",
+  "ribbon-cake": "peony",
+  "podi-aliya": "peony",
 };
 
 const rgbOf = (hex: string): Rgb => [1, 3, 5].map((i) => Number.parseInt(hex.slice(i, i + 2), 16)) as Rgb;

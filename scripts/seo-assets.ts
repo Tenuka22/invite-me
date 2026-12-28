@@ -117,14 +117,14 @@ for (const { id, name, blurb } of designs) {
   shares[id] = share(name, blurb, screen(id, 1440, 900, 760, 96, 0.49) + phone(id, 604, 36, 0.66, -4), field, name.length > 14 ? 80 : 104);
 }
 
-async function capture(path: string, html: string, width: number, height: number) {
+async function capture(path: string, html: string, width: number, height: number, patience = 1) {
   pages.set(path, html);
   const file = join(profile, "shot.png");
   rmSync(file, { force: true });
   // A busy machine now and then gets no picture out of the browser; it is asked again.
   for (let tries = 0; tries < 3 && !existsSync(file); tries++) {
     const run = Bun.spawn(
-      [chrome!, "--headless=new", "--no-sandbox", "--hide-scrollbars", "--force-device-scale-factor=1", `--user-data-dir=${profile}`, `--window-size=${width},${height}`, "--virtual-time-budget=12000", `--screenshot=${file}`, origin + path],
+      [chrome!, "--headless=new", "--no-sandbox", "--hide-scrollbars", "--force-device-scale-factor=1", `--user-data-dir=${profile}`, `--window-size=${width},${height}`, `--virtual-time-budget=${12_000 * patience}`, `--screenshot=${file}`, origin + path],
       { stdout: "ignore", stderr: "ignore", timeout: 90_000 },
     );
     await run.exited;
@@ -141,8 +141,8 @@ for (const [name, html] of Object.entries(shares)) {
 }
 /** A picture of a card, `out` pixels wide. A heavy design can still be blank when the shutter fires: it packs to almost nothing, so it is taken again. */
 async function poster(name: string, html: string, width: number, height: number, out: number) {
-  for (let tries = 0; tries < 4; tries++) {
-    const image = await capture(`/_thumb/${name}`, html, width, height);
+  for (let tries = 1; tries <= 8; tries++) {
+    const image = await capture(`/_thumb/${name}`, html, width, height, tries);
     const bytes = await image.resize(out, Math.round((height * out) / width)).webp({ quality: 80 }).bytes();
     if (bytes.length > 5_000) return bytes;
   }

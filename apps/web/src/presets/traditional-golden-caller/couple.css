@@ -1,0 +1,123 @@
+/* The couple's colours. Set on whatever holds them: the card, its poster and the closed front. */
+.gd-green {
+  --gd-wall: #0e3d30;
+  --gd-hill: #0a3027;
+  --gd-far: #1a5442;
+  --gd-velvet: #7d1424;
+  --gd-velvet-lit: #9c1d2e;
+  --gd-gem: #b3182b;
+}
+.gd-betel {
+  --gd-wall: #7a1525;
+  --gd-hill: #5c0d1a;
+  --gd-far: #93263a;
+  --gd-velvet: #14392f;
+  --gd-velvet-lit: #1d4d3f;
+  --gd-gem: #177055;
+}
+.gd-night {
+  --gd-wall: #16234f;
+  --gd-hill: #0f183b;
+  --gd-far: #263770;
+  --gd-velvet: #7d1424;
+  --gd-velvet-lit: #9c1d2e;
+  --gd-gem: #2a56c4;
+}
+.gd-green,
+.gd-betel,
+.gd-night {
+  --gd-gold: #efb63e;
+  --gd-gold-deep: #c98a1f;
+  --gd-pale: #fff3d6;
+}
+.gd-figure {
+  overflow: visible;
+}
+.gd-skin {
+  fill: #b06f45;
+}
+.gd-shade {
+  fill: #8f5432;
+}
+.gd-hair {
+  fill: #1b1113;
+}
+.gd-lip {
+  fill: #7f3429;
+}
+.gd-rouge {
+  fill: #a8182c;
+}
+.gd-velvet {
+  fill: var(--gd-velvet);
+}
+.gd-velvet-lit {
+  fill: var(--gd-velvet-lit);
+}
+.gd-shirt,
+.gd-silk {
+  fill: #f1e3c4;
+}
+.gd-silk-lit,
+.gd-petal {
+  fill: #fffaf0;
+}
+.gd-gold,
+.gd-border {
+  fill: var(--gd-gold);
+}
+.gd-gem {
+  fill: var(--gd-gem);
+}
+.gd-hem,
+.gd-stitch,
+.gd-thread,
+.gd-chain,
+.gd-beads,
+.gd-line,
+.gd-brow,
+.gd-band,
+.gd-drops,
+.gd-fold {
+  fill: none;
+  stroke: var(--gd-gold);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.gd-hem {
+  stroke-width: 6;
+}
+.gd-stitch {
+  stroke-width: 4;
+  stroke-dasharray: 0.1 8;
+}
+.gd-thread {
+  stroke-width: 3;
+}
+.gd-chain {
+  stroke-width: 3.6;
+}
+.gd-beads {
+  stroke-width: 5;
+  stroke-dasharray: 0.1 6;
+}
+.gd-band {
+  stroke-width: 6;
+}
+.gd-drops {
+  stroke: var(--gd-pale);
+  stroke-width: 4.4;
+  stroke-dasharray: 0.1 6.4;
+}
+.gd-fold {
+  stroke: #d8c391;
+  stroke-width: 2.4;
+}
+.gd-line {
+  stroke: #2a1412;
+  stroke-width: 3;
+}
+.gd-brow {
+  stroke: #1b1113;
+  stroke-width: 4;
+}

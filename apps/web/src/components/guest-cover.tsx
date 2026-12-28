@@ -61,7 +61,7 @@ function PaperCover({ card, name, locale, onReveal, className, demo, page, openi
       {title}
     </>
   );
-  const movers: readonly { art: ReactNode; lands?: Landing }[] = own && !Front ? [...(cover.clasp ? [{ art: cover.clasp, lands: cover.lands }] : []), ...(cover.more ?? [])] : [];
+  const movers: readonly { art: ReactNode; lands?: Landing }[] = own && !Front ? [...(cover.clasp ? [{ art: typeof cover.clasp === "function" ? cover.clasp(card) : cover.clasp, lands: cover.lands }] : []), ...(cover.more ?? [])] : [];
   const [ways, setWays] = useState<readonly CSSProperties[]>([]);
   /** The card's own copies of what is on its way to them. Out of sight until it arrives, so there is only ever one. */
   const likes = useRef<readonly (HTMLElement | SVGElement)[]>([]);
@@ -82,21 +82,38 @@ function PaperCover({ card, name, locale, onReveal, className, demo, page, openi
     setWays(
       movers.map(({ lands }) => {
         if (!lands) return {};
-        const { on, side, from } = lands;
+        const { on, side, from, hide } = lands;
         const [like] = [...pageDocument.querySelectorAll<HTMLElement | SVGElement>(on)]
           .filter((el) => !box.contains(el))
           .map((el) => ({ el, to: el.getBoundingClientRect() }))
           .filter(({ to }) => to.width > 0)
           .sort((a, b) => (side ? (side === "left" ? a.to.x - b.to.x : b.to.x - a.to.x) : b.to.width * b.to.height - a.to.width * a.to.height));
         if (!like) return {};
-        found.push(like.el);
+        found.push((hide && like.el.closest<HTMLElement>(hide)) || like.el);
         const { to } = like;
+        const own = typeof from === "string" ? box.querySelector(from)?.getBoundingClientRect() : undefined;
+        if (own) {
+          // The box may itself be shown smaller, so back to its own pixels.
+          const frame = box.getBoundingClientRect();
+          const shown = w / frame.width;
+          const x = (own.x + own.width / 2 - frame.x) * shown;
+          const y = (own.y + own.height / 2 - frame.y) * shown;
+          return { "--from": `${x}px ${y}px`, "--dx": `${to.x + to.width / 2 - x}px`, "--dy": `${to.y + to.height / 2 - y}px`, "--sx": to.width / (own.width * shown), "--sy": to.height / (own.height * shown) } as CSSProperties;
+        }
+        if (typeof from === "string") return {};
         const x = w / 2 + (from.x + from.w / 2 - 195) * k;
         const y = cover.foot ? h - (780 - from.y - from.h / 2) * k : h / 2 + (from.y + from.h / 2 - 390) * k;
         return { "--from": `${x}px ${y}px`, "--dx": `${to.x + to.width / 2 - x}px`, "--dy": `${to.y + to.height / 2 - y}px`, "--sx": to.width / (from.w * k), "--sy": to.height / (from.h * k) } as CSSProperties;
       }),
     );
-    for (const el of found) el.style.visibility = "hidden";
+    for (const el of found) {
+      el.style.visibility = "hidden";
+      // What turns there stands as it does on the cover until it is landed on.
+      for (const move of el.getAnimations({ subtree: true })) {
+        move.pause();
+        move.currentTime = 0;
+      }
+    }
     likes.current = found;
   };
   const halves = own && cover.printed === "halves";
@@ -116,9 +133,13 @@ function PaperCover({ card, name, locale, onReveal, className, demo, page, openi
     const box = root.current;
     const over = own && !still && cover.rises && box ? [...((page ? page.current?.contentDocument : document)?.querySelectorAll(cover.rises) ?? [])] : [];
     // In step with `cover-roll`, which takes the front away behind the card's upper edge.
-    const rising = over.map((el) => el.animate([{ translate: `0 ${box!.clientHeight}px` }, { translate: "0 0" }], { duration: LAND_MS, delay: 150, easing: "cubic-bezier(0.65, 0, 0.35, 1)", fill: "backwards" }));
+    const rising = over.map((el) => el.animate([{ translate: `0 ${box!.clientHeight}px` }, { translate: "0 0" }], { ...(cover.last ? { duration: 900, delay: LAND_MS } : { duration: LAND_MS, delay: 150 }), easing: "cubic-bezier(0.65, 0, 0.35, 1)", fill: "backwards" }));
     const show = () => {
-      for (const el of likes.current) el.style.visibility = "";
+      for (const el of likes.current) {
+        el.style.visibility = "";
+        for (const move of el.getAnimations({ subtree: true })) move.play();
+      }
+      likes.current = [];
     };
     const land = window.setTimeout(() => {
       show();
@@ -162,10 +183,14 @@ function PaperCover({ card, name, locale, onReveal, className, demo, page, openi
       {movers.map(({ art, lands }, i) =>
         landed && lands ? null : (
           <section key={i} aria-hidden className="guest-layer guest-clasp" style={ways[i]}>
-            <CoverSheet foot={cover.foot}>
-              {art}
-              {cover.printed === "clasp" ? title : null}
-            </CoverSheet>
+            {cover.solid ? (
+              art
+            ) : (
+              <CoverSheet foot={cover.foot}>
+                {art}
+                {cover.printed === "clasp" ? title : null}
+              </CoverSheet>
+            )}
           </section>
         ),
       )}

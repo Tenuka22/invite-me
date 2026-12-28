@@ -138,9 +138,6 @@
 
 /* ---- The block, waiting carved side up over the print it has still to make ---- */
 .cp-block {
-  --rest: translate3d(9%, 2%, 0) rotateX(15deg) rotateY(-12deg) rotateZ(-5deg) scale(1);
-  --near: translate(11%, 6%) rotate(-5deg);
-  --far: translate(14%, 13%) rotate(-5deg);
   /* Put aside, clear of the finished print. */
   --aside: translate3d(60%, -60%, 0) rotateX(15deg) rotateY(-12deg) rotateZ(12deg) scale(1);
   --aside-near: translate(62%, -56%) rotate(12deg);
@@ -156,7 +153,7 @@
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
-.cp-block[data-aside="true"] {
+.cp .cp-block[data-aside="true"] {
   --rest: var(--aside);
   --near: var(--aside-near);
   --far: var(--aside-far);
@@ -326,7 +323,7 @@
     margin: 0;
     font-size: calc(var(--u) * 2.1);
   }
-  .cp-block {
+  .cp .cp-block {
     --rest: translate3d(3%, 3%, 0) rotateX(15deg) rotateY(-12deg) rotateZ(-5deg) scale(1);
     --near: translate(5%, 7%) rotate(-5deg);
     --far: translate(8%, 14%) rotate(-5deg);

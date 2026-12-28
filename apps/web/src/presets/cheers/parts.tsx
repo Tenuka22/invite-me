@@ -52,7 +52,7 @@ export function CheersAround({ live = false, celebrate = false, palette }: PartP
         </svg>
       ))}
       {HANDS.map(({ src, shape, from, ...at }) => (
-        <div key={shape} className="by-item ch-hand" style={{ ...place(at), "--from": from } as CSSProperties}>
+        <div key={shape} data-hand={src} className="by-item ch-hand" style={{ ...place(at), "--from": from } as CSSProperties}>
           <Ink palette={palette} src={src} shape={shape} />
         </div>
       ))}

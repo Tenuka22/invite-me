@@ -1,0 +1,153 @@
+/* Podi Aliya: four flat inks on yellow. The elephant takes the lower half, the age stands on his trunk. */
+.tone-podi-aliya {
+  --st-round: 999px;
+  --st-bg: #ffc926;
+  --st-ink: #17245c;
+  --st-muted: #2c3870;
+  --st-accent: #d83a22;
+  --st-on-accent: #fff6dd;
+  --st-line: #dba400;
+  --st-gold: #d83a22;
+  --st-gold-text: #17245c;
+  --st-font: Shrikhand, "Gemunu Libre", var(--si), sans-serif;
+  --st-body: Barlow;
+  --st-map: sepia(0.3) saturate(1.1);
+}
+.al-figure {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+.al-blue {
+  fill: #2d63d8;
+}
+.al-dark {
+  fill: #1f48a8;
+}
+.al-coral {
+  fill: #e8432a;
+}
+.al-yellow {
+  fill: #ffc926;
+}
+.al-cream {
+  fill: #fff6dd;
+}
+.al-pink {
+  fill: #ff9fb0;
+}
+.al-cheek {
+  fill: #ff9fb0;
+  opacity: 0.75;
+}
+.al-ink {
+  fill: #17245c;
+}
+.al-tail,
+.al-crease,
+.al-smile,
+.al-braid {
+  fill: none;
+  stroke-linecap: round;
+}
+.al-tail {
+  stroke: #1f48a8;
+  stroke-width: 9;
+}
+.al-crease {
+  stroke: #1f48a8;
+  stroke-width: 3.5;
+}
+.al-smile {
+  stroke: #17245c;
+  stroke-width: 4;
+}
+.al-braid {
+  stroke: #ffc926;
+  stroke-width: 6;
+  stroke-dasharray: 0.1 10;
+}
+.al-digits {
+  font: 400 176px Shrikhand, serif;
+  fill: #e8432a;
+}
+.al-back {
+  fill: #17245c;
+}
+.by-podi-aliya {
+  --by-text: Barlow;
+  --em: 0.6;
+  --column: 344;
+  --name-max: 104;
+  font-weight: 600;
+  padding-top: calc(var(--u) * 26);
+}
+.by-podi-aliya .by-words {
+  justify-content: flex-start;
+  padding-bottom: calc(var(--u) * 350);
+}
+.by-podi-aliya .by-line p {
+  font-size: calc(var(--body) * 1.5);
+  color: #d02f18;
+}
+.al-scene {
+  position: absolute;
+  bottom: 0;
+  left: calc(50% - var(--u) * 195);
+  width: calc(var(--u) * 390);
+  height: calc(var(--u) * 330);
+}
+.al-ground {
+  position: absolute;
+  inset: 94% -100vw -20vh;
+  background: #17245c;
+}
+.al-body {
+  position: absolute;
+  inset: 0;
+}
+.al-body > svg {
+  transform-origin: 40% 98%;
+}
+.al-age {
+  position: absolute;
+  left: 51%;
+  bottom: 73.4%;
+  width: 56%;
+}
+.al-age > svg {
+  transform-origin: 50% 94%;
+}
+[data-live] .al-age {
+  transform-origin: 50% 94%;
+  animation: al-balance 3.4s 2.4s ease-in-out infinite;
+}
+@keyframes al-balance {
+  25% {
+    transform: rotate(4deg);
+  }
+  75% {
+    transform: rotate(-4deg);
+  }
+}
+.by-podi-aliya.by-still .by-words {
+  padding-top: calc(var(--u) * 10);
+  padding-bottom: calc(var(--u) * 390);
+}
+
+@container stage (min-aspect-ratio: 5/4) {
+  .by-podi-aliya .by-words {
+    width: 44cqw;
+    margin: 0 4cqw 0 auto;
+    justify-content: center;
+    padding-bottom: 0;
+  }
+  .al-scene {
+    left: calc(25cqw - var(--u) * 195);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .al-age {
+    animation: none;
+  }
+}

@@ -8,11 +8,11 @@ const line = (max: number) => z.string().max(max);
 export const HOST_MODES = ["parents", "parent", "families", "host", "none"] as const;
 export type HostMode = (typeof HOST_MODES)[number];
 
-export const PRESETS = ["traditional-golden-caller", "mal-uyana", "beira-dusk", "ceylon-block-print", "sanni-tiles", "poppy-press", "palace-doors", "ran-poruwa", "nelum", "mayura-raathri", "field", "kite", "bloom", "handa", "jambu", "cheers", "bow", "little-racer"] as const;
+export const PRESETS = ["traditional-golden-caller", "dumbara", "sandakada", "mal-uyana", "beira-dusk", "ceylon-block-print", "sanni-tiles", "poppy-press", "palace-doors", "ran-poruwa", "nelum", "mayura-raathri", "field", "kite", "bloom", "handa", "jambu", "cheers", "ribbon-cake", "podi-aliya", "bow", "little-racer"] as const;
 export type PresetId = (typeof PRESETS)[number];
 
 /** Designs no longer offered. They stay in `PRESETS`, so invitations already made with one keep working. */
-const RETIRED: readonly PresetId[] = ["traditional-golden-caller", "ran-poruwa"];
+const RETIRED: readonly PresetId[] = ["bow", "little-racer"];
 /** The designs people can see and choose. */
 export const OFFERED: readonly PresetId[] = PRESETS.filter((preset) => !RETIRED.includes(preset));
 
@@ -21,7 +21,7 @@ export const OCCASIONS = ["wedding", "birthday"] as const;
 export type Occasion = (typeof OCCASIONS)[number];
 
 /** A new birthday design goes in `PRESETS` and here. */
-const BIRTHDAY_PRESETS: readonly PresetId[] = ["jambu", "cheers", "bow", "little-racer"];
+const BIRTHDAY_PRESETS: readonly PresetId[] = ["jambu", "cheers", "ribbon-cake", "podi-aliya", "bow", "little-racer"];
 
 export function occasionOf(card: { preset: PresetId }): Occasion {
   return BIRTHDAY_PRESETS.includes(card.preset) ? "birthday" : "wedding";
@@ -171,6 +171,8 @@ const EVENING: Partial<Card> = { hostMode: "none", requestLine: "PLEASE JOIN US 
 const BIRTHDAY_SAMPLES: Partial<Record<PresetId, Partial<Card>>> = {
   jambu: { ...EVENING, name1: "THARUSHI", age: 25 },
   cheers: { ...EVENING, name1: "AMAYA", age: 30 },
+  "ribbon-cake": { ...EVENING, name1: "KAVEESH", age: 21 },
+  "podi-aliya": { name1: "DINUKA", age: 4 },
   "little-racer": { name1: "DINUKA", age: 4 },
 };
 

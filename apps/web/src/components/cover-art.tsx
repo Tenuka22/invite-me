@@ -1,13 +1,12 @@
 import type { Card, PresetId } from "@invite-me/api/invites/card";
-import { Fragment, type ReactNode, useId } from "react";
+import { type CSSProperties, Fragment, type ReactNode, useId } from "react";
 
 import beiraPaper from "@/presets/beira-dusk/paper.webp";
 import bloomGarden from "@/presets/bloom/layers/bloom_garden.webp";
 import bloomGroup from "@/presets/bloom/layers/bloom_group.webp";
 import { BloomFront } from "@/presets/bloom/thumb";
 import bow from "@/presets/bow/art/bow.webp";
-import blockCoral from "@/presets/ceylon-block-print/ink/block-coral.webp";
-import blockCrimson from "@/presets/ceylon-block-print/ink/block-crimson.webp";
+import { Block } from "@/presets/ceylon-block-print/cloth";
 import cloth from "@/presets/ceylon-block-print/ink/cloth.webp";
 import hansaFill from "@/presets/ceylon-block-print/ink/hansa-fill.webp";
 import hansa from "@/presets/ceylon-block-print/ink/hansa-line.webp";
@@ -35,17 +34,24 @@ import butterfly from "@/presets/nelum/art/butterfly.webp";
 import lotusLeaves from "@/presets/nelum/art/leaves.webp";
 import lotus from "@/presets/nelum/art/lotus.webp";
 import { type ArchShape, Doorway } from "@/presets/palace-doors/doorway";
+import { resolveLook as dumbaraLook } from "@/presets/dumbara/config";
+import { type Band, Bands, WovenText, threadsOf } from "@/presets/dumbara/weave";
+import { resolveLook as sandakadaLook } from "@/presets/sandakada/config";
+import { RINGS } from "@/presets/sandakada/stone";
+import "@/presets/dumbara/dumbara.css";
 import poppyFan from "@/presets/poppy-press/art/fan.webp";
 import poppyOpen from "@/presets/poppy-press/art/open.webp";
 import poppyPaper from "@/presets/poppy-press/art/paper.webp";
 import poppySide from "@/presets/poppy-press/art/side.webp";
-import arch from "@/presets/ran-poruwa/art/arch.webp";
-import ranLamp from "@/presets/ran-poruwa/art/lamp.webp";
-import swan from "@/presets/ran-poruwa/art/swan.webp";
 import faces from "@/presets/sanni-tiles/glaze/faces.webp";
 import tilesClay from "@/presets/sanni-tiles/glaze/tiles-clay.webp";
 import tilesTeal from "@/presets/sanni-tiles/glaze/tiles-teal.webp";
-import { Headpiece, Necklaces, Padakkam } from "@/presets/traditional-golden-caller/jewellery";
+import { RIBBONS } from "@/presets/ribbon-cake/parts";
+import { AGE, Age } from "@/presets/podi-aliya/parts";
+import { KENDI, Kendi } from "@/presets/ran-poruwa/pour";
+import { LacBand } from "@/presets/ran-poruwa/scene";
+import { coloursOf as goldenColours } from "@/presets/traditional-golden-caller/config";
+import { BOX as COUPLE, Lamissi, Nilame } from "@/presets/traditional-golden-caller/couple";
 
 /*
  * The front page of every design: shut, and made of the design's own things. It is a stack of drawings, all on one
@@ -54,14 +60,23 @@ import { Headpiece, Necklaces, Padakkam } from "@/presets/traditional-golden-cal
  */
 
 /** What a thing on the front becomes: the largest `on` of the card, or the outermost on one `side`. `from` is where it is on the drawing. */
-export type Landing = { on: string; side?: "left" | "right"; from: { x: number; y: number; w: number; h: number } };
+export type Landing = {
+  on: string;
+  side?: "left" | "right";
+  /** Or what to measure on the front, for a thing whose size is not known here. */
+  from: { x: number; y: number; w: number; h: number } | string;
+  /** What to keep out of sight until it lands, if more than the thing itself. */
+  hide?: string;
+};
 
 type Cover = {
   /** The drawings, from the back to the front. */
   layers: readonly ReactNode[];
   /** One drawing cut into this many pieces, where the pieces are parts of one sheet. */
   cut?: number;
-  clasp?: ReactNode;
+  clasp?: ReactNode | ((card: Card) => ReactNode);
+  /** The clasp is the card's own element, not a drawing. */
+  solid?: true;
   /** The card has a closed front of its own, which comes open by itself: only the "Open" button is laid over it. The drawings here are then for the host's other openings. */
   front?: (props: { card: Card }) => ReactNode;
   /** The same thing on the card itself: the clasp goes there as the rest opens. */
@@ -70,6 +85,10 @@ type Cover = {
   more?: readonly { art: ReactNode; lands: Landing }[];
   /** What the card is made of, when it slides up in front of the closed front, which stays as it is. */
   rises?: string;
+  /** They wait for the clasp to land, where it would have covered them on its way. */
+  last?: true;
+  /** The letters, for a design that does not set them in type. */
+  title?: (card: Card, words: string) => ReactNode;
   /** Which drawing the letters are written on; or the first two, which part between them; or the clasp. */
   printed: number | "halves" | "clasp";
   /** The colour of the "Open" button. */
@@ -131,21 +150,6 @@ function Weave({ src, size, opacity, blend }: { src: string; size: number; opaci
   );
 }
 /** Heavy cloth hanging in folds: light on the round of each, dark between two. */
-function Folds({ every, strength = 1 }: { every: number; strength?: number }) {
-  const id = useId();
-  return (
-    <>
-      <linearGradient id={id} gradientUnits="userSpaceOnUse" x1={0} x2={every} spreadMethod="repeat">
-        <stop offset="0" stopColor="#000" stopOpacity={0.5 * strength} />
-        <stop offset="0.28" stopColor="#000" stopOpacity={0.05} />
-        <stop offset="0.45" stopColor="#ffd9b8" stopOpacity={0.2 * strength} />
-        <stop offset="0.62" stopColor="#000" stopOpacity={0.04} />
-        <stop offset="1" stopColor="#000" stopOpacity={0.5 * strength} />
-      </linearGradient>
-      <rect {...FAR} fill={`url(#${id})`} />
-    </>
-  );
-}
 const Stars = () => across(23, -900, 1300).map((x, i) => <circle key={x} cx={x} cy={(i * 211) % 520} r={0.6 + (i % 4) * 0.35} fill="#f7f0df" opacity={0.35 + (i % 5) * 0.13} />);
 
 /** One of a design's colour sets, by the look the host chose. */
@@ -255,69 +259,6 @@ function GardenHouse() {
 
 /* ---- Golden Caller: the bride herself, in what the card is dressed in ---- */
 
-function Bride({ silk }: { silk: string }) {
-  return (
-    <>
-      <radialGradient id="gc-room" gradientUnits="userSpaceOnUse" cx={195} cy={270} r={520}><stop offset="0" stopColor={`color-mix(in oklab, ${silk} 74%, #e7a56a)`} /><stop offset="0.55" stopColor={silk} /><stop offset="1" stopColor={`color-mix(in oklab, ${silk} 55%, black)`} /></radialGradient>
-      <linearGradient id="gc-skin" x1="0" x2="1" y1="0" y2="0.5"><stop offset="0" stopColor="#dca27a" /><stop offset="0.6" stopColor="#c98a62" /><stop offset="1" stopColor="#a96c49" /></linearGradient>
-      <linearGradient id="gc-osariya" x2="0.3" y2="1"><stop offset="0" stopColor="#fffdf7" /><stop offset="1" stopColor="#e9dcc4" /></linearGradient>
-      <rect {...FAR} fill="url(#gc-room)" />
-      {across(65).flatMap((x, i) => [40, 170, 300, 430, 560].map((y) => <path key={`${x}${y}`} d="M0-11C5-6 5-2 0 2C-5-2-5-6 0-11ZM-2 3C-9 4-11-1-10-5C-5-5-2-2-2 3ZM2 3C9 4 11-1 10-5C5-5 2-2 2 3ZM-1 4H1V11H-1Z" transform={`translate(${x + 32} ${y + (i % 2) * 65})`} fill="#e3ba62" opacity={0.32} />))}
-      {/* Hair gathered low, with araliya round it. */}
-      <ellipse cx={195} cy={300} rx={98} ry={70} fill="var(--hair)" className="cover-raised" />
-      {[[104, 268, 46, -20], [92, 300, 52, 10], [100, 334, 48, 40], [240, 268, 46, 20], [250, 300, 52, -10], [244, 334, 48, -40]].map(([x, y, w, turn]) => (
-        <g key={`${x}${y}`} transform={`translate(${x! + w! / 2} ${y}) rotate(${turn}) scale(${w! / 46})`} className="cover-raised">
-          {[0, 72, 144, 216, 288].map((t) => <path key={t} d="M0 2C-12-3-13-18-3-22C8-21 9-7 0 2Z" transform={`rotate(${t})`} fill="#fffdf6" stroke="#eadfc6" strokeWidth={0.6} />)}
-          <circle r={5} fill="#f3c04a" />
-        </g>
-      ))}
-      <path d="M160 316C162 356 158 384 128 402L195 470L262 402C232 384 228 356 230 316Z" fill="url(#gc-skin)" />
-      <path d="M162 330C176 356 214 356 228 330L229 348C212 374 178 374 161 348Z" fill="#7a452c" opacity={0.4} />
-      {/* The white osariya: puffed sleeves, a frill at the neck, the fall over her left shoulder. */}
-      <g className="cover-raised">
-        <path d="M132 398C92 404 50 420 34 470C22 512 20 600 26 800H364C370 600 368 512 356 470C340 420 298 404 258 398C246 450 224 476 195 476C166 476 144 450 132 398Z" fill="url(#gc-osariya)" />
-        <path d="M34 470C10 486 0 540 6 602C24 620 62 618 78 600C74 548 78 498 96 440C70 440 46 450 34 470ZM356 470C380 486 390 540 384 602C366 620 328 618 312 600C316 548 312 498 294 440C320 440 344 450 356 470Z" fill="#fffdf7" stroke="#dccdb0" strokeWidth={1.4} />
-        <path d="M20 520C26 550 26 580 22 606M42 480C44 530 44 570 42 612M62 456C62 520 60 570 62 608M370 520C364 550 364 580 368 606M348 480C346 530 346 570 348 612M328 456C328 520 330 570 328 608" fill="none" stroke="#cbb994" strokeWidth={1.6} />
-        <path d="M4 598C28 616 60 614 80 596M386 598C362 616 330 614 310 596" fill="none" stroke="#d8a94a" strokeWidth={6} />
-        <path d="M262 400C286 470 268 600 226 800H330C352 640 344 470 300 410Z" fill="#fffaf0" stroke="#dccdb0" strokeWidth={1.4} />
-        <path d="M262 400C286 470 268 600 226 800" fill="none" stroke="#d8a94a" strokeWidth={7} />
-        <path d="M274 412C300 490 288 620 252 800M288 416C318 500 308 640 280 800M300 424C332 520 326 660 306 800" fill="none" stroke="#cbb994" strokeWidth={1.3} />
-      </g>
-      {/* Her face, eyes lowered. */}
-      <g>
-        <ellipse cx={128} cy={266} rx={9} ry={17} fill="#b87a54" /><ellipse cx={262} cy={266} rx={9} ry={17} fill="#a96c49" />
-        <path d="M128 228C126 168 264 168 262 228C264 286 244 344 195 350C146 344 126 286 128 228Z" fill="url(#gc-skin)" />
-        <path d="M121 262C106 176 132 118 195 118C258 118 284 176 269 262C267 226 250 196 195 178C140 196 123 226 121 262Z" fill="var(--hair)" />
-        <path d="M195 119V180" stroke="#c98a62" strokeWidth={2} />
-        <path d="M134 214C142 178 164 146 190 128M150 200C158 172 172 150 191 136M256 214C248 178 226 146 200 128M240 200C232 172 218 150 199 136" fill="none" stroke="#fff" strokeOpacity={0.16} strokeWidth={1.6} />
-        <path d="M146 284C156 312 172 320 176 300C172 284 156 276 146 284ZM244 284C234 312 218 320 214 300C218 284 234 276 244 284Z" fill="#d9705a" opacity={0.18} />
-        <path d="M144 242C154 232 170 231 182 239M208 239C220 231 236 232 246 242" fill="none" stroke="#2a1710" strokeWidth={4} strokeLinecap="round" />
-        <path d="M147 262C156 250 174 250 181 264C172 272 156 272 147 262ZM209 264C216 250 234 250 243 262C234 272 218 272 209 264Z" fill="#b27350" />
-        <path d="M146 262C155 275 173 275 182 264M208 264C217 275 235 275 244 262" fill="none" stroke="#1c0f0a" strokeWidth={3.2} strokeLinecap="round" />
-        <path d="M150 268l-5 5M157 271l-3 6M165 273l-1 6M173 271l2 6M240 268l5 5M233 271l3 6M225 273l1 6M217 271l-2 6" stroke="#1c0f0a" strokeWidth={1.5} strokeLinecap="round" />
-        <path d="M191 256C190 276 186 288 184 294C188 302 202 302 206 294" fill="none" stroke="#8d5638" strokeWidth={2.2} strokeLinecap="round" />
-        <path d="M170 314C181 309 190 309 195 312C200 309 209 309 220 314C209 332 181 332 170 314Z" fill="#b3232f" />
-        <path d="M168 312C182 320 208 320 222 312" fill="none" stroke="#6d1019" strokeWidth={1.6} strokeLinecap="round" />
-        <path d="M185 325C192 328 199 328 206 324" stroke="#e98a85" strokeWidth={1.8} fill="none" strokeLinecap="round" opacity={0.7} />
-      </g>
-      {[128, 262].map((x) => (
-        <g key={x} className="cover-raised">
-          <circle cx={x} cy={286} r={5} fill="#e9c46a" /><path d={`M${x - 10} 306C${x - 9} 290 ${x + 9} 290 ${x + 10} 306Z`} fill="#d9aa4c" stroke="#8a5a1c" />
-          {[-8, -4, 0, 4, 8].map((dx) => <circle key={dx} cx={x + dx} cy={311} r={2.2} fill="#f6dc95" />)}
-        </g>
-      ))}
-      <clipPath id="gc-head"><ellipse cx={195} cy={236} rx={86} ry={116} /></clipPath>
-      <g clipPath="url(#gc-head)"><svg x={111} y={152} width={168} height={73.2} overflow="visible"><Headpiece /></svg></g>
-      <clipPath id="gc-neck"><path d="M112 380H278V640H112Z" /></clipPath>
-      <g clipPath="url(#gc-neck)"><svg x={78} y={414} width={234} height={114}><Necklaces /></svg></g>
-      <svg x={147} y={458} width={96} height={96}><Padakkam /></svg>
-      {/* The gold hem along the foot carries the letters. */}
-      <rect x={-1600} y={596} width={3600} height={400} fill={`color-mix(in oklab, ${silk} 60%, black)`} className="cover-raised" />
-      <path d="M-1600 602H2000M-1600 694H2000" stroke="#e3ba62" strokeWidth={2.4} />
-      <path d="M-1600 609H2000M-1600 687H2000" stroke="#f0cf86" strokeWidth={5} strokeDasharray="0.1 11" strokeLinecap="round" />
-    </>
-  );
-}
 
 /** One leaf of the palace doors: plain panels, and half of the plate the letters are on. */
 const PalaceLeaf = () => (
@@ -356,18 +297,77 @@ const PLANT = {
 
 const CHEERS = import.meta.glob<string>("../presets/cheers/art/*.webp", { eager: true, import: "default", query: "?url" });
 
+const CLOTH_HEAD: readonly Band[] = ["line", "lozenge", "line", "birds"];
+const CLOTH_FOOT: readonly Band[] = ["elephants", "line", "lozenge", "line"];
+
 const COVERS: Record<PresetId, (look: Card["look"]) => Cover> = {
+  // They stand apart. As the front goes up they come together, forehead to forehead.
   "traditional-golden-caller": (look) => {
-    const silk = by(look, "backdrop", { ivory: "#741a2a", rose: "#96404f", midnight: "#17224a", emerald: "#0f4334" }, "ivory");
-    const worn = `kb-${look.backdrop ?? "ivory"} ${{ sapphire: "kb-sapphire", pearl: "kb-pearl-stones" }[look.gem ?? ""] ?? "kb-ruby"}`;
+    const colours = goldenColours(look);
+    const him = { x: -148, y: 338, width: COUPLE.w * 1.16, height: COUPLE.h * 1.16 };
+    const her = { ...him, x: 390 - him.x - him.width };
+    const boxOf = ({ x, y, width, height }: typeof him) => ({ x, y, w: width, h: height });
     return {
-      layers: [<g key="bride" className={worn}><Bride silk={silk} /></g>],
-      rises: ".ga, .stage-bar",
       printed: 0,
-      button: "#741a2a",
-      font: "Playfair Display",
-      words: [630, "#f0cf86"],
-      letters: [672, 42, "#ffe9b8"],
+      layers: [<g key="wall" className={colours}><rect x={-1600} y={-1600} width={3600} height={4000} fill="var(--gd-wall)" /></g>],
+      clasp: <g className={colours}><Lamissi {...her} /></g>,
+      lands: { on: ".gd-lamissi", from: boxOf(her) },
+      more: [{ art: <g className={colours}><Nilame {...him} /></g>, lands: { on: ".gd-nilame", from: boxOf(him) } }],
+      rises: ".stage-bar",
+      last: true,
+      button: by(look, "backdrop", { emerald: "#7d1424", rose: "#14392f", midnight: "#7d1424" }, "emerald"),
+      font: "Viaoda Libre",
+      words: [92, "#fff3d6"],
+      letters: [200, 118, "#efb63e"],
+    };
+  },
+  // The whole cloth. Its threads are drawn out to both sides.
+  dumbara: (look) => {
+    const dye = `dm-${dumbaraLook(look).dye}`;
+    return {
+      cut: 13,
+      layers: [
+        <g key="cloth" className={dye}>
+          <g transform="translate(-1300 0) scale(5)">
+            <Bands bands={CLOTH_HEAD} columns={598} id="dm-ca" />
+            <g transform={`translate(0 ${156 - threadsOf(CLOTH_FOOT)})`}><Bands bands={CLOTH_FOOT} columns={598} id="dm-cb" /></g>
+          </g>
+          <rect x={-1600} y={threadsOf(CLOTH_HEAD) * 5} width={3600} height={780 - (threadsOf(CLOTH_HEAD) + threadsOf(CLOTH_FOOT)) * 5} className="dm-c" />
+          <path d={across(5, 0, 780 - (threadsOf(CLOTH_HEAD) + threadsOf(CLOTH_FOOT)) * 5).map((y) => `M-1600 ${threadsOf(CLOTH_HEAD) * 5 + y}H2000`).join("")} stroke="#503714" strokeOpacity={0.13} />
+        </g>,
+      ],
+      title: (card, words) => (
+        <g className={dye}>
+          <text x={195} y={296} className="guest-invited" style={{ fill: "var(--dye-k)", fontFamily: '"Gemunu Libre", sans-serif', fontStyle: "normal", fontWeight: 700, fontSize: 25 }}>{words}</text>
+          <WovenText text={card.name2.trim() ? `${initial(card.name1)}&${initial(card.name2)}` : card.name1} dye="r" x={30} y={318} width={330} height={130} />
+        </g>
+      ),
+      printed: 0,
+      button: by(look, "dye", { madder: "#b2212b", indigo: "#1d2a5e", leaf: "#1d3d2b" }, "madder"),
+      font: "Eczar",
+      words: [0, ""],
+      letters: [0, 0, ""],
+    };
+  },
+  // The stone seen whole, from above. Its rings turn as it goes down to the foot of the card.
+  sandakada: (look) => {
+    const paint = `sk-${sandakadaLook(look).paint}`;
+    const [wall, ink] = by(look, "paint", { ochre: ["#eaa62c", "#8c1c16"], vermilion: ["#b9301f", "#ffd577"], jade: ["#0f5a4c", "#f4cd72"] }, "ochre") as [string, string];
+    return {
+      layers: [<Sheet key="wall" fill={wall} />],
+      clasp: (
+        <g className={paint} transform="translate(195 452) scale(1.1)">
+          {RINGS.map(({ name, art }, i) => <g key={name} className="sk-spin" style={{ "--way": i % 2 ? -1 : 1 } as CSSProperties}>{art}</g>)}
+        </g>
+      ),
+      lands: { on: ".sk-stone", from: { x: -25, y: 232, w: 440, h: 440 } },
+      rises: ".stage-bar",
+      last: true,
+      printed: 0,
+      button: "#3a0f14",
+      font: "Abhaya Libre",
+      words: [66, ink],
+      letters: [172, 122, ink],
     };
   },
   "mal-uyana": () => ({
@@ -429,7 +429,7 @@ const COVERS: Record<PresetId, (look: Card["look"]) => Cover> = {
     const ink = coral ? "#1c2748" : "#a50f2b";
     return {
       printed: 0,
-      lands: { on: ".cp-block", from: { x: 262, y: 282, w: 146, h: 116 } },
+      lands: { on: ".cp-block .bp-body", hide: ".cp-block", from: ".bp-body" },
       layers: [
         <Fragment key="cloth">
           <Sheet fill={coral ? "#f09d8d" : "#f3e5c8"} />
@@ -442,7 +442,12 @@ const COVERS: Record<PresetId, (look: Card["look"]) => Cover> = {
           <Ink src={panel} x={0} y={604} w={98} h={88} every={98} fill={ink} />
         </Fragment>,
       ],
-      clasp: <g className="cover-raised"><Pic src={coral ? blockCoral : blockCrimson} x={262} y={282} w={146} h={116} turn={-14} /></g>,
+      solid: true,
+      clasp: (
+        <div className="bp gc-block" data-palette={coral ? "coral" : "crimson"}>
+          <div className="bp-block"><Block still /></div>
+        </div>
+      ),
       button: ink,
       font: "Rakkas",
       words: [436, ink],
@@ -537,51 +542,22 @@ const COVERS: Record<PresetId, (look: Card["look"]) => Cover> = {
     };
   },
   // A poruwa: a carved arch on its pillars over a stepped platform, with silk hung behind it.
-  "ran-poruwa": () => {
-    const swans = { left: { x: 28, y: 396, w: 172, h: 172 }, right: { x: 190, y: 396, w: 172, h: 172 } };
-    const lamps = { left: { x: -40, y: 492, w: 150, h: 225 }, right: { x: 280, y: 492, w: 150, h: 225 } };
-    return {
-      layers: [
-        <Fragment key="silk">
-          <Sheet fill="#8f141c" />
-          {across(60).flatMap((x, i) => across(84, -300, 1000).filter((y) => Math.abs(x - 180) > 100 || Math.abs(y + (i % 2) * 42 - 300) > 70).map((y) => <path key={`${x}${y}`} d="M0-15C7-8 7-2 0 3C-7-2-7-8 0-15ZM-3 4C-13 5-15-2-14-8C-7-8-3-3-3 4ZM3 4C13 5 15-2 14-8C7-8 3-3 3 4ZM0 5L3 10L0 15L-3 10Z" transform={`translate(${x + 15} ${y + (i % 2) * 42})`} fill="#e3ab4c" opacity={0.5} />))}
-          <Folds every={97.5} strength={0.75} />
-          <rect x={-1600} y={690} width={3600} height={700} fill="#4b080c" />
-          <Ink src={panel} x={0} y={694} w={98} h={82} every={98} fill="#e3ab4c" />
-        </Fragment>,
-        <Fragment key="platform">
-          <linearGradient id="gc-step" x2="0" y2="1"><stop offset="0" stopColor="#f8dd95" /><stop offset="0.45" stopColor="#d59f3e" /><stop offset="1" stopColor="#8a5a1a" /></linearGradient>
-          {/* The arch's own carved feet, one on another, make the pillars. */}
-          {[0, 1, 2].flatMap((i) => [false, true].map((right) => (
-            <g key={`${i}${right}`} transform={right ? MIRROR : undefined}>
-              <svg x={0} y={292 + i * 92} width={62} height={96} viewBox="14 478 172 262" preserveAspectRatio="none"><image href={arch} width={1110} height={740} /></svg>
-            </g>
-          )))}
-          {[[14, 562, 362, 46], [-6, 606, 402, 48], [-28, 652, 446, 62]].map(([x, y, w, h]) => (
-            <g key={y} className="cover-raised">
-              <rect x={x} y={y} width={w} height={h} fill="#6d0d14" />
-              <clipPath id={`gc-step${y}`}><rect x={x} y={y! + 8} width={w} height={h! - 14} /></clipPath>
-              <g clipPath={`url(#gc-step${y})`}><Ink src={panel} x={0} y={y! + 2} w={49} h={h! - 4} every={49} fill="#e9b553" /></g>
-              <rect x={x! - 5} y={y} width={w! + 10} height={8} rx={2} fill="url(#gc-step)" />
-              <rect x={x} y={y! + h! - 6} width={w} height={6} fill="url(#gc-step)" />
-            </g>
-          ))}
-          <ellipse cx={195} cy={566} rx={150} ry={7} fill="#2a0507" opacity={0.45} />
-        </Fragment>,
-      ],
-      clasp: <image href={arch} x={-6} y={28} width={402} height={268} className="cover-raised" />,
-      lands: { on: ".ran-arch", from: { x: -6, y: 28, w: 402, h: 268 } },
-      more: (["left", "right"] as const).flatMap((side) => [
-        { art: <Pic src={swan} {...swans[side]} flip={side === "right"} />, lands: { on: ".ran-swan img", side, from: swans[side] } },
-        { art: <Pic src={ranLamp} {...lamps[side]} />, lands: { on: ".ran-lamp img", side, from: lamps[side] } },
-      ]),
-      printed: 0,
-      button: "#8a1218",
-      font: "Cinzel",
-      words: [262, "#ffe0a0"],
-      letters: [336, 62, "#ffe9b8"],
-    };
-  },
+  // The kendi stands full. It is lifted to its place and tipped, and the water runs.
+  "ran-poruwa": () => ({
+    printed: 0,
+    layers: [
+      <Fragment key="lacquer">
+        <Sheet fill="#b3251b" />
+        {[0, 746].map((y) => <svg key={y} x={-1599} y={y} width={3588} height={34}><LacBand id={`gc-lac${y}`} /></svg>)}
+      </Fragment>,
+    ],
+    clasp: <Kendi x={32} y={262} width={KENDI.w * 1.46} height={KENDI.h * 1.46} tilt="tips" />,
+    lands: { on: ".rp-kendi", hide: ".rp-pour", from: { x: 32, y: 262, w: KENDI.w * 1.46, h: KENDI.h * 1.46 } },
+    button: "#1c1213",
+    font: "DM Serif Display",
+    words: [96, "#fff3da"],
+    letters: [206, 112, "#ffcf5c"],
+  }),
   // A pond grown over with leaves, and one flower. The water falls until it is the card's lake.
   nelum: () => ({
     foot: true,
@@ -775,34 +751,63 @@ const COVERS: Record<PresetId, (look: Card["look"]) => Cover> = {
     letters: [246, 84, "#fff3dc"],
   }),
   // Two glasses, and the moment they touch.
+  // All the card's hands meet in the middle for one toast, then each draws back to its own place.
   cheers: (look) => {
     const palette = ["blush", "butter", "mint", "sky"].includes(look.palette ?? "") ? look.palette! : "blush";
-    const [stock, ink] = { blush: ["#f7cfd6", "#7a1530"], butter: ["#f9e4a2", "#a8301a"], mint: ["#cde4ce", "#17553a"], sky: ["#c8dcf1", "#24387a"] }[palette] as [string, string];
-    const art = (name: string) => CHEERS[`../presets/cheers/art/${name}-${palette}.webp`]!;
+    const [stock, ink] = { blush: ["#f7cfd6", "#6a1024"], butter: ["#f8e6ad", "#8a2414"], mint: ["#d3e6d3", "#17452f"], sky: ["#cfe0f1", "#1c2f63"] }[palette] as [string, string];
+    const hands: readonly [string, number, number, number, number][] = [
+      ["wine", 58, 216, 134, 247],
+      ["coupe", 188, 212, 152, 237],
+      ["martini", 10, 398, 184, 157],
+      ["thambili", 194, 392, 140, 240],
+      ["lime", 14, 536, 176, 154],
+      ["tea", 186, 566, 150, 187],
+    ];
     return {
       printed: 0,
-      layers: [
-        <Fragment key="table">
-          <Sheet fill={stock} />
-          {across(52).flatMap((x, i) => [30, 134, 238, 342, 446, 550, 654, 758].map((y, k) => ((i + k) % 2 ? <circle key={`${x}${y}`} cx={x + 26} cy={y} r={3} fill={ink} opacity={0.2} /> : <path key={`${x}${y}`} d="M0-8L2-2L8 0L2 2L0 8L-2 2L-8 0L-2-2Z" transform={`translate(${x + 26} ${y})`} fill={ink} opacity={0.24} />)))}
-          {[[-250, "thambili", 0], [-460, "wine", 0], [440, "thambili", 1], [650, "wine", 1]].map(([x, name, f]) => <Pic key={x} src={art(String(name))} x={+x!} y={330} w={200} h={344} flip={!!f} />)}
-        <g stroke={ink} strokeLinecap="round" fill="none">
-          {Array.from({ length: 13 }, (_, i) => {
-            const a = Math.PI + (i / 12) * Math.PI;
-            const [from, to] = i % 2 ? [22, 44] : [22, 66];
-            return <path key={i} d={`M${195 + Math.cos(a) * from} ${306 + Math.sin(a) * from}L${195 + Math.cos(a) * to} ${306 + Math.sin(a) * to}`} strokeWidth={3} />;
-          })}
-        </g>
-        </Fragment>,
-        <Pic key="left" src={art("coupe")} x={-46} y={318} w={321} h={500} turn={12} />,
-        <Pic key="right" src={art("coupe")} x={115} y={318} w={321} h={500} turn={12} flip />,
-      ],
+      layers: [<Sheet key="table" fill={stock} />],
+      more: hands.map(([name, x, y, w, h]) => ({
+        art: <Pic src={CHEERS[`../presets/cheers/art/${name}-${palette}.webp`]!} x={x} y={y} w={w} h={h} />,
+        lands: { on: `[data-hand="${name}"] > img`, from: { x, y, w, h } },
+      })),
       button: ink,
       font: "Imperial Script",
-      words: [108, ink],
-      letters: [208, 108, ink],
+      words: [76, ink],
+      letters: [172, 108, ink],
     };
   },
+  // The ribbons of the cake, as large as the screen. They come together into the cake on the card.
+  "ribbon-cake": () => {
+    // The first and the last go on past the sheet, for screens taller than it.
+    const edges = [-170, 195, 390, 585, 950];
+    const ribbon = (i: number) => {
+      const from = { x: -805, y: edges[i]!, w: 2000, h: edges[i + 1]! - edges[i]! + 1 };
+      return { art: <rect x={from.x} y={from.y} width={from.w} height={from.h} fill={RIBBONS[i]} />, lands: { on: `[data-ribbon="${i}"]`, from } };
+    };
+    const { art, lands } = ribbon(1);
+    return {
+      printed: "clasp",
+      layers: [],
+      clasp: art,
+      lands,
+      more: [ribbon(0), ribbon(2), ribbon(3)],
+      button: "#e8246a",
+      font: "Rakkas",
+      words: [246, "#7a1540"],
+      letters: [350, 112, "#e8246a"],
+    };
+  },
+  // The number alone, as large as the card. It goes to him, and he has it on his trunk.
+  "podi-aliya": () => ({
+    printed: 0,
+    layers: [<Sheet key="sun" fill="#ffc926" />],
+    clasp: (card) => <Age age={card.age} x={-10} y={300} width={AGE.w * 1.86} height={AGE.h * 1.86} />,
+    lands: { on: ".al-age", from: { x: -10, y: 300, w: AGE.w * 1.86, h: AGE.h * 1.86 } },
+    button: "#17245c",
+    font: "Shrikhand",
+    words: [110, "#17245c"],
+    letters: [206, 96, "#17245c"],
+  }),
   // A present: striped paper, a satin ribbon, and its tag.
   bow: () => ({
     cut: 2,
@@ -878,6 +883,7 @@ export function CoverSheet({ foot, children }: { foot?: boolean; children: React
 
 /** What is written on the front. A birthday has the whole name, a wedding both first letters. */
 export function CoverTitle({ card, cover, words }: { card: Card; cover: Cover; words: string }) {
+  if (cover.title) return cover.title(card, words);
   const { font, letters, words: [wordsY, wordsInk] } = cover;
   const [y, size, ink] = letters;
   const two = card.name2.trim() !== "";
