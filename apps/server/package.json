@@ -26,7 +26,7 @@
     "@invite-me/config": "workspace:*",
     "@invite-me/infra": "workspace:*",
     "@types/node": "catalog:",
-    "tsdown": "^0.23.7",
+    "tsdown": "^0.23.13",
     "typescript": "catalog:"
   }
 }
